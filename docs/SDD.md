@@ -1,6 +1,6 @@
 # JobPilot AI — System Design Document (SDD)
 
-> Status: **Foundation phase**. No application code, no Stitch changes, no Supabase connection yet.
+> Status: **Phase 1 — Application Foundation**. Phase 0 (docs) and Phase 1A (Next.js 16.3.1 scaffold, pushed to the private GitHub repo `vidal-renao/jobpilot-ai`) are complete. Phase 1B (Supabase integration) is next — no Supabase connection yet, no Stitch screens implemented yet, no Vercel deployment yet.
 > This document is the entry point into the engineering documentation set. Read this first.
 > Six MVP architectural decisions (skills, CV rendering, match recomputation, background jobs, data retention, upload security) are approved and recorded in `docs/ADR.md` — this doc set reflects them.
 

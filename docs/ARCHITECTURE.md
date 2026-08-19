@@ -1,7 +1,7 @@
 # JobPilot AI — Architecture
 
 > Engineering source of truth for how the system is built. Pairs with `docs/DATABASE.md` (data), `docs/SECURITY.md` (access rules), `docs/AI_ARCHITECTURE.md` (AI subsystem).
-> Status: foundation phase — no Next.js app has been initialized yet. This document defines the target structure before scaffolding.
+> Status: Phase 1 — Application Foundation. The Next.js app is initialized (Phase 1A, complete — see `ROADMAP.md`); this document's target folder structure (§2) is being built out incrementally as features land, not yet complete end-to-end.
 > MVP decisions affecting this document are recorded in `docs/ADR.md` (ADR-002 CV rendering, ADR-004 background processing) — this document reflects those decisions.
 
 ---
@@ -10,7 +10,8 @@
 
 | Layer | Technology | Notes |
 |---|---|---|
-| Framework | Next.js 15+ (App Router, RSC) | matches VIDAL ECOSYSTEM master standard |
+| Framework | Next.js 16.3.1 (App Router, Turbopack) | scaffolded in Phase 1A, matches VIDAL ECOSYSTEM master standard |
+| UI library | React 19.2.8 | |
 | Language | TypeScript, strict mode | no `any`, no `as unknown` |
 | Database | Supabase (PostgreSQL) | RLS on every user-data table |
 | Auth | Supabase Auth | email/password + OAuth providers as needed |
@@ -177,7 +178,7 @@ Some operations (document parsing, job description parsing, embedding generation
 
 ### Approved Supabase project (infrastructure fact, not yet connected)
 
-The following project is **approved** as the JobPilot AI Supabase backend. No connection, migration, or table has been created against it as part of this foundation phase — recorded here so Phase 1 provisioning doesn't have to re-derive it.
+The following project is **approved** as the JobPilot AI Supabase backend. No connection, migration, or table has been created against it yet — that is Phase 1B. Recorded here so Phase 1B doesn't have to re-derive it.
 
 | Field | Value |
 |---|---|

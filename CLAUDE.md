@@ -10,7 +10,7 @@ JobPilot AI: multi-user SaaS for managing a Master Career Profile, generating ta
 
 ## Current Status
 
-**Foundation / documentation phase.** No Next.js app scaffolded yet, no Supabase connection yet, no migrations, no application code. See `docs/ROADMAP.md` for live phase tracking. Treat any instruction to "build the app" as scoped to the current roadmap phase unless the user says otherwise — don't jump ahead to later phases (e.g. AI matching UI) before their prerequisites (e.g. Master Career Profile CRUD) exist.
+**Phase 1 — Application Foundation.** Phase 0 (engineering docs) is complete. Phase 1A (Next.js 16.3.1 scaffold, App Router, React 19.2.8, TypeScript strict, Tailwind CSS 4, `src/` directory) is complete and pushed to the private GitHub repo `vidal-renao/jobpilot-ai` (`main`, commit `50e0d9710c32d31bb1aa9a91577ae57ef51563b9`). Phase 1B (Supabase Auth + first migration into the approved-but-not-yet-connected `jobpilot` schema) is next. No Stitch screens are implemented yet, no Vercel deployment exists yet. See `docs/ROADMAP.md` for live phase tracking. Treat any instruction to "build the app" as scoped to the current roadmap phase unless the user says otherwise — don't jump ahead to later phases (e.g. AI matching UI) before their prerequisites (e.g. Master Career Profile CRUD) exist.
 
 ## Document Set (read before acting)
 

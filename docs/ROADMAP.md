@@ -16,28 +16,41 @@
 - [x] System design, architecture, database, security, AI architecture, testing docs (this set)
 - [x] Six MVP architecture decisions approved and recorded (`docs/ADR.md`): skills/taxonomy, CV rendering, match recomputation, background jobs, data retention, upload security
 - [x] `DATABASE.md` §12 open questions resolved by ADR-001/002/003 (remaining items are implementation details, not blockers)
-- [ ] Next.js project scaffold — **not started**, first action of Phase 1
-- [x] Supabase project **approved** (project ref `upuhppsbolpdpaighzfq`, region `eu-central-2`, dedicated schema `jobpilot` — see `ARCHITECTURE.md` §8) — no connection made, no table created; `jobpilot` schema exists and is empty. Connecting the app to it is a Phase 1 action, not yet taken.
+- [x] Next.js project scaffold — **complete** (Phase 1A, see below)
+- [x] Supabase project **approved** (project ref `upuhppsbolpdpaighzfq`, region `eu-central-2`, dedicated schema `jobpilot` — see `ARCHITECTURE.md` §8) — `jobpilot` schema exists and is empty; connecting application code to it is Phase 1B, not yet done.
 
 **Remaining non-blocking items** (do not gate Phase 1, tracked for later phases):
-- Exact retention periods require product/legal approval before general availability (ADR-005, `SECURITY.md` §8) — blocks Phase 7 launch readiness, not Phase 1 scaffolding.
+- Exact retention periods require product/legal approval before general availability (ADR-005, `SECURITY.md` §8) — blocks Phase 7 launch readiness, not Phase 1.
 - `documents.status = quarantined` review workflow is not yet designed (`DATABASE.md` §12.5) — not needed until malware scanning is integrated, post-MVP.
 - `cv_templates` template-definition format (layout DSL vs. hardcoded components) is a Phase 4 implementation choice (ADR-002), not a Phase 0/1 blocker.
 
-**Exit criteria**: this document set reviewed and approved; no unresolved "Needs product decision" item blocks Phase 1 scaffolding. **Met** — Phase 0 is closed. Phase 1 may begin when explicitly requested.
+**Exit criteria**: this document set reviewed and approved; no unresolved "Needs product decision" item blocks Phase 1 scaffolding. **Met** — Phase 0 is closed.
 
 ---
 
-## Phase 1 — Scaffolding & Identity
+## Phase 1 — Application Foundation *(current phase)*
 
-- Initialize Next.js 15 App Router project per `ARCHITECTURE.md` §2 folder structure.
-- Connect to the already-approved Supabase project (`ARCHITECTURE.md` §8: ref `upuhppsbolpdpaighzfq`, region `eu-central-2`, schema `jobpilot`) and set up dev + preview environments per `ARCHITECTURE.md` §8 — the project itself does not need to be created, only connected to and configured.
+Phase 1 is split into two sub-phases: **1A** (scaffolding, complete) and **1B** (Supabase integration, next).
+
+### Phase 1A — Scaffolding & Repository — **COMPLETE**
+
+- [x] Next.js 16.3.1 App Router project initialized (React 19.2.8, TypeScript strict, Tailwind CSS 4, ESLint, `src/` directory) per `ARCHITECTURE.md` §2 folder structure — target layout still being built out incrementally, base scaffold is in place.
+- [x] Private GitHub repository created: [`vidal-renao/jobpilot-ai`](https://github.com/vidal-renao/jobpilot-ai), `main` branch active.
+- [x] Secrets hardened before first push (Stitch MCP key removed from tracked files, `.gitignore` covers env files and local Claude settings).
+- [x] `npm install`, lint, typecheck, and production build all verified passing.
+- [x] Foundation commit pushed: `50e0d9710c32d31bb1aa9a91577ae57ef51563b9`.
+
+**Exit criteria met**: a clean, buildable Next.js 16 app exists in version control, with the Phase 0 documentation set preserved alongside it. No Stitch screens implemented yet, no Supabase connection yet, no Vercel deployment yet — those are explicitly out of scope for 1A.
+
+### Phase 1B — Supabase Integration & Identity — **NEXT**
+
+- Connect the app to the already-approved Supabase project (`ARCHITECTURE.md` §8: ref `upuhppsbolpdpaighzfq`, region `eu-central-2`, schema `jobpilot`) and set up dev + preview environments per `ARCHITECTURE.md` §8 — the project itself does not need to be created, only connected to and configured.
 - Implement Supabase Auth: signup, login, password reset, session middleware.
-- Create `profiles` table + first migration + RLS policies + RLS tests (`TESTING.md` §4).
+- Create `profiles` table + first migration + RLS policies + RLS tests (`TESTING.md` §4) — the first tables written into the `jobpilot` schema.
 - Build `components/ui` primitives per `DESIGN_NORMALIZATION_PLAN.md` §5–§9 (button, input, card, badge, skeleton, empty-state, error-state, toast).
-- Build `AppSidebar` (desktop) + bottom tab bar (mobile) + `AppTopbar` — canonical nav from approved product decision.
+- Build `AppSidebar` (desktop) + bottom tab bar (mobile) + `AppTopbar` — canonical nav from approved product decision (Dashboard, Jobs, Applications, Documents, Profile; Help/Settings in the footer).
 
-**Exit criteria**: a user can sign up, log in, and see an empty Dashboard shell with working navigation on desktop and mobile.
+**Exit criteria**: a user can sign up, log in, and see an empty Dashboard shell with working navigation on desktop and mobile, backed by a real Supabase connection and the first RLS-protected table.
 
 ---
 

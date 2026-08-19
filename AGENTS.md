@@ -24,9 +24,9 @@ Before writing or changing anything, read in this order:
 
 ## Current Project Phase
 
-**Foundation phase.** As of this file's creation: no Next.js app is scaffolded, no Supabase project is connected, no migrations exist, no frontend code exists. Check `docs/ROADMAP.md` for the live phase status before assuming any of that has changed — update this note if it has.
+**Phase 1 — Application Foundation** (Phase 0 complete, Phase 1A complete, Phase 1B — Supabase Integration — next). The Next.js 16.3.1 app is scaffolded (App Router, React 19.2.8, TypeScript strict, Tailwind CSS 4, `src/` directory) and pushed to the private GitHub repo `vidal-renao/jobpilot-ai` (`main`, commit `50e0d9710c32d31bb1aa9a91577ae57ef51563b9`). No Supabase connection exists yet, no migrations exist yet, no Stitch screens are implemented yet, no Vercel deployment exists yet. Check `docs/ROADMAP.md` for the live phase status before assuming any of that has changed — update this note if it has.
 
-Do not scaffold Next.js, connect Supabase, write migrations, or generate application code unless the user has explicitly asked for that specific step. Foundational docs describe the target; they are not, by themselves, permission to start building everything at once.
+Do not connect Supabase, write migrations, implement Stitch screens, or deploy to Vercel unless the user has explicitly asked for that specific step. Foundational docs describe the target; they are not, by themselves, permission to start building everything at once.
 
 ## Non-Negotiable Rules (do not implement around these)
 

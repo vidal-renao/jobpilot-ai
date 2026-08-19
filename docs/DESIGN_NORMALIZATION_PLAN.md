@@ -288,7 +288,7 @@ Some issues are cheaper, more correct, or only meaningful to fix at the componen
 Ordered by build-blocking impact — items higher on the list must be settled before implementation starts on anything that depends on them.
 
 1. **Confirm canonical branding** — "JobPilot AI" only, no exceptions. *(Blocks: everything; trivial to confirm, do first.)*
-2. **Confirm canonical sidebar IA** (§2) with the user/product owner — this plan proposes a 5+2 item structure inferred from confirmed flows, but final nav taxonomy is a product decision, not a design-inventory fact.
+2. ~~Confirm canonical sidebar IA (§2) with the user/product owner~~ — **CONFIRMED**: Dashboard, Jobs, Applications, Documents, Profile, with Help and Settings in the sidebar footer, exactly matching §2's proposed 5+2 structure.
 3. **Lock design tokens as code** — create `lib/design-tokens/theme.ts` from the *literal* Stitch tokens (not the prose), resolving §9 of the inventory before any component references a color/spacing value.
 4. **Build `components/ui` primitives** in this order: `button.tsx` (§5) → `input.tsx` (§6) → `badge-status.tsx` + `badge-match-score.tsx` (§8) → `card.tsx` (§7) → `skeleton.tsx` (§13) → `empty-state.tsx` (§11) → `error-state.tsx` (§12) → `toast.tsx` (§12).
 5. **Build `app-sidebar.tsx` and mobile bottom-tab-bar** (§2, §3) as the single nav source of truth, driven by one shared nav-config array — never per-page markup.
@@ -307,7 +307,7 @@ Every inconsistency or gap identified in `STITCH_DESIGN_INVENTORY.md`, classifie
 | # | Issue | Classification |
 |---|---|---|
 | 1 | "CareerFlow AI" branding in 4 screens | **Fix in Stitch** (if screens stay in use as reference) |
-| 2 | No shared/canonical sidebar nav (item set, order, icons differ per screen) | **Needs product decision** (final IA) → then **Normalize during implementation** (build as one component) |
+| 2 | No shared/canonical sidebar nav (item set, order, icons differ per screen) | **Product decision confirmed** (Dashboard, Jobs, Applications, Documents, Profile; Help/Settings in footer) → **Normalize during implementation** (build as one component, Phase 1B) |
 | 3 | Sidebar container styling diverges (fixed/sticky, background, breakpoint) | **Normalize during implementation** |
 | 4 | No shared button component / button style drift | **Normalize during implementation** |
 | 5 | 3 incompatible input field styles | **Normalize during implementation** |
@@ -329,4 +329,4 @@ Every inconsistency or gap identified in `STITCH_DESIGN_INVENTORY.md`, classifie
 
 ---
 
-**Status**: Plan complete. Stitch project untouched. No application code generated. Next step is user confirmation on the two "Needs product decision" items that block implementation start — sidebar IA (§2/checklist #2) and mobile scope parity (issue #8) — before building `components/ui` primitives.
+**Status**: Plan complete. Stitch project untouched. Canonical sidebar IA (§2/checklist #2) is now **confirmed** — see above. The general mobile functional-parity principle is also confirmed (`ROADMAP.md` Phase 0), but the specific screen-level question in issue #8 (whether Profile Editor / Apply wizard mobile screens should be redesigned to mirror desktop more closely, or the current divergent mobile layouts are acceptable) remains open and should be settled before or during the `components/ui` build in Phase 1B.

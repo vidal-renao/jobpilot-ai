@@ -1,7 +1,7 @@
 # JobPilot AI
 
-![Status](https://img.shields.io/badge/status-foundation--phase-blue)
-![Stack](https://img.shields.io/badge/stack-Next.js%2015%20%7C%20Supabase%20%7C%20TypeScript-black)
+![Status](https://img.shields.io/badge/status-phase--1--application--foundation-blue)
+![Stack](https://img.shields.io/badge/stack-Next.js%2016%20%7C%20Supabase%20%7C%20TypeScript-black)
 ![Compliance](https://img.shields.io/badge/compliance-Swiss%20DSG%2FnDSG-red)
 ![AI](https://img.shields.io/badge/AI-provider--independent-6E56CF)
 
@@ -11,7 +11,7 @@ Multi-user SaaS for managing a **Master Career Profile**, generating tailored **
 
 ## Status
 
-**Foundation / documentation phase.** No application code, no Supabase connection, no Next.js scaffold yet. The engineering foundation (this document set) is being reviewed before implementation begins. See `docs/ROADMAP.md` for live phase tracking.
+**Phase 1 — Application Foundation.** Phase 0 (engineering documentation) is complete. Phase 1A (Next.js scaffold + GitHub repository) is complete: the app builds and lints cleanly and is pushed to the private repo [`vidal-renao/jobpilot-ai`](https://github.com/vidal-renao/jobpilot-ai) (`main`). Phase 1B (Supabase integration + auth) is next — Supabase is **approved but not yet connected** to the application. No Stitch screens are implemented yet. No Vercel deployment exists yet. See `docs/ROADMAP.md` for live phase tracking.
 
 ---
 
@@ -48,7 +48,20 @@ Multi-user SaaS for managing a **Master Career Profile**, generating tailored **
 
 ## Stack
 
-Next.js 15 (App Router, RSC) · TypeScript (strict) · Supabase (PostgreSQL + Auth + Storage) · Row Level Security · pgvector · Tailwind CSS v4 · next-intl (ES/DE/EN) · Framer Motion · Vercel.
+| Layer | Current |
+|---|---|
+| Framework | Next.js 16.3.1 (App Router, Turbopack) |
+| UI library | React 19.2.8 |
+| Language | TypeScript (strict) |
+| Styling | Tailwind CSS 4 |
+| Lint | ESLint |
+| Runtime | Node 24.x |
+| Database/Auth/Storage | Supabase (PostgreSQL + Auth + Storage) — **project approved, not yet connected**: ref `upuhppsbolpdpaighzfq`, region `eu-central-2`, dedicated schema `jobpilot` (empty, no tables yet). See `docs/ARCHITECTURE.md` §8. |
+| Row Level Security | Planned for Phase 1B, not yet implemented |
+| Vector search | pgvector — planned, not yet provisioned |
+| i18n | next-intl (ES/DE/EN) — not yet added |
+| Animation | Framer Motion — not yet added |
+| Deployment | Vercel — **not yet linked or deployed** |
 
 Full detail: [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md).
 
@@ -56,7 +69,14 @@ Full detail: [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md).
 
 ## Getting Started
 
-Not yet — this project has no scaffold. Setup instructions will be added here once Phase 1 (`docs/ROADMAP.md`) begins: Next.js initialization, Supabase project provisioning, and environment configuration (`.env.example` documents the expected variables in the meantime).
+The Next.js scaffold exists and builds successfully. Clone the repo, then:
+
+```bash
+npm install
+npm run dev
+```
+
+`.env.example` documents the environment variables the app will need once Supabase is connected (Phase 1B) — none are required yet for the current scaffold to build or run locally.
 
 ---
 

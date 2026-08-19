@@ -1,6 +1,6 @@
 # JobPilot AI — Testing Strategy
 
-> No test suite exists yet (foundation phase). This defines the target strategy and tooling before implementation begins, so tests are designed in from the start rather than retrofitted.
+> No test suite exists yet — the Phase 1A scaffold shipped with no tests by design (nothing testable beyond the default template page yet). This defines the target strategy and tooling ahead of Phase 1B/2 implementation, so tests are designed in from the start rather than retrofitted.
 
 ---
 
