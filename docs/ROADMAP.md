@@ -42,15 +42,20 @@ Phase 1 is split into two sub-phases: **1A** (scaffolding, complete) and **1B** 
 
 **Exit criteria met**: a clean, buildable Next.js 16 app exists in version control, with the Phase 0 documentation set preserved alongside it. No Stitch screens implemented yet, no Supabase connection yet, no Vercel deployment yet — those are explicitly out of scope for 1A.
 
-### Phase 1B — Supabase Integration & Identity — **NEXT**
+### Phase 1B — Supabase Integration & Identity — **COMPLETE** (infra layer)
 
-- Connect the app to the already-approved Supabase project (`ARCHITECTURE.md` §8: ref `upuhppsbolpdpaighzfq`, region `eu-central-2`, schema `jobpilot`) and set up dev + preview environments per `ARCHITECTURE.md` §8 — the project itself does not need to be created, only connected to and configured.
-- Implement Supabase Auth: signup, login, password reset, session middleware.
-- Create `profiles` table + first migration + RLS policies + RLS tests (`TESTING.md` §4) — the first tables written into the `jobpilot` schema.
-- Build `components/ui` primitives per `DESIGN_NORMALIZATION_PLAN.md` §5–§9 (button, input, card, badge, skeleton, empty-state, error-state, toast).
-- Build `AppSidebar` (desktop) + bottom tab bar (mobile) + `AppTopbar` — canonical nav from approved product decision (Dashboard, Jobs, Applications, Documents, Profile; Help/Settings in the footer).
+- [x] Installed `@supabase/supabase-js` (2.112.3) and `@supabase/ssr` (0.12.4), pinned in `package-lock.json`.
+- [x] Connected the app to the already-approved Supabase project (`ARCHITECTURE.md` §8: ref `upuhppsbolpdpaighzfq`, region `eu-central-2`, schema `jobpilot`) — `.env.local` (gitignored) holds the real project URL + publishable key; `.env.example` documents the current variable names.
+- [x] Built `src/lib/supabase/{schema.ts, client.ts, server.ts, proxy.ts}` — browser client, server client, and session-refresh logic, all schema-scoped to `jobpilot`. No `admin.ts` created (no service-role use case exists yet, per `SECURITY.md` §5).
+- [x] Implemented session-refresh cookie handling via `src/proxy.ts`, using Next.js 16's current **Proxy** convention (the renamed, non-deprecated replacement for `middleware.ts`) and `supabase.auth.getClaims()` (not `getSession()`) per current Supabase docs.
+- [x] Created `jobpilot.profiles` table via migration `jobpilot_phase1b_create_profiles` — RLS enabled + forced, `SELECT`/`INSERT`/`UPDATE` policies scoped to `auth.uid()`, `UPDATE` uses both `USING` and `WITH CHECK`, no `SECURITY DEFINER` workaround, no DELETE policy (soft-delete only). See `DATABASE.md` §3.
+- [x] Verified with 8 positive/negative authorization tests (anonymous denial, own-row access, cross-tenant denial on SELECT/UPDATE, ownership-spoof blocked, RLS enabled+forced) — all passed, self-cleaning (transactional rollback, no data persisted). See `SECURITY.md` §2.
+- [x] Ran Supabase security advisors after the migration — no new findings caused by JobPilot's change (one pre-existing, project-wide `auth_leaked_password_protection` warning is unrelated to this table).
+- [x] `npm run lint`, `npx tsc --noEmit`, `npm run build` all pass.
+- [ ] **Manual step still required, blocks Data API reachability**: add `jobpilot` to **Exposed schemas** in the Supabase Dashboard (Project Settings → API) — not done via SQL/MCP because this project is shared with other apps and the setting is a single project-global value (see `ARCHITECTURE.md` §8, `SECURITY.md` §1).
+- [ ] Not built in this sub-phase (deferred, no Stitch screens implemented yet per this phase's scope): signup/login/password-reset UI, `components/ui` primitives, `AppSidebar`/`AppTopbar`/bottom-tab-bar. These remain Phase 1B/2 UI work, tracked separately from the infra layer above.
 
-**Exit criteria**: a user can sign up, log in, and see an empty Dashboard shell with working navigation on desktop and mobile, backed by a real Supabase connection and the first RLS-protected table.
+**Exit criteria** (infra layer): the app is connected to Supabase, the multi-user RLS architecture is proven end-to-end on a real table, and all local checks pass. **Met**, with the Dashboard "Exposed schemas" step flagged as an explicit follow-up before any UI can actually query `jobpilot` data at runtime. The original exit criteria's UI portion (sign up, log in, see a Dashboard shell) is deferred to the UI work above.
 
 ---
 

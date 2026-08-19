@@ -11,8 +11,16 @@ JobPilot AI is single-database, multi-tenant, tenant = `auth.users.id` (via `pro
 
 - **No tenant ever queries or is served another tenant's data**, under any code path — including AI pipelines, background jobs, and admin tooling.
 - Isolation is enforced at the **database layer** (RLS), not application-layer filtering. Application-layer `WHERE user_id = ...` clauses are defense-in-depth, never the primary control — they must never be the *only* thing preventing cross-tenant access.
-- Every table in `DATABASE.md` that stores user data carries a direct or indirect `user_id` and has RLS **enabled and forced** (`ENABLE ROW LEVEL SECURITY` + `FORCE ROW LEVEL SECURITY`, so even the table owner role is subject to policy unless using the service-role bypass explicitly).
+- Every table in `DATABASE.md` that stores user data carries a direct or indirect `user_id` and has RLS **enabled and forced** (`ENABLE ROW LEVEL SECURITY` + `FORCE ROW LEVEL SECURITY`, so even the table owner role is subject to policy unless using the service-role bypass explicitly). Verified on `jobpilot.profiles` in Phase 1B — see §2's test record below.
 - Junction/reference tables (`pp_work_experiences`, etc.) are isolated by joining through their parent's `user_id` in the policy `USING`/`WITH CHECK` clause — a row is never accessible just because its own columns look right; the ownership chain is always checked.
+
+### The Supabase project is shared — an additional isolation boundary
+
+The approved Supabase project (`ARCHITECTURE.md` §8, ref `upuhppsbolpdpaighzfq`) hosts multiple unrelated apps, each in its own schema or in `public`. This adds a boundary above per-user tenant isolation: **JobPilot AI must never read, write, or reconfigure anything outside the `jobpilot` schema.** Concretely:
+
+- No JobPilot migration creates objects, triggers, or policies outside `jobpilot.*`.
+- No JobPilot code path adds a trigger to the shared `auth.users` table — confirmed necessary in Phase 1B when RLS testing found `auth.users` already has another app's `handle_new_user()` trigger (see `DATABASE.md` §3).
+- Project-wide PostgREST configuration (the `authenticator` role's `pgrst.db_schemas` setting, i.e. the Dashboard's "Exposed schemas" list) is **not** modified via SQL, because it is a single project-global value shared by every app on the project and cannot be safely read-then-unioned via the tooling available — see `ARCHITECTURE.md` §8 for the resulting manual action required (adding `jobpilot` to Exposed Schemas via the Dashboard) before `jobpilot` tables are reachable over the Data API.
 
 ---
 
@@ -54,6 +62,8 @@ CREATE POLICY "delete_own" ON master_work_experiences
 
 ### Testing requirement
 Every RLS policy ships with an automated test asserting both the allow case and the deny case (see `TESTING.md` §3). A policy without a negative test (proving user B cannot see user A's row) is not considered complete.
+
+**`jobpilot.profiles` verification (Phase 1B)**: run manually via `execute_sql` inside a single `BEGIN…ROLLBACK` transaction (self-cleaning — no synthetic data persists in the shared project; the FK to `auth.users` was temporarily dropped for the transaction only, to avoid inserting into the shared `auth.users` table, then restored by the rollback). All 8 assertions passed: anonymous SELECT denied at the schema-grant layer (no `USAGE` grant to `anon`); authenticated user sees exactly their own row; cross-tenant SELECT by id returns zero rows; own-row UPDATE succeeds; cross-tenant UPDATE affects zero rows (verified unchanged via a service-role read); an ownership-spoofing UPDATE (rewriting `id` to another user's id) is blocked by the `WITH CHECK` clause; RLS confirmed `ENABLE`d and `FORCE`d via `pg_class`. This ad hoc transactional test is not a substitute for the automated integration/RLS test suite in `TESTING.md` §2–§4, which does not exist yet (still Phase 2+ scope) — it's the manual verification this phase's exit criteria required before the migration was considered validated.
 
 ---
 

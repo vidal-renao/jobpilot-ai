@@ -65,18 +65,20 @@ erDiagram
 
 ## 3. Identity
 
-### `profiles`
+### `jobpilot.profiles` — **implemented** (Phase 1B bootstrap migration `jobpilot_phase1b_create_profiles`)
 1:1 extension of `auth.users`. Never store auth credentials here — Supabase Auth owns those.
 
 | Column | Type | Notes |
 |---|---|---|
-| `id` | uuid, PK, = `auth.users.id` | |
-| `email` | text | denormalized from auth for display/query convenience |
-| `display_name` | text | |
+| `id` | uuid, PK, `references auth.users(id) on delete cascade` | |
+| `email` | text, nullable | denormalized from auth for display/query convenience; nullable because no trigger on the shared `auth.users` table populates it (see note below) — application code sets it on first authenticated request |
+| `display_name` | text, nullable | |
 | `avatar_url` | text, nullable | Supabase Storage path or external URL |
-| `locale` | text | `es` / `de` / `en` |
-| `created_at`, `updated_at` | timestamptz | |
+| `locale` | text, `not null default 'en'`, `check (locale in ('en','de','es'))` | |
+| `created_at`, `updated_at` | timestamptz, `not null default now()` | `updated_at` maintained by a `before update` trigger (`jobpilot.set_updated_at()`, `SECURITY INVOKER`, no `SECURITY DEFINER`) |
 | `deleted_at` | timestamptz, nullable | soft-delete marker, see `SECURITY.md` §8 |
+
+**Deliberately no trigger on `auth.users`.** This Supabase project is shared with other apps, and `auth.users` already has another app's `handle_new_user()` trigger on it (discovered during RLS testing). Adding a JobPilot-specific trigger to that shared table risks interfering with unrelated apps. `jobpilot.profiles` rows are created by application code (a Server Action) on first authenticated request instead — this is a deliberate deviation from the common Supabase "trigger creates profile row" tutorial pattern, made because this project is multi-app, not single-app.
 
 ---
 

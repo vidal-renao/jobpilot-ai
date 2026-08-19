@@ -1,7 +1,7 @@
 # JobPilot AI — Architecture
 
 > Engineering source of truth for how the system is built. Pairs with `docs/DATABASE.md` (data), `docs/SECURITY.md` (access rules), `docs/AI_ARCHITECTURE.md` (AI subsystem).
-> Status: Phase 1 — Application Foundation. The Next.js app is initialized (Phase 1A, complete — see `ROADMAP.md`); this document's target folder structure (§2) is being built out incrementally as features land, not yet complete end-to-end.
+> Status: Phase 1 — Application Foundation. The Next.js app is initialized (Phase 1A, complete) and connected to Supabase with a first RLS-protected table (Phase 1B, complete — see `ROADMAP.md`); this document's target folder structure (§2) is being built out incrementally as features land, not yet complete end-to-end.
 > MVP decisions affecting this document are recorded in `docs/ADR.md` (ADR-002 CV rendering, ADR-004 background processing) — this document reflects those decisions.
 
 ---
@@ -26,6 +26,8 @@
 ---
 
 ## 2. Target Folder Structure
+
+> The scaffold uses a `src/` directory (Phase 1A). Everything below sits under `src/`, e.g. `src/app/`, `src/lib/`, `src/proxy.ts`. `src/lib/supabase/` reflects the actual Phase 1B implementation; everything else below is still target-state.
 
 ```
 app/
@@ -63,16 +65,18 @@ app/
 │   └── layout.tsx                    # locale metadata, OG
 ├── api/
 │   └── webhooks/                     # external integrations only
-middleware.ts                          # next-intl + Supabase session refresh
+proxy.ts                               # Next.js 16 Proxy (renamed from middleware.ts) — Supabase session refresh (implemented, Phase 1B)
 components/
 ├── ui/                                # primitives (Button, Input, Card, Badge, Skeleton...)
 ├── sections/                          # AppSidebar, AppTopbar, BottomTabBar, SectionHeader
 └── features/                          # domain components with logic wired to lib/
 lib/
-├── supabase/
-│   ├── client.ts                      # browser client (anon key only)
-│   ├── server.ts                      # server client (per-request, user-scoped)
-│   └── admin.ts                       # service-role client — server-only, allowlisted callers (SECURITY.md §5)
+├── supabase/                          # IMPLEMENTED (Phase 1B) — see docs/ROADMAP.md
+│   ├── schema.ts                      # exports APP_SCHEMA ("jobpilot") — single source of truth for the target schema
+│   ├── client.ts                      # browser client (publishable/anon key only), schema-scoped
+│   ├── server.ts                      # server client (per-request, user-scoped, cookie-bound), schema-scoped
+│   ├── proxy.ts                       # updateSession() — session-refresh logic called from proxy.ts
+│   └── (no admin.ts yet)              # no service-role client exists — not created speculatively; see SECURITY.md §5, added only when a real server-only use case needs it, with sign-off
 ├── ai/
 │   ├── provider.ts                    # ProviderAdapter interface — see AI_ARCHITECTURE.md
 │   ├── parsing/
@@ -105,10 +109,10 @@ docs/                                  # this document set
 
 1. **UI components never talk to Supabase or AI providers directly.** They call Server Actions or hooks that call into `lib/domain/*`.
 2. **`lib/domain/*` contains business logic and is framework-agnostic** — no `next/navigation`, no React imports. Pure functions + typed interfaces, unit-testable in isolation.
-3. **`lib/supabase/*` is the only place Supabase clients are constructed.** Three variants:
-   - `client.ts` — browser, anon key, RLS-bound to the logged-in user.
-   - `server.ts` — server components/actions, user-scoped session, RLS-bound.
-   - `admin.ts` — service-role key, server-only, used **only** for the narrow allowlisted operations in `SECURITY.md` §5 (never for regular request handling).
+3. **`lib/supabase/*` is the only place Supabase clients are constructed.** Two variants are implemented (Phase 1B):
+   - `client.ts` — browser, publishable/anon key, RLS-bound to the logged-in user.
+   - `server.ts` — server components/actions, user-scoped session (cookie-bound), RLS-bound.
+   - A third variant, `admin.ts` (service-role key, server-only), is **not created yet** and must not be added speculatively — only for the narrow allowlisted operations in `SECURITY.md` §5, once a real use case exists, with sign-off per `SECURITY.md` §5's "no unilateral service-role endpoint" rule.
 4. **`lib/ai/*` is the only place any AI provider SDK is imported.** Everything else in the app talks to `ProviderAdapter`, never to `@anthropic-ai/sdk` or equivalent directly. See `AI_ARCHITECTURE.md` §1.
 5. **`lib/validations/*` (Zod) is the single source of truth for input shape.** Server Actions validate at the boundary; the same schema types the form state on the client. No duplicate hand-written validation.
 6. **Server Actions are single-responsibility.** One action = one write operation with its own validation + authorization check, not a grab-bag handler.
@@ -176,18 +180,22 @@ Some operations (document parsing, job description parsing, embedding generation
 - **Preview** (Vercel PR deployments): dedicated Supabase branch/project per `SECURITY.md` environment rules — never production data.
 - **Production**: locked down per `SECURITY.md`, service-role key never present in any client-reachable environment variable.
 
-### Approved Supabase project (infrastructure fact, not yet connected)
-
-The following project is **approved** as the JobPilot AI Supabase backend. No connection, migration, or table has been created against it yet — that is Phase 1B. Recorded here so Phase 1B doesn't have to re-derive it.
+### Approved Supabase project — connected (Phase 1B, complete)
 
 | Field | Value |
 |---|---|
 | Project | vidal-renao's Project |
 | Project ref | `upuhppsbolpdpaighzfq` |
 | Region | `eu-central-2` |
-| Dedicated schema | `jobpilot` (exists, empty — no tables yet) |
+| Dedicated schema | `jobpilot` (first table live: `jobpilot.profiles`) |
 
-All application tables in `DATABASE.md` are schema-qualified under `jobpilot`, not `public` — migrations (`supabase/migrations/`) must target `jobpilot` explicitly (`search_path` and/or fully-qualified `CREATE TABLE jobpilot.*`) once Phase 1 begins. This is a naming/isolation decision only; it does not change any RLS or layering rule in this document or `SECURITY.md`.
+**This is a shared Supabase project** — it also hosts unrelated apps' schemas/tables in `public` (e.g. `nat_*`, `cae_*`, `agencies`, `candidates`) and their own dedicated schemas (e.g. `opspilot`). JobPilot AI work must never touch those — every JobPilot migration is scoped to the `jobpilot` schema only.
+
+All application tables in `DATABASE.md` are schema-qualified under `jobpilot`, not `public` — migrations (`supabase/migrations/`) target `jobpilot` explicitly (fully-qualified `CREATE TABLE jobpilot.*`), and both Supabase clients (`lib/supabase/client.ts`, `server.ts`) set `db.schema` from `lib/supabase/schema.ts`'s `APP_SCHEMA` constant (`NEXT_PUBLIC_SUPABASE_DB_SCHEMA`, defaulting to `"jobpilot"`) so queries never silently fall back to `public`.
+
+**Grants** (opt-in, least-privilege — matches Supabase's current "explicit exposure" guidance, see `docs/DATABASE.md`/`docs/SECURITY.md`): `authenticated` has `USAGE` on the schema and `SELECT/INSERT/UPDATE` on `jobpilot.profiles` only; `anon` has no grants on `jobpilot` at all (no anonymous use case exists); `service_role` retains its grants for future server-only operations. Each new table's migration must grant explicitly — there is no blanket `ALTER DEFAULT PRIVILEGES` making new `jobpilot` tables reachable automatically.
+
+**Known remaining gap — Data API "Exposed schemas" dashboard setting**: reaching `jobpilot` tables through the Supabase Data API (PostgREST, i.e. what `@supabase/supabase-js`/`@supabase/ssr` use) additionally requires `jobpilot` to be listed in **Project Settings → API → Exposed schemas** in the Supabase Dashboard. This is a project-level PostgREST config value, not a database object, and this project is shared with other apps whose own exposed-schema configuration cannot be safely read or replaced via SQL/MCP tooling without risking silently un-exposing another app's schema — see `SECURITY.md` §1 for why this was deliberately not done via the `ALTER ROLE authenticator SET pgrst.db_schemas` SQL escape hatch. **Action required before any app code can query `jobpilot` tables over the Data API**: add `jobpilot` to the Exposed Schemas list in the Dashboard (additive — do not remove any schema already listed there).
 
 ---
 

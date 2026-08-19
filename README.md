@@ -11,7 +11,7 @@ Multi-user SaaS for managing a **Master Career Profile**, generating tailored **
 
 ## Status
 
-**Phase 1 — Application Foundation.** Phase 0 (engineering documentation) is complete. Phase 1A (Next.js scaffold + GitHub repository) is complete: the app builds and lints cleanly and is pushed to the private repo [`vidal-renao/jobpilot-ai`](https://github.com/vidal-renao/jobpilot-ai) (`main`). Phase 1B (Supabase integration + auth) is next — Supabase is **approved but not yet connected** to the application. No Stitch screens are implemented yet. No Vercel deployment exists yet. See `docs/ROADMAP.md` for live phase tracking.
+**Phase 1 — Application Foundation.** Phase 0 (engineering documentation) is complete. Phase 1A (Next.js scaffold + GitHub repository) is complete: the app builds and lints cleanly and is pushed to the private repo [`vidal-renao/jobpilot-ai`](https://github.com/vidal-renao/jobpilot-ai) (`main`). Phase 1B (Supabase integration, infra layer) is complete: the app is connected to the approved Supabase project, `jobpilot.profiles` is live with RLS verified by positive/negative authorization tests, and the browser/server client + session-refresh (`src/proxy.ts`) infra is in place. One manual step remains before the app can query `jobpilot` data at runtime: adding `jobpilot` to **Exposed schemas** in the Supabase Dashboard (see `docs/ARCHITECTURE.md` §8). Auth UI (signup/login) and the rest of the app shell are not built yet. No Stitch screens are implemented yet. No Vercel deployment exists yet. See `docs/ROADMAP.md` for live phase tracking.
 
 ---
 
@@ -56,8 +56,8 @@ Multi-user SaaS for managing a **Master Career Profile**, generating tailored **
 | Styling | Tailwind CSS 4 |
 | Lint | ESLint |
 | Runtime | Node 24.x |
-| Database/Auth/Storage | Supabase (PostgreSQL + Auth + Storage) — **project approved, not yet connected**: ref `upuhppsbolpdpaighzfq`, region `eu-central-2`, dedicated schema `jobpilot` (empty, no tables yet). See `docs/ARCHITECTURE.md` §8. |
-| Row Level Security | Planned for Phase 1B, not yet implemented |
+| Database/Auth/Storage | Supabase (PostgreSQL + Auth + Storage) — **connected**: ref `upuhppsbolpdpaighzfq`, region `eu-central-2`, dedicated schema `jobpilot` (`jobpilot.profiles` live). `@supabase/supabase-js` 2.112.3 + `@supabase/ssr` 0.12.4. See `docs/ARCHITECTURE.md` §8. |
+| Row Level Security | Implemented on `jobpilot.profiles`, verified with positive/negative tests — see `docs/SECURITY.md` §2 |
 | Vector search | pgvector — planned, not yet provisioned |
 | i18n | next-intl (ES/DE/EN) — not yet added |
 | Animation | Framer Motion — not yet added |
