@@ -1,0 +1,135 @@
+# JobPilot AI — Roadmap
+
+> Sequencing for turning the engineering foundation into a working product. Phases are dependency-ordered, not calendar-committed.
+> MVP decisions affecting this roadmap are recorded in `docs/ADR.md` (all six ADRs) — this document reflects them.
+
+---
+
+## Phase 0 — Engineering Foundation (complete)
+
+**Status: complete.** All exit criteria met — see below.
+
+- [x] Stitch visual audit (`docs/STITCH_DESIGN_INVENTORY.md`)
+- [x] Design normalization plan (`docs/DESIGN_NORMALIZATION_PLAN.md`)
+- [x] Canonical navigation + Profile sections approved (product decision)
+- [x] Mobile functional-parity principle approved (product decision)
+- [x] System design, architecture, database, security, AI architecture, testing docs (this set)
+- [x] Six MVP architecture decisions approved and recorded (`docs/ADR.md`): skills/taxonomy, CV rendering, match recomputation, background jobs, data retention, upload security
+- [x] `DATABASE.md` §12 open questions resolved by ADR-001/002/003 (remaining items are implementation details, not blockers)
+- [ ] Next.js project scaffold — **not started**, first action of Phase 1
+- [x] Supabase project **approved** (project ref `upuhppsbolpdpaighzfq`, region `eu-central-2`, dedicated schema `jobpilot` — see `ARCHITECTURE.md` §8) — no connection made, no table created; `jobpilot` schema exists and is empty. Connecting the app to it is a Phase 1 action, not yet taken.
+
+**Remaining non-blocking items** (do not gate Phase 1, tracked for later phases):
+- Exact retention periods require product/legal approval before general availability (ADR-005, `SECURITY.md` §8) — blocks Phase 7 launch readiness, not Phase 1 scaffolding.
+- `documents.status = quarantined` review workflow is not yet designed (`DATABASE.md` §12.5) — not needed until malware scanning is integrated, post-MVP.
+- `cv_templates` template-definition format (layout DSL vs. hardcoded components) is a Phase 4 implementation choice (ADR-002), not a Phase 0/1 blocker.
+
+**Exit criteria**: this document set reviewed and approved; no unresolved "Needs product decision" item blocks Phase 1 scaffolding. **Met** — Phase 0 is closed. Phase 1 may begin when explicitly requested.
+
+---
+
+## Phase 1 — Scaffolding & Identity
+
+- Initialize Next.js 15 App Router project per `ARCHITECTURE.md` §2 folder structure.
+- Connect to the already-approved Supabase project (`ARCHITECTURE.md` §8: ref `upuhppsbolpdpaighzfq`, region `eu-central-2`, schema `jobpilot`) and set up dev + preview environments per `ARCHITECTURE.md` §8 — the project itself does not need to be created, only connected to and configured.
+- Implement Supabase Auth: signup, login, password reset, session middleware.
+- Create `profiles` table + first migration + RLS policies + RLS tests (`TESTING.md` §4).
+- Build `components/ui` primitives per `DESIGN_NORMALIZATION_PLAN.md` §5–§9 (button, input, card, badge, skeleton, empty-state, error-state, toast).
+- Build `AppSidebar` (desktop) + bottom tab bar (mobile) + `AppTopbar` — canonical nav from approved product decision.
+
+**Exit criteria**: a user can sign up, log in, and see an empty Dashboard shell with working navigation on desktop and mobile.
+
+---
+
+## Phase 2 — Master Career Profile
+
+- Migrations for `master_personal_info`, `master_work_experiences`, `master_education`, `master_certifications`, `master_skills`, `master_languages` + RLS.
+- CRUD UI for all 8 approved Profile sections (Personal Information, Professional Profiles placeholder, Work Experience, Skills, Education, Certifications, Languages, CVs placeholder).
+- Zod validation schemas for every master entity.
+- Unit + integration + RLS tests per `TESTING.md` §2–§4.
+
+**Exit criteria**: a user can fully populate their Master Career Profile by hand, with no AI involvement yet — this validates the data model before AI complexity is layered on.
+
+---
+
+## Phase 3 — Document Upload & AI Extraction (Review Gate)
+
+- `documents` table implementing the full upload trust state machine (`uploaded → validating → validated → processing → parsed`, plus `rejected`/`quarantined`) + Storage bucket + upload flow (ADR-006, `SECURITY.md` §3, §6).
+- File validation (type allowlist, MIME detection, extension cross-check, size limit, server-generated storage paths) implemented and enforced **before** any AI pipeline is reachable.
+- `lib/jobs/dispatch.ts` job-dispatch interface + first Supabase Edge Function (document validation/parsing pipeline) — ADR-004.
+- Document Parsing + CV Parsing pipelines (`AI_ARCHITECTURE.md` §4.1–4.2), gated on `validated`/`processing` status.
+- Skill normalization (display/normalized/slug) applied to extracted skill suggestions — ADR-001.
+- `ai_suggestions` table + review UI (approve / edit-and-approve / reject).
+- AI contract tests proving the review gate cannot be bypassed, and that AI parsing cannot be invoked on an unvalidated document (`TESTING.md` §6).
+
+**Exit criteria**: a user can upload an existing resume, review AI-extracted facts, and selectively approve them into their Master Career Profile — the core anti-hallucination architecture is proven end-to-end, and the upload trust model is proven end-to-end (a malformed/disallowed file is rejected before ever reaching AI parsing).
+
+---
+
+## Phase 4 — Professional Profiles & CV Generation
+
+- `professional_profiles` + all junction tables (`pp_work_experiences`, `pp_skills`, `pp_education`, `pp_certifications`, `pp_languages`).
+- Profile builder UI: select/order/emphasize master data per profile.
+- `cv_templates` table + at least one MVP template (React/HTML) + `lib/cv/render.ts` (structured `snapshot` + `template_id` → PDF export) — architecture fixed by ADR-002; specific PDF export tooling chosen here as an implementation detail.
+- `cvs` table, Storage, versioning, built against the template-based rendering pipeline from day one (never a PDF-only shortcut).
+- AI-assisted emphasis/bullet phrasing suggestions, review-gated.
+
+**Exit criteria**: a user can create multiple named Professional Profiles from the same master data and generate a downloadable CV from each, with the underlying structured content re-renderable through a different template without re-collecting data.
+
+---
+
+## Phase 5 — Jobs, Matching & Apply Wizard
+
+- `jobs` table + Add Job flow (manual entry + URL parse).
+- Job Parsing pipeline (`AI_ARCHITECTURE.md` §4.3).
+- Deterministic matching engine (`job_matches` table, `is_stale`/`invalidated_at` columns) + on-demand recomputation trigger + staleness-invalidation hooks on the relevant write paths (master data, profile selections, job requirements) — ADR-003.
+- Separate, optional explanation-generation step (§3.5), invoked only when the UI needs it, not bundled into every recompute.
+- Cover Letter generation pipeline, review-gated.
+- 4-step Apply wizard (desktop + mobile, shared `ApplyStepper`, per `DESIGN_NORMALIZATION_PLAN.md` §3/§14) — wizard entry triggers a fresh recompute if the current match is stale.
+- `applications` + `application_events` (append-only) + Applications Tracker UI.
+
+**Exit criteria**: a user can add a job, see an explainable match score, run the apply wizard, and track the resulting application status — the full flagship journey works (E2E test #4 in `TESTING.md` §7). Editing master data or profile selections correctly marks existing matches stale without triggering unsolicited recomputation.
+
+---
+
+## Phase 6 — Semantic Search & Matching Enhancement
+
+- `embeddings` table + pgvector setup.
+- Embedding generation for master data + job requirements (`AI_ARCHITECTURE.md` §4.6).
+- Blend semantic similarity into match scoring as a bounded secondary signal (§3.4).
+- Optional: "similar jobs" search.
+
+**Exit criteria**: matching quality measurably improves on conceptually-related-but-differently-worded cases without degrading explainability.
+
+---
+
+## Phase 7 — Compliance, Lifecycle & Hardening
+
+- **Blocking prerequisite**: product/legal approval of exact retention periods (ADR-005) — soft-delete purge window, rejected-`ai_suggestions` purge window, `audit_log` legal retention. No purge job ships with placeholder numbers.
+- Data export (self-service, `SECURITY.md` §8) — required before general availability.
+- Account deletion cascade + audit anonymization.
+- Retention window automation (purge job for soft-deleted content, rejected `ai_suggestions`, superseded generated artifacts) — built against the approved periods above, configuration-driven per ADR-005, not hardcoded.
+- Malware scanning integration for uploads, using the reserved slot in the upload trust model between `validated` and `processing` (ADR-006) — `documents.status = quarantined` becomes reachable in practice once this ships.
+- Accessibility audit against `DESIGN_NORMALIZATION_PLAN.md` §15 baseline (automated + manual pass).
+- Load/security review before public launch.
+
+**Exit criteria**: DSG/nDSG compliance checklist satisfied; retention periods approved and enforced (not placeholders); accessibility baseline met; ready for general availability.
+
+---
+
+## Phase 8 — Post-Launch Candidates (not committed)
+
+- Payments/billing (explicitly out of scope until a product decision is made — `SDD.md` §5).
+- Public/shareable profile pages (would require new, narrowly-scoped RLS policies — not a relaxation of existing ones).
+- Employer-facing surface (would be a distinct product surface, not an extension of this one).
+- Multi-provider AI routing (architecture already supports it — `AI_ARCHITECTURE.md` §8 — not scheduled).
+- Team/mentor sharing features (would require new authorization model — `TESTING.md` §5 flags this as untested territory today).
+
+---
+
+## Dependency Notes
+
+- Phase 2 must precede Phase 3 (extraction needs somewhere reviewable to land — the master tables and their `source`/`source_suggestion_id` columns).
+- Phase 3's review-gate architecture (`ai_suggestions`) is reused as-is by Phases 4 and 5 (emphasis suggestions, cover letters) — it is built once, generically, in Phase 3, not rebuilt per feature.
+- Phase 5's matching engine depends on Phase 4's Professional Profiles existing (matching is always scoped to a profile, not the raw master data).
+- Phase 6 is additive and can be deferred without blocking Phase 5's core value proposition — structural matching alone is functional.

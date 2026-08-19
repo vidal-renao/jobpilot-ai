@@ -1,0 +1,195 @@
+# JobPilot AI — Security
+
+> Binding rules for tenant isolation, data access, and secret handling. Every PR touching data access or auth must be checked against this document. Aligns with the VIDAL ECOSYSTEM Swiss DSG/nDSG compliance baseline.
+> MVP decisions affecting this document are recorded in `docs/ADR.md` (ADR-005 retention, ADR-006 upload trust model) — this document reflects those decisions.
+
+---
+
+## 1. Tenant Isolation
+
+JobPilot AI is single-database, multi-tenant, tenant = `auth.users.id` (via `profiles.id`).
+
+- **No tenant ever queries or is served another tenant's data**, under any code path — including AI pipelines, background jobs, and admin tooling.
+- Isolation is enforced at the **database layer** (RLS), not application-layer filtering. Application-layer `WHERE user_id = ...` clauses are defense-in-depth, never the primary control — they must never be the *only* thing preventing cross-tenant access.
+- Every table in `DATABASE.md` that stores user data carries a direct or indirect `user_id` and has RLS **enabled and forced** (`ENABLE ROW LEVEL SECURITY` + `FORCE ROW LEVEL SECURITY`, so even the table owner role is subject to policy unless using the service-role bypass explicitly).
+- Junction/reference tables (`pp_work_experiences`, etc.) are isolated by joining through their parent's `user_id` in the policy `USING`/`WITH CHECK` clause — a row is never accessible just because its own columns look right; the ownership chain is always checked.
+
+---
+
+## 2. Row Level Security Strategy
+
+### Default posture
+**Deny by default.** A table with RLS enabled and no policies denies all access. Every table gets explicit policies; nothing relies on "no one has found the hole yet."
+
+### Policy pattern (applies to nearly every table)
+```
+-- illustrative, not a migration
+CREATE POLICY "select_own" ON master_work_experiences
+  FOR SELECT USING (user_id = auth.uid());
+
+CREATE POLICY "insert_own" ON master_work_experiences
+  FOR INSERT WITH CHECK (user_id = auth.uid());
+
+CREATE POLICY "update_own" ON master_work_experiences
+  FOR UPDATE USING (user_id = auth.uid()) WITH CHECK (user_id = auth.uid());
+
+CREATE POLICY "delete_own" ON master_work_experiences
+  FOR DELETE USING (user_id = auth.uid());
+```
+
+### Table-class-specific rules
+
+| Table class | Policy notes |
+|---|---|
+| Master Career Profile tables | Full CRUD for owner only. No cross-user SELECT ever (no "public profile" feature exists — if added later, it is a new, explicitly-scoped, opt-in policy, not a relaxation of these). |
+| `professional_profiles` + junctions | Full CRUD for owner; junction tables' policies join to `professional_profiles.user_id`, not a duplicated `user_id` column, to avoid drift between the two. |
+| `cvs`, `cover_letters` | Owner SELECT/INSERT; **no UPDATE** (generated artifacts are immutable, new version = new row, per `DATABASE.md` §6); owner DELETE (soft, see §8). |
+| `jobs`, `job_matches` | Full CRUD for owner. `job_matches` INSERT/UPDATE restricted to server-side (service context) since scores are system-computed, not user-editable — see §5. |
+| `applications` | Full CRUD for owner. |
+| `application_events` | Owner **SELECT only** — INSERT happens exclusively through a server-side function/trigger, never direct client insert, to keep the audit trail trustworthy (a user must not be able to fabricate their own status history). |
+| `documents` | Owner CRUD on metadata row; underlying file access governed separately by Storage policies (§3). |
+| `ai_suggestions` | Owner SELECT/UPDATE (to approve/reject); INSERT is server-side only (a user cannot fabricate an "AI suggestion" to bypass the review-gate semantics elsewhere in the app). |
+| `audit_log` | **No client access at all** — not even owner SELECT by default (consider a narrow, explicitly-designed self-service export instead, per §8) — service-role/server-only. |
+| `embeddings` | No direct client access — read/write exclusively through server-side matching/search functions, since `owner_type`/`owner_id` is polymorphic and not natively RLS-checkable by Postgres FK; the server layer enforces ownership before ever touching this table. |
+
+### Testing requirement
+Every RLS policy ships with an automated test asserting both the allow case and the deny case (see `TESTING.md` §3). A policy without a negative test (proving user B cannot see user A's row) is not considered complete.
+
+---
+
+## 3. Storage Policies (Supabase Storage)
+
+Buckets, all **private** by default:
+
+| Bucket | Contents | Access pattern |
+|---|---|---|
+| `documents` | Uploaded resumes, certificates | Owner-only via signed URL, short expiry (e.g. 5 min), generated server-side after an authorization check |
+| `cvs` | Generated CV files | Same — owner-only, signed URL |
+| `cover-letters` | Generated cover letter files | Same |
+| `avatars` | Profile pictures | Can be public-read (low sensitivity) **if** the product wants public avatar URLs; default to private-with-signed-URL unless there's a specific need for public embedding — treat "public" as an explicit, reviewed exception, not a default. |
+
+Rules:
+- Storage RLS policies mirror the same `user_id = auth.uid()` ownership check, keyed off a path convention: `{bucket}/{user_id}/{file_id}` — the policy checks the path prefix against the caller's `auth.uid()`, so ownership is derivable from the object path itself, not a separate lookup.
+- No file is ever served via a permanent public URL for sensitive buckets (`documents`, `cvs`, `cover-letters`).
+- Uploads are size- and MIME-type-restricted at both the client (UX) and the Storage policy / server validation (enforcement) layer — client-side restriction is never trusted alone.
+- Virus/malware scanning of uploaded documents is a recommended addition before general availability (not yet implemented — flagged as a risk in the report, not solved by this document). The upload trust model (below) reserves the exact point where scanning plugs in, so adding it later doesn't require restructuring the flow.
+
+### Upload Trust Model (ADR-006)
+
+Every uploaded document passes through an explicit state machine before it is treated as trusted input to *anything*, including AI parsing (`AI_ARCHITECTURE.md` §4.1):
+
+```
+uploaded → validating → validated → processing → parsed
+                     └→ rejected / quarantined  (terminal, at any validation/processing failure)
+```
+
+The architecture supports, as first-class concerns:
+
+| Concern | Rule |
+|---|---|
+| **Allowed file types** | Explicit allowlist (e.g. PDF, DOCX, common image formats for certificates), never a denylist. |
+| **MIME validation** | Server-side content inspection of the actual bytes — the client-declared MIME type is never trusted alone. |
+| **Extension validation** | Filename extension checked against the same allowlist and cross-checked against the detected MIME type; a mismatch is a rejection reason, not a warning. |
+| **Maximum file size** | Enforced server-side before the file is accepted as `validated` — client-side size checks are UX only. |
+| **Secure generated storage paths** | The stored object path is always server-generated (`{bucket}/{user_id}/{generated_file_id}`), never derived from the user-supplied filename — prevents path traversal/collision and keeps the ownership-by-path Storage policy correct regardless of what the user named the file. |
+| **Private buckets** | Uploads are never placed in a publicly readable bucket (already covered above — restated here because it's part of the trust model, not just a bucket-config detail). |
+| **Processing status** | `documents.status` (`DATABASE.md` §6) reflects the full state machine above, not just a narrow parsing sub-state. |
+| **Future malware scanning integration** | The state machine reserves an explicit slot between `validated` and `processing` for a scan step; MVP does not implement scanning, but the flow does not need to change shape when it's added. |
+| **Rejection/quarantine states** | A file failing any check lands in a terminal `rejected` (automatic checks — bad MIME/size/type) or `quarantined` (reserved for future scan-flagged content pending review) state. A file is never silently dropped, and never silently treated as valid. |
+
+**Hard rule**: AI parsing is only ever invoked on a document once it reaches `validated`/`processing`. A raw `uploaded` document is never handed to any AI pipeline — this ordering is enforced in code, not just documented as a convention.
+
+---
+
+## 4. Server / Client Trust Boundaries
+
+- **The browser is always untrusted.** Every authorization decision is re-checked server-side, even if the UI already hides an action the user "shouldn't" be able to do.
+- **Client-side Supabase client** (`lib/supabase/client.ts`) uses the anon key only, and is always subject to RLS — it is safe by construction to expose, but it is never assumed to enforce business rules beyond what RLS itself encodes.
+- **Server Actions / Route Handlers** are the only place that can use a user-scoped server client with elevated context (e.g. reading the session to determine `auth.uid()`), and the only place service-role access is even reachable (§5).
+- **No Server Action trusts an ID passed from the client as proof of ownership.** Ownership is always re-derived from the authenticated session and enforced by RLS on the resulting query — a client-supplied `user_id` field is never used to scope a query.
+- AI provider calls happen server-side only (`lib/ai/*`) — provider API keys are never sent to or usable from the browser.
+
+---
+
+## 5. Service-Role Usage Rules
+
+The Supabase service-role key bypasses RLS entirely. Treat it as a loaded gun.
+
+- Lives **only** in a server-only environment variable (`SUPABASE_SERVICE_ROLE_KEY`), never prefixed `NEXT_PUBLIC_*`, never imported into any file that could end up in a client bundle.
+- `lib/supabase/admin.ts` is the **only** module allowed to construct a service-role client. Code review rejects any other file instantiating one.
+- Allowlisted use cases only:
+  1. Writing to `application_events` and `audit_log` (append-only, system-authored rows — §2).
+  2. Background/Edge Function jobs (MVP background-processing mechanism per **ADR-004** — no external queue yet) that must operate across the boundary of a single user's session (e.g. an on-demand match recomputation triggered by the user, or a document-processing pipeline step), where the job itself re-derives and enforces the correct `user_id` scope in its own logic before writing. Match recomputation is explicitly **not** triggered automatically on every data change (ADR-003) — it runs on-demand, which bounds how often this code path executes.
+  3. Account deletion cascade (§8), which by definition must act outside a single RLS-scoped session.
+- Every service-role code path is small, reviewed, and covered by a test asserting it doesn't leak cross-tenant data (§ testing rule in §2).
+- Service-role usage does **not** get a blanket exemption from input validation (§6) — bypassing RLS is not a reason to also bypass shape/content validation.
+- Per the master engineering standard: **no unilateral new service-role-backed endpoint is ever added without explicit sign-off** — sensitive-env/service-role changes are escalated, not routed around.
+
+---
+
+## 6. Validation
+
+- **Validate at the boundary, trust internally.** Every Server Action and Route Handler validates its input with a `lib/validations/*` Zod schema before touching domain logic — internal function calls between already-validated, already-typed domain code do not re-validate defensively.
+- Validation covers: shape/type, length limits, enum membership (e.g. `applications.status` transitions — see below), and — for anything AI-related — that the payload matches the expected `ai_suggestions` shape before it's ever considered for approval.
+- **State-machine validation for status fields**: `applications.status` and `ai_suggestions.status` transitions are validated against an explicit allowed-transition map (e.g. `pending → approved | rejected`, never `approved → pending`) — not just "any enum value is fine."
+- File uploads: validated for MIME type, size limit, extension, and (recommended) a magic-byte check server-side — this is the `uploaded → validating → validated` transition of the upload trust model (ADR-006, §3) and is never skipped or short-circuited, including for internal/admin-initiated uploads.
+- All validation failures return typed, user-safe error messages — never a raw stack trace or SQL error string.
+
+---
+
+## 7. Document Privacy
+
+- Uploaded resumes/certificates and generated CVs/cover letters are **personal data** under Swiss DSG/nDSG (and likely GDPR for DACH users) — treated as sensitive by default, not just "files."
+- No document content is used for anything beyond the user's own account (no cross-user training data reuse, no aggregate analytics on document *content* without explicit, separate, informed consent — a decision not yet made, see Roadmap/open questions).
+- AI providers receive document content only as needed for the specific parsing/generation call in progress (§ see `AI_ARCHITECTURE.md` §1 for provider data-handling requirements) — no document is sent to a provider for storage/training purposes; provider selection must confirm zero-retention or opt-out-of-training terms before being enabled in production.
+- Documents are never emailed, logged in full, or included in error-tracking payloads. Logging redacts document content and PII fields (see below).
+- Access to any user's documents by JobPilot AI staff (support/debugging) requires an explicit, audited, time-boxed break-glass procedure using the service role — never ad-hoc production database access. (Procedure itself is an operational detail to define before launch, flagged in Roadmap.)
+
+---
+
+## 8. Deletion & Account Lifecycle
+
+Governing decision: **ADR-005** (soft deletion with deferred retention periods).
+
+- **User-initiated deletion is self-service** where feasible: deleting a work experience, document, CV, professional profile, etc. is a soft-delete (`deleted_at`) by default, giving a recovery window. A **future purge process** (not built in MVP) will later remove soft-deleted rows and their Storage objects after a defined retention window — see the retention note below for why that window isn't fixed yet.
+- **Purge scope** (architecture supports this now; the job itself is a `ROADMAP.md` Phase 7 item): deleted account data, deleted documents, rejected `ai_suggestions`, and superseded/old generated artifacts (`cvs`/`cover_letters` versions) are all purge-eligible once retention periods are approved.
+- **Full account deletion**:
+  1. User requests deletion (explicit confirmation flow, not a single misclick-able button).
+  2. Request is recorded in `audit_log` (`account_deletion_requested`) before anything is removed.
+  3. A service-role-executed cascade removes: all master data, professional profiles + junctions, documents + Storage objects, CVs/cover letters + Storage objects, jobs, applications, `ai_suggestions`, `embeddings` rows owned by the user.
+  4. `application_events` and `audit_log` rows are **not** deleted outright by default — they are anonymized (user reference nulled/tokenized) rather than removed, to preserve system-level audit integrity without retaining personal data, unless legal/compliance guidance requires full erasure (confirm — this is a compliance decision, not a purely technical one).
+  5. Supabase Auth user record is deleted last, after the data cascade succeeds.
+- **Data export** ("right to access/portability"): a self-service export of master data + professional profiles + application history as structured JSON is a required feature before general availability under DSG/nDSG — not yet implemented (Roadmap item).
+- **Retention periods — explicitly NOT decided yet (ADR-005).** No duration anywhere in this document set is a committed figure; every number that has appeared in drafts (e.g. "30 days," "90 days") is a **placeholder for engineering design purposes only**. Implementation must make retention windows a configuration value, not a hardcoded assumption, so the real figures — once approved by product/legal — can be set without a schema or code change. **General-availability launch is blocked on this approval** (`ROADMAP.md` Phase 7 exit criteria) — until then, soft-deleted data persists without an automatic purge, which is an accepted interim gap, not a final state.
+
+---
+
+## 9. Secrets Management
+
+| Variable | Exposure | Notes |
+|---|---|---|
+| `NEXT_PUBLIC_SUPABASE_URL` | public | safe, identifies the project only |
+| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | public | safe by design, RLS-bound |
+| `SUPABASE_SERVICE_ROLE_KEY` | **server-only** | never `NEXT_PUBLIC_*`, restricted per §5 |
+| AI provider API keys | **server-only** | never reach `lib/ai` consumers outside the server boundary |
+| Any webhook signing secret | **server-only** | used to verify inbound webhook authenticity |
+
+- Secrets are managed via the deployment platform's environment variable store (Vercel), never committed — `.env.example` documents names/shapes only, never real values (see repo root).
+- Rotation: service-role key and AI provider keys are rotated on any suspected exposure and on a routine schedule (recommend quarterly, confirm as ops policy).
+
+---
+
+## 10. Threat Model Summary (high-level)
+
+| Threat | Primary mitigation |
+|---|---|
+| Cross-tenant data access | RLS enforced + forced on every table (§1–§2) |
+| Compromised anon key usage | Anon key is safe-by-design (RLS-bound); no mitigation needed beyond §2 correctness |
+| Compromised service-role key | Server-only storage, allowlisted usage, code-reviewed (§5, §9) |
+| AI hallucination presented as fact | Review-gate architecture — `ai_suggestions` staging table, never direct writes (`DATABASE.md` §9, `AI_ARCHITECTURE.md` §2) |
+| Malicious file upload | Staged upload trust model — type/MIME/extension/size validation before any processing, server-generated storage paths, private storage + signed URLs, reserved slot for future malware scanning (ADR-006, §3, §6) |
+| Injection (SQL/prompt) | Parameterized queries via Supabase client (no raw SQL string concatenation); AI prompt inputs are structured/templated, not raw string concatenation of untrusted content — see `AI_ARCHITECTURE.md` |
+| Session/token leakage | Supabase Auth session handling via `middleware.ts`, httpOnly cookies, standard Next.js/Supabase SSR patterns |
+| Data exfiltration via AI provider | Provider selection requires zero-retention/no-training terms (§7); provider-independent architecture allows switching if terms are unacceptable |
+
+This is a living document — update it whenever a new data type, integration, or AI capability is added.
