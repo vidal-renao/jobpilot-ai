@@ -1,7 +1,7 @@
 # JobPilot AI — Architecture
 
 > Engineering source of truth for how the system is built. Pairs with `docs/DATABASE.md` (data), `docs/SECURITY.md` (access rules), `docs/AI_ARCHITECTURE.md` (AI subsystem).
-> Status: Phase 1 — Application Foundation. The Next.js app is initialized (Phase 1A, complete) and connected to Supabase with a first RLS-protected table (Phase 1B, complete — see `ROADMAP.md`); this document's target folder structure (§2) is being built out incrementally as features land, not yet complete end-to-end.
+> Status: Phase 2B complete. The Next.js app is initialized (Phase 1A), connected to Supabase with a first RLS-protected table (Phase 1B), has an app shell + Dashboard (Phase 2A), and is live in production on Vercel (Phase 2B — see `ROADMAP.md`); this document's target folder structure (§2) is being built out incrementally as features land, not yet complete end-to-end.
 > MVP decisions affecting this document are recorded in `docs/ADR.md` (ADR-002 CV rendering, ADR-004 background processing) — this document reflects those decisions.
 
 ---
@@ -18,7 +18,7 @@
 | File storage | Supabase Storage | private buckets, signed URLs |
 | AI | Provider-independent layer (`lib/ai`), default provider Anthropic Claude | see `AI_ARCHITECTURE.md` |
 | Vector search | PostgreSQL `pgvector` extension via Supabase | embeddings for semantic matching |
-| Deployment | Vercel | preview deployments per PR |
+| Deployment | Vercel | **live in production** (Phase 2B): project `jobpilot-ai`, team `vidal-renaos-projects`, https://jobpilot-ai-lake.vercel.app. GitHub repo connected for future auto-deploys; preview deployments per PR not yet exercised |
 | i18n | `next-intl` (ES / DE / EN) | UI chrome only, not AI-generated content |
 | Styling | Tailwind CSS v4 | tokens sourced from `DESIGN_NORMALIZATION_PLAN.md` |
 | Animation | Framer Motion 12 | per master standard |
@@ -185,8 +185,20 @@ Some operations (document parsing, job description parsing, embedding generation
 ## 8. Environment Separation
 
 - **Local**: Supabase local dev stack (`supabase start`) — never point local development at production data.
-- **Preview** (Vercel PR deployments): dedicated Supabase branch/project per `SECURITY.md` environment rules — never production data.
+- **Preview** (Vercel PR deployments): dedicated Supabase branch/project per `SECURITY.md` environment rules — never production data. Not yet exercised (no PR deployments have run).
 - **Production**: locked down per `SECURITY.md`, service-role key never present in any client-reachable environment variable.
+
+### Vercel production deployment (Phase 2B, complete)
+
+| Field | Value |
+|---|---|
+| Vercel project | `jobpilot-ai` |
+| Vercel team | `vidal-renaos-projects` |
+| Production URL | https://jobpilot-ai-lake.vercel.app |
+| GitHub integration | Connected (`vidal-renao/jobpilot-ai`, `main`) |
+| Production env vars | `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, `NEXT_PUBLIC_SUPABASE_DB_SCHEMA` only — no service-role key, no AI provider keys |
+
+Deployed via the Vercel CLI (`vercel link`, `vercel env add`, `vercel --prod`) rather than the MCP `create_git_project` tool, which returned a 403 permission error on the git-linking step (likely the Vercel GitHub App needing authorization for this specific repo — the CLI path connected it successfully instead, so this isn't an open gap). `NEXT_PUBLIC_APP_URL` was deliberately not configured — it isn't referenced anywhere in `src/` yet, and adding unused env vars ahead of need isn't done per the master standard's no-speculative-config rule.
 
 ### Approved Supabase project — connected (Phase 1B, complete)
 

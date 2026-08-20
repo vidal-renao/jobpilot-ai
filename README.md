@@ -1,17 +1,19 @@
 # JobPilot AI
 
-![Status](https://img.shields.io/badge/status-phase--2a--app--shell-blue)
+![Status](https://img.shields.io/badge/status-phase--2b--in--production-brightgreen)
 ![Stack](https://img.shields.io/badge/stack-Next.js%2016%20%7C%20Supabase%20%7C%20TypeScript-black)
 ![Compliance](https://img.shields.io/badge/compliance-Swiss%20DSG%2FnDSG-red)
 ![AI](https://img.shields.io/badge/AI-provider--independent-6E56CF)
 
 Multi-user SaaS for managing a **Master Career Profile**, generating tailored **Professional Profiles** and CVs, and running AI-assisted, **explainable job matching** — with every AI-extracted or AI-generated professional fact subject to explicit user review before it's trusted.
 
+**Live**: https://jobpilot-ai-lake.vercel.app (app shell + Dashboard demo only — no real data yet)
+
 ---
 
 ## Status
 
-**Phase 2A — Application Shell & Design System.** Phase 0 (docs), Phase 1A (Next.js scaffold + GitHub repo), and Phase 1B (Supabase integration infra layer, `jobpilot.profiles` live with tested RLS) are complete. Phase 2A is now also complete: canonical design tokens (`src/app/globals.css` + `src/lib/design-tokens/theme.ts`), `components/ui` primitives, the desktop sidebar + mobile bottom-tab-bar navigation, the authenticated app shell, and the Dashboard screen (the one Stitch screen implemented so far, with static demo data — no backend persistence). 28 component/navigation smoke tests pass via Vitest. No login/register UI exists (Stitch has none to build against). No Jobs/Applications/Documents CRUD, matching, or AI exist yet. No Vercel deployment exists yet. See `docs/ROADMAP.md` for live phase tracking.
+**Phase 2B — First Vercel Deployment.** Phase 0 (docs), Phase 1A (scaffold + GitHub repo), Phase 1B (Supabase integration, `jobpilot.profiles` live with tested RLS), and Phase 2A (app shell + design system + Dashboard) are complete. Phase 2B is now also complete: the app is **live in production** at **https://jobpilot-ai-lake.vercel.app** (Vercel project `jobpilot-ai`, team `vidal-renaos-projects`), all 8 routes smoke-tested, no secrets exposed. Two real defects found during verification were fixed and redeployed: a mobile top-bar horizontal overflow, and Material Symbols icons rendering as literal text instead of glyphs (now rendered via Unicode codepoint). 28 component/navigation smoke tests pass via Vitest. No login/register UI exists (Stitch has none to build against). No Jobs/Applications/Documents CRUD, matching, or AI exist yet. See `docs/ROADMAP.md` for live phase tracking.
 
 ---
 
@@ -62,7 +64,7 @@ Multi-user SaaS for managing a **Master Career Profile**, generating tailored **
 | Vector search | pgvector — planned, not yet provisioned |
 | i18n | next-intl (ES/DE/EN) — not yet added |
 | Animation | Framer Motion — not yet added |
-| Deployment | Vercel — **not yet linked or deployed** |
+| Deployment | Vercel — **live in production**: https://jobpilot-ai-lake.vercel.app |
 
 Full detail: [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md).
 

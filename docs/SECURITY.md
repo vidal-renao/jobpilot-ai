@@ -187,6 +187,8 @@ Governing decision: **ADR-005** (soft deletion with deferred retention periods).
 - Secrets are managed via the deployment platform's environment variable store (Vercel), never committed — `.env.example` documents names/shapes only, never real values (see repo root).
 - Rotation: service-role key and AI provider keys are rotated on any suspected exposure and on a routine schedule (recommend quarterly, confirm as ops policy).
 
+**Phase 2B production configuration** (`ARCHITECTURE.md` §8): the Vercel production environment for `jobpilot-ai` has exactly `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, `NEXT_PUBLIC_SUPABASE_DB_SCHEMA` configured — no `SUPABASE_SERVICE_ROLE_KEY`, no AI provider key, no Stitch API key. Verified by scanning the deployed HTML and every served JS chunk for secret-like strings (none found) and by listing Vercel's configured env vars directly (`vercel env ls production`).
+
 ---
 
 ## 10. Threat Model Summary (high-level)

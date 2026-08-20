@@ -75,7 +75,23 @@ Phase 1 is split into two sub-phases: **1A** (scaffolding, complete) and **1B** 
 
 ---
 
-## Phase 2B — Master Career Profile
+## Phase 2B — First Vercel Deployment & Production Smoke Test — **COMPLETE**
+
+- [x] Pre-deploy verification: `git status` clean, `main` pushed, `npm run test` (28/28), `npm run lint`, `npx tsc --noEmit`, `npm run build` all pass.
+- [x] **Fixed a real mobile responsive defect** found during pre-deploy mobile verification (390px viewport, simulated via a same-origin iframe since window-resize automation didn't affect the actual viewport in-session): the top bar's right-side cluster (Professional Profile selector + bell + settings + divider + avatar) overflowed the viewport by ~41px. Fixed by making the Settings icon-link/divider desktop-only and moving the Professional Profile selector to its own full-width row on mobile — confirmed via direct `scrollWidth`/`clientWidth` measurement (now equal) and a live dropdown-open test. See `src/components/sections/app-topbar.tsx`.
+- [x] **Fixed a real icon-rendering defect** found during production smoke testing: Material Symbols' ligature substitution (rendering the literal text "dashboard" as a glyph) did not reliably occur. Switched `src/components/ui/icon.tsx` to render the Unicode codepoint directly — Google's own recommended production approach, robust regardless of ligature-substitution quirks.
+- [x] Vercel project created and linked: **`jobpilot-ai`** (team `vidal-renaos-projects`), GitHub repo `vidal-renao/jobpilot-ai` connected (via Vercel CLI — the equivalent MCP tool call hit a 403 permission error, likely the Vercel GitHub App needing repo authorization; the CLI path worked and connected it successfully, so no outstanding gap here).
+- [x] Environment variables configured for Production only: `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, `NEXT_PUBLIC_SUPABASE_DB_SCHEMA`. No service-role key, no AI provider keys, no `NEXT_PUBLIC_APP_URL` (not referenced anywhere in `src/` yet — not added, per "no unused future secrets").
+- [x] Deployed to production twice (once pre-fix, once post-fix): **https://jobpilot-ai-lake.vercel.app**.
+- [x] Smoke-tested all 8 routes (`/`, `/jobs`, `/applications`, `/documents`, `/profile`, `/help`, `/settings`, `/more`) — all return HTTP 200; Dashboard renders with full demo data; desktop nav confirmed working in-browser.
+- [x] Security check: no `service_role`/`sb_secret`/Stitch-key strings found in the rendered HTML or any served JS chunk (grep scan); Vercel env vars for Production contain only the 3 public variables above; local repo `git status` clean throughout.
+- [x] Mobile rendering re-verified locally (same committed code) after the responsive fix: no horizontal overflow, sidebar hidden, bottom tab bar visible with the 5 canonical items, Dashboard cards stack into a single column, Professional Profile selector visible and confirmed clickable/functional.
+
+**Exit criteria**: the app shell + Dashboard are live on a real Vercel production URL, reachable, and free of the responsive/icon defects found during verification. **Met.** Known follow-up: no automated E2E/visual-regression check runs against production yet (still Phase 7 scope, `TESTING.md` §7).
+
+---
+
+## Phase 2C — Master Career Profile
 
 - Migrations for `master_personal_info`, `master_work_experiences`, `master_education`, `master_certifications`, `master_skills`, `master_languages` + RLS.
 - CRUD UI for all 8 approved Profile sections (Personal Information, Professional Profiles placeholder, Work Experience, Skills, Education, Certifications, Languages, CVs placeholder) — replaces the Phase 2A `/profile` placeholder.
@@ -163,7 +179,7 @@ Phase 1 is split into two sub-phases: **1A** (scaffolding, complete) and **1B** 
 
 ## Dependency Notes
 
-- Phase 2B must precede Phase 3 (extraction needs somewhere reviewable to land — the master tables and their `source`/`source_suggestion_id` columns). Phase 2A (app shell) has no data-model dependency and could in principle run in parallel with 2B, but was completed first in practice.
+- Phase 2C must precede Phase 3 (extraction needs somewhere reviewable to land — the master tables and their `source`/`source_suggestion_id` columns). Phase 2A (app shell) and 2B (deployment) have no data-model dependency and could in principle run in parallel with 2C, but were completed first in practice.
 - Phase 3's review-gate architecture (`ai_suggestions`) is reused as-is by Phases 4 and 5 (emphasis suggestions, cover letters) — it is built once, generically, in Phase 3, not rebuilt per feature.
 - Phase 5's matching engine depends on Phase 4's Professional Profiles existing (matching is always scoped to a profile, not the raw master data).
 - Phase 6 is additive and can be deferred without blocking Phase 5's core value proposition — structural matching alone is functional.
