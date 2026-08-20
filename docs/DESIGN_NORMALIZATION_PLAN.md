@@ -54,14 +54,15 @@ One nav component. One item list. No screen re-derives this.
 
 ## 3. Canonical Mobile Navigation
 
-Stitch has no consistent mobile nav pattern to reuse (inventory §4/§6.8), so this is defined fresh, reusing only the *icon vocabulary* from §2.
+> **Superseded 2026-08-20 (Phase 2A)**: this section originally proposed reusing the same 5 items as desktop (`Dashboard`/`Jobs`/`Applications`/`Documents`/`Profile`). That draft is replaced by the tab set below, approved as part of the Phase 2A app-shell task — it also matches what the actual Stitch mobile Dashboard screen (`f7b0c76b8afe46a284055c2925fe7d14`) independently implements (`dashboard`/`person`/`business_center`/`send`/`more_horiz`), confirming this is the right IA rather than an invented one. **Implemented** in `src/lib/navigation/nav-config.ts` (`MOBILE_NAV_TABS`).
 
-- **Bottom tab bar**, fixed, 5 items max (mobile UX constraint): `Dashboard`, `Jobs`, `Applications`, `Documents`, `Profile` — same icons as desktop sidebar items 1–5.
-- `Help` and `Settings` move into the Profile screen (as list entries) on mobile — not present in the bottom bar.
+- **Bottom tab bar**, fixed, exactly 5 items: `Home` (`/`), `Profile` (`/profile`), `Jobs` (`/jobs`), `Applications` (`/applications`), `More` (`/more`).
+- Icons reuse the desktop sidebar's vocabulary (§2) — `dashboard`, `person`, `work`, `assignment`, `more_horiz` — rather than the raw, inconsistent icon choice found in the Stitch mobile mockup for Jobs/Applications (`business_center`/`send`), per this section's own "reuse only the icon vocabulary" principle.
+- `Documents`, `Help`, and `Settings` are not top-level tabs (5-tab limit) — they are reachable from the `More` tab (`src/app/(dashboard)/more/page.tsx`), preserving full functional parity with desktop per the approved mobile-parity product decision.
 - Active tab: icon `FILL 1` + `text-secondary`; inactive: icon `FILL 0` + `text-on-surface-variant`.
 - Bottom bar height: `64px`, `bg-surface-container-lowest`, `border-t border-outline-variant`, safe-area padding for iOS home indicator.
 - No hamburger/drawer menu — the inventory shows a stray `menu` icon on 2 desktop screens (Documents, Job Match Details) with no corresponding drawer implementation anywhere; this pattern is **dropped**, not carried forward.
-- Multi-step flows that collapse on mobile (the Apply wizard: 4 desktop screens → 1 combined mobile screen per inventory §6.8) keep the **same 4 logical steps**, just presented as sequential full-screen steps with a shared `ApplyStepper` component (§6 canonical stepper below), not a different IA.
+- Multi-step flows that collapse on mobile (the Apply wizard: 4 desktop screens → 1 combined mobile screen per inventory §6.8) keep the **same 4 logical steps**, just presented as sequential full-screen steps with a shared `ApplyStepper` component (§6 canonical stepper below), not a different IA. Not built yet (Phase 5).
 
 ---
 
@@ -287,15 +288,15 @@ Some issues are cheaper, more correct, or only meaningful to fix at the componen
 
 Ordered by build-blocking impact — items higher on the list must be settled before implementation starts on anything that depends on them.
 
-1. **Confirm canonical branding** — "JobPilot AI" only, no exceptions. *(Blocks: everything; trivial to confirm, do first.)*
+1. ~~Confirm canonical branding~~ — **DONE**: "JobPilot AI" used everywhere in implemented code (`<title>`, sidebar wordmark).
 2. ~~Confirm canonical sidebar IA (§2) with the user/product owner~~ — **CONFIRMED**: Dashboard, Jobs, Applications, Documents, Profile, with Help and Settings in the sidebar footer, exactly matching §2's proposed 5+2 structure.
-3. **Lock design tokens as code** — create `lib/design-tokens/theme.ts` from the *literal* Stitch tokens (not the prose), resolving §9 of the inventory before any component references a color/spacing value.
-4. **Build `components/ui` primitives** in this order: `button.tsx` (§5) → `input.tsx` (§6) → `badge-status.tsx` + `badge-match-score.tsx` (§8) → `card.tsx` (§7) → `skeleton.tsx` (§13) → `empty-state.tsx` (§11) → `error-state.tsx` (§12) → `toast.tsx` (§12).
-5. **Build `app-sidebar.tsx` and mobile bottom-tab-bar** (§2, §3) as the single nav source of truth, driven by one shared nav-config array — never per-page markup.
-6. **Build `app-topbar.tsx`** (§4).
-7. **Build `ApplyStepper`** as one shared component consumed by both desktop and mobile apply routes (§3, §14, resolves inventory §6.7/§6.8).
-8. **Define accessibility baseline** (§15) as a checklist applied to every component above as it's built, not retrofitted later.
-9. **Apply responsive rules** (§14) — `lg:` as the only structural breakpoint — when building layout components, not per-feature.
+3. ~~Lock design tokens as code~~ — **DONE** (Phase 2A): `src/app/globals.css` (`@theme`, Tailwind v4 CSS tokens) + `src/lib/design-tokens/theme.ts` (typed mirror for JS/TS logic), built from the literal Stitch tokens, not the prose.
+4. ~~Build `components/ui` primitives~~ — **DONE** (Phase 2A), except `toast.tsx`: `button.tsx`, `input.tsx`, `badge-status.tsx`, `badge-match-score.tsx`, `card.tsx`, `skeleton.tsx`, `empty-state.tsx`, `error-state.tsx`, plus `icon.tsx` (Material Symbols wrapper, not originally listed here). `toast.tsx` isn't needed yet — no flow triggers a toast this phase.
+5. ~~Build `app-sidebar.tsx` and mobile bottom-tab-bar~~ — **DONE** (Phase 2A): `src/components/sections/app-sidebar.tsx` + `bottom-tab-bar.tsx`, both driven by `src/lib/navigation/nav-config.ts` (see §3's superseded-mobile-set note above).
+6. ~~Build `app-topbar.tsx`~~ — **DONE** (Phase 2A): `src/components/sections/app-topbar.tsx`, including the Professional Profile selector (`professional-profile-selector.tsx`), notification bell placeholder, and avatar/user-menu placeholder.
+7. **Build `ApplyStepper`** as one shared component consumed by both desktop and mobile apply routes (§3, §14, resolves inventory §6.7/§6.8) — not built yet, Phase 5.
+8. **Define accessibility baseline** (§15) as a checklist applied to every component above as it's built, not retrofitted later — partially applied in Phase 2A (labeled inputs, `aria-current`, `aria-label` on icon buttons, `role="alert"`/`role="progressbar"` where applicable); a full audit is Phase 7 scope.
+9. ~~Apply responsive rules (§14)~~ — **DONE** (Phase 2A): `lg:` is the only structural breakpoint used across `app-sidebar.tsx`/`bottom-tab-bar.tsx`/`app-shell.tsx`.
 10. *(Lower priority, can trail implementation)* Correct the reference Stitch screens per §16, if/when Stitch continues to be used for visual iteration.
 
 ---

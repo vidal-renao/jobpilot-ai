@@ -27,7 +27,9 @@
 
 ## 2. Target Folder Structure
 
-> The scaffold uses a `src/` directory (Phase 1A). Everything below sits under `src/`, e.g. `src/app/`, `src/lib/`, `src/proxy.ts`. `src/lib/supabase/` reflects the actual Phase 1B implementation; everything else below is still target-state.
+> The scaffold uses a `src/` directory (Phase 1A). Everything below sits under `src/`, e.g. `src/app/`, `src/lib/`, `src/proxy.ts`. `src/lib/supabase/` reflects the actual Phase 1B implementation; `src/app/(dashboard)/`, `components/ui`, `components/sections`, `lib/design-tokens`, and `lib/navigation` reflect the actual Phase 2A implementation (app shell + design system) — see the inline markers below. Everything else is still target-state.
+>
+> **Phase 2A deviation from this target**: the app shell was implemented directly at `src/app/(dashboard)/...`, without the `[locale]/` wrapper shown below — `next-intl` isn't wired up yet, so there is no locale-routing segment yet. The `(dashboard)` route group's sub-routes (`jobs/`, `applications/`, `documents/`, `profile/`, `help/`, `settings/`, plus a new `more/` for the mobile "More" tab) are currently flat placeholder pages, not the nested structures shown below — those are built out feature-by-feature in later phases.
 
 ```
 app/
@@ -67,10 +69,16 @@ app/
 │   └── webhooks/                     # external integrations only
 proxy.ts                               # Next.js 16 Proxy (renamed from middleware.ts) — Supabase session refresh (implemented, Phase 1B)
 components/
-├── ui/                                # primitives (Button, Input, Card, Badge, Skeleton...)
-├── sections/                          # AppSidebar, AppTopbar, BottomTabBar, SectionHeader
-└── features/                          # domain components with logic wired to lib/
+├── ui/                                # IMPLEMENTED (Phase 2A): button, input, card, icon, badge-status, badge-match-score, skeleton, empty-state, error-state. No toast.tsx yet (nothing triggers one).
+├── sections/                          # IMPLEMENTED (Phase 2A): app-shell, app-sidebar, app-topbar, bottom-tab-bar, professional-profile-selector, section-header
+└── features/
+    ├── dashboard/                     # IMPLEMENTED (Phase 2A): greeting-header, metrics-row, profile-strength-card, professional-profiles-card, best-matches-card, recent-applications-card, ai-insight-card — all rendering static demo data (src/lib/demo-data), no backend persistence
+    └── shell/                         # IMPLEMENTED (Phase 2A): placeholder-page.tsx, the shared empty-state shell used by Jobs/Applications/Documents/Profile/Help/Settings until each feature is built
 lib/
+├── design-tokens/                     # IMPLEMENTED (Phase 2A): theme.ts — typed mirror of the Tailwind tokens in src/app/globals.css (colors, radius, spacing map, status/match-score color maps)
+├── navigation/                        # IMPLEMENTED (Phase 2A): nav-config.ts — single source of truth for desktop sidebar + mobile tab bar items
+├── demo-data/                         # IMPLEMENTED (Phase 2A): dashboard.ts — static demo data only, deliberately not persisted; not a pattern to extend once real data exists
+├── utils/                             # IMPLEMENTED (Phase 2A): cn.ts — minimal class-name join helper (not a Tailwind-merge library)
 ├── supabase/                          # IMPLEMENTED (Phase 1B) — see docs/ROADMAP.md
 │   ├── schema.ts                      # exports APP_SCHEMA ("jobpilot") — single source of truth for the target schema
 │   ├── client.ts                      # browser client (publishable/anon key only), schema-scoped

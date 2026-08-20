@@ -1,6 +1,6 @@
 # JobPilot AI — Testing Strategy
 
-> No test suite exists yet — the Phase 1A scaffold shipped with no tests by design (nothing testable beyond the default template page yet). This defines the target strategy and tooling ahead of Phase 1B/2 implementation, so tests are designed in from the start rather than retrofitted.
+> Vitest + React Testing Library is now wired up (Phase 2A: `vitest.config.mts`, `vitest.setup.ts`, `npm run test`) with 28 component/navigation smoke tests covering the UI primitives, nav config, and the app shell (`src/**/*.test.{ts,tsx}`, colocated with the code they test). This section still defines the target strategy for the layers below that don't exist yet (domain logic, RLS, AI contract, E2E) — those are designed in from the start, not retrofitted.
 
 ---
 

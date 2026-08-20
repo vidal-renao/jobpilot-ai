@@ -24,9 +24,9 @@ Before writing or changing anything, read in this order:
 
 ## Current Project Phase
 
-**Phase 1 — Application Foundation** (Phase 0 complete, Phase 1A complete, Phase 1B — Supabase integration infra layer — complete). The Next.js 16.3.1 app is scaffolded and pushed to the private GitHub repo `vidal-renao/jobpilot-ai` (`main`). It is now connected to the approved Supabase project (`docs/ARCHITECTURE.md` §8), with `src/lib/supabase/{schema.ts,client.ts,server.ts,proxy.ts}` implemented, `src/proxy.ts` handling session refresh, and the first table (`jobpilot.profiles`, RLS enabled+forced, tested) live via migration `jobpilot_phase1b_create_profiles`. No `admin.ts`/service-role client exists — do not add one speculatively. One manual step remains before the app can query `jobpilot` at runtime: `jobpilot` must be added to Exposed Schemas in the Supabase Dashboard (`docs/ARCHITECTURE.md` §8) — this cannot be done via SQL/MCP because the project is shared with other apps. No auth UI, no Stitch screens, no Vercel deployment exist yet. Check `docs/ROADMAP.md` for the live phase status before assuming any of that has changed — update this note if it has.
+**Phase 2A — Application Shell & Design System — complete** (Phase 0, 1A, 1B all complete; see `docs/ROADMAP.md`). The app shell now exists: canonical design tokens (`src/app/globals.css` + `src/lib/design-tokens/theme.ts`), `components/ui` primitives, `src/lib/navigation/nav-config.ts` (single source of truth for desktop sidebar + mobile bottom-tab-bar), `components/sections/{app-shell,app-sidebar,app-topbar,bottom-tab-bar,professional-profile-selector,section-header}.tsx`, and the Dashboard screen (`src/app/(dashboard)/page.tsx`) — the only Stitch screen implemented so far, rendering static demo data (`src/lib/demo-data/`) with no backend persistence. Every other nav destination is a placeholder page (`src/components/features/shell/placeholder-page.tsx`). No login/register UI exists — Stitch has none to build against, and inventing one is out of scope. Vitest + React Testing Library is set up (`vitest.config.mts`) with 28 passing smoke tests. No Jobs/Applications/Documents CRUD, matching, AI, or Vercel deployment exist yet. Check `docs/ROADMAP.md` for the live phase status before assuming any of that has changed — update this note if it has.
 
-Do not implement Stitch screens, add a service-role/admin Supabase client, or deploy to Vercel unless the user has explicitly asked for that specific step. Any new JobPilot migration must stay scoped to the `jobpilot` schema — this Supabase project is shared with other apps; never touch `public` or another app's schema, and never add a trigger to the shared `auth.users` table (it already has another app's trigger on it).
+Do not implement Jobs/Applications/Documents CRUD, matching, AI, invented auth screens, a service-role/admin Supabase client, or a Vercel deployment unless the user has explicitly asked for that specific step. Any new JobPilot migration must stay scoped to the `jobpilot` schema — this Supabase project is shared with other apps; never touch `public` or another app's schema, and never add a trigger to the shared `auth.users` table (it already has another app's trigger on it).
 
 ## Non-Negotiable Rules (do not implement around these)
 
@@ -53,3 +53,13 @@ Do not implement Stitch screens, add a service-role/admin Supabase client, or de
 ## When Unsure
 
 Ask. Especially for anything in a doc's "open questions" section (`docs/DATABASE.md` §12, `docs/SECURITY.md` retention/legal items, `docs/ROADMAP.md` Phase 8 candidates) — these are explicitly unresolved and not yours to decide unilaterally.
+
+<!-- BEGIN:nextjs-agent-rules -->
+
+# This is NOT the Next.js you know
+
+This version has breaking changes — APIs, conventions, and file structure may all differ from your training data. Read the relevant guide in `node_modules/next/dist/docs/` (resolved from this file's directory; in monorepos the `next` package may not be visible from the repo root) before writing any code. Heed deprecation notices.
+
+This block is written and re-added by `next dev` — verify at `node_modules/next/dist/server/lib/generate-agent-files.js`. Removing it from a diff only re-creates the uncommitted change; committing it with your work keeps the tree clean.
+
+<!-- END:nextjs-agent-rules -->

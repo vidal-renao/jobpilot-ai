@@ -1,26 +1,136 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
+/*
+ * JobPilot AI design tokens — literal values from the Stitch "JobPilot AI
+ * Design System" (light mode), NOT the descriptive prose (which disagrees
+ * with the shipped tokens in places — see DESIGN_NORMALIZATION_PLAN.md §17
+ * and STITCH_DESIGN_INVENTORY.md §6.6). This file is the single source of
+ * truth for color/typography/radius tokens as Tailwind v4 CSS variables.
+ * Mirrored as a typed object in src/lib/design-tokens/theme.ts for any
+ * token value needed in JS/TS logic (e.g. status color maps).
+ *
+ * Radius mapping (Tailwind's built-in scale is remapped to match the design
+ * system's scale exactly — see DESIGN_NORMALIZATION_PLAN.md §9):
+ *   rounded-sm  = 4px  (checkboxes, small tags)
+ *   rounded-md  = 8px  (buttons, inputs — the canonical "default" level)
+ *   rounded-lg  = 12px (standard cards — canonical "md" level)
+ *   rounded-xl  = 16px (large cards, modals — canonical "lg" level)
+ *   rounded-full stays 9999px (pills, avatars, icon buttons)
+ *
+ * Spacing: Tailwind's default 4px-base numeric scale already matches the
+ * design system's xs/sm/md/lg/xl scale (4/8/16/24/40px = p-1/p-2/p-4/p-6/p-10)
+ * — no custom spacing tokens needed, see src/lib/design-tokens/theme.ts.
+ */
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
+@theme {
+  /* Surfaces */
+  --color-background: #f8f9ff;
+  --color-surface: #f8f9ff;
+  --color-surface-dim: #cbdbf5;
+  --color-surface-bright: #f8f9ff;
+  --color-surface-container-lowest: #ffffff;
+  --color-surface-container-low: #eff4ff;
+  --color-surface-container: #e5eeff;
+  --color-surface-container-high: #dce9ff;
+  --color-surface-container-highest: #d3e4fe;
+  --color-surface-variant: #d3e4fe;
+  --color-on-surface: #0b1c30;
+  --color-on-surface-variant: #45464d;
+  --color-outline: #76777d;
+  --color-outline-variant: #c6c6cd;
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+  /* Primary — "Deep Slate" per design brief, literal token is pure black */
+  --color-primary: #000000;
+  --color-on-primary: #ffffff;
+  --color-primary-container: #131b2e;
+  --color-on-primary-container: #7c839b;
+
+  /* Secondary — "AI Blue", used for interactive/AI-action states */
+  --color-secondary: #0058be;
+  --color-on-secondary: #ffffff;
+  --color-secondary-container: #2170e4;
+  --color-on-secondary-container: #fefcff;
+
+  /* Tertiary — "Success Green" / Match Score, reached via -fixed variants */
+  --color-tertiary: #000000;
+  --color-on-tertiary: #ffffff;
+  --color-tertiary-container: #002113;
+  --color-on-tertiary-container: #009668;
+  --color-tertiary-fixed: #6ffbbe;
+  --color-tertiary-fixed-dim: #4edea3;
+
+  /* Error */
+  --color-error: #ba1a1a;
+  --color-on-error: #ffffff;
+  --color-error-container: #ffdad6;
+  --color-on-error-container: #93000a;
+
+  /* Radius scale — see mapping note above */
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --radius-xl: 16px;
+
+  /* Typography scale (Tailwind v4 paired --text-NAME and --text-NAME--line-height tokens) */
+  --text-display: 48px;
+  --text-display--line-height: 56px;
+  --text-display--font-weight: 600;
+  --text-display--letter-spacing: -0.02em;
+
+  --text-headline-lg: 32px;
+  --text-headline-lg--line-height: 40px;
+  --text-headline-lg--font-weight: 600;
+  --text-headline-lg--letter-spacing: -0.02em;
+
+  --text-headline-md: 24px;
+  --text-headline-md--line-height: 32px;
+  --text-headline-md--font-weight: 500;
+  --text-headline-md--letter-spacing: -0.01em;
+
+  --text-body-lg: 18px;
+  --text-body-lg--line-height: 28px;
+  --text-body-lg--font-weight: 400;
+
+  --text-body-md: 16px;
+  --text-body-md--line-height: 24px;
+  --text-body-md--font-weight: 400;
+
+  --text-body-sm: 14px;
+  --text-body-sm--line-height: 20px;
+  --text-body-sm--font-weight: 400;
+
+  --text-label-caps: 12px;
+  --text-label-caps--line-height: 16px;
+  --text-label-caps--font-weight: 600;
+  --text-label-caps--letter-spacing: 0.05em;
+
+  --text-mono-data: 13px;
+  --text-mono-data--line-height: 18px;
+  --text-mono-data--font-weight: 400;
+
+  --font-headline: var(--font-geist-sans);
+  --font-body: var(--font-inter);
+  --font-mono-data: var(--font-geist-mono);
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--color-background);
+  color: var(--color-on-surface);
+  font-family: var(--font-body);
+}
+
+.material-symbols-outlined {
+  font-variation-settings:
+    "FILL" 0,
+    "wght" 400,
+    "GRAD" 0,
+    "opsz" 24;
+}
+
+.material-symbols-outlined.icon-filled {
+  font-variation-settings:
+    "FILL" 1,
+    "wght" 400,
+    "GRAD" 0,
+    "opsz" 24;
 }

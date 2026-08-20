@@ -1,6 +1,6 @@
 # JobPilot AI
 
-![Status](https://img.shields.io/badge/status-phase--1--application--foundation-blue)
+![Status](https://img.shields.io/badge/status-phase--2a--app--shell-blue)
 ![Stack](https://img.shields.io/badge/stack-Next.js%2016%20%7C%20Supabase%20%7C%20TypeScript-black)
 ![Compliance](https://img.shields.io/badge/compliance-Swiss%20DSG%2FnDSG-red)
 ![AI](https://img.shields.io/badge/AI-provider--independent-6E56CF)
@@ -11,7 +11,7 @@ Multi-user SaaS for managing a **Master Career Profile**, generating tailored **
 
 ## Status
 
-**Phase 1 — Application Foundation.** Phase 0 (engineering documentation) is complete. Phase 1A (Next.js scaffold + GitHub repository) is complete: the app builds and lints cleanly and is pushed to the private repo [`vidal-renao/jobpilot-ai`](https://github.com/vidal-renao/jobpilot-ai) (`main`). Phase 1B (Supabase integration, infra layer) is complete: the app is connected to the approved Supabase project, `jobpilot.profiles` is live with RLS verified by positive/negative authorization tests, and the browser/server client + session-refresh (`src/proxy.ts`) infra is in place. One manual step remains before the app can query `jobpilot` data at runtime: adding `jobpilot` to **Exposed schemas** in the Supabase Dashboard (see `docs/ARCHITECTURE.md` §8). Auth UI (signup/login) and the rest of the app shell are not built yet. No Stitch screens are implemented yet. No Vercel deployment exists yet. See `docs/ROADMAP.md` for live phase tracking.
+**Phase 2A — Application Shell & Design System.** Phase 0 (docs), Phase 1A (Next.js scaffold + GitHub repo), and Phase 1B (Supabase integration infra layer, `jobpilot.profiles` live with tested RLS) are complete. Phase 2A is now also complete: canonical design tokens (`src/app/globals.css` + `src/lib/design-tokens/theme.ts`), `components/ui` primitives, the desktop sidebar + mobile bottom-tab-bar navigation, the authenticated app shell, and the Dashboard screen (the one Stitch screen implemented so far, with static demo data — no backend persistence). 28 component/navigation smoke tests pass via Vitest. No login/register UI exists (Stitch has none to build against). No Jobs/Applications/Documents CRUD, matching, or AI exist yet. No Vercel deployment exists yet. See `docs/ROADMAP.md` for live phase tracking.
 
 ---
 
@@ -55,6 +55,7 @@ Multi-user SaaS for managing a **Master Career Profile**, generating tailored **
 | Language | TypeScript (strict) |
 | Styling | Tailwind CSS 4 |
 | Lint | ESLint |
+| Testing | Vitest + React Testing Library (component/navigation smoke tests) |
 | Runtime | Node 24.x |
 | Database/Auth/Storage | Supabase (PostgreSQL + Auth + Storage) — **connected**: ref `upuhppsbolpdpaighzfq`, region `eu-central-2`, dedicated schema `jobpilot` (`jobpilot.profiles` live). `@supabase/supabase-js` 2.112.3 + `@supabase/ssr` 0.12.4. See `docs/ARCHITECTURE.md` §8. |
 | Row Level Security | Implemented on `jobpilot.profiles`, verified with positive/negative tests — see `docs/SECURITY.md` §2 |
@@ -69,14 +70,18 @@ Full detail: [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md).
 
 ## Getting Started
 
-The Next.js scaffold exists and builds successfully. Clone the repo, then:
+Clone the repo, then:
 
 ```bash
 npm install
-npm run dev
+npm run dev    # http://localhost:3000 — Dashboard shell with demo data
+npm run test   # Vitest component/navigation smoke tests
+npm run lint
+npx tsc --noEmit
+npm run build
 ```
 
-`.env.example` documents the environment variables the app will need once Supabase is connected (Phase 1B) — none are required yet for the current scaffold to build or run locally.
+Copy `.env.example` to `.env.local` and fill in the Supabase project URL/publishable key to connect locally (see `docs/ARCHITECTURE.md` §8) — the app shell renders fine without it since Phase 2A uses static demo data, not live queries.
 
 ---
 

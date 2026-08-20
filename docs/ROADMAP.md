@@ -59,10 +59,26 @@ Phase 1 is split into two sub-phases: **1A** (scaffolding, complete) and **1B** 
 
 ---
 
-## Phase 2 — Master Career Profile
+## Phase 2A — Application Shell & Design System — **COMPLETE**
+
+- [x] Design tokens locked as code: `src/app/globals.css` (Tailwind v4 `@theme` — colors, typography scale, radius) + `src/lib/design-tokens/theme.ts` (typed mirror for JS/TS logic — status/match-score color maps, spacing-scale documentation, layout constants). Built from the literal Stitch tokens, not the descriptive prose (`DESIGN_NORMALIZATION_PLAN.md` §17).
+- [x] `components/ui` primitives: `button`, `input`, `card`, `icon` (Material Symbols wrapper), `badge-status`, `badge-match-score`, `skeleton`, `empty-state`, `error-state`. No `toast.tsx` yet — nothing triggers one this phase.
+- [x] Canonical navigation implemented in one place (`src/lib/navigation/nav-config.ts`): desktop sidebar (Dashboard, Jobs, Applications, Documents, Profile; Help/Settings in footer) and mobile bottom tab bar (Home, Profile, Jobs, Applications, More — see `DESIGN_NORMALIZATION_PLAN.md` §3's superseded-mobile-set note).
+- [x] `components/sections`: `app-sidebar`, `app-topbar` (with Professional Profile selector, notification-bell placeholder, avatar/user-menu placeholder), `bottom-tab-bar`, `section-header`, and `app-shell` composing them — single `lg:` structural breakpoint (`DESIGN_NORMALIZATION_PLAN.md` §14).
+- [x] Dashboard screen implemented (`src/app/(dashboard)/page.tsx`) — the only Stitch screen built this phase (`docs/STITCH_DESIGN_INVENTORY.md` §1, "JobPilot AI Dashboard"): greeting, AI insight banner, 4 metrics, profile strength, professional profiles, best job matches, recent applications. All static demo data (`src/lib/demo-data/dashboard.ts`) — no backend persistence, no Supabase domain CRUD.
+- [x] Placeholder pages for every other nav destination (`jobs`, `applications`, `documents`, `profile`, `help`, `settings`, `more`) so every link resolves instead of 404ing, without building the feature itself.
+- [x] No login/register screens built — Stitch has none to build against (`docs/STITCH_DESIGN_INVENTORY.md` §1 "Flows NOT covered"); inventing one was explicitly out of scope. The Supabase Auth client/session layer from Phase 1B is otherwise unchanged and ready.
+- [x] Vitest + React Testing Library wired up (`vitest.config.mts`, `vitest.setup.ts`) — 28 smoke/rendering tests across UI primitives, nav config, and the sidebar/tab-bar components (`TESTING.md` intro).
+- [x] `npm run lint`, `npx tsc --noEmit`, `npm run build`, `npm run test` all pass.
+
+**Exit criteria**: an authenticated-shell shell (sidebar/topbar on desktop, bottom-tab-bar on mobile) renders the Dashboard with realistic demo data, on both desktop and mobile viewports, using only the canonical design system — no Jobs/Applications/Documents CRUD, matching, or AI yet. **Met.**
+
+---
+
+## Phase 2B — Master Career Profile
 
 - Migrations for `master_personal_info`, `master_work_experiences`, `master_education`, `master_certifications`, `master_skills`, `master_languages` + RLS.
-- CRUD UI for all 8 approved Profile sections (Personal Information, Professional Profiles placeholder, Work Experience, Skills, Education, Certifications, Languages, CVs placeholder).
+- CRUD UI for all 8 approved Profile sections (Personal Information, Professional Profiles placeholder, Work Experience, Skills, Education, Certifications, Languages, CVs placeholder) — replaces the Phase 2A `/profile` placeholder.
 - Zod validation schemas for every master entity.
 - Unit + integration + RLS tests per `TESTING.md` §2–§4.
 
@@ -147,7 +163,7 @@ Phase 1 is split into two sub-phases: **1A** (scaffolding, complete) and **1B** 
 
 ## Dependency Notes
 
-- Phase 2 must precede Phase 3 (extraction needs somewhere reviewable to land — the master tables and their `source`/`source_suggestion_id` columns).
+- Phase 2B must precede Phase 3 (extraction needs somewhere reviewable to land — the master tables and their `source`/`source_suggestion_id` columns). Phase 2A (app shell) has no data-model dependency and could in principle run in parallel with 2B, but was completed first in practice.
 - Phase 3's review-gate architecture (`ai_suggestions`) is reused as-is by Phases 4 and 5 (emphasis suggestions, cover letters) — it is built once, generically, in Phase 3, not rebuilt per feature.
 - Phase 5's matching engine depends on Phase 4's Professional Profiles existing (matching is always scoped to a profile, not the raw master data).
 - Phase 6 is additive and can be deferred without blocking Phase 5's core value proposition — structural matching alone is functional.
