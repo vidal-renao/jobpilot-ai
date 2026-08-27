@@ -108,6 +108,21 @@ Phase 1 is split into two sub-phases: **1A** (scaffolding, complete) and **1B** 
 
 ---
 
+## Phase 2D — Documentation & Architecture Sync — **COMPLETE**
+
+Short, code-free alignment phase — no new features, no Supabase changes, no migrations, no production behavior change. Purpose: bring `docs/ARCHITECTURE.md`, `docs/DATABASE.md`, `docs/AI_ARCHITECTURE.md`, and this roadmap into agreement with the real state of the code and database after Phase 2C, and resolve one substantive contradiction, before AI work (Phase 3) begins.
+
+- [x] `docs/ARCHITECTURE.md` §2 rewritten: every path now tagged IMPLEMENTED / APPROVED TARGET-STATE / FUTURE-DEFERRED, reflecting the real Phase 2C tree (`src/app/login/`, `src/lib/domain/`, `src/lib/validations/`, `src/app/(dashboard)/profile/**`, `profile-nav.tsx`, `modal.tsx`).
+- [x] `docs/DATABASE.md` no longer states the `jobpilot` schema is empty. All 12 Phase 1B/2C tables marked **IMPLEMENTED**; every other table in the design (`documents`, `ai_suggestions`, `cv_templates`, `cvs`, `jobs`, `job_matches`, `applications`, `application_events`, `cover_letters`, `embeddings`, `audit_log`, `skill_taxonomy`) marked **APPROVED / NOT YET IMPLEMENTED**.
+- [x] Resolved a real contradiction in `docs/AI_ARCHITECTURE.md`: §2 previously listed "job parsing" as something that lands in `ai_suggestions`, while §4.3 said job parsing writes directly to `jobs.parsed_requirements`. `docs/DATABASE.md` §9's `ai_suggestions.kind` enum also still listed `job_parsing`. Fixed to one definitive rule (`AI_ARCHITECTURE.md` §2/§4.3): user-fact-shaped AI output always uses the review gate; job-posting parsing writes directly to `jobs` but must preserve provenance (manual vs. AI-parsed vs. AI-parsed-then-corrected, plus parser traceability when applicable), always display as AI-parsed, remain user-correctable, feed matching only from the stored/corrected value, and never touch Master Career Profile data. The exact provenance modeling is deliberately left open, decided in Phase 5A with the real `jobs` migration, not fixed prematurely here. `ai_suggestions.kind` no longer lists `job_parsing`.
+- [x] This roadmap corrected: Phase 4 no longer re-plans creating `professional_profiles`/junction tables (done in Phase 2C) — refocused on CV Studio. Phase 5 split into 5A/5B for clarity (dependencies unchanged).
+- [x] No ADR was modified — all 6 (`docs/ADR.md`) remain as accepted; the job-parsing fix above required no ADR change.
+- [x] Verification: `npm run lint`, `npx tsc --noEmit`, `npm run test` (28/28), `npm run build` all re-run and pass, confirming this phase touched no application behavior. No file under `src/`, `supabase/migrations/`, or dependency manifests changed.
+
+**Exit criteria**: the document set agrees with the real codebase and database, the job-parsing/review-gate contradiction has one definitive resolution referenced consistently across documents, and Phase 3 can begin without inheriting stale assumptions. **Met.**
+
+---
+
 ## Phase 3 — Document Upload & AI Extraction (Review Gate)
 
 - `documents` table implementing the full upload trust state machine (`uploaded → validating → validated → processing → parsed`, plus `rejected`/`quarantined`) + Storage bucket + upload flow (ADR-006, `SECURITY.md` §3, §6).
@@ -122,29 +137,38 @@ Phase 1 is split into two sub-phases: **1A** (scaffolding, complete) and **1B** 
 
 ---
 
-## Phase 4 — Professional Profiles & CV Generation
+## Phase 4 — CV Studio: CV Generation & Tailoring
 
-- `professional_profiles` + all junction tables (`pp_work_experiences`, `pp_skills`, `pp_education`, `pp_certifications`, `pp_languages`).
-- Profile builder UI: select/order/emphasize master data per profile.
-- `cv_templates` table + at least one MVP template (React/HTML) + `lib/cv/render.ts` (structured `snapshot` + `template_id` → PDF export) — architecture fixed by ADR-002; specific PDF export tooling chosen here as an implementation detail.
-- `cvs` table, Storage, versioning, built against the template-based rendering pipeline from day one (never a PDF-only shortcut).
-- AI-assisted emphasis/bullet phrasing suggestions, review-gated.
+**Professional Profiles and their junction tables (`pp_work_experiences`, `pp_skills`, `pp_education`, `pp_certifications`, `pp_languages`) already exist — built and RLS-verified in Phase 2C.** This phase does not re-plan or rebuild them; it consumes them as an existing input. Phase 4 is scoped entirely to turning a Professional Profile's selected/ordered master data into a generated CV.
 
-**Exit criteria**: a user can create multiple named Professional Profiles from the same master data and generate a downloadable CV from each, with the underlying structured content re-renderable through a different template without re-collecting data.
+- `cv_templates` table + at least one MVP template (React/HTML) — architecture fixed by ADR-002; specific PDF export tooling chosen here as an implementation detail.
+- `lib/cv/render.ts`: structured `snapshot` (resolved from a Professional Profile's current selections, per `DATABASE.md` §5) + `template_id` → PDF export.
+- `cvs` table, Storage, versioning — a CV is generated, never edited in place; a correction to underlying data produces a new version.
+- CV Studio UI: preview, template selection, generate, download, version history per Professional Profile.
+- AI-assisted emphasis/bullet phrasing suggestions (writing to `pp_*.emphasis_override` candidates), review-gated through `ai_suggestions` (`AI_ARCHITECTURE.md` §2 scope A) — this is new AI surface in this phase, distinct from the CV rendering pipeline itself, which touches no AI.
+
+**Exit criteria**: a user can generate a downloadable CV from an existing Professional Profile, with the underlying structured content re-renderable through a different template without re-collecting data, and can review/approve AI-suggested tailoring before it's applied.
 
 ---
 
-## Phase 5 — Jobs, Matching & Apply Wizard
+## Phase 5A — Jobs & Job Intelligence
 
 - `jobs` table + Add Job flow (manual entry + URL parse).
-- Job Parsing pipeline (`AI_ARCHITECTURE.md` §4.3).
+- Job Parsing pipeline (`AI_ARCHITECTURE.md` §4.3) — writes directly to `jobs.parsed_requirements`, shown as AI-parsed, user-correctable, never routed through `ai_suggestions` and never touching Master Career Profile data (the definitive rule fixed in Phase 2D). Design the actual provenance modeling (manual vs. AI-parsed vs. AI-parsed-then-corrected, plus parser traceability) as part of this phase's `jobs` migration — deliberately left unfixed in Phase 2D.
+
+**Exit criteria**: a user can add a job (manually or by URL), see its AI-parsed requirements clearly marked as such, and correct them — this is the input matching in Phase 5B consumes.
+
+---
+
+## Phase 5B — Matching & Apply Wizard
+
 - Deterministic matching engine (`job_matches` table, `is_stale`/`invalidated_at` columns) + on-demand recomputation trigger + staleness-invalidation hooks on the relevant write paths (master data, profile selections, job requirements) — ADR-003.
 - Separate, optional explanation-generation step (§3.5), invoked only when the UI needs it, not bundled into every recompute.
 - Cover Letter generation pipeline, review-gated.
 - 4-step Apply wizard (desktop + mobile, shared `ApplyStepper`, per `DESIGN_NORMALIZATION_PLAN.md` §3/§14) — wizard entry triggers a fresh recompute if the current match is stale.
 - `applications` + `application_events` (append-only) + Applications Tracker UI.
 
-**Exit criteria**: a user can add a job, see an explainable match score, run the apply wizard, and track the resulting application status — the full flagship journey works (E2E test #4 in `TESTING.md` §7). Editing master data or profile selections correctly marks existing matches stale without triggering unsolicited recomputation.
+**Exit criteria**: a user can see an explainable match score for a job added in 5A, run the apply wizard, and track the resulting application status — the full flagship journey works (E2E test #4 in `TESTING.md` §7). Editing master data or profile selections correctly marks existing matches stale without triggering unsolicited recomputation.
 
 ---
 
@@ -185,7 +209,8 @@ Phase 1 is split into two sub-phases: **1A** (scaffolding, complete) and **1B** 
 
 ## Dependency Notes
 
-- Phase 2C must precede Phase 3 (extraction needs somewhere reviewable to land — the master tables and their `source`/`source_suggestion_id` columns). Phase 2A (app shell) and 2B (deployment) have no data-model dependency and could in principle run in parallel with 2C, but were completed first in practice.
-- Phase 3's review-gate architecture (`ai_suggestions`) is reused as-is by Phases 4 and 5 (emphasis suggestions, cover letters) — it is built once, generically, in Phase 3, not rebuilt per feature.
-- Phase 5's matching engine depends on Phase 4's Professional Profiles existing (matching is always scoped to a profile, not the raw master data).
-- Phase 6 is additive and can be deferred without blocking Phase 5's core value proposition — structural matching alone is functional.
+- Phase 2C must precede Phase 3 (extraction needs somewhere reviewable to land — the master tables and their `source`/`source_suggestion_id` columns). Phase 2A (app shell) and 2B (deployment) have no data-model dependency and could in principle run in parallel with 2C, but were completed first in practice. Phase 2D depends only on Phase 2C being complete (it documents that state) and must precede Phase 3 (no AI work should start against a stale document set).
+- Phase 3's review-gate architecture (`ai_suggestions`) is reused as-is by Phases 4 and 5B (emphasis suggestions, cover letters) — it is built once, generically, in Phase 3, not rebuilt per feature. Phase 5A's job parsing deliberately does **not** reuse `ai_suggestions` — see `AI_ARCHITECTURE.md` §2/§4.3.
+- Phase 4 depends on Phase 2C's Professional Profiles existing (it consumes them, it does not create them) — it does **not** depend on Phase 3, since CV generation from user-entered master data doesn't require AI extraction to exist first.
+- Phase 5B's matching engine depends on Phase 4's CV Studio only insofar as an Apply-wizard step attaches a generated CV — the matching/scoring core itself depends on Phase 2C's Professional Profiles (matching is always scoped to a profile, not the raw master data) and Phase 5A's job data, not on Phase 4.
+- Phase 6 is additive and can be deferred without blocking Phase 5B's core value proposition — structural matching alone is functional.

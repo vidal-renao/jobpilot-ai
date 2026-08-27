@@ -1,6 +1,6 @@
 # JobPilot AI — Testing Strategy
 
-> Vitest + React Testing Library is now wired up (Phase 2A: `vitest.config.mts`, `vitest.setup.ts`, `npm run test`) with 28 component/navigation smoke tests covering the UI primitives, nav config, and the app shell (`src/**/*.test.{ts,tsx}`, colocated with the code they test). This section still defines the target strategy for the layers below that don't exist yet (domain logic, RLS, AI contract, E2E) — those are designed in from the start, not retrofitted.
+> Vitest + React Testing Library is wired up (Phase 2A: `vitest.config.mts`, `vitest.setup.ts`, `npm run test`) with 28 component/navigation smoke tests covering the UI primitives, nav config, and the app shell (`src/**/*.test.{ts,tsx}`, colocated with the code they test). Phase 2C added the domain layer (`src/lib/domain/*`) these Unit Tests (§2) target, and a first RLS Test (§4) instance — `supabase/tests/phase2c_rls_isolation.test.sql`, 69 passing assertions against the real project — though it is not yet wired into `npm run test`/CI (§4, §9). This section still defines the target strategy for what's not built yet: domain **unit** test coverage itself (the layer exists, the Vitest suite for it doesn't), AI contract tests, and E2E — those are designed in from the start, not retrofitted.
 
 ---
 
@@ -69,6 +69,8 @@ A dedicated test class, separate from general integration tests, because a missi
 - **Junction-table ownership-chain case**: confirm a junction row (e.g. `pp_work_experiences`) is inaccessible to a non-owner even though the row itself has no direct `user_id` column — the join-based policy is exercised, not assumed correct.
 
 **Definition of done**: per `SECURITY.md` §2, no RLS policy is considered complete without its negative test merged in the same PR.
+
+**First instance (Phase 2C)**: `supabase/tests/phase2c_rls_isolation.test.sql` covers all 12 tables shipped in `jobpilot_phase2c_master_career_profile` using the pgTAP-style SQL-level option mentioned above (two impersonated users via `request.jwt.claims`, inside a `BEGIN…ROLLBACK` transaction) rather than the Vitest+local-Supabase option — the latter requires a local Supabase CLI/Docker stack not yet provisioned for this repo (§9). 69/69 assertions passed, see `SECURITY.md` §2 for the full record. Re-run by hand after any future RLS policy change until this is wired into an automated, CI-gated suite.
 
 ---
 

@@ -1,9 +1,15 @@
 # JobPilot AI — Database Design
 
-> **Proposes the domain model and relationships. No migrations are created by this document.**
-> Every table listed below is a proposal for review, not a committed schema. Once approved, migrations are written per `ARCHITECTURE.md` §2 (`supabase/migrations/`) and this document is updated to match, not the other way around.
+> Documents the domain model and relationships for the `jobpilot` Postgres schema (Supabase project `upuhppsbolpdpaighzfq`, region `eu-central-2` — see `ARCHITECTURE.md` §8). This document is no longer a pre-implementation proposal for every table: **12 tables are implemented and live** (§3–§5 below), the rest remain **approved, not-yet-implemented design** — each table below is explicitly labeled **IMPLEMENTED** or **APPROVED / NOT YET IMPLEMENTED** so the two are never conflated. Migrations are the source of truth for what's actually live (`supabase/migrations/`, per `ARCHITECTURE.md` §2); this document must be updated whenever a migration changes what's implemented, not the other way around.
 > MVP decisions affecting this model are recorded in `docs/ADR.md` (ADR-001 skills, ADR-002 CV rendering, ADR-003 match staleness, ADR-006 upload trust model) — this document reflects those decisions.
-> **Target Postgres schema**: `jobpilot` (Supabase project `upuhppsbolpdpaighzfq`, region `eu-central-2` — see `ARCHITECTURE.md` §8). All tables below are proposed under `jobpilot.*`, not `public.*`. The schema exists and is empty; no table in this document has been created yet.
+>
+> ### Implementation status at a glance
+>
+> **IMPLEMENTED** (migration `jobpilot_phase1b_create_profiles` + `jobpilot_phase2c_master_career_profile`, RLS enabled+forced on all 12, verified — `SECURITY.md` §2):
+> `profiles`, `master_personal_info`, `master_work_experiences`, `master_education`, `master_certifications`, `master_skills`, `master_languages`, `professional_profiles`, `pp_work_experiences`, `pp_education`, `pp_certifications`, `pp_languages`, `pp_skills`.
+>
+> **APPROVED / NOT YET IMPLEMENTED** (design below is binding once built, but no migration exists yet):
+> `documents`, `ai_suggestions`, `cv_templates`, `cvs`, `jobs`, `job_matches`, `applications`, `application_events`, `cover_letters`, `embeddings`, `audit_log`, `skill_taxonomy` (deferred, §9).
 
 ---
 
@@ -61,6 +67,8 @@ erDiagram
     AI_SUGGESTIONS }o--|| PROFILES : reviewed_by
 ```
 
+This diagram shows the full target model. `PROFILES`, all `MASTER_*` entities, `PROFESSIONAL_PROFILES`, and all `PP_*` junctions are **implemented** (Phase 1B/2C, see the status summary above); every other entity shown (`DOCUMENTS`, `JOBS`, `JOB_MATCHES`, `APPLICATIONS`, `APPLICATION_EVENTS`, `CVS`, `CV_TEMPLATES`, `COVER_LETTERS`, `AI_SUGGESTIONS`) is **approved, not yet implemented**.
+
 ---
 
 ## 3. Identity
@@ -82,9 +90,9 @@ erDiagram
 
 ---
 
-## 4. Master Career Profile (factual source of truth)
+## 4. Master Career Profile (factual source of truth) — **IMPLEMENTED (Phase 2C)**
 
-All tables below are keyed by `user_id` referencing `profiles.id`, one-to-many except `master_personal_info` (one-to-one).
+All 6 tables below are keyed by `user_id` referencing `profiles.id`, one-to-many except `master_personal_info` (one-to-one). Live in migration `jobpilot_phase2c_master_career_profile`, RLS enabled+forced, verified with 69 positive/negative isolation assertions (`SECURITY.md` §2, `supabase/tests/phase2c_rls_isolation.test.sql`). CRUD UI: `src/app/(dashboard)/profile/*`; domain logic: `src/lib/domain/career-profile/*`.
 
 ### `master_personal_info`
 Name, headline, location, contact details, links (LinkedIn/portfolio/GitHub), professional summary. One row per user.
@@ -126,7 +134,9 @@ Language, proficiency (CEFR-style enum: A1–C2 / native), `source`, `source_sug
 
 ---
 
-## 5. Professional Profiles (tailored views, not duplicated data)
+## 5. Professional Profiles (tailored views, not duplicated data) — **IMPLEMENTED (Phase 2C)**
+
+`professional_profiles` and its 5 junction tables are live in migration `jobpilot_phase2c_master_career_profile`, RLS enabled+forced (ownership-chain policies verified — a junction row is inaccessible to a non-owner even though it carries no direct `user_id` column). CRUD + per-profile master-data selection UI: `src/app/(dashboard)/profile/professional-profiles/*`; domain logic: `src/lib/domain/professional-profile/index.ts`.
 
 ### `professional_profiles`
 | Column | Notes |
@@ -154,7 +164,9 @@ Same junction pattern against `master_skills`, plus `display_order` and `include
 
 ---
 
-## 6. CVs (generated artifacts)
+## 6. CVs (generated artifacts) — **APPROVED / NOT YET IMPLEMENTED**
+
+No migration exists for any table in this section yet. Target phase: Phase 4 (CV Studio / CV Generation & Tailoring, `ROADMAP.md`).
 
 Per **ADR-002**: career data and CV content remain structured data throughout. A CV is never *only* a PDF — the PDF is a rendered output of structured content through a template, and templates stay separate from career data.
 
@@ -202,7 +214,9 @@ AI parsing (`AI_ARCHITECTURE.md` §4.1–4.2) is only invoked once a document re
 
 ---
 
-## 7. Jobs & Matching
+## 7. Jobs & Matching — **APPROVED / NOT YET IMPLEMENTED**
+
+No migration exists for any table in this section yet. Target phase: `jobs` in Phase 5A, `job_matches` in Phase 5B (`ROADMAP.md`).
 
 ### `jobs`
 | Column | Notes |
@@ -210,9 +224,20 @@ AI parsing (`AI_ARCHITECTURE.md` §4.1–4.2) is only invoked once a document re
 | `user_id` | FK — jobs are tracked per user (no shared public job board in scope, per `SDD.md` §5) |
 | `source_url` | nullable |
 | `title`, `company`, `location`, `description_raw` | |
-| `parsed_requirements` | jsonb — structured output of job parsing (skills, seniority, must-haves) — AI-extracted, review-gated before being trusted for matching (see `AI_ARCHITECTURE.md` §4) |
+| `parsed_requirements` | jsonb — structured output of job parsing (skills, seniority, must-haves) |
 | `status` | `saved` \| `applied` \| `archived` |
 | `created_at` | |
+
+**`parsed_requirements` is AI-parsed but does *not* go through `ai_suggestions`** — see `AI_ARCHITECTURE.md` §2/§4.3 for the definitive rule distinguishing job-posting data (this table) from the user's own professional facts (§4/§9 below). Matching (§ below) reads only the current, possibly-corrected value of this column — it never re-derives from the raw job description at match time.
+
+**Provenance requirement (design-level, exact columns not yet fixed)**: whatever shape this table's migration ultimately takes, it must be able to distinguish, at minimum:
+- requirements entered manually (no AI involvement);
+- requirements that are AI-parsed and still as the AI produced them;
+- requirements that were AI-parsed and have since been corrected by the user.
+
+It must also support parser traceability when applicable — provider, model, prompt/version, and a parsing timestamp — mirroring the traceability `ai_suggestions` already requires (§9) for scope-A AI output, even though this table itself is out of scope for `ai_suggestions` (§ above, `AI_ARCHITECTURE.md` §2/§4.3).
+
+**Not decided here**: whether this is modeled as typed columns (e.g. something like a `parsed_by`/`parsed_at` pair), structured `jsonb` metadata alongside `parsed_requirements`, or another approach. That decision — and the actual migration — is made in Phase 5A when `jobs` is designed and built, not in this document. Treat any specific column name in this section as illustrative only until then.
 
 ### `job_matches`
 Per **ADR-003**: matching is on-demand with staleness invalidation, not auto-recomputed on every relevant change.
@@ -230,7 +255,9 @@ Per **ADR-003**: matching is on-demand with staleness invalidation, not auto-rec
 
 ---
 
-## 8. Applications
+## 8. Applications — **APPROVED / NOT YET IMPLEMENTED**
+
+No migration exists for any table in this section yet. Target phase: Phase 5B (`ROADMAP.md`).
 
 ### `applications`
 | Column | Notes |
@@ -257,16 +284,18 @@ Same pattern as `cvs`: versioned, generated artifact, `snapshot` jsonb, `status`
 
 ---
 
-## 9. AI Review Queue
+## 9. AI Review Queue — **APPROVED / NOT YET IMPLEMENTED**
+
+No migration exists for this table yet. Target phase: Phase 3 (`ROADMAP.md`).
 
 ### `ai_suggestions`
-The single table every AI extraction/generation output passes through before it can affect master data or profile content. This is the operational implementation of "AI-generated data requires user review" and "AI must never invent facts."
+The table every AI output **that could become a fact about the user, or a submitted artifact,** passes through before it can affect master data, profile content, or a submitted artifact. This is the operational implementation of "AI-generated data requires user review" and "AI must never invent facts." **Job-posting parsing (`jobs.parsed_requirements`, §7) explicitly does not use this table** — see `AI_ARCHITECTURE.md` §2/§4.3 for the definitive rule and why the two are different.
 
 | Column | Notes |
 |---|---|
 | `user_id` | FK |
-| `kind` | `document_extraction` \| `job_parsing` \| `profile_emphasis` \| `cover_letter_draft` \| `match_explanation` |
-| `source_document_id` | nullable FK to `documents` (for extraction) or `jobs` (for parsing) |
+| `kind` | `document_extraction` \| `profile_emphasis` \| `cover_letter_draft` \| `match_explanation` |
+| `source_document_id` | nullable FK to `documents` (for extraction) |
 | `target_table`, `target_field` | nullable — where this would land if approved (e.g. `master_work_experiences`, `achievements`) |
 | `proposed_value` | jsonb |
 | `provider`, `model`, `prompt_version` | traceability — see `AI_ARCHITECTURE.md` §6 |
@@ -279,7 +308,9 @@ Per **ADR-001**, this table is **explicitly not built for MVP**. `master_skills.
 
 ---
 
-## 10. Embeddings (semantic search)
+## 10. Embeddings (semantic search) — **APPROVED / NOT YET IMPLEMENTED**
+
+No migration exists for this table yet; `pgvector` is not yet provisioned. Target phase: Phase 6 (`ROADMAP.md`).
 
 ### `embeddings`
 Generic polymorphic table so any entity can be embedded without a table-per-type explosion.
@@ -296,7 +327,9 @@ Used for semantic job-to-profile matching beyond keyword/skill overlap — see `
 
 ---
 
-## 11. Audit Log (system-wide, compliance)
+## 11. Audit Log (system-wide, compliance) — **APPROVED / NOT YET IMPLEMENTED**
+
+No migration exists for this table yet. Target phase: Phase 7 (`ROADMAP.md`), though nothing blocks building it earlier if a specific feature needs it sooner.
 
 ### `audit_log`
 Separate from `application_events` (which is domain-specific) — this covers account-level and security-relevant events: login, export, deletion request, service-role access. **INSERT-only.**
@@ -330,4 +363,4 @@ Still open (need decisions before migrations are written):
 
 ## 13. Explicitly Not Done Here
 
-- No `CREATE TABLE` statements, no RLS policy SQL, no indexes, no triggers. This document is the model to review; `supabase/migrations/` implements it after approval, per `ARCHITECTURE.md`.
+- No `CREATE TABLE` statements, no RLS policy SQL, no indexes, no triggers for the **APPROVED / NOT YET IMPLEMENTED** tables in §6–§11. This document is the model to review for those; `supabase/migrations/` implements each one after approval, per `ARCHITECTURE.md`. The **IMPLEMENTED** tables in §3–§5 already have their real `CREATE TABLE`/RLS/trigger SQL in `supabase/migrations/` — this document describes their shape for readability, but the migration file is the source of truth if the two ever disagree.

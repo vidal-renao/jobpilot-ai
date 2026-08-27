@@ -8,7 +8,7 @@
 ## 0. Governing Rules
 
 1. **AI must never invent professional facts.** Every generated claim about the user's experience is grounded in Master Career Profile data or explicitly flagged as a gap, never fabricated to fill a hole.
-2. **AI-extracted or AI-generated professional data always requires user review** before it affects master data, a Professional Profile, or a submitted application artifact.
+2. **AI-extracted or AI-generated professional data always requires user review** before it affects master data, a Professional Profile, or a submitted application artifact. This applies to any AI output that could become a fact *about the user* — see §2's precise scope and the one narrow, explicitly-defined exception in §2.1.
 3. **Job matching is explainable.** Every match score traces back to specific facts (matched skills/experience) and specific gaps — never an opaque number.
 4. **Provider-independent.** No feature is built against a specific vendor SDK's shape. All AI capability is consumed through one internal interface (`ProviderAdapter`), so the provider (Anthropic, or another) can be swapped without touching feature code.
 
@@ -43,7 +43,13 @@ lib/ai/
 
 ## 2. The Review Gate (core anti-hallucination mechanism)
 
-Every AI output that could become a "fact" or a submitted artifact passes through the same lifecycle, backed by `ai_suggestions` (`DATABASE.md` §9):
+**Definitive scope rule** — this is the single rule for what does and does not go through `ai_suggestions`; every other section in this document defers to it, and no other section should be read as contradicting it:
+
+- **(A) AI output that could become a professional fact about the user**, or a submitted artifact making claims about the user, always passes through `ai_suggestions` and requires explicit human approval before it is trusted. This covers: document/CV extraction (work experience, skills, education, certifications, languages), AI-generated Professional Profile emphasis/bullet phrasing, cover letter drafts, and match explanations. See the state machine below.
+- **(B) AI parsing of a job posting's own content** (`jobs.parsed_requirements`, `DATABASE.md` §7) is not a claim about the user, and does **not** go through `ai_suggestions` — it may be written directly to the `jobs` row it describes. This is narrower than it sounds and comes with hard requirements, not a blanket exemption — see §4.3 for the full rule (provenance, correctability, matching only reads the stored/corrected value, and it can never touch Master Career Profile data).
+- **(C) A submitted or generated artifact making claims about the user** (a CV, a cover letter, an approved Professional Profile emphasis) is always subject to (A)'s review gate before it is considered final, regardless of how any of its inputs were sourced.
+
+Every AI output covered by (A) passes through the same lifecycle, backed by `ai_suggestions` (`DATABASE.md` §9):
 
 ```mermaid
 stateDiagram-v2
@@ -56,9 +62,9 @@ stateDiagram-v2
     rejected --> [*]: discarded, nothing written
 ```
 
-- **Nothing skips this state machine.** Document extraction, job parsing that would update a stored requirement set, tailored bullet phrasing, cover letter drafts — all land in `ai_suggestions` first.
-- The **only** exception is ephemeral, non-persisted output shown purely as a live preview during generation (e.g. streaming a cover letter draft to screen) — it still isn't "final" until the user explicitly saves/approves it, at which point it goes through the same gate.
-- `ai_suggestions.target_table`/`target_field` makes the gate generic across every consumer (work experience extraction, skill extraction, job requirement parsing, etc.) rather than needing a bespoke approval flow per feature.
+- **Nothing in scope (A) skips this state machine.** Document extraction, tailored bullet phrasing, cover letter drafts, match explanations — all land in `ai_suggestions` first. Job parsing (scope B, §4.3) is explicitly out of scope for this table — see above.
+- Within scope (A), the **only** exception is ephemeral, non-persisted output shown purely as a live preview during generation (e.g. streaming a cover letter draft to screen) — it still isn't "final" until the user explicitly saves/approves it, at which point it goes through the same gate.
+- `ai_suggestions.target_table`/`target_field` makes the gate generic across every scope-(A) consumer (work experience extraction, skill extraction, etc.) rather than needing a bespoke approval flow per feature.
 - Rejected suggestions are retained (not silently deleted) for quality monitoring and abuse detection, per `SECURITY.md` §8 retention rule.
 
 ---
@@ -102,9 +108,16 @@ Each pipeline below is a distinct module in `lib/ai/`, with its own input/output
 - Output: structured candidate `ai_suggestions` rows targeting `master_work_experiences`, `master_education`, `master_certifications`, `master_skills`, `master_languages` — one suggestion per discrete fact, so the user can approve/reject/edit at a granular level rather than an all-or-nothing import.
 - Schema-validated output only (`extractStructuredData`, §1) — free-form prose extraction is rejected before it reaches the review queue.
 
-### 4.3 Job Parsing (`lib/ai/parsing/job.ts`)
+### 4.3 Job Parsing (`lib/ai/parsing/job.ts`) — definitive rule (scope B, §2)
 - Input: pasted job URL content or manually entered job description text.
-- Output: `jobs.parsed_requirements` — structured requirements (required skills, nice-to-haves, seniority, employment type). This **is** allowed to write directly to the `jobs` row it belongs to (not gated through `ai_suggestions`) because it describes the *job posting*, not the *user's own facts* — the anti-hallucination/review-gate rule protects the user's professional record, not third-party text summarization. The UI still shows this as "AI-parsed" and lets the user correct it before it's used for matching.
+- Output: `jobs.parsed_requirements` — structured requirements (required skills, nice-to-haves, seniority, employment type).
+- This pipeline **writes directly to the `jobs` row it belongs to — it does not go through `ai_suggestions`** — because it describes the *job posting*, a third-party document, not a claim about the user. The review-gate rule (§2 scope A) protects the user's own professional record; it does not apply to summarizing someone else's text.
+- This carve-out is narrow and comes with hard, non-negotiable requirements, not a blanket exemption:
+  1. **Provenance is preserved**: the storage must distinguish, at minimum, manually-entered requirements, AI-parsed requirements as produced, and AI-parsed requirements since corrected by the user — plus parser traceability (provider, model, prompt/version, parsing timestamp) when applicable, mirroring what `ai_suggestions` already requires for scope-A output (`DATABASE.md` §9). **The exact modeling (typed columns, structured `jsonb` metadata, or another approach) is not fixed here** — it is decided in Phase 5A together with the real `jobs` migration (`DATABASE.md` §7), not in this document.
+  2. **Always shown as AI-parsed**: the UI never presents `parsed_requirements` as if a human authored it when its provenance says otherwise.
+  3. **User-correctable**: the user can edit `parsed_requirements` directly; a manual edit updates its provenance to reflect the correction.
+  4. **Matching reads only the stored value**: the matching pipeline (§3, §4.4) always consumes the current `jobs.parsed_requirements` as stored (AI-produced or user-corrected) — it never re-parses the raw job description at match time, and never silently prefers a fresher re-parse over a user's correction.
+  5. **Never touches Master Career Profile data**: this pipeline has no write path to any `master_*` table, `professional_profiles`, or any `ai_suggestions` row — it is scoped exclusively to the `jobs` row it parses.
 
 ### 4.4 Matching (`lib/ai/matching/`)
 - See §3. Consumes 4.3's output + master/profile data. Deterministic core, LLM only for narration.

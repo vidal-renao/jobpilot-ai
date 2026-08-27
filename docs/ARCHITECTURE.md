@@ -1,7 +1,7 @@
 # JobPilot AI — Architecture
 
 > Engineering source of truth for how the system is built. Pairs with `docs/DATABASE.md` (data), `docs/SECURITY.md` (access rules), `docs/AI_ARCHITECTURE.md` (AI subsystem).
-> Status: Phase 2B complete. The Next.js app is initialized (Phase 1A), connected to Supabase with a first RLS-protected table (Phase 1B), has an app shell + Dashboard (Phase 2A), and is live in production on Vercel (Phase 2B — see `ROADMAP.md`); this document's target folder structure (§2) is being built out incrementally as features land, not yet complete end-to-end.
+> Status: Phase 2C complete. The Next.js app is initialized (Phase 1A), connected to Supabase with a first RLS-protected table (Phase 1B), has an app shell + Dashboard (Phase 2A), is live in production on Vercel (Phase 2B), and now has a working login flow plus a full Master Career Profile + Professional Profiles domain (Phase 2C — see `ROADMAP.md`). This document's target folder structure (§2) is being built out incrementally as features land, not yet complete end-to-end — §2 below marks exactly which parts are implemented as of Phase 2C, distinct from approved target-state and still-future paths.
 > MVP decisions affecting this document are recorded in `docs/ADR.md` (ADR-002 CV rendering, ADR-004 background processing) — this document reflects those decisions.
 
 ---
@@ -14,7 +14,7 @@
 | UI library | React 19.2.8 | |
 | Language | TypeScript, strict mode | no `any`, no `as unknown` |
 | Database | Supabase (PostgreSQL) | RLS on every user-data table |
-| Auth | Supabase Auth | email/password + OAuth providers as needed |
+| Auth | Supabase Auth | **implemented (Phase 2C)**: minimal email/password sign-in/sign-up at `src/app/login/page.tsx`, gating the app via `src/lib/supabase/proxy.ts`'s redirect logic. OAuth providers are future/deferred — no OAuth provider is configured. |
 | File storage | Supabase Storage | private buckets, signed URLs |
 | AI | Provider-independent layer (`lib/ai`), default provider Anthropic Claude | see `AI_ARCHITECTURE.md` |
 | Vector search | PostgreSQL `pgvector` extension via Supabase | embeddings for semantic matching |
@@ -25,90 +25,107 @@
 
 ---
 
-## 2. Target Folder Structure
+## 2. Folder Structure — Implemented vs. Target-State vs. Future
 
-> The scaffold uses a `src/` directory (Phase 1A). Everything below sits under `src/`, e.g. `src/app/`, `src/lib/`, `src/proxy.ts`. `src/lib/supabase/` reflects the actual Phase 1B implementation; `src/app/(dashboard)/`, `components/ui`, `components/sections`, `lib/design-tokens`, and `lib/navigation` reflect the actual Phase 2A implementation (app shell + design system) — see the inline markers below. Everything else is still target-state.
+> The scaffold uses a `src/` directory (Phase 1A). Everything below sits under `src/`, e.g. `src/app/`, `src/lib/`, `src/proxy.ts`. Every line is tagged:
+> - **IMPLEMENTED** — exists in the codebase today, exactly as shown (phase noted).
+> - **APPROVED TARGET-STATE** — architecturally decided (often by an ADR), not yet built; the path/shape shown is what will be built, not a guess.
+> - **FUTURE / DEFERRED** — a later-phase concept, shape not finalized, do not scaffold speculatively.
 >
-> **Phase 2A deviation from this target**: the app shell was implemented directly at `src/app/(dashboard)/...`, without the `[locale]/` wrapper shown below — `next-intl` isn't wired up yet, so there is no locale-routing segment yet. The `(dashboard)` route group's sub-routes (`jobs/`, `applications/`, `documents/`, `profile/`, `help/`, `settings/`, plus a new `more/` for the mobile "More" tab) are currently flat placeholder pages, not the nested structures shown below — those are built out feature-by-feature in later phases.
+> **Deviation from the original target still in effect**: the app shell lives directly at `src/app/(dashboard)/...`, without a `[locale]/` wrapper — `next-intl` isn't wired up yet, so there is no locale-routing segment. `src/app/login/` (Phase 2C) is similarly flat, outside any route group, not under `(auth)/`.
 
 ```
 app/
-├── [locale]/
-│   ├── (auth)/
-│   │   ├── login/
-│   │   ├── signup/
-│   │   └── reset-password/
-│   └── (dashboard)/
-│       ├── layout.tsx                # AppShell: sidebar (desktop) / bottom-tab (mobile)
-│       ├── page.tsx                  # Dashboard
-│       ├── jobs/
-│       │   ├── page.tsx
-│       │   ├── [jobId]/page.tsx
-│       │   └── new/page.tsx
-│       ├── apply/[jobId]/
-│       │   ├── layout.tsx
-│       │   ├── profile/page.tsx
-│       │   ├── cv/page.tsx
-│       │   ├── cover-letter/page.tsx
-│       │   └── review/page.tsx
-│       ├── applications/
-│       │   ├── page.tsx
-│       │   └── [applicationId]/page.tsx
-│       ├── documents/page.tsx
-│       └── profile/
-│           ├── page.tsx              # Personal Information (default landing)
-│           ├── professional-profiles/
-│           ├── work-experience/
-│           ├── skills/
-│           ├── education/
-│           ├── certifications/
-│           ├── languages/
-│           └── cvs/
-│   └── layout.tsx                    # locale metadata, OG
-├── api/
-│   └── webhooks/                     # external integrations only
-proxy.ts                               # Next.js 16 Proxy (renamed from middleware.ts) — Supabase session refresh (implemented, Phase 1B)
+├── login/                              # IMPLEMENTED (Phase 2C): page.tsx — minimal Supabase Auth
+│                                        # email/password sign-in/sign-up, no [locale]/(auth)/ wrapper
+├── (dashboard)/
+│   ├── page.tsx                        # IMPLEMENTED (Phase 2A): Dashboard, static demo data
+│   ├── jobs/page.tsx                   # IMPLEMENTED (Phase 2A): flat placeholder page
+│   │   [jobId]/page.tsx, new/page.tsx  # FUTURE (Phase 5)
+│   ├── apply/[jobId]/…                 # FUTURE (Phase 5) — Apply wizard, not scaffolded
+│   ├── applications/page.tsx           # IMPLEMENTED (Phase 2A): flat placeholder page
+│   │   [applicationId]/page.tsx        # FUTURE (Phase 5)
+│   ├── documents/page.tsx              # IMPLEMENTED (Phase 2A): flat placeholder page — FUTURE (Phase 3) for real upload UI
+│   ├── help/page.tsx, settings/page.tsx, more/page.tsx  # IMPLEMENTED (Phase 2A): flat placeholder pages
+│   └── profile/                        # IMPLEMENTED (Phase 2C) — real CRUD, not a placeholder
+│       ├── layout.tsx                  # ProfileLayout: renders ProfileNav + children
+│       ├── page.tsx                    # Personal Information (default landing)
+│       ├── actions.ts                  # Server Actions for Personal Information
+│       ├── work-experience/{page.tsx,actions.ts}
+│       ├── skills/{page.tsx,actions.ts}
+│       ├── education/{page.tsx,actions.ts}
+│       ├── certifications/{page.tsx,actions.ts}
+│       ├── languages/{page.tsx,actions.ts}
+│       ├── professional-profiles/
+│       │   ├── page.tsx, actions.ts    # list + create
+│       │   └── [id]/page.tsx           # per-profile master-data selection editor
+│       └── cvs/page.tsx                # IMPLEMENTED (Phase 2A) as a placeholder only — real CV
+│                                        # generation is FUTURE (Phase 4, ADR-002)
+[locale]/ wrapper, (auth)/ route group   # APPROVED TARGET-STATE — next-intl not wired up yet;
+                                          # would relocate login/ under (auth)/ when i18n lands
+api/webhooks/                            # FUTURE — no webhook integration exists yet
+proxy.ts                                 # IMPLEMENTED (Phase 1B, extended Phase 2C): Next.js 16
+                                          # Proxy — session refresh + auth-gate redirect to /login
 components/
-├── ui/                                # IMPLEMENTED (Phase 2A): button, input, card, icon, badge-status, badge-match-score, skeleton, empty-state, error-state. No toast.tsx yet (nothing triggers one).
-├── sections/                          # IMPLEMENTED (Phase 2A): app-shell, app-sidebar, app-topbar, bottom-tab-bar, professional-profile-selector, section-header
+├── ui/                                  # IMPLEMENTED: button, input, card, icon, badge-status,
+│                                         # badge-match-score, skeleton, empty-state, error-state
+│                                         # (Phase 2A), modal (Phase 2C). No toast.tsx yet.
+├── sections/                            # IMPLEMENTED: app-shell, app-sidebar, app-topbar,
+│                                         # bottom-tab-bar, professional-profile-selector,
+│                                         # section-header (Phase 2A), profile-nav (Phase 2C)
 └── features/
-    ├── dashboard/                     # IMPLEMENTED (Phase 2A): greeting-header, metrics-row, profile-strength-card, professional-profiles-card, best-matches-card, recent-applications-card, ai-insight-card — all rendering static demo data (src/lib/demo-data), no backend persistence
-    └── shell/                         # IMPLEMENTED (Phase 2A): placeholder-page.tsx, the shared empty-state shell used by Jobs/Applications/Documents/Profile/Help/Settings until each feature is built
+    ├── dashboard/                       # IMPLEMENTED (Phase 2A): greeting-header, metrics-row,
+    │                                     # profile-strength-card, professional-profiles-card,
+    │                                     # best-matches-card, recent-applications-card,
+    │                                     # ai-insight-card — static demo data, no persistence
+    ├── shell/                           # IMPLEMENTED (Phase 2A): placeholder-page.tsx — shared
+    │                                     # empty-state shell for not-yet-built nav destinations
+    └── profile/                         # IMPLEMENTED (Phase 2C): personal-info-form,
+                                          # work-experience-section, skills-section,
+                                          # education-section, certifications-section,
+                                          # languages-section, professional-profiles-section,
+                                          # professional-profile-editor
 lib/
-├── design-tokens/                     # IMPLEMENTED (Phase 2A): theme.ts — typed mirror of the Tailwind tokens in src/app/globals.css (colors, radius, spacing map, status/match-score color maps)
-├── navigation/                        # IMPLEMENTED (Phase 2A): nav-config.ts — single source of truth for desktop sidebar + mobile tab bar items
-├── demo-data/                         # IMPLEMENTED (Phase 2A): dashboard.ts — static demo data only, deliberately not persisted; not a pattern to extend once real data exists
-├── utils/                             # IMPLEMENTED (Phase 2A): cn.ts — minimal class-name join helper (not a Tailwind-merge library)
-├── supabase/                          # IMPLEMENTED (Phase 1B) — see docs/ROADMAP.md
-│   ├── schema.ts                      # exports APP_SCHEMA ("jobpilot") — single source of truth for the target schema
-│   ├── client.ts                      # browser client (publishable/anon key only), schema-scoped
-│   ├── server.ts                      # server client (per-request, user-scoped, cookie-bound), schema-scoped
-│   ├── proxy.ts                       # updateSession() — session-refresh logic called from proxy.ts
-│   └── (no admin.ts yet)              # no service-role client exists — not created speculatively; see SECURITY.md §5, added only when a real server-only use case needs it, with sign-off
-├── ai/
-│   ├── provider.ts                    # ProviderAdapter interface — see AI_ARCHITECTURE.md
-│   ├── parsing/
-│   ├── matching/                      # deterministic scoring core + staleness marking (ADR-003)
-│   ├── generation/
-│   └── embeddings/
-├── jobs/
-│   └── dispatch.ts                    # job-dispatch interface — MVP impl calls Supabase Edge Functions (ADR-004); swappable for a durable queue later without touching callers
-├── cv/
-│   ├── templates/                     # template definitions — presentation only, no career data (ADR-002)
-│   └── render.ts                      # structured snapshot + template_id -> PDF export
-├── domain/                            # business logic, framework-agnostic
-│   ├── career-profile/
-│   ├── professional-profile/
-│   ├── jobs/
-│   ├── matching/
-│   └── applications/
-├── validations/                       # Zod schemas — single source of truth for shape + rules
-└── audit/                             # audit-log write helpers (INSERT-only)
+├── design-tokens/                       # IMPLEMENTED (Phase 2A): theme.ts
+├── navigation/                          # IMPLEMENTED: nav-config.ts (Phase 2A) — now also
+│                                         # exports PROFILE_NAV (Phase 2C)
+├── demo-data/                           # IMPLEMENTED (Phase 2A): dashboard.ts — static only,
+│                                         # not a pattern to extend once real data exists
+├── utils/                               # IMPLEMENTED (Phase 2A): cn.ts
+├── supabase/                            # IMPLEMENTED (Phase 1B, extended Phase 2C)
+│   ├── schema.ts                        # exports APP_SCHEMA ("jobpilot")
+│   ├── client.ts                        # browser client (publishable/anon key), schema-scoped
+│   ├── server.ts                        # server client (user-scoped, cookie-bound), schema-scoped
+│   ├── proxy.ts                         # updateSession() — now includes the Phase 2C auth-gate
+│   │                                     # redirect (unauthenticated -> /login and back)
+│   └── (no admin.ts yet)                # no service-role client — see SECURITY.md §5
+├── domain/                              # IMPLEMENTED (Phase 2C), business logic, framework-agnostic
+│   ├── career-profile/                  # certifications, education, languages, personal-info,
+│   │                                     # skills, work-experience — one module per master entity
+│   ├── professional-profile/index.ts    # CRUD + junction-table selection logic
+│   ├── shared/                          # action-result.ts, auth-context.ts (requireUserId,
+│   │                                     # ensureProfileRow), errors.ts (DomainError)
+│   ├── jobs/                             # FUTURE (Phase 5)
+│   ├── matching/                         # FUTURE (Phase 5, ADR-003)
+│   └── applications/                     # FUTURE (Phase 5)
+├── validations/                         # IMPLEMENTED (Phase 2C): career-profile.ts — Zod schemas
+│                                         # for every master entity + professional profile
+├── ai/                                  # FUTURE (Phase 3+) — no file in this tree exists yet
+│   ├── provider.ts, providers/anthropic.ts, parsing/, matching/, generation/, embeddings/
+├── jobs/dispatch.ts                     # APPROVED TARGET-STATE (ADR-004) — not built yet
+├── cv/                                  # APPROVED TARGET-STATE (ADR-002), Phase 4 — not built yet
+│   ├── templates/, render.ts
+└── audit/                               # FUTURE — audit-log write helpers (INSERT-only)
 supabase/
-├── functions/                         # Edge Functions — MVP background processing (ADR-004)
-├── migrations/                        # SQL migrations, timestamped, forward-only
-└── config.toml
-docs/                                  # this document set
+├── migrations/                          # IMPLEMENTED: 2 migrations applied — Phase 1B
+│                                         # (jobpilot.profiles) and Phase 2C (11 tables, see
+│                                         # DATABASE.md and ROADMAP.md)
+├── tests/                               # IMPLEMENTED (Phase 2C): phase2c_rls_isolation.test.sql
+│                                         # — repeatable RLS verification script, not yet wired
+│                                         # into CI (no local Supabase CLI/Docker stack yet)
+├── functions/                           # APPROVED TARGET-STATE (ADR-004) — not created yet
+└── config.toml                          # FUTURE — no Supabase CLI project config yet
+docs/                                    # this document set
 ```
 
 ---
