@@ -91,14 +91,20 @@ Phase 1 is split into two sub-phases: **1A** (scaffolding, complete) and **1B** 
 
 ---
 
-## Phase 2C — Master Career Profile
+## Phase 2C — Master Career Profile — **COMPLETE**
 
-- Migrations for `master_personal_info`, `master_work_experiences`, `master_education`, `master_certifications`, `master_skills`, `master_languages` + RLS.
-- CRUD UI for all 8 approved Profile sections (Personal Information, Professional Profiles placeholder, Work Experience, Skills, Education, Certifications, Languages, CVs placeholder) — replaces the Phase 2A `/profile` placeholder.
-- Zod validation schemas for every master entity.
-- Unit + integration + RLS tests per `TESTING.md` §2–§4.
+- [x] Migration `jobpilot_phase2c_master_career_profile` (version `20260820191629`): `master_personal_info`, `master_work_experiences`, `master_education`, `master_certifications`, `master_skills`, `master_languages`, `professional_profiles`, and junction tables `pp_work_experiences`, `pp_education`, `pp_certifications`, `pp_languages`, `pp_skills` — all with RLS enabled + forced, `updated_at` triggers, and least-privilege grants (`docs/DATABASE.md` §4–§5). Applied to the remote project via Supabase MCP on 2026-08-20 and mirrored into `supabase/migrations/` for version control.
+- [x] Minimal sign-in/sign-up screen (`src/app/login/page.tsx`) — Supabase Auth email/password, built from existing UI primitives only (no Stitch screen exists for this flow). `src/lib/supabase/proxy.ts` now redirects unauthenticated requests to `/login` and signed-in requests away from it, so Master Career Profile CRUD always runs against a real `auth.uid()`.
+- [x] CRUD UI for 7 of the 8 approved Profile sections — Personal Information, Professional Profiles (list + per-profile editor at `/profile/professional-profiles/[id]`), Work Experience, Skills, Education, Certifications, Languages — via `src/lib/navigation/nav-config.ts`'s new `PROFILE_NAV` and a shared `ProfileLayout`. CVs remains a placeholder (Phase 4 scope, generation not yet built).
+- [x] Professional Profile editor lets a user include/exclude and order each master record per profile via the `pp_*` junction tables — selections only, master field values are never copied (`docs/DATABASE.md` §5).
+- [x] Zod validation schemas for every master entity (`src/lib/validations/career-profile.ts`) — sole source of truth for input shape at the Server Action boundary.
+- [x] Layering: `app/(dashboard)/profile/**/actions.ts` (Server Actions, thin) → `src/lib/domain/career-profile/*` + `src/lib/domain/professional-profile/index.ts` (queries, `requireUserId()` re-derives the session server-side on every call) → Supabase. Shared `ActionResult`/`DomainError` types (`src/lib/domain/shared/`) keep raw Postgres errors out of the UI layer.
+- [x] Master tables carry `source`/`source_suggestion_id` columns already, ahead of Phase 3's AI review gate — no re-migration needed when extraction lands.
+- [x] `npm run lint`, `npx tsc --noEmit`, `npm run test` (28/28), `npm run build` all pass.
+- [x] RLS test coverage for all 12 Phase 2C tables (`TESTING.md` §4, `SECURITY.md` §2): `supabase/tests/phase2c_rls_isolation.test.sql`, extending the Phase 1B verification method. **69/69 assertions passed** on 2026-08-27 — RLS enabled+forced confirmed on every table; owner CRUD confirmed for all 6 master tables and `professional_profiles`; cross-tenant SELECT/UPDATE/spoofed-INSERT all confirmed blocked; every `pp_*` junction table's ownership-chain policy confirmed to require *both* the profile and the referenced master row to belong to the caller, in both directions, plus cross-tenant SELECT/UPDATE/DELETE on the junction row itself confirmed blocked; anonymous access confirmed denied. Zero cross-tenant leaks found; no defect required a policy change.
+- [ ] Remaining gap (non-blocking, tracked): the RLS verification above is a repeatable SQL script, not yet wired into `npm run test`/CI — that requires a local Supabase CLI/Docker stack per `TESTING.md` §9, which is not yet provisioned for this repo. Re-run the script by hand after any future change to a Phase 2C policy until that infrastructure exists.
 
-**Exit criteria**: a user can fully populate their Master Career Profile by hand, with no AI involvement yet — this validates the data model before AI complexity is layered on.
+**Exit criteria**: a user can fully populate their Master Career Profile by hand, with no AI involvement yet — this validates the data model before AI complexity is layered on. **Met**, including the RLS isolation verification.
 
 ---
 

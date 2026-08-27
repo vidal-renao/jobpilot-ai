@@ -53,6 +53,22 @@ export const MOBILE_MORE_ITEMS: NavItem[] = [
   { label: "Settings", href: "/settings", icon: "settings" },
 ];
 
+/**
+ * Profile workspace sub-navigation — approved Profile sections
+ * (CLAUDE.md "Canonical Product Decisions"). Personal Information is the
+ * default landing page (`/profile`).
+ */
+export const PROFILE_NAV: NavItem[] = [
+  { label: "Personal Information", href: "/profile", icon: "person" },
+  { label: "Professional Profiles", href: "/profile/professional-profiles", icon: "badge" },
+  { label: "Work Experience", href: "/profile/work-experience", icon: "work" },
+  { label: "Skills", href: "/profile/skills", icon: "psychology" },
+  { label: "Education", href: "/profile/education", icon: "school" },
+  { label: "Certifications", href: "/profile/certifications", icon: "verified" },
+  { label: "Languages", href: "/profile/languages", icon: "translate" },
+  { label: "CVs", href: "/profile/cvs", icon: "description" },
+];
+
 /** True if `pathname` should keep `item` visually active — sub-routes under
  * a section (e.g. /profile/work-experience) keep that section's tab active.
  * DESIGN_NORMALIZATION_PLAN.md §2 "Active state behavior". */

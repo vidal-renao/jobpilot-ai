@@ -1,11 +1,12 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { useState } from "react";
 
 import { Icon } from "@/components/ui/icon";
 import { ProfessionalProfileSelector } from "@/components/sections/professional-profile-selector";
+import { createClient } from "@/lib/supabase/client";
 import {
   DEMO_PROFESSIONAL_PROFILES,
   DEMO_USER,
@@ -33,6 +34,7 @@ const ALL_NAV_ITEMS = [
 /** Canonical top bar — DESIGN_NORMALIZATION_PLAN.md §4. */
 export function AppTopBar({ pageTitle }: AppTopBarProps) {
   const pathname = usePathname();
+  const router = useRouter();
   const [activeProfileId, setActiveProfileId] = useState(
     DEMO_PROFESSIONAL_PROFILES[0].id,
   );
@@ -117,8 +119,9 @@ export function AppTopBar({ pageTitle }: AppTopBarProps) {
             aria-hidden="true"
           />
 
-          {/* Avatar / user menu — placeholder; sign-out is not wired up yet
-              (no auth UI exists to redirect to — docs/ROADMAP.md Phase 2A scope). */}
+          {/* Avatar / user menu. Profile/Settings are placeholders; Logout is
+              wired to the real Supabase session now that /login exists
+              (Phase 2C). */}
           <div className="relative">
             <button
               type="button"
@@ -161,9 +164,14 @@ export function AppTopBar({ pageTitle }: AppTopBarProps) {
                   <button
                     role="menuitem"
                     type="button"
-                    disabled
-                    title="Sign-out is wired up once auth UI exists"
-                    className="block w-full px-3 py-2 text-left text-body-sm text-on-surface-variant opacity-50"
+                    onClick={async () => {
+                      setMenuOpen(false);
+                      const supabase = createClient();
+                      await supabase.auth.signOut();
+                      router.push("/login");
+                      router.refresh();
+                    }}
+                    className="block w-full px-3 py-2 text-left text-body-sm text-on-surface hover:bg-surface-container-high"
                   >
                     Logout
                   </button>

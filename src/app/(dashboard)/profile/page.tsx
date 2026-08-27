@@ -1,13 +1,22 @@
-import { PlaceholderPage } from "@/components/features/shell/placeholder-page";
+import { loadPersonalInfo } from "@/app/(dashboard)/profile/actions";
+import { PersonalInfoForm } from "@/components/features/profile/personal-info-form";
+import { ErrorState } from "@/components/ui/error-state";
+import { SectionHeader } from "@/components/sections/section-header";
 
-export default function ProfilePage() {
+export default async function PersonalInformationPage() {
+  const result = await loadPersonalInfo();
+
   return (
-    <PlaceholderPage
-      title="Profile"
-      description="Personal Information, Professional Profiles, Work Experience, Skills, Education, Certifications, Languages, CVs."
-      icon="person"
-      emptyHeading="Profile isn't built yet"
-      emptyBody="The Master Career Profile CRUD for all 8 approved sections ships in a later phase (docs/ROADMAP.md Phase 2)."
-    />
+    <div className="flex flex-col gap-6">
+      <SectionHeader
+        title="Personal Information"
+        description="This is your Master Career Profile — the factual source of truth every Professional Profile draws from."
+      />
+      {result.success ? (
+        <PersonalInfoForm initialValue={result.data} />
+      ) : (
+        <ErrorState message={result.error} />
+      )}
+    </div>
   );
 }

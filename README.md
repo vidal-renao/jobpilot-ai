@@ -1,6 +1,6 @@
 # JobPilot AI
 
-![Status](https://img.shields.io/badge/status-phase--2b--in--production-brightgreen)
+![Status](https://img.shields.io/badge/status-phase--2c--master--career--profile-brightgreen)
 ![Stack](https://img.shields.io/badge/stack-Next.js%2016%20%7C%20Supabase%20%7C%20TypeScript-black)
 ![Compliance](https://img.shields.io/badge/compliance-Swiss%20DSG%2FnDSG-red)
 ![AI](https://img.shields.io/badge/AI-provider--independent-6E56CF)
@@ -13,7 +13,7 @@ Multi-user SaaS for managing a **Master Career Profile**, generating tailored **
 
 ## Status
 
-**Phase 2B — First Vercel Deployment.** Phase 0 (docs), Phase 1A (scaffold + GitHub repo), Phase 1B (Supabase integration, `jobpilot.profiles` live with tested RLS), and Phase 2A (app shell + design system + Dashboard) are complete. Phase 2B is now also complete: the app is **live in production** at **https://jobpilot-ai-lake.vercel.app** (Vercel project `jobpilot-ai`, team `vidal-renaos-projects`), all 8 routes smoke-tested, no secrets exposed. Two real defects found during verification were fixed and redeployed: a mobile top-bar horizontal overflow, and Material Symbols icons rendering as literal text instead of glyphs (now rendered via Unicode codepoint). 28 component/navigation smoke tests pass via Vitest. No login/register UI exists (Stitch has none to build against). No Jobs/Applications/Documents CRUD, matching, or AI exist yet. See `docs/ROADMAP.md` for live phase tracking.
+**Phase 2C — Master Career Profile.** Phase 0 (docs), Phase 1A (scaffold + GitHub repo), Phase 1B (Supabase integration, `jobpilot.profiles` live with tested RLS), Phase 2A (app shell + design system + Dashboard), and Phase 2B (first Vercel production deployment, https://jobpilot-ai-lake.vercel.app) are complete. Phase 2C is now also complete: a minimal Supabase Auth email/password login screen gates the app; the Master Career Profile is fully CRUD-able by hand across Personal Information, Professional Profiles, Work Experience, Skills, Education, Certifications, and Languages (CVs remains a Phase 4 placeholder); and Professional Profiles can include/exclude/order master records via new junction tables that reference master data by ID only, never copying it. 11 new tables shipped with RLS enabled and forced throughout. 28 component/navigation smoke tests still pass via Vitest; RLS isolation for all 12 Phase 2C tables is verified (69/69 assertions passed, zero cross-tenant leaks — `docs/SECURITY.md` §2). No Jobs/Applications/Documents CRUD, matching, or AI exist yet. See `docs/ROADMAP.md` for live phase tracking.
 
 ---
 
@@ -59,8 +59,8 @@ Multi-user SaaS for managing a **Master Career Profile**, generating tailored **
 | Lint | ESLint |
 | Testing | Vitest + React Testing Library (component/navigation smoke tests) |
 | Runtime | Node 24.x |
-| Database/Auth/Storage | Supabase (PostgreSQL + Auth + Storage) — **connected**: ref `upuhppsbolpdpaighzfq`, region `eu-central-2`, dedicated schema `jobpilot` (`jobpilot.profiles` live). `@supabase/supabase-js` 2.112.3 + `@supabase/ssr` 0.12.4. See `docs/ARCHITECTURE.md` §8. |
-| Row Level Security | Implemented on `jobpilot.profiles`, verified with positive/negative tests — see `docs/SECURITY.md` §2 |
+| Database/Auth/Storage | Supabase (PostgreSQL + Auth + Storage) — **connected**: ref `upuhppsbolpdpaighzfq`, region `eu-central-2`, dedicated schema `jobpilot`. `jobpilot.profiles` (Phase 1B) plus 11 Phase 2C tables live: `master_personal_info`, `master_work_experiences`, `master_education`, `master_certifications`, `master_skills`, `master_languages`, `professional_profiles`, and junctions `pp_work_experiences`/`pp_education`/`pp_certifications`/`pp_languages`/`pp_skills`. `@supabase/supabase-js` 2.112.3 + `@supabase/ssr` 0.12.4. See `docs/ARCHITECTURE.md` §8. |
+| Row Level Security | Enabled + forced on every table above. All 12 Phase 2C tables (plus `jobpilot.profiles`) verified with positive/negative isolation tests — 69/69 assertions passed, zero cross-tenant leaks (`docs/SECURITY.md` §2, `supabase/tests/phase2c_rls_isolation.test.sql`). Not yet wired into CI — see `docs/ROADMAP.md`. |
 | Vector search | pgvector — planned, not yet provisioned |
 | i18n | next-intl (ES/DE/EN) — not yet added |
 | Animation | Framer Motion — not yet added |
@@ -83,7 +83,7 @@ npx tsc --noEmit
 npm run build
 ```
 
-Copy `.env.example` to `.env.local` and fill in the Supabase project URL/publishable key to connect locally (see `docs/ARCHITECTURE.md` §8) — the app shell renders fine without it since Phase 2A uses static demo data, not live queries.
+Copy `.env.example` to `.env.local` and fill in the Supabase project URL/publishable key to connect locally (see `docs/ARCHITECTURE.md` §8). The Dashboard still renders from static demo data (Phase 2A), but `/login` and all `/profile` routes now require a real Supabase connection and an authenticated session (Phase 2C).
 
 ---
 

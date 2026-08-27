@@ -1,0 +1,22 @@
+import { loadEducation } from "@/app/(dashboard)/profile/education/actions";
+import { EducationSection } from "@/components/features/profile/education-section";
+import { ErrorState } from "@/components/ui/error-state";
+import { SectionHeader } from "@/components/sections/section-header";
+
+export default async function EducationPage() {
+  const result = await loadEducation();
+
+  return (
+    <div className="flex flex-col gap-6">
+      <SectionHeader
+        title="Education"
+        description="Your education history, selectable into any Professional Profile."
+      />
+      {result.success ? (
+        <EducationSection initialEntries={result.data} />
+      ) : (
+        <ErrorState message={result.error} />
+      )}
+    </div>
+  );
+}

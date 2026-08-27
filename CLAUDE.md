@@ -10,7 +10,7 @@ JobPilot AI: multi-user SaaS for managing a Master Career Profile, generating ta
 
 ## Current Status
 
-**Phase 2B — First Vercel Deployment — complete.** Phase 0 (docs), Phase 1A (scaffold), Phase 1B (Supabase integration, `jobpilot.profiles` live with tested RLS), and Phase 2A (app shell + design system + Dashboard) are complete. The app is now **live in production**: https://jobpilot-ai-lake.vercel.app (Vercel project `jobpilot-ai`, team `vidal-renaos-projects`). Two real defects found during deployment verification were fixed and redeployed: a mobile top-bar overflow and a Material Symbols icon-rendering issue (now codepoint-based, not ligature-based). No login/register UI (none in Stitch to build against), no Jobs/Applications/Documents CRUD, no matching, no AI, no new Supabase tables yet. See `docs/ROADMAP.md` for live phase tracking. Treat any instruction to "build the app" as scoped to the current roadmap phase unless the user says otherwise — don't jump ahead to later phases (e.g. AI matching UI) before their prerequisites (e.g. Master Career Profile CRUD) exist.
+**Phase 2C — Master Career Profile — complete.** Phase 0 (docs), Phase 1A (scaffold), Phase 1B (Supabase integration, `jobpilot.profiles` live with tested RLS), Phase 2A (app shell + design system + Dashboard), and Phase 2B (first Vercel production deployment) are complete. Phase 2C is now also complete: a minimal email/password login screen (`src/app/login/page.tsx`, no Stitch screen to build against) gates the app via `src/lib/supabase/proxy.ts`; the Master Career Profile is fully CRUD-able by hand across 7 of 8 approved Profile sections (Personal Information, Professional Profiles, Work Experience, Skills, Education, Certifications, Languages — CVs remains a Phase 4 placeholder); and Professional Profiles can include/exclude/order master records via the new `pp_*` junction tables, referencing master data by ID only, never copying it. 11 new tables (6 master + `professional_profiles` + 5 junctions) shipped in migration `jobpilot_phase2c_master_career_profile`, RLS-enabled and forced throughout, mirrored in `supabase/migrations/`. Still no Jobs/Applications/Documents CRUD, no matching, no AI. RLS positive/negative test coverage for all 12 Phase 2C tables is now verified: `supabase/tests/phase2c_rls_isolation.test.sql`, 69/69 assertions passed, zero cross-tenant leaks (see `docs/SECURITY.md` §2). That script is not yet wired into `npm run test`/CI — doing so requires a local Supabase CLI/Docker stack not yet provisioned for this repo (`docs/TESTING.md` §9 forbids pointing automated RLS runs at a shared project) — re-run it by hand after any future policy change; tracked as a non-blocking follow-up in `docs/ROADMAP.md`. See `docs/ROADMAP.md` for live phase tracking. Treat any instruction to "build the app" as scoped to the current roadmap phase unless the user says otherwise — don't jump ahead to later phases (e.g. AI matching UI, document upload) before their prerequisites exist.
 
 ## Document Set (read before acting)
 
@@ -48,8 +48,5 @@ JobPilot AI: multi-user SaaS for managing a Master Career Profile, generating ta
 ## Boundaries for This Phase
 
 - Do not modify the Stitch project.
-- Do not connect to Supabase or provision a project.
-- Do not scaffold Next.js or generate application code.
-- Do not write migrations.
-
-...until the user explicitly asks for that specific next step — these were deliberately deferred to keep the engineering foundation reviewable before implementation begins.
+- Do not build Phase 3 (document upload, AI extraction, `ai_suggestions` review UI) or later-phase features until the user explicitly asks for that specific next step.
+- New service-role-backed endpoints require explicit sign-off — never a unilateral workaround (see the master standard's ecosystem-level memory of prior incidents).
