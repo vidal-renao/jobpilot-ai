@@ -1,13 +1,48 @@
-import { PlaceholderPage } from "@/components/features/shell/placeholder-page";
+import { ApplicationsTracker } from "@/components/features/applications/applications-tracker";
+import { createClient } from "@/lib/supabase/server";
 
-export default function ApplicationsPage() {
-  return (
-    <PlaceholderPage
-      title="Applications"
-      description="Track the status of every application you've submitted."
-      icon="assignment"
-      emptyHeading="Applications isn't built yet"
-      emptyBody="The Applications Tracker and 4-step Apply wizard ship in a later phase (docs/ROADMAP.md Phase 5)."
-    />
-  );
+type Company = { id: string; name: string };
+type Job = { id: string; company_id: string; position: string; location: string; direct_job_url: string };
+
+export const revalidate = 60;
+
+export default async function ApplicationsPage() {
+  const supabase = await createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+
+  if (!user) return <ApplicationsTracker items={[]} />;
+
+  const [{ data: applications }, { data: jobs }, { data: companies }] = await Promise.all([
+    supabase
+      .from("applications")
+      .select("id,job_id,status,application_date,follow_up_date,created_at")
+      .eq("user_id", user.id)
+      .neq("status", "not_applied")
+      .order("updated_at", { ascending: false }),
+    supabase.from("jobs").select("id,company_id,position,location,direct_job_url"),
+    supabase.from("companies").select("id,name"),
+  ]);
+
+  const jobMap = new Map((jobs as Job[] | null)?.map((job) => [job.id, job]) ?? []);
+  const companyMap = new Map((companies as Company[] | null)?.map((company) => [company.id, company.name]) ?? []);
+
+  const items = (applications ?? []).flatMap((application) => {
+    const job = jobMap.get(application.job_id);
+    if (!job) return [];
+    return [{
+      id: application.id,
+      jobId: application.job_id,
+      position: job.position,
+      company: companyMap.get(job.company_id) ?? "Empresa no indicada",
+      location: job.location,
+      status: application.status,
+      applicationDate: application.application_date,
+      followUpDate: application.follow_up_date,
+      directJobUrl: job.direct_job_url,
+    }];
+  });
+
+  return <ApplicationsTracker items={items} />;
 }
