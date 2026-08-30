@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -11,11 +11,85 @@ export default function ResetPasswordPage() {
   const [password, setPassword] = useState("");
   const [confirm, setConfirm] = useState("");
   const [loading, setLoading] = useState(false);
+  const [sessionReady, setSessionReady] = useState(false);
+  const [checkingSession, setCheckingSession] = useState(true);
   const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    let mounted = true;
+
+    async function establishRecoverySession() {
+      const supabase = createClient();
+      setCheckingSession(true);
+      setError(null);
+
+      try {
+        // PKCE recovery links arrive with ?code=...
+        const url = new URL(window.location.href);
+        const code = url.searchParams.get("code");
+        if (code) {
+          const { error: exchangeError } = await supabase.auth.exchangeCodeForSession(code);
+          if (exchangeError) throw exchangeError;
+          window.history.replaceState({}, document.title, url.pathname);
+        } else if (window.location.hash) {
+          // Implicit recovery links arrive in the URL fragment.
+          const hash = new URLSearchParams(window.location.hash.slice(1));
+          const accessToken = hash.get("access_token");
+          const refreshToken = hash.get("refresh_token");
+          const errorDescription = hash.get("error_description");
+
+          if (errorDescription) {
+            throw new Error(decodeURIComponent(errorDescription.replace(/\+/g, " ")));
+          }
+
+          if (accessToken && refreshToken) {
+            const { error: sessionError } = await supabase.auth.setSession({
+              access_token: accessToken,
+              refresh_token: refreshToken,
+            });
+            if (sessionError) throw sessionError;
+            window.history.replaceState({}, document.title, url.pathname);
+          }
+        }
+
+        const { data, error: sessionError } = await supabase.auth.getSession();
+        if (sessionError) throw sessionError;
+
+        if (!data.session) {
+          throw new Error(
+            "Recovery session is missing or expired. Request a new password reset email and open the newest link.",
+          );
+        }
+
+        if (mounted) setSessionReady(true);
+      } catch (sessionSetupError) {
+        if (mounted) {
+          setSessionReady(false);
+          setError(
+            sessionSetupError instanceof Error
+              ? sessionSetupError.message
+              : "Unable to establish the recovery session.",
+          );
+        }
+      } finally {
+        if (mounted) setCheckingSession(false);
+      }
+    }
+
+    establishRecoverySession();
+    return () => {
+      mounted = false;
+    };
+  }, []);
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setError(null);
+
+    if (!sessionReady) {
+      setError("Recovery session is not ready. Request a new reset email and open the newest link.");
+      return;
+    }
     if (password.length < 12) {
       setError("Use at least 12 characters.");
       return;
@@ -24,14 +98,17 @@ export default function ResetPasswordPage() {
       setError("Passwords do not match.");
       return;
     }
+
     setLoading(true);
     const supabase = createClient();
     const { error: updateError } = await supabase.auth.updateUser({ password });
     setLoading(false);
+
     if (updateError) {
       setError(updateError.message);
       return;
     }
+
     router.push("/");
     router.refresh();
   }
@@ -41,11 +118,18 @@ export default function ResetPasswordPage() {
       <div className="w-full max-w-sm rounded-xl border border-outline-variant bg-surface-container-lowest p-6 shadow-sm">
         <h1 className="text-headline-md font-semibold text-on-surface">Set a new password</h1>
         <p className="mt-1 text-body-sm text-on-surface-variant">Choose a strong password for your JobPilot AI account.</p>
+
+        {checkingSession && (
+          <p role="status" className="mt-4 text-body-sm text-on-surface-variant">
+            Validating your secure recovery link…
+          </p>
+        )}
+
         <form onSubmit={submit} className="mt-6 flex flex-col gap-4">
           <Input id="password" type="password" label="New password" required minLength={12} autoComplete="new-password" value={password} onChange={(e) => setPassword(e.target.value)} />
           <Input id="confirm" type="password" label="Confirm password" required minLength={12} autoComplete="new-password" value={confirm} onChange={(e) => setConfirm(e.target.value)} />
           {error && <p role="alert" className="text-body-sm text-error">{error}</p>}
-          <Button type="submit" loading={loading} className="w-full justify-center">Update password</Button>
+          <Button type="submit" loading={loading || checkingSession} disabled={!sessionReady || checkingSession} className="w-full justify-center">Update password</Button>
         </form>
       </div>
     </div>
