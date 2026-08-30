@@ -1,16 +1,21 @@
-import { createBrowserClient } from "@supabase/ssr";
+import { createClient as createSupabaseClient } from "@supabase/supabase-js";
 
 import { APP_SCHEMA } from "./schema";
 
 /**
- * Dedicated browser client for password-recovery email links.
+ * Dedicated browser client for password recovery only.
  *
- * The main application keeps the SSR/PKCE flow. Recovery links intentionally
- * use the implicit flow so they remain usable when a mail app opens the link
- * in a browser context that does not share the original PKCE verifier.
+ * Do NOT use @supabase/ssr here: its browser client is designed around PKCE
+ * and therefore requires a code verifier to survive between the reset request
+ * and the email-link callback. Mobile mail apps frequently open the callback
+ * in a different browser context, which makes that verifier unavailable.
+ *
+ * The plain supabase-js client supports a genuine implicit recovery flow: the
+ * recovery email redirects back with access/refresh tokens in the URL fragment,
+ * allowing the reset page to establish a session without any PKCE verifier.
  */
 export function createRecoveryClient() {
-  return createBrowserClient(
+  return createSupabaseClient(
     process.env.NEXT_PUBLIC_SUPABASE_URL!,
     process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!,
     {
