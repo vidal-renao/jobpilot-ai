@@ -1,40 +1,58 @@
 import { render, screen } from "@testing-library/react";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
+
+const { createClientMock } = vi.hoisted(() => ({
+  createClientMock: vi.fn(),
+}));
+
+vi.mock("@/lib/supabase/server", () => ({
+  createClient: createClientMock,
+}));
 
 import DashboardPage from "@/app/(dashboard)/page";
 
+function queryResult<T>(data: T[]) {
+  const query: {
+    select: ReturnType<typeof vi.fn>;
+    eq: ReturnType<typeof vi.fn>;
+    order: ReturnType<typeof vi.fn>;
+    limit: ReturnType<typeof vi.fn>;
+    then: PromiseLike<{ data: T[]; error: null }>["then"];
+  } = {
+    select: vi.fn(),
+    eq: vi.fn(),
+    order: vi.fn(),
+    limit: vi.fn(),
+    then: (onFulfilled, onRejected) =>
+      Promise.resolve({ data, error: null }).then(onFulfilled, onRejected),
+  };
+
+  query.select.mockReturnValue(query);
+  query.eq.mockReturnValue(query);
+  query.order.mockReturnValue(query);
+  query.limit.mockReturnValue(query);
+  return query;
+}
+
 describe("DashboardPage", () => {
-  it("renders every section from the Stitch Dashboard screen with demo data", () => {
-    render(<DashboardPage />);
+  it("renders the live command center safely with an empty dataset", async () => {
+    createClientMock.mockResolvedValue({
+      auth: {
+        getUser: vi.fn().mockResolvedValue({ data: { user: null } }),
+      },
+      from: vi.fn(() => queryResult([])),
+    });
 
-    // Greeting/header
-    expect(screen.getByText(/Vidal Reñao/)).toBeInTheDocument();
+    const ui = await DashboardPage();
+    render(ui);
 
-    // Metrics
-    expect(screen.getByText("Applications")).toBeInTheDocument();
-    expect(screen.getByText("Interviews")).toBeInTheDocument();
-    expect(screen.getByText("Average Match")).toBeInTheDocument();
-    expect(screen.getByText("Active Profiles")).toBeInTheDocument();
-
-    // Profile strength
-    expect(screen.getByText("Profile strength")).toBeInTheDocument();
-
-    // Professional profiles
-    expect(screen.getByText("Professional Profiles")).toBeInTheDocument();
-    expect(screen.getByText("IT Specialist")).toBeInTheDocument();
-
-    // Best job matches (title also appears in Recent applications' demo data)
-    expect(screen.getByText("Best job matches")).toBeInTheDocument();
-    expect(screen.getAllByText("ICT Support Engineer").length).toBeGreaterThan(
-      0,
-    );
-
-    // Recent applications
-    expect(screen.getByText("Recent applications")).toBeInTheDocument();
-
-    // AI insight — always attributed, never presented as plain fact
-    expect(
-      screen.getByText(/matches 89% of recently added infrastructure roles/),
-    ).toBeInTheDocument();
+    expect(screen.getByText("JobPilot Command Center")).toBeInTheDocument();
+    expect(screen.getByText("Tu búsqueda de empleo, en movimiento")).toBeInTheDocument();
+    expect(screen.getByText("Ofertas activas")).toBeInTheDocument();
+    expect(screen.getByText("Mejor match")).toBeInTheDocument();
+    expect(screen.getByText("Mejores oportunidades ahora")).toBeInTheDocument();
+    expect(screen.getByText("Estado del sistema")).toBeInTheDocument();
+    expect(screen.getByText("Aún no hay matches calculados.")).toBeInTheDocument();
+    expect(screen.getByText("0%")).toBeInTheDocument();
   });
 });
