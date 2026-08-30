@@ -4,7 +4,7 @@ import { useState, type FormEvent } from "react";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { createClient } from "@/lib/supabase/client";
+import { createRecoveryClient } from "@/lib/supabase/recovery-client";
 
 export default function ForgotPasswordPage() {
   const [email, setEmail] = useState("vidalrenao.lab@outlook.com");
@@ -17,7 +17,7 @@ export default function ForgotPasswordPage() {
     setLoading(true);
     setError(null);
     setMessage(null);
-    const supabase = createClient();
+    const supabase = createRecoveryClient();
     const { error: resetError } = await supabase.auth.resetPasswordForEmail(email, {
       redirectTo: `${window.location.origin}/reset-password`,
     });
@@ -26,14 +26,14 @@ export default function ForgotPasswordPage() {
       setError(resetError.message);
       return;
     }
-    setMessage("Recovery email sent. Open the link in your inbox to set a new password.");
+    setMessage("Recovery email sent. Open the newest link in your inbox to set a new password.");
   }
 
   return (
     <div className="flex min-h-full items-center justify-center bg-background px-4 py-16">
       <div className="w-full max-w-sm rounded-xl border border-outline-variant bg-surface-container-lowest p-6 shadow-sm">
         <h1 className="text-headline-md font-semibold text-on-surface">Recover JobPilot AI</h1>
-        <p className="mt-1 text-body-sm text-on-surface-variant">Send a secure Supabase recovery link to your email.</p>
+        <p className="mt-1 text-body-sm text-on-surface-variant">Send a secure recovery link to your email.</p>
         <form onSubmit={submit} className="mt-6 flex flex-col gap-4">
           <Input id="email" type="email" label="Email" required autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} />
           {error && <p role="alert" className="text-body-sm text-error">{error}</p>}
