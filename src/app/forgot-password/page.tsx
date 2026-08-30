@@ -4,7 +4,6 @@ import { useState, type FormEvent } from "react";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { createRecoveryClient } from "@/lib/supabase/recovery-client";
 
 export default function ForgotPasswordPage() {
   const [email, setEmail] = useState("vidalrenao.lab@outlook.com");
@@ -18,20 +17,27 @@ export default function ForgotPasswordPage() {
     setError(null);
     setMessage(null);
 
-    const supabase = createRecoveryClient();
-    const { error: resetError } = await supabase.auth.resetPasswordForEmail(email, {
-      redirectTo: `${window.location.origin}/reset-password`,
-    });
+    try {
+      const response = await fetch("/api/auth/recover", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email }),
+      });
+      const payload = (await response.json()) as { ok?: boolean; error?: string };
 
-    setLoading(false);
-    if (resetError) {
-      setError(resetError.message);
-      return;
+      if (!response.ok) {
+        setError(payload.error ?? "Unable to send the recovery email.");
+        return;
+      }
+
+      setMessage(
+        "Recovery email sent. Open the newest link in your inbox; this link does not depend on PKCE browser storage.",
+      );
+    } catch {
+      setError("Unable to send the recovery email.");
+    } finally {
+      setLoading(false);
     }
-
-    setMessage(
-      "Recovery email sent. Open the newest link in your inbox. You can open it from your mail app or another browser context.",
-    );
   }
 
   return (
