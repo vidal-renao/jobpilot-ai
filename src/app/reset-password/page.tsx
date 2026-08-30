@@ -4,7 +4,7 @@ import { useEffect, useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { createClient } from "@/lib/supabase/client";
+import { createRecoveryClient } from "@/lib/supabase/recovery-client";
 
 export default function ResetPasswordPage() {
   const router = useRouter();
@@ -19,17 +19,27 @@ export default function ResetPasswordPage() {
     let mounted = true;
 
     async function establishRecoverySession() {
-      const supabase = createClient();
+      const supabase = createRecoveryClient();
       setCheckingSession(true);
       setError(null);
 
       try {
         const url = new URL(window.location.href);
-        const code = url.searchParams.get("code");
+        const hash = new URLSearchParams(window.location.hash.slice(1));
+        const accessToken = hash.get("access_token");
+        const refreshToken = hash.get("refresh_token");
+        const errorDescription = hash.get("error_description");
 
-        if (code) {
-          const { error: exchangeError } = await supabase.auth.exchangeCodeForSession(code);
-          if (exchangeError) throw exchangeError;
+        if (errorDescription) {
+          throw new Error(decodeURIComponent(errorDescription.replace(/\+/g, " ")));
+        }
+
+        if (accessToken && refreshToken) {
+          const { error: setSessionError } = await supabase.auth.setSession({
+            access_token: accessToken,
+            refresh_token: refreshToken,
+          });
+          if (setSessionError) throw setSessionError;
           window.history.replaceState({}, document.title, url.pathname);
         }
 
@@ -38,7 +48,7 @@ export default function ResetPasswordPage() {
 
         if (!data.session) {
           throw new Error(
-            "Recovery session is missing or expired. Request a new reset email from this browser and open the newest link in this same browser.",
+            "Recovery session is missing or expired. Request a new reset email and open the newest link.",
           );
         }
 
@@ -81,7 +91,7 @@ export default function ResetPasswordPage() {
     }
 
     setLoading(true);
-    const supabase = createClient();
+    const supabase = createRecoveryClient();
     const { error: updateError } = await supabase.auth.updateUser({ password });
     setLoading(false);
 
