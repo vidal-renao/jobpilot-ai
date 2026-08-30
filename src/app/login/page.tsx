@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
 
@@ -7,14 +8,6 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { createClient } from "@/lib/supabase/client";
 
-/**
- * Minimal, functional sign-in/sign-up page. Stitch has no auth screens to
- * build against (docs/STITCH_DESIGN_INVENTORY.md §1 "Flows NOT covered") —
- * this deliberately does not invent a polished auth product, it's the
- * smallest addition the existing Supabase Auth infrastructure (Phase 1B)
- * needs to let a real user exercise Master Career Profile CRUD (Phase 2C).
- * Built from existing UI primitives only, no new visual design.
- */
 export default function LoginPage() {
   const router = useRouter();
   const [mode, setMode] = useState<"sign-in" | "sign-up">("sign-in");
@@ -32,10 +25,7 @@ export default function LoginPage() {
     const supabase = createClient();
 
     if (mode === "sign-in") {
-      const { error: signInError } = await supabase.auth.signInWithPassword({
-        email,
-        password,
-      });
+      const { error: signInError } = await supabase.auth.signInWithPassword({ email, password });
       setLoading(false);
       if (signInError) {
         setError(signInError.message);
@@ -46,10 +36,7 @@ export default function LoginPage() {
       return;
     }
 
-    const { data, error: signUpError } = await supabase.auth.signUp({
-      email,
-      password,
-    });
+    const { data, error: signUpError } = await supabase.auth.signUp({ email, password });
     setLoading(false);
     if (signUpError) {
       setError(signUpError.message);
@@ -73,37 +60,19 @@ export default function LoginPage() {
         </p>
 
         <form onSubmit={handleSubmit} className="mt-6 flex flex-col gap-4">
-          <Input
-            id="email"
-            type="email"
-            label="Email"
-            required
-            autoComplete="email"
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-          />
-          <Input
-            id="password"
-            type="password"
-            label="Password"
-            required
-            minLength={6}
-            autoComplete={mode === "sign-in" ? "current-password" : "new-password"}
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            helperText={mode === "sign-up" ? "At least 6 characters." : undefined}
-          />
+          <Input id="email" type="email" label="Email" required autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} />
+          <Input id="password" type="password" label="Password" required minLength={6} autoComplete={mode === "sign-in" ? "current-password" : "new-password"} value={password} onChange={(e) => setPassword(e.target.value)} helperText={mode === "sign-up" ? "At least 6 characters." : undefined} />
 
-          {error && (
-            <p role="alert" className="text-body-sm text-error">
-              {error}
-            </p>
+          {mode === "sign-in" && (
+            <div className="-mt-1 text-right">
+              <Link href="/forgot-password" className="text-body-sm font-medium text-secondary hover:underline">
+                Forgot your password?
+              </Link>
+            </div>
           )}
-          {info && (
-            <p role="status" className="text-body-sm text-on-tertiary-container">
-              {info}
-            </p>
-          )}
+
+          {error && <p role="alert" className="text-body-sm text-error">{error}</p>}
+          {info && <p role="status" className="text-body-sm text-on-tertiary-container">{info}</p>}
 
           <Button type="submit" loading={loading} className="w-full justify-center">
             {mode === "sign-in" ? "Sign in" : "Create account"}
@@ -119,9 +88,7 @@ export default function LoginPage() {
           }}
           className="mt-4 w-full text-center text-body-sm text-secondary hover:underline"
         >
-          {mode === "sign-in"
-            ? "Don't have an account? Create one"
-            : "Already have an account? Sign in"}
+          {mode === "sign-in" ? "Don't have an account? Create one" : "Already have an account? Sign in"}
         </button>
       </div>
     </div>
