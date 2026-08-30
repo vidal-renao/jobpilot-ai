@@ -4,7 +4,7 @@ import { useEffect, useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { createClient } from "@/lib/supabase/client";
+import { createRecoveryClient } from "@/lib/supabase/recovery-client";
 
 export default function ResetPasswordPage() {
   const router = useRouter();
@@ -19,20 +19,20 @@ export default function ResetPasswordPage() {
     let mounted = true;
 
     async function establishRecoverySession() {
-      const supabase = createClient();
+      const supabase = createRecoveryClient();
       setCheckingSession(true);
       setError(null);
 
       try {
-        // PKCE recovery links arrive with ?code=...
         const url = new URL(window.location.href);
-        const code = url.searchParams.get("code");
-        if (code) {
-          const { error: exchangeError } = await supabase.auth.exchangeCodeForSession(code);
-          if (exchangeError) throw exchangeError;
-          window.history.replaceState({}, document.title, url.pathname);
-        } else if (window.location.hash) {
-          // Implicit recovery links arrive in the URL fragment.
+
+        if (url.searchParams.get("code")) {
+          throw new Error(
+            "This is an older PKCE recovery link. Request a new password reset email and open the newest link.",
+          );
+        }
+
+        if (window.location.hash) {
           const hash = new URLSearchParams(window.location.hash.slice(1));
           const accessToken = hash.get("access_token");
           const refreshToken = hash.get("refresh_token");
@@ -100,7 +100,7 @@ export default function ResetPasswordPage() {
     }
 
     setLoading(true);
-    const supabase = createClient();
+    const supabase = createRecoveryClient();
     const { error: updateError } = await supabase.auth.updateUser({ password });
     setLoading(false);
 
