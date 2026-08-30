@@ -42,6 +42,7 @@ export default async function DashboardPage() {
   const interviewCount = applications.filter((application) => application.status === "interview").length;
   const appliedCount = applications.filter((application) => ["applied", "interview", "offer"].includes(application.status)).length;
   const activeSources = (sources ?? []).filter((source) => source.status === "active").length;
+  const bestMatch = Math.max(...((matches as Match[] | null)?.map((match) => match.match_score) ?? []), 0);
   const lastRun = runs?.[0] ?? null;
 
   return (
@@ -62,7 +63,7 @@ export default async function DashboardPage() {
 
       <section className="grid gap-3 sm:grid-cols-2 xl:grid-cols-5">
         <Metric value={jobs?.length ?? 0} label="Ofertas activas" />
-        <Metric value={`${Math.max(...((matches as Match[] | null)?.map((m) => m.match_score) ?? [0]))}%`} label="Mejor match" />
+        <Metric value={`${bestMatch}%`} label="Mejor match" />
         <Metric value={activeSources} label="Fuentes activas" />
         <Metric value={appliedCount} label="En proceso" />
         <Metric value={interviewCount} label="Entrevistas" />
