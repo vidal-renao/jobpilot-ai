@@ -2,67 +2,47 @@ import Link from "next/link";
 
 import { createClient } from "@/lib/supabase/server";
 
-type Payload = {
-  activeJobs: number;
-  bestMatch: number;
-  activeSources: number;
-  appliedCount: number;
-  interviewCount: number;
-  topMatches: Array<{
-    jobId: string;
-    matchScore: number;
-    recommendation: string;
-    whyMatch: string;
-    position: string;
-    location: string;
-    sourceName: string;
-    company: string;
-  }>;
-  sources: Array<{
-    slug: string;
-    name: string;
-    status: string;
-    lastIngestedAt: string | null;
-  }>;
-  lastRun: {
-    startedAt: string;
-    completedAt: string | null;
-    jobsDiscovered: number;
-    jobsValidated: number;
-    jobsActive: number;
-  } | null;
-};
+type Match = { job_id: string; match_score: number; recommendation: string; why_match: string };
+type Job = { id: string; position: string; location: string; company_id: string; source_name: string; date_posted: string | null; first_seen_at: string };
+type Company = { id: string; name: string };
 
-const EMPTY: Payload = {
-  activeJobs: 0,
-  bestMatch: 0,
-  activeSources: 0,
-  appliedCount: 0,
-  interviewCount: 0,
-  topMatches: [],
-  sources: [],
-  lastRun: null,
-};
-
-async function loadPayload(): Promise<Payload> {
-  const supabase = await createClient();
-  let result = await supabase.rpc("dashboard_payload");
-
-  if (result.error?.message.toLowerCase().includes("schema cache")) {
-    await new Promise((resolve) => setTimeout(resolve, 150));
-    result = await supabase.rpc("dashboard_payload");
-  }
-
-  if (result.error) {
-    throw new Error(`Unable to load dashboard: ${result.error.message}`);
-  }
-
-  return (result.data ?? EMPTY) as unknown as Payload;
-}
+export const revalidate = 60;
 
 export default async function DashboardPage() {
-  const payload = await loadPayload();
-  const { topMatches, sources, lastRun } = payload;
+  const supabase = await createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+
+  const [
+    { data: jobs },
+    { data: matches },
+    { data: companies },
+    { data: sources },
+    { data: runs },
+    applicationsResult,
+  ] = await Promise.all([
+    supabase.from("jobs").select("id,position,location,company_id,source_name,date_posted,first_seen_at").eq("status", "active"),
+    supabase.from("job_matches").select("job_id,match_score,recommendation,why_match").order("match_score", { ascending: false }),
+    supabase.from("companies").select("id,name"),
+    supabase.from("source_registry").select("slug,name,status,last_ingested_at"),
+    supabase.from("search_runs").select("started_at,completed_at,jobs_discovered,jobs_validated,jobs_active").order("started_at", { ascending: false }).limit(1),
+    user ? supabase.from("applications").select("status").eq("user_id", user.id) : Promise.resolve({ data: [] }),
+  ]);
+
+  const applications = applicationsResult.data ?? [];
+  const companyMap = new Map((companies as Company[] | null)?.map((company) => [company.id, company.name]) ?? []);
+  const jobMap = new Map((jobs as Job[] | null)?.map((job) => [job.id, job]) ?? []);
+  const topMatches = (matches as Match[] | null)?.slice(0, 5).flatMap((match) => {
+    const job = jobMap.get(match.job_id);
+    if (!job) return [];
+    return [{ ...match, job, company: companyMap.get(job.company_id) ?? "Empresa no indicada" }];
+  }) ?? [];
+
+  const interviewCount = applications.filter((application) => application.status === "interview").length;
+  const appliedCount = applications.filter((application) => ["applied", "interview", "offer"].includes(application.status)).length;
+  const activeSources = (sources ?? []).filter((source) => source.status === "active").length;
+  const lastRun = runs?.[0] ?? null;
 
   return (
     <div className="flex flex-col gap-6">
@@ -81,11 +61,11 @@ export default async function DashboardPage() {
       </section>
 
       <section className="grid gap-3 sm:grid-cols-2 xl:grid-cols-5">
-        <Metric value={payload.activeJobs} label="Ofertas activas" />
-        <Metric value={`${payload.bestMatch}%`} label="Mejor match" />
-        <Metric value={payload.activeSources} label="Fuentes activas" />
-        <Metric value={payload.appliedCount} label="En proceso" />
-        <Metric value={payload.interviewCount} label="Entrevistas" />
+        <Metric value={jobs?.length ?? 0} label="Ofertas activas" />
+        <Metric value={`${Math.max(...((matches as Match[] | null)?.map((m) => m.match_score) ?? [0]))}%`} label="Mejor match" />
+        <Metric value={activeSources} label="Fuentes activas" />
+        <Metric value={appliedCount} label="En proceso" />
+        <Metric value={interviewCount} label="Entrevistas" />
       </section>
 
       <div className="grid gap-6 xl:grid-cols-[1.45fr_.85fr]">
@@ -99,11 +79,11 @@ export default async function DashboardPage() {
           </div>
           <div className="mt-4 divide-y divide-slate-100">
             {topMatches.map((item) => (
-              <div key={item.jobId} className="flex items-center gap-4 py-4">
-                <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-slate-950 font-bold text-white">{item.matchScore}%</div>
+              <div key={item.job_id} className="flex items-center gap-4 py-4">
+                <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-slate-950 font-bold text-white">{item.match_score}%</div>
                 <div className="min-w-0 flex-1">
-                  <p className="truncate font-semibold text-slate-950">{item.position}</p>
-                  <p className="mt-1 truncate text-sm text-slate-500">{item.company} · {item.location} · {item.sourceName}</p>
+                  <p className="truncate font-semibold text-slate-950">{item.job.position}</p>
+                  <p className="mt-1 truncate text-sm text-slate-500">{item.company} · {item.job.location} · {item.job.source_name}</p>
                 </div>
                 <span className="hidden rounded-full bg-blue-50 px-2.5 py-1 text-xs font-semibold text-blue-700 sm:inline">{item.recommendation}</span>
               </div>
@@ -116,11 +96,11 @@ export default async function DashboardPage() {
           <p className="text-xs font-semibold uppercase tracking-[0.16em] text-emerald-700">Ingestion Health</p>
           <h2 className="mt-1 text-xl font-semibold text-slate-950">Estado del sistema</h2>
           <div className="mt-5 space-y-3">
-            {sources.map((source) => (
+            {(sources ?? []).map((source) => (
               <div key={source.slug} className="flex items-center justify-between gap-3 rounded-2xl bg-slate-50 p-3">
                 <div>
                   <p className="text-sm font-semibold text-slate-900">{source.name}</p>
-                  <p className="mt-0.5 text-xs text-slate-500">{source.lastIngestedAt ? formatDateTime(source.lastIngestedAt) : "Sin ingesta todavía"}</p>
+                  <p className="mt-0.5 text-xs text-slate-500">{source.last_ingested_at ? formatDateTime(source.last_ingested_at) : "Sin ingesta todavía"}</p>
                 </div>
                 <span className={`rounded-full px-2.5 py-1 text-[11px] font-semibold ${source.status === "active" ? "bg-emerald-100 text-emerald-800" : "bg-amber-100 text-amber-800"}`}>{source.status === "active" ? "Activo" : "Pendiente"}</span>
               </div>
@@ -128,11 +108,11 @@ export default async function DashboardPage() {
           </div>
           <div className="mt-5 rounded-2xl bg-slate-950 p-4 text-white">
             <p className="text-xs uppercase tracking-wide text-slate-400">Última recopilación</p>
-            <p className="mt-1 text-sm font-semibold">{lastRun ? formatDateTime(lastRun.completedAt ?? lastRun.startedAt) : "Pendiente"}</p>
+            <p className="mt-1 text-sm font-semibold">{lastRun ? formatDateTime(lastRun.completed_at ?? lastRun.started_at) : "Pendiente"}</p>
             <div className="mt-3 grid grid-cols-3 gap-2 text-center">
-              <RunMetric value={lastRun?.jobsDiscovered ?? 0} label="Nuevas" />
-              <RunMetric value={lastRun?.jobsValidated ?? 0} label="Validadas" />
-              <RunMetric value={lastRun?.jobsActive ?? payload.activeJobs} label="Activas" />
+              <RunMetric value={lastRun?.jobs_discovered ?? 0} label="Nuevas" />
+              <RunMetric value={lastRun?.jobs_validated ?? 0} label="Validadas" />
+              <RunMetric value={lastRun?.jobs_active ?? jobs?.length ?? 0} label="Activas" />
             </div>
           </div>
         </section>
