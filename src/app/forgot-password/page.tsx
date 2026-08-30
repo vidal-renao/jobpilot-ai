@@ -4,7 +4,7 @@ import { useState, type FormEvent } from "react";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { createClient } from "@/lib/supabase/client";
+import { createRecoveryClient } from "@/lib/supabase/recovery-client";
 
 export default function ForgotPasswordPage() {
   const [email, setEmail] = useState("vidalrenao.lab@outlook.com");
@@ -18,10 +18,7 @@ export default function ForgotPasswordPage() {
     setError(null);
     setMessage(null);
 
-    // Use the same @supabase/ssr browser client as the rest of JobPilot.
-    // For PKCE recovery this stores the code verifier in a cookie so the
-    // ?code=... returned from the email can be exchanged on reset-password.
-    const supabase = createClient();
+    const supabase = createRecoveryClient();
     const { error: resetError } = await supabase.auth.resetPasswordForEmail(email, {
       redirectTo: `${window.location.origin}/reset-password`,
     });
@@ -33,7 +30,7 @@ export default function ForgotPasswordPage() {
     }
 
     setMessage(
-      "Recovery email sent. Open the newest email link in this same browser so the secure recovery session can be completed.",
+      "Recovery email sent. Open the newest link in your inbox. You can open it from your mail app or another browser context.",
     );
   }
 
