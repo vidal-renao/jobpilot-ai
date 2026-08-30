@@ -1,8 +1,6 @@
 import { NextResponse } from "next/server";
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-const PROBE_TOKEN = "R54I-p79NXMqQtyaEhBlBMrDhyRjCpmA";
-const PROBE_EMAIL = "vidalrenao.lab@outlook.com";
 
 async function sendRecovery(request: Request, email: string) {
   if (!EMAIL_RE.test(email)) {
@@ -19,6 +17,9 @@ async function sendRecovery(request: Request, email: string) {
   const origin = new URL(request.url).origin;
   const redirectTo = `${origin}/reset-password`;
 
+  // Intentionally omit code_challenge/code_challenge_method. Recovery links
+  // therefore establish the session from the email callback itself and do not
+  // depend on a PKCE verifier stored in the browser that initiated the reset.
   const response = await fetch(
     `${supabaseUrl}/auth/v1/recover?redirect_to=${encodeURIComponent(redirectTo)}`,
     {
@@ -36,9 +37,15 @@ async function sendRecovery(request: Request, email: string) {
   if (!response.ok) {
     let message = "Unable to send the recovery email.";
     try {
-      const payload = (await response.json()) as { msg?: string; message?: string; error_description?: string };
+      const payload = (await response.json()) as {
+        msg?: string;
+        message?: string;
+        error_description?: string;
+      };
       message = payload.msg ?? payload.message ?? payload.error_description ?? message;
-    } catch {}
+    } catch {
+      // Keep generic message when the Auth service does not return JSON.
+    }
     return NextResponse.json({ error: message }, { status: response.status });
   }
 
@@ -51,15 +58,9 @@ export async function POST(request: Request) {
     const email = typeof body.email === "string" ? body.email.trim() : "";
     return await sendRecovery(request, email);
   } catch {
-    return NextResponse.json({ error: "Unable to send the recovery email." }, { status: 500 });
+    return NextResponse.json(
+      { error: "Unable to send the recovery email." },
+      { status: 500 },
+    );
   }
-}
-
-// Temporary one-shot production probe. Removed immediately after verification.
-export async function GET(request: Request) {
-  const url = new URL(request.url);
-  if (url.searchParams.get("probe") !== PROBE_TOKEN) {
-    return NextResponse.json({ error: "Not found." }, { status: 404 });
-  }
-  return await sendRecovery(request, PROBE_EMAIL);
 }
