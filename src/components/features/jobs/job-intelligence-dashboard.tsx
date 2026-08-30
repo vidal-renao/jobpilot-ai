@@ -96,7 +96,9 @@ export function JobIntelligenceDashboard({ jobs, sources, lastRun }: Props) {
   const sourceNames = useMemo(() => Array.from(new Set(jobs.map((j) => j.sourceName))).sort(), [jobs]);
 
   const filtered = useMemo(() => {
-    const now = Date.now();
+    const snapshotTime = lastRun
+      ? new Date(lastRun.completed_at ?? lastRun.started_at).getTime()
+      : Math.max(...jobs.map((job) => new Date(job.firstSeenAt).getTime()), 0);
     return jobs
       .filter((job) => {
         const haystack = `${job.position} ${job.company} ${job.location} ${job.skills.join(" ")}`.toLowerCase();
@@ -107,7 +109,7 @@ export function JobIntelligenceDashboard({ jobs, sources, lastRun }: Props) {
         if (favoriteOnly && !job.isFavorite) return false;
         if (freshness !== "all") {
           const baseline = job.datePosted ? new Date(`${job.datePosted}T12:00:00`).getTime() : new Date(job.firstSeenAt).getTime();
-          const ageDays = (now - baseline) / 86_400_000;
+          const ageDays = (snapshotTime - baseline) / 86_400_000;
           if (freshness === "24h" && ageDays > 1) return false;
           if (freshness === "3d" && ageDays > 3) return false;
           if (freshness === "7d" && ageDays > 7) return false;
@@ -119,7 +121,7 @@ export function JobIntelligenceDashboard({ jobs, sources, lastRun }: Props) {
         const bd = b.datePosted ? new Date(`${b.datePosted}T12:00:00`).getTime() : new Date(b.firstSeenAt).getTime();
         return bd - ad || (b.score ?? 0) - (a.score ?? 0);
       });
-  }, [jobs, query, source, area, freshness, workflow, favoriteOnly]);
+  }, [jobs, query, source, area, freshness, workflow, favoriteOnly, lastRun]);
 
   const appliedCount = jobs.filter((j) => ["applied", "interview", "offer"].includes(j.applicationStatus)).length;
   const favoritesCount = jobs.filter((j) => j.isFavorite).length;
