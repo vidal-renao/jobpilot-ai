@@ -1,37 +1,48 @@
 import { ApplicationsTracker } from "@/components/features/applications/applications-tracker";
 import { createClient } from "@/lib/supabase/server";
 
-type Payload = {
-  items: Array<{
-    id: string;
-    jobId: string;
-    position: string;
-    company: string;
-    location: string;
-    status: string;
-    applicationDate: string | null;
-    followUpDate: string | null;
-    directJobUrl: string;
-  }>;
-};
+type Company = { id: string; name: string };
+type Job = { id: string; company_id: string; position: string; location: string; direct_job_url: string };
 
-async function loadPayload(): Promise<Payload> {
-  const supabase = await createClient();
-  let result = await supabase.rpc("applications_payload");
-
-  if (result.error?.message.toLowerCase().includes("schema cache")) {
-    await new Promise((resolve) => setTimeout(resolve, 150));
-    result = await supabase.rpc("applications_payload");
-  }
-
-  if (result.error) {
-    throw new Error(`Unable to load applications: ${result.error.message}`);
-  }
-
-  return (result.data ?? { items: [] }) as unknown as Payload;
-}
+export const revalidate = 60;
 
 export default async function ApplicationsPage() {
-  const payload = await loadPayload();
-  return <ApplicationsTracker items={payload.items} />;
+  const supabase = await createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+
+  if (!user) return <ApplicationsTracker items={[]} />;
+
+  const [{ data: applications }, { data: jobs }, { data: companies }] = await Promise.all([
+    supabase
+      .from("applications")
+      .select("id,job_id,status,application_date,follow_up_date,created_at")
+      .eq("user_id", user.id)
+      .neq("status", "not_applied")
+      .order("updated_at", { ascending: false }),
+    supabase.from("jobs").select("id,company_id,position,location,direct_job_url"),
+    supabase.from("companies").select("id,name"),
+  ]);
+
+  const jobMap = new Map((jobs as Job[] | null)?.map((job) => [job.id, job]) ?? []);
+  const companyMap = new Map((companies as Company[] | null)?.map((company) => [company.id, company.name]) ?? []);
+
+  const items = (applications ?? []).flatMap((application) => {
+    const job = jobMap.get(application.job_id);
+    if (!job) return [];
+    return [{
+      id: application.id,
+      jobId: application.job_id,
+      position: job.position,
+      company: companyMap.get(job.company_id) ?? "Empresa no indicada",
+      location: job.location,
+      status: application.status,
+      applicationDate: application.application_date,
+      followUpDate: application.follow_up_date,
+      directJobUrl: job.direct_job_url,
+    }];
+  });
+
+  return <ApplicationsTracker items={items} />;
 }
