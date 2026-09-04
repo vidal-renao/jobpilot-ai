@@ -2,6 +2,7 @@ import { createServerClient } from "@supabase/ssr";
 import { cookies } from "next/headers";
 
 import { APP_SCHEMA } from "./schema";
+import { resilientSupabaseFetch } from "./resilient-fetch";
 
 /**
  * Server-side Supabase client for Server Components, Server Actions, and
@@ -17,6 +18,7 @@ export async function createClient() {
     process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!,
     {
       db: { schema: APP_SCHEMA },
+      global: { fetch: resilientSupabaseFetch },
       cookies: {
         getAll() {
           return cookieStore.getAll();

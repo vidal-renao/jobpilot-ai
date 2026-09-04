@@ -12,3 +12,17 @@ export function actionError<T>(
 ): ActionResult<T> {
   return { success: false, error, fieldErrors };
 }
+
+export function actionErrorFromUnknown<T>(
+  error: unknown,
+  fallback: string,
+): ActionResult<T> {
+  if (error instanceof Error) {
+    console.error("Server action failed", {
+      name: error.name,
+      message: error.message,
+    });
+  }
+
+  return actionError(fallback);
+}
