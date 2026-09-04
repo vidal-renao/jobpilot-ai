@@ -1,4 +1,5 @@
 import { JobIntelligenceDashboard } from "@/components/features/jobs/job-intelligence-dashboard";
+import { withTransientSupabaseRetry } from "@/lib/supabase/query-retry";
 import { createClient } from "@/lib/supabase/server";
 
 type CompanyRow = { id: string; name: string };
@@ -28,12 +29,14 @@ export default async function JobsPage() {
     { data: applications },
     { data: runs },
   ] = await Promise.all([
-    supabase
+    withTransientSupabaseRetry(() =>
+      supabase
       .from("jobs")
       .select("id,company_id,position,location,canton,contract_type,workload,work_model,required_languages,key_skills,date_posted,first_seen_at,salary,source_name,direct_job_url,description_summary")
       .eq("status", "active")
       .order("date_posted", { ascending: false, nullsFirst: false })
       .order("first_seen_at", { ascending: false }),
+    ),
     supabase.from("companies").select("id,name"),
     supabase.from("job_matches").select("job_id,match_score,recommendation,why_match,gaps"),
     supabase.from("source_registry").select("slug,name,ingestion_mode,status,last_ingested_at").order("name"),
