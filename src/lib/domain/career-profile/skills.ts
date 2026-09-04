@@ -1,5 +1,6 @@
 import "server-only";
 
+import { withTransientSupabaseRetry } from "@/lib/supabase/query-retry";
 import { createClient } from "@/lib/supabase/server";
 import { requireUserId } from "@/lib/domain/shared/auth-context";
 import { DomainError } from "@/lib/domain/shared/errors";
@@ -61,12 +62,14 @@ function mapRow(row: {
 export async function listSkills(): Promise<Skill[]> {
   const userId = await requireUserId();
   const supabase = await createClient();
-  const { data, error } = await supabase
-    .from("master_skills")
-    .select(SELECT_COLUMNS)
-    .eq("user_id", userId)
-    .is("deleted_at", null)
-    .order("display_name", { ascending: true });
+  const { data, error } = await withTransientSupabaseRetry(() =>
+    supabase
+      .from("master_skills")
+      .select(SELECT_COLUMNS)
+      .eq("user_id", userId)
+      .is("deleted_at", null)
+      .order("display_name", { ascending: true }),
+  );
 
   if (error) throw new DomainError(`Could not load skills: ${error.message}`);
   return (data ?? []).map(mapRow);
