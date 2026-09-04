@@ -22,14 +22,20 @@ export async function toggleFavorite(jobId: string, shouldFavorite: boolean) {
     const { error } = await supabase
       .from("favorites")
       .upsert({ user_id: userId, job_id: jobId }, { onConflict: "user_id,job_id" });
-    if (error) throw new Error(`No se pudo guardar el favorito: ${error.message}`);
+    if (error) {
+      console.error("Unable to save favorite", { code: error.code, message: error.message });
+      throw new Error("No se pudo guardar el favorito. Inténtalo de nuevo.");
+    }
   } else {
     const { error } = await supabase
       .from("favorites")
       .delete()
       .eq("user_id", userId)
       .eq("job_id", jobId);
-    if (error) throw new Error(`No se pudo quitar el favorito: ${error.message}`);
+    if (error) {
+      console.error("Unable to remove favorite", { code: error.code, message: error.message });
+      throw new Error("No se pudo quitar el favorito. Inténtalo de nuevo.");
+    }
   }
 
   revalidatePath("/jobs");
@@ -41,7 +47,26 @@ export async function setApplicationStatus(jobId: string, status: string) {
 
   const userId = await requireUserId();
   const supabase = await createClient();
-  const applicationDate = status === "applied" ? new Date().toISOString().slice(0, 10) : null;
+  const { data: existingApplication, error: lookupError } = await supabase
+    .from("applications")
+    .select("application_date")
+    .eq("user_id", userId)
+    .eq("job_id", jobId)
+    .maybeSingle();
+
+  if (lookupError) {
+    console.error("Unable to read application before status update", {
+      code: lookupError.code,
+      message: lookupError.message,
+    });
+    throw new Error("No se pudo actualizar la candidatura. Inténtalo de nuevo.");
+  }
+
+  const applicationDate =
+    existingApplication?.application_date ??
+    (["applied", "interview", "rejected", "offer"].includes(status)
+      ? new Date().toISOString().slice(0, 10)
+      : null);
 
   const { error } = await supabase
     .from("applications")
@@ -56,7 +81,13 @@ export async function setApplicationStatus(jobId: string, status: string) {
       { onConflict: "user_id,job_id" },
     );
 
-  if (error) throw new Error(`No se pudo actualizar la candidatura: ${error.message}`);
+  if (error) {
+    console.error("Unable to update application status", {
+      code: error.code,
+      message: error.message,
+    });
+    throw new Error("No se pudo actualizar la candidatura. Inténtalo de nuevo.");
+  }
 
   revalidatePath("/jobs");
   revalidatePath("/applications");
