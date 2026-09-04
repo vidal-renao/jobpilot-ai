@@ -1,13 +1,28 @@
-import { PlaceholderPage } from "@/components/features/shell/placeholder-page";
+import { DocumentsManager } from "@/components/features/documents/documents-manager";
+import { ErrorState } from "@/components/ui/error-state";
+import { listDocuments } from "@/lib/domain/documents";
 
-export default function DocumentsPage() {
+export default async function DocumentsPage() {
+  let documents;
+  try {
+    documents = await listDocuments();
+  } catch {
+    return (
+      <ErrorState message="No pudimos cargar tus documentos. Inténtalo de nuevo." />
+    );
+  }
+
   return (
-    <PlaceholderPage
-      title="Documents"
-      description="Upload resumes and certificates, and review AI-extracted facts before they're trusted."
-      icon="description"
-      emptyHeading="Documents isn't built yet"
-      emptyBody="Document upload and the AI review-gate ship in a later phase (docs/ROADMAP.md Phase 3)."
-    />
+    <div className="flex flex-col gap-6">
+      <header>
+        <p className="text-label-caps uppercase text-secondary">Documentos privados</p>
+        <h1 className="mt-2 text-headline-lg font-semibold">CV y certificados</h1>
+        <p className="mt-2 max-w-3xl text-body-md text-on-surface-variant">
+          Sube archivos PDF protegidos. JobPilot valida el documento antes de
+          permitir cualquier procesamiento o extracción.
+        </p>
+      </header>
+      <DocumentsManager initialDocuments={documents} />
+    </div>
   );
 }
