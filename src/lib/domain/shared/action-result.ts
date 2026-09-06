@@ -17,6 +17,10 @@ export function actionErrorFromUnknown<T>(
   error: unknown,
   fallback: string,
 ): ActionResult<T> {
+  if (error instanceof DomainError) {
+    return actionError(error.message);
+  }
+
   if (error instanceof Error) {
     console.error("Server action failed", {
       name: error.name,
@@ -26,3 +30,4 @@ export function actionErrorFromUnknown<T>(
 
   return actionError(fallback);
 }
+import { DomainError } from "@/lib/domain/shared/errors";

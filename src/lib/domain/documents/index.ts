@@ -1,5 +1,6 @@
 import "server-only";
 
+import { extractPdfText } from "@/lib/ai/parsing/document";
 import { ensureProfileRow, requireUserId } from "@/lib/domain/shared/auth-context";
 import { DomainError } from "@/lib/domain/shared/errors";
 import { createClient } from "@/lib/supabase/server";
@@ -16,11 +17,12 @@ export interface CareerDocument {
   fileSizeBytes: number;
   status: string;
   rejectionReason: string | null;
+  textExtractedAt: string | null;
   createdAt: string;
 }
 
 const SELECT_COLUMNS =
-  "id,kind,original_filename,mime_type_detected,file_size_bytes,status,rejection_reason,created_at";
+  "id,kind,original_filename,mime_type_detected,file_size_bytes,status,rejection_reason,text_extracted_at,created_at";
 
 function mapDocument(row: {
   id: string;
@@ -30,6 +32,7 @@ function mapDocument(row: {
   file_size_bytes: number | string;
   status: string;
   rejection_reason: string | null;
+  text_extracted_at: string | null;
   created_at: string;
 }): CareerDocument {
   return {
@@ -40,8 +43,72 @@ function mapDocument(row: {
     fileSizeBytes: Number(row.file_size_bytes),
     status: row.status,
     rejectionReason: row.rejection_reason,
+    textExtractedAt: row.text_extracted_at,
     createdAt: row.created_at,
   };
+}
+
+export async function extractDocumentText(id: string): Promise<CareerDocument> {
+  const userId = await requireUserId();
+  const supabase = await createClient();
+  const { data: document, error } = await supabase
+    .from("documents")
+    .select("id,user_id,kind,storage_bucket,storage_path,status,deleted_at")
+    .eq("id", id)
+    .eq("user_id", userId)
+    .is("deleted_at", null)
+    .single();
+
+  if (error || !document) throw new DomainError("Documento no encontrado.", "not_found");
+  if (document.kind !== "resume_upload") {
+    throw new DomainError("La extracción de perfil solo está disponible para currículums.", "validation_failed");
+  }
+  if (!['validated', 'processing'].includes(document.status)) {
+    throw new DomainError("El documento todavía no está listo para analizarse.", "validation_failed");
+  }
+
+  await supabase
+    .from("documents")
+    .update({ status: "processing", rejection_reason: null, updated_at: new Date().toISOString() })
+    .eq("id", id)
+    .eq("user_id", userId);
+
+  const { data: file, error: downloadError } = await supabase.storage
+    .from(document.storage_bucket)
+    .download(document.storage_path);
+
+  if (downloadError || !file) {
+    await supabase.from("documents").update({ status: "failed", rejection_reason: "storage_download_failed" }).eq("id", id).eq("user_id", userId);
+    throw new DomainError(`Could not download document: ${downloadError?.message ?? "missing file"}`);
+  }
+
+  try {
+    const { text } = await extractPdfText(new Uint8Array(await file.arrayBuffer()));
+    const extractedAt = new Date().toISOString();
+    const { data, error: updateError } = await supabase
+      .from("documents")
+      .update({
+        extracted_text: text,
+        text_extracted_at: extractedAt,
+        status: "validated",
+        rejection_reason: null,
+        updated_at: extractedAt,
+      })
+      .eq("id", id)
+      .eq("user_id", userId)
+      .select(SELECT_COLUMNS)
+      .single();
+
+    if (updateError || !data) throw new DomainError(`Could not save extracted text: ${updateError?.message ?? "missing row"}`);
+    return mapDocument(data as Parameters<typeof mapDocument>[0]);
+  } catch (extractionError) {
+    await supabase
+      .from("documents")
+      .update({ status: "failed", rejection_reason: "text_extraction_failed", updated_at: new Date().toISOString() })
+      .eq("id", id)
+      .eq("user_id", userId);
+    throw extractionError;
+  }
 }
 
 export async function listDocuments(): Promise<CareerDocument[]> {
@@ -77,6 +144,23 @@ export async function storeValidatedPdf(
     );
   }
 
+  const { error: metadataError } = await supabase.from("documents").insert({
+    id,
+    user_id: userId,
+    kind,
+    original_filename: file.name,
+    storage_bucket: DOCUMENT_BUCKET,
+    storage_path: storagePath,
+    mime_type_declared: file.type,
+    mime_type_detected: "application/pdf",
+    file_size_bytes: file.size,
+    status: "validating",
+  });
+
+  if (metadataError) {
+    throw new DomainError(`Could not save document metadata: ${metadataError.message}`);
+  }
+
   const { error: uploadError } = await supabase.storage
     .from(DOCUMENT_BUCKET)
     .upload(storagePath, bytes, {
@@ -86,28 +170,29 @@ export async function storeValidatedPdf(
     });
 
   if (uploadError) {
+    await supabase
+      .from("documents")
+      .update({ status: "failed", rejection_reason: "storage_upload_failed" })
+      .eq("id", id)
+      .eq("user_id", userId);
     throw new DomainError(`Could not upload document: ${uploadError.message}`);
   }
 
   const { data, error } = await supabase
     .from("documents")
-    .insert({
-      id,
-      user_id: userId,
-      kind,
-      original_filename: file.name,
-      storage_bucket: DOCUMENT_BUCKET,
-      storage_path: storagePath,
-      mime_type_declared: file.type,
-      mime_type_detected: "application/pdf",
-      file_size_bytes: file.size,
-      status: "validated",
-    })
+    .update({ status: "validated", updated_at: new Date().toISOString() })
+    .eq("id", id)
+    .eq("user_id", userId)
     .select(SELECT_COLUMNS)
     .single();
 
   if (error) {
     await supabase.storage.from(DOCUMENT_BUCKET).remove([storagePath]);
+    await supabase
+      .from("documents")
+      .update({ status: "failed", rejection_reason: "metadata_finalize_failed" })
+      .eq("id", id)
+      .eq("user_id", userId);
     throw new DomainError(`Could not save document metadata: ${error.message}`);
   }
 
