@@ -4,12 +4,14 @@ import { useRef, useState, useTransition } from "react";
 
 import {
   getDocumentDownloadUrl,
+  processResumeDocument,
   removeDocument,
   uploadDocument,
 } from "@/app/(dashboard)/documents/actions";
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
 import { Icon } from "@/components/ui/icon";
+import { Modal } from "@/components/ui/modal";
 import type { CareerDocument } from "@/lib/domain/documents";
 
 const KIND_LABELS: Record<CareerDocument["kind"], string> = {
@@ -30,6 +32,7 @@ export function DocumentsManager({
   const [documents, setDocuments] = useState(initialDocuments);
   const [kind, setKind] = useState<CareerDocument["kind"]>("resume_upload");
   const [message, setMessage] = useState<string | null>(null);
+  const [documentToRemove, setDocumentToRemove] = useState<CareerDocument | null>(null);
   const [pending, startTransition] = useTransition();
   const inputRef = useRef<HTMLInputElement>(null);
 
@@ -62,8 +65,20 @@ export function DocumentsManager({
     });
   }
 
+  function handleProcess(id: string) {
+    setMessage(null);
+    startTransition(async () => {
+      const result = await processResumeDocument(id);
+      if (!result.success) {
+        setMessage(result.error);
+        return;
+      }
+      setDocuments((current) => current.map((item) => item.id === id ? result.data : item));
+      setMessage("Texto del currículum extraído. El siguiente paso será revisar los datos detectados.");
+    });
+  }
+
   function handleRemove(id: string) {
-    if (!window.confirm("¿Quieres eliminar este documento?")) return;
     setMessage(null);
     startTransition(async () => {
       const result = await removeDocument(id);
@@ -72,6 +87,8 @@ export function DocumentsManager({
         return;
       }
       setDocuments((current) => current.filter((item) => item.id !== id));
+      setDocumentToRemove(null);
+      setMessage("Documento eliminado.");
     });
   }
 
@@ -156,6 +173,15 @@ export function DocumentsManager({
                 </p>
               </div>
               <div className="flex gap-2">
+                {document.kind === "resume_upload" && (
+                  <Button
+                    type="button"
+                    disabled={pending}
+                    onClick={() => handleProcess(document.id)}
+                  >
+                    {document.textExtractedAt ? "Volver a analizar" : "Analizar CV"}
+                  </Button>
+                )}
                 <Button
                   type="button"
                   variant="secondary"
@@ -168,7 +194,7 @@ export function DocumentsManager({
                   type="button"
                   variant="destructive"
                   disabled={pending}
-                  onClick={() => handleRemove(document.id)}
+                  onClick={() => setDocumentToRemove(document)}
                 >
                   Eliminar
                 </Button>
@@ -177,6 +203,29 @@ export function DocumentsManager({
           ))}
         </ul>
       )}
+
+      <Modal
+        open={documentToRemove !== null}
+        onClose={() => setDocumentToRemove(null)}
+        title="Eliminar documento"
+      >
+        <p className="text-body-md text-on-surface-variant">
+          ¿Quieres eliminar {documentToRemove?.originalFilename}? Dejará de aparecer en tu cuenta.
+        </p>
+        <div className="mt-6 flex justify-end gap-2">
+          <Button type="button" variant="secondary" onClick={() => setDocumentToRemove(null)}>
+            Cancelar
+          </Button>
+          <Button
+            type="button"
+            variant="destructive"
+            loading={pending}
+            onClick={() => documentToRemove && handleRemove(documentToRemove.id)}
+          >
+            Eliminar
+          </Button>
+        </div>
+      </Modal>
     </div>
   );
 }

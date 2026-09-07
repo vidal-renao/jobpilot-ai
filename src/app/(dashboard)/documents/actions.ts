@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 
 import {
   createDocumentDownloadUrl,
+  extractDocumentText,
   softDeleteDocument,
   storeValidatedPdf,
   type CareerDocument,
@@ -36,6 +37,16 @@ export async function uploadDocument(
     return actionOk(document);
   } catch (error) {
     return actionErrorFromUnknown(error, "No pudimos subir el documento.");
+  }
+}
+
+export async function processResumeDocument(id: string): Promise<ActionResult<CareerDocument>> {
+  try {
+    const document = await extractDocumentText(id);
+    revalidatePath("/documents");
+    return actionOk(document);
+  } catch (error) {
+    return actionErrorFromUnknown(error, "No pudimos analizar el currículum.");
   }
 }
 
