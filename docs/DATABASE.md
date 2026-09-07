@@ -1,15 +1,15 @@
 # JobPilot AI — Database Design
 
-> Documents the domain model and relationships for the `jobpilot` Postgres schema (Supabase project `upuhppsbolpdpaighzfq`, region `eu-central-2` — see `ARCHITECTURE.md` §8). This document is no longer a pre-implementation proposal for every table: **12 tables are implemented and live** (§3–§5 below), the rest remain **approved, not-yet-implemented design** — each table below is explicitly labeled **IMPLEMENTED** or **APPROVED / NOT YET IMPLEMENTED** so the two are never conflated. Migrations are the source of truth for what's actually live (`supabase/migrations/`, per `ARCHITECTURE.md` §2); this document must be updated whenever a migration changes what's implemented, not the other way around.
+> Documents the domain model and relationships for the `jobpilot` Postgres schema (Supabase project `upuhppsbolpdpaighzfq`, region `eu-central-2` — see `ARCHITECTURE.md` §8). Implemented and approved tables are identified below. Migrations are the source of truth for what is live (`supabase/migrations/`, per `ARCHITECTURE.md` §2).
 > MVP decisions affecting this model are recorded in `docs/ADR.md` (ADR-001 skills, ADR-002 CV rendering, ADR-003 match staleness, ADR-006 upload trust model) — this document reflects those decisions.
 >
 > ### Implementation status at a glance
 >
-> **IMPLEMENTED** (migration `jobpilot_phase1b_create_profiles` + `jobpilot_phase2c_master_career_profile`, RLS enabled+forced on all 12, verified — `SECURITY.md` §2):
-> `profiles`, `master_personal_info`, `master_work_experiences`, `master_education`, `master_certifications`, `master_skills`, `master_languages`, `professional_profiles`, `pp_work_experiences`, `pp_education`, `pp_certifications`, `pp_languages`, `pp_skills`.
+> **IMPLEMENTED** (RLS enabled and forced on every user-data table):
+> `profiles`, `master_personal_info`, `master_work_experiences`, `master_education`, `master_certifications`, `master_skills`, `master_languages`, `professional_profiles`, `pp_work_experiences`, `pp_education`, `pp_certifications`, `pp_languages`, `pp_skills`, `documents`, `ai_suggestions`, `companies`, `jobs`, `job_matches`, `applications`, `application_events`, `job_sources`, `job_source_endpoints`, `search_runs`, `job_source_observations`.
 >
 > **APPROVED / NOT YET IMPLEMENTED** (design below is binding once built, but no migration exists yet):
-> `documents`, `ai_suggestions`, `cv_templates`, `cvs`, `jobs`, `job_matches`, `applications`, `application_events`, `cover_letters`, `embeddings`, `audit_log`, `skill_taxonomy` (deferred, §9).
+> `cv_templates`, `cvs`, `cover_letters`, `embeddings`, `audit_log`, `skill_taxonomy` (deferred, §9).
 
 ---
 
@@ -284,9 +284,9 @@ Same pattern as `cvs`: versioned, generated artifact, `snapshot` jsonb, `status`
 
 ---
 
-## 9. AI Review Queue — **APPROVED / NOT YET IMPLEMENTED**
+## 9. AI Review Queue — **IMPLEMENTED**
 
-No migration exists for this table yet. Target phase: Phase 3 (`ROADMAP.md`).
+Implemented by `20260907095000_jobpilot_ai_review_gate.sql`; RLS is enabled and forced. The application review workflow is the next delivery step.
 
 ### `ai_suggestions`
 The table every AI output **that could become a fact about the user, or a submitted artifact,** passes through before it can affect master data, profile content, or a submitted artifact. This is the operational implementation of "AI-generated data requires user review" and "AI must never invent facts." **Job-posting parsing (`jobs.parsed_requirements`, §7) explicitly does not use this table** — see `AI_ARCHITECTURE.md` §2/§4.3 for the definitive rule and why the two are different.
@@ -298,10 +298,11 @@ The table every AI output **that could become a fact about the user, or a submit
 | `source_document_id` | nullable FK to `documents` (for extraction) |
 | `target_table`, `target_field` | nullable — where this would land if approved (e.g. `master_work_experiences`, `achievements`) |
 | `proposed_value` | jsonb |
+| `reviewed_value` | jsonb, nullable — populated when the user edits before approval |
 | `provider`, `model`, `prompt_version` | traceability — see `AI_ARCHITECTURE.md` §6 |
 | `status` | `pending` \| `approved` \| `edited_and_approved` \| `rejected` |
 | `reviewed_at`, `reviewed_by` | |
-| `created_at` | |
+| `created_at`, `updated_at` | |
 
 ### `skill_taxonomy` (deferred — not built in MVP)
 Per **ADR-001**, this table is **explicitly not built for MVP**. `master_skills.skill_taxonomy_id` (§4) is reserved as a nullable column now specifically so this table can be introduced later — as a shared lookup (`id`, `canonical_name`, `category`, `aliases`) — and backfilled via `skill_taxonomy_id`, without touching `master_skills.display_name`/`normalized_name`/`slug` or requiring a destructive migration. Do not build this table as part of the current phase.
