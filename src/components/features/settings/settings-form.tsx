@@ -25,10 +25,10 @@ export function SettingsForm({ initial, email, confirmed }: { initial: AccountSe
         try { const result = await updateSettings({ timezone, job_sort: sort }); setFeedback(result.success ? "Preferencias guardadas." : result.error); }
         catch { setFeedback("No se pudieron guardar. Inténtalo de nuevo."); }
       }); }}>
-        <label className="grid gap-2">Zona horaria<select className="rounded border p-3" value={timezone} onChange={(e) => setTimezone(e.target.value as AccountSettings["timezone"])}>
+        <label className="grid min-w-0 gap-2">Zona horaria<select className="min-w-0 w-full max-w-full rounded border p-3" value={timezone} onChange={(e) => setTimezone(e.target.value as AccountSettings["timezone"])}>
           {["Europe/Zurich", "Europe/Vienna", "Europe/Madrid", "Europe/London", "UTC"].map((zone) => <option key={zone}>{zone}</option>)}
         </select><span className="text-sm text-on-surface-variant">Se aplica a las horas de recopilación y actividad.</span></label>
-        <label className="grid gap-2">Orden inicial de las ofertas<select className="rounded border p-3" value={sort} onChange={(e) => setSort(e.target.value as AccountSettings["job_sort"])}>
+        <label className="grid min-w-0 gap-2">Orden inicial de las ofertas<select className="min-w-0 w-full max-w-full rounded border p-3" value={sort} onChange={(e) => setSort(e.target.value as AccountSettings["job_sort"])}>
           <option value="recent">Más recientes primero</option><option value="skills">Mayor coincidencia de habilidades</option>
         </select></label>
         <div><Button type="submit" loading={pending}>Guardar preferencias</Button></div>
@@ -44,6 +44,6 @@ export function SettingsForm({ initial, email, confirmed }: { initial: AccountSe
         catch { setFeedback("No se pudo cerrar la sesión."); }
       })}>Cerrar sesión</Button>
     </Card>
-    {feedback && <p role="status" className="rounded border p-3">{feedback}</p>}
+    {feedback && <p role="status" className="min-w-0 w-full max-w-full rounded border p-3">{feedback}</p>}
   </div>;
 }

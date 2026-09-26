@@ -11,7 +11,7 @@ it("exports all pages and scopes every table to the current owner",async()=>{
  const requests:{table:string;filters:unknown[][];offset:number}[]=[];
  mocks.client.mockResolvedValue({from:(table:string)=>{
   const filters:unknown[][]=[];let offset=0;
-  const q={select:()=>q,eq:(...args:unknown[])=>{filters.push(args);return q;},order:()=>q,range:(start:number)=>{offset=start;return q;},then:(resolve:(v:unknown)=>unknown)=>{
+  const q={select:()=>q,eq:(...args:unknown[])=>{filters.push(args);return q;},order:(column:string)=>{if(table === "favorites") expect(column).toBe("job_id"); if(["account_settings","user_profiles"].includes(table)) expect(column).toBe("user_id"); return q;},range:(start:number)=>{offset=start;return q;},then:(resolve:(v:unknown)=>unknown)=>{
    requests.push({table,filters,offset});
    const data=table==="master_skills" ? Array.from({length:offset===0?500:1},(_,i)=>({id:`skill-${offset+i}`})) : table==="professional_profiles" ? [{id:"profile-A"}] : [];
    return Promise.resolve({data,error:null}).then(resolve);
