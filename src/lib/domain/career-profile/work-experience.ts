@@ -11,14 +11,15 @@ export interface WorkExperience {
   title: string;
   location: string | null;
   employmentType: string | null;
-  startDate: string;
+  startDate: string | null;
+  periodLabel: string | null;
   endDate: string | null;
   description: string | null;
   achievements: string[];
 }
 
 const SELECT_COLUMNS =
-  "id, company, title, location, employment_type, start_date, end_date, description, achievements";
+  "id, company, title, location, employment_type, start_date, period_label, end_date, description, achievements";
 
 function mapRow(row: {
   id: string;
@@ -26,7 +27,8 @@ function mapRow(row: {
   title: string;
   location: string | null;
   employment_type: string | null;
-  start_date: string;
+  start_date: string | null;
+  period_label: string | null;
   end_date: string | null;
   description: string | null;
   achievements: unknown;
@@ -38,6 +40,7 @@ function mapRow(row: {
     location: row.location,
     employmentType: row.employment_type,
     startDate: row.start_date,
+    periodLabel: row.period_label,
     endDate: row.end_date,
     description: row.description,
     achievements: Array.isArray(row.achievements)
@@ -54,7 +57,8 @@ export async function listWorkExperiences(): Promise<WorkExperience[]> {
     .select(SELECT_COLUMNS)
     .eq("user_id", userId)
     .is("deleted_at", null)
-    .order("start_date", { ascending: false });
+    .order("start_date", { ascending: false, nullsFirst: false })
+    .order("period_label", { ascending: false, nullsFirst: false });
 
   if (error) throw new DomainError(`Could not load work experience: ${error.message}`);
   return (data ?? []).map(mapRow);
@@ -73,7 +77,8 @@ export async function createWorkExperience(
       title: input.title,
       location: input.location ?? null,
       employment_type: input.employmentType ?? null,
-      start_date: input.startDate,
+      start_date: input.startDate ?? null,
+      period_label: input.periodLabel ?? null,
       end_date: input.currentlyWorkHere ? null : (input.endDate ?? null),
       description: input.description ?? null,
       achievements: input.achievements,
@@ -98,7 +103,8 @@ export async function updateWorkExperience(
       title: input.title,
       location: input.location ?? null,
       employment_type: input.employmentType ?? null,
-      start_date: input.startDate,
+      start_date: input.startDate ?? null,
+      period_label: input.periodLabel ?? null,
       end_date: input.currentlyWorkHere ? null : (input.endDate ?? null),
       description: input.description ?? null,
       achievements: input.achievements,

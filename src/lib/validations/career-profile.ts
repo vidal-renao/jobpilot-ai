@@ -62,25 +62,27 @@ export const workExperienceSchema = z
     title: z.string().trim().min(1, "Job title is required").max(200),
     location: optionalTrimmedString(200),
     employmentType: employmentTypeSchema.optional(),
-    startDate: z.iso.date("Start date must be a valid date"),
+    startDate: z.iso.date("Start date must be a valid date").optional(),
+    periodLabel: optionalTrimmedString(100),
     endDate: z.iso.date("End date must be a valid date").optional(),
     currentlyWorkHere: z.boolean().default(false),
     description: optionalTrimmedString(4000),
     achievements: z.array(z.string().trim().min(1).max(500)).max(20).default([]),
   })
-  .refine((v) => v.currentlyWorkHere || v.endDate !== undefined, {
+  .refine((v) => Boolean(v.startDate || v.periodLabel), { message: "Indica una fecha o el período conocido", path: ["startDate"] })
+  .refine((v) => v.currentlyWorkHere || v.endDate !== undefined || Boolean(v.periodLabel), {
     message: "End date is required unless this is your current role",
     path: ["endDate"],
   })
   .refine(
-    (v) => v.endDate === undefined || v.endDate >= v.startDate,
+    (v) => !v.startDate || v.endDate === undefined || v.endDate >= v.startDate,
     { message: "End date must be on or after the start date", path: ["endDate"] },
   );
 export type WorkExperienceInput = z.infer<typeof workExperienceSchema>;
 
 export const educationSchema = z
   .object({
-    institution: z.string().trim().min(1, "Institution is required").max(200),
+    institution: optionalTrimmedString(200),
     degree: optionalTrimmedString(200),
     fieldOfStudy: optionalTrimmedString(200),
     startDate: z.iso.date("Start date must be a valid date").optional(),
@@ -90,13 +92,14 @@ export const educationSchema = z
   .refine(
     (v) => !v.startDate || !v.endDate || v.endDate >= v.startDate,
     { message: "End date must be on or after the start date", path: ["endDate"] },
-  );
+  ).refine((v) => Boolean(v.degree || v.institution), { message: "Indica la titulación o el centro", path: ["degree"] });
 export type EducationInput = z.infer<typeof educationSchema>;
 
 export const certificationSchema = z
   .object({
     name: z.string().trim().min(1, "Certification name is required").max(200),
     issuingOrganization: optionalTrimmedString(200),
+    issueDateLabel: optionalTrimmedString(100),
     issueDate: z.iso.date("Issue date must be a valid date").optional(),
     expiryDate: z.iso.date("Expiry date must be a valid date").optional(),
     credentialId: optionalTrimmedString(200),

@@ -19,6 +19,7 @@ interface FormState {
   name: string;
   issuingOrganization: string;
   issueDate: string;
+  issueDateLabel: string;
   expiryDate: string;
   credentialId: string;
   credentialUrl: string;
@@ -28,6 +29,7 @@ const EMPTY_FORM: FormState = {
   name: "",
   issuingOrganization: "",
   issueDate: "",
+  issueDateLabel: "",
   expiryDate: "",
   credentialId: "",
   credentialUrl: "",
@@ -61,6 +63,7 @@ export function CertificationsSection({
       name: entry.name,
       issuingOrganization: entry.issuingOrganization ?? "",
       issueDate: entry.issueDate ?? "",
+      issueDateLabel: entry.issueDateLabel ?? "",
       expiryDate: entry.expiryDate ?? "",
       credentialId: entry.credentialId ?? "",
       credentialUrl: entry.credentialUrl ?? "",
@@ -79,6 +82,7 @@ export function CertificationsSection({
       name: form.name,
       issuingOrganization: form.issuingOrganization || undefined,
       issueDate: form.issueDate || undefined,
+      issueDateLabel: form.issueDateLabel || undefined,
       expiryDate: form.expiryDate || undefined,
       credentialId: form.credentialId || undefined,
       credentialUrl: form.credentialUrl || undefined,
@@ -138,9 +142,9 @@ export function CertificationsSection({
                     <p className="text-body-sm text-on-surface-variant">
                       {entry.issuingOrganization}
                     </p>
-                    {(entry.issueDate || entry.expiryDate) && (
+                    {(entry.issueDate || entry.issueDateLabel || entry.expiryDate) && (
                       <p className="text-body-sm text-on-surface-variant">
-                        Issued {entry.issueDate ?? "—"}
+                        Issued {entry.issueDate ?? entry.issueDateLabel ?? "—"}
                         {entry.expiryDate ? ` · Expires ${entry.expiryDate}` : ""}
                       </p>
                     )}
@@ -186,6 +190,7 @@ export function CertificationsSection({
             value={form.issuingOrganization}
             onChange={(e) => setForm({ ...form, issuingOrganization: e.target.value })}
           />
+          <Input label="Año o período de expedición conocido" value={form.issueDateLabel} onChange={(e) => setForm({ ...form, issueDateLabel: e.target.value })} />
           <div className="grid grid-cols-2 gap-4">
             <Input
               label="Issue date"

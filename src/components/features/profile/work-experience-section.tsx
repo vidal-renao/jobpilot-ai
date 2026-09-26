@@ -29,6 +29,7 @@ interface FormState {
   location: string;
   employmentType: string;
   startDate: string;
+  periodLabel: string;
   endDate: string;
   currentlyWorkHere: boolean;
   description: string;
@@ -41,6 +42,7 @@ const EMPTY_FORM: FormState = {
   location: "",
   employmentType: "",
   startDate: "",
+  periodLabel: "",
   endDate: "",
   currentlyWorkHere: false,
   description: "",
@@ -53,9 +55,10 @@ function toFormState(entry: WorkExperience): FormState {
     title: entry.title,
     location: entry.location ?? "",
     employmentType: entry.employmentType ?? "",
-    startDate: entry.startDate,
+    startDate: entry.startDate ?? "",
+    periodLabel: entry.periodLabel ?? "",
     endDate: entry.endDate ?? "",
-    currentlyWorkHere: entry.endDate === null,
+    currentlyWorkHere: !entry.periodLabel && entry.endDate === null,
     description: entry.description ?? "",
     achievementsText: entry.achievements.join("\n"),
   };
@@ -101,7 +104,8 @@ export function WorkExperienceSection({
       title: form.title,
       location: form.location || undefined,
       employmentType: (form.employmentType || undefined) as never,
-      startDate: form.startDate,
+      startDate: form.startDate || undefined,
+      periodLabel: form.periodLabel || undefined,
       endDate: form.currentlyWorkHere ? undefined : form.endDate || undefined,
       currentlyWorkHere: form.currentlyWorkHere,
       description: form.description || undefined,
@@ -174,7 +178,7 @@ export function WorkExperienceSection({
                       {entry.location ? ` · ${entry.location}` : ""}
                     </p>
                     <p className="text-body-sm text-on-surface-variant">
-                      {entry.startDate} – {entry.endDate ?? "Present"}
+                      {entry.periodLabel ?? `${entry.startDate ?? "Fecha no indicada"} – ${entry.endDate ?? "Actualidad"}`}
                     </p>
                     {entry.description && (
                       <p className="mt-2 whitespace-pre-line text-body-sm text-on-surface">
@@ -255,11 +259,11 @@ export function WorkExperienceSection({
               ))}
             </select>
           </div>
+          <Input label="Período conocido (si no conoces las fechas exactas)" placeholder="Ej.: 2021 – julio de 2023" value={form.periodLabel} onChange={(e) => setForm({ ...form, periodLabel: e.target.value })} errorText={fieldErrors.periodLabel?.[0]} />
           <div className="grid grid-cols-2 gap-4">
             <Input
               label="Start date"
               type="date"
-              required
               value={form.startDate}
               onChange={(e) => setForm({ ...form, startDate: e.target.value })}
               errorText={fieldErrors.startDate?.[0]}

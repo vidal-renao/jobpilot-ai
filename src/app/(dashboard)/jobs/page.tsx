@@ -1,3 +1,4 @@
+import { getSettings } from "@/lib/domain/settings";
 import { getActiveSkills } from "@/lib/domain/professional-profile/active";
 import { skillCoverage } from "@/lib/domain/matching/score";
 import { JobIntelligenceDashboard } from "@/components/features/jobs/job-intelligence-dashboard";
@@ -54,7 +55,7 @@ export default async function JobsPage({ searchParams }: { searchParams: Promise
     throw new Error("No se pudieron cargar los datos. Intenta de nuevo.");
   }
 
-  const skills = await getActiveSkills();
+  const [skills, settings] = await Promise.all([getActiveSkills(), getSettings()]);
   const matches = (jobsData ?? []).flatMap((job) => {
     const match = skillCoverage(job.key_skills ?? [], skills);
     return match ? [{ job_id: job.id, ...match }] : [];
@@ -94,5 +95,8 @@ export default async function JobsPage({ searchParams }: { searchParams: Promise
     };
   });
 
-  return <JobIntelligenceDashboard key={q ?? ""} initialQuery={q ?? ""} jobs={jobs} sources={sources ?? []} lastRun={runs?.[0] ?? null} />;
+  // Dynamic Server Component: capture one request timestamp for stable hydration.
+  // eslint-disable-next-line react-hooks/purity
+  const requestTime = Date.now();
+  return <JobIntelligenceDashboard timezone={settings.timezone} jobSort={settings.job_sort} now={requestTime} key={q ?? ""} initialQuery={q ?? ""} jobs={jobs} sources={sources ?? []} lastRun={runs?.[0] ?? null} />;
 }

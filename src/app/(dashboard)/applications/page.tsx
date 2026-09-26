@@ -14,7 +14,7 @@ export default async function ApplicationsPage() {
 
   if (!user) return <ApplicationsTracker items={[]} />;
 
-  const [{ data: applications }, { data: jobs }, { data: companies }] = await Promise.all([
+  const [{ data: applications, error: applicationError }, { data: jobs, error: jobError }, { data: companies, error: companyError }, {data:notes,error:notesError}] = await Promise.all([
     supabase
       .from("applications")
       .select("id,job_id,status,application_date,follow_up_date,created_at")
@@ -23,8 +23,10 @@ export default async function ApplicationsPage() {
       .order("updated_at", { ascending: false }),
     supabase.from("jobs").select("id,company_id,position,location,direct_job_url"),
     supabase.from("companies").select("id,name"),
+    supabase.from("notes").select("id,job_id,body").eq("user_id",user.id).order("created_at",{ascending:false}),
   ]);
 
+  if ([applicationError,jobError,companyError,notesError].some(Boolean)) throw new Error("No se pudieron cargar las candidaturas.");
   const jobMap = new Map((jobs as Job[] | null)?.map((job) => [job.id, job]) ?? []);
   const companyMap = new Map((companies as Company[] | null)?.map((company) => [company.id, company.name]) ?? []);
 
@@ -33,6 +35,7 @@ export default async function ApplicationsPage() {
     if (!job) return [];
     return [{
       id: application.id,
+      notes:(notes ?? []).filter(n=>n.job_id === application.job_id),
       jobId: application.job_id,
       position: job.position,
       company: companyMap.get(job.company_id) ?? "Empresa no indicada",

@@ -10,19 +10,21 @@ export interface Certification {
   name: string;
   issuingOrganization: string | null;
   issueDate: string | null;
+  issueDateLabel: string | null;
   expiryDate: string | null;
   credentialId: string | null;
   credentialUrl: string | null;
 }
 
 const SELECT_COLUMNS =
-  "id, name, issuing_organization, issue_date, expiry_date, credential_id, credential_url";
+  "id, name, issuing_organization, issue_date, issue_date_label, expiry_date, credential_id, credential_url";
 
 function mapRow(row: {
   id: string;
   name: string;
   issuing_organization: string | null;
   issue_date: string | null;
+  issue_date_label: string | null;
   expiry_date: string | null;
   credential_id: string | null;
   credential_url: string | null;
@@ -32,6 +34,7 @@ function mapRow(row: {
     name: row.name,
     issuingOrganization: row.issuing_organization,
     issueDate: row.issue_date,
+    issueDateLabel: row.issue_date_label,
     expiryDate: row.expiry_date,
     credentialId: row.credential_id,
     credentialUrl: row.credential_url,
@@ -64,6 +67,7 @@ export async function createCertification(
       name: input.name,
       issuing_organization: input.issuingOrganization ?? null,
       issue_date: input.issueDate ?? null,
+      issue_date_label: input.issueDateLabel ?? null,
       expiry_date: input.expiryDate ?? null,
       credential_id: input.credentialId ?? null,
       credential_url: input.credentialUrl ?? null,
@@ -87,6 +91,7 @@ export async function updateCertification(
       name: input.name,
       issuing_organization: input.issuingOrganization ?? null,
       issue_date: input.issueDate ?? null,
+      issue_date_label: input.issueDateLabel ?? null,
       expiry_date: input.expiryDate ?? null,
       credential_id: input.credentialId ?? null,
       credential_url: input.credentialUrl ?? null,

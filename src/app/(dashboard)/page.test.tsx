@@ -11,6 +11,8 @@ vi.mock("@/lib/supabase/server", () => ({
 
 vi.mock("@/lib/domain/professional-profile/active", () => ({ getActiveSkills: vi.fn().mockResolvedValue([]) }));
 
+vi.mock("@/lib/domain/settings", () => ({ getSettings: vi.fn().mockResolvedValue({timezone:"Europe/Zurich",job_sort:"recent"}) }));
+
 import DashboardPage from "@/app/(dashboard)/page";
 
 function queryResult<T>(data: T[]) {

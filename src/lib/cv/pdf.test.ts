@@ -1,0 +1,13 @@
+// @vitest-environment node
+import {it,expect,vi} from "vitest";
+vi.mock("server-only",()=>({}));
+import {renderCvPdf} from "./pdf";
+import {extractText,getDocumentProxy} from "unpdf";
+it("renders a real multipage PDF with accents and no fabricated dates",async()=>{
+ const buffer=await renderCvPdf({version:1,profileId:"a0000000-0000-4000-8000-00000000000a",person:{name:"María Muñoz",title:"Ingeniería",contact:["Basel"],summary:"Experiencia declarada"},sections:[{title:"Experiencia profesional",items:Array.from({length:18},(_,i)=>({sourceId:String(i),label:`Puesto ${i}`,detail:"Empresa",period:"2021 – julio de 2023",body:"Administración de sistemas y soporte.",bullets:["Gestión técnica y atención al usuario."]}))}]});
+ expect(buffer.subarray(0,5).toString()).toBe("%PDF-");
+ const pdf=await getDocumentProxy(new Uint8Array(buffer));
+ const {text,totalPages}=await extractText(pdf,{mergePages:true});
+ expect(totalPages).toBeGreaterThan(1); expect(text).toContain("María Muñoz"); expect(text).toContain("Puesto 17"); expect(text).toContain("2021 – julio de 2023"); expect(text).not.toContain("2021-01-01");
+
+});

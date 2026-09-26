@@ -1,3 +1,4 @@
+import { getSettings } from "@/lib/domain/settings";
 import { getActiveSkills } from "@/lib/domain/professional-profile/active";
 import { skillCoverage } from "@/lib/domain/matching/score";
 import Link from "next/link";
@@ -35,7 +36,7 @@ export default async function DashboardPage() {
     throw new Error("No se pudieron cargar los datos. Intenta de nuevo.");
   }
 
-  const skills = await getActiveSkills();
+  const [skills, settings] = await Promise.all([getActiveSkills(), getSettings()]);
   const matches = (jobs ?? []).flatMap((job) => {
     const match = skillCoverage(job.key_skills ?? [], skills);
     return match ? [{ job_id: job.id, ...match }] : [];
@@ -110,7 +111,7 @@ export default async function DashboardPage() {
               <div key={source.slug} className="flex items-center justify-between gap-3 rounded-2xl bg-slate-50 p-3">
                 <div>
                   <p className="text-sm font-semibold text-slate-900">{source.name}</p>
-                  <p className="mt-0.5 text-xs text-slate-500">{source.last_ingested_at ? formatDateTime(source.last_ingested_at) : "Sin ingesta todavía"}</p>
+                  <p className="mt-0.5 text-xs text-slate-500">{source.last_ingested_at ? formatDateTime(source.last_ingested_at, settings.timezone) : "Sin ingesta todavía"}</p>
                 </div>
                 <span className={`rounded-full px-2.5 py-1 text-[11px] font-semibold ${source.status === "active" ? "bg-emerald-100 text-emerald-800" : "bg-amber-100 text-amber-800"}`}>{source.status === "active" ? "Activo" : "Pendiente"}</span>
               </div>
@@ -118,7 +119,7 @@ export default async function DashboardPage() {
           </div>
           <div className="mt-5 rounded-2xl bg-slate-950 p-4 text-white">
             <p className="text-xs uppercase tracking-wide text-slate-400">Última recopilación</p>
-            <p className="mt-1 text-sm font-semibold">{lastRun ? formatDateTime(lastRun.completed_at ?? lastRun.started_at) : "Pendiente"}</p>
+            <p className="mt-1 text-sm font-semibold">{lastRun ? formatDateTime(lastRun.completed_at ?? lastRun.started_at, settings.timezone) : "Pendiente"}</p>
             <div className="mt-3 grid grid-cols-3 gap-2 text-center">
               <RunMetric value={lastRun?.jobs_discovered ?? 0} label="Nuevas" />
               <RunMetric value={lastRun?.jobs_validated ?? 0} label="Validadas" />
@@ -139,6 +140,6 @@ function RunMetric({ value, label }: { value: number; label: string }) {
   return <div className="rounded-xl bg-white/5 p-2"><div className="font-bold">{value}</div><div className="text-[10px] uppercase tracking-wide text-slate-400">{label}</div></div>;
 }
 
-function formatDateTime(value: string) {
-  return new Intl.DateTimeFormat("es-CH", { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" }).format(new Date(value));
+function formatDateTime(value: string, timezone: string) {
+  return new Intl.DateTimeFormat("es-CH", { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit", timeZone: timezone }).format(new Date(value));
 }
