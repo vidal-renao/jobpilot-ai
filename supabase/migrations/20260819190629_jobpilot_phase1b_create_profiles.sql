@@ -3,12 +3,6 @@
 -- the multi-user RLS architecture, per docs/DATABASE.md §3 and docs/SECURITY.md §1-2.
 -- Deliberately minimal: no trigger on the shared auth.users table (this Supabase
 -- project is shared across multiple apps), no domain tables yet.
---
--- Applied to project upuhppsbolpdpaighzfq via Supabase MCP apply_migration;
--- mirrored here for version control per docs/ARCHITECTURE.md §2 ("all schema
--- changes ship as migrations"). Do not re-apply manually — this file documents
--- what was already applied (version 20260819190629 in the project's migration
--- history), it is not a pending migration to run.
 
 create table jobpilot.profiles (
   id uuid primary key references auth.users(id) on delete cascade,

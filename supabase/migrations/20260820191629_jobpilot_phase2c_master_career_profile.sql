@@ -1,13 +1,6 @@
 -- JobPilot AI — Phase 2C: Master Career Profile + Professional Profiles.
 -- Scope: docs/DATABASE.md §4 (master data) and §5 (professional profiles + junctions).
 -- All objects in the jobpilot schema only. No auth.users trigger. No public schema changes.
---
--- Applied to project upuhppsbolpdpaighzfq via Supabase MCP apply_migration on 2026-08-20;
--- mirrored here for version control per docs/ARCHITECTURE.md §2 ("all schema changes ship
--- as migrations"), recovered verbatim from supabase_migrations.schema_migrations after the
--- local repo fell out of sync with the remote project. Do not re-apply manually — this file
--- documents what was already applied (version 20260820191629 in the project's migration
--- history), it is not a pending migration to run.
 
 -- ============================================================================
 -- 1. master_personal_info (1:1 per user)

@@ -1,3 +1,5 @@
+import { getActiveSkills } from "@/lib/domain/professional-profile/active";
+import { skillCoverage } from "@/lib/domain/matching/score";
 import { JobIntelligenceDashboard } from "@/components/features/jobs/job-intelligence-dashboard";
 import { withTransientSupabaseRetry } from "@/lib/supabase/query-retry";
 import { createClient } from "@/lib/supabase/server";
@@ -12,9 +14,10 @@ type MatchRow = {
 };
 type ApplicationRow = { job_id: string; status: string; application_date: string | null };
 
-export const revalidate = 60;
+export const dynamic = "force-dynamic";
 
-export default async function JobsPage() {
+export default async function JobsPage({ searchParams }: { searchParams: Promise<{ q?: string }> }) {
+  const { q } = await searchParams;
   const supabase = await createClient();
   const {
     data: { user },
@@ -22,12 +25,11 @@ export default async function JobsPage() {
 
   const [
     { data: jobsData, error: jobsError },
-    { data: companies },
-    { data: matches },
-    { data: sources },
-    { data: favorites },
-    { data: applications },
-    { data: runs },
+    { data: companies, error: companiesError },
+    { data: sources, error: sourcesError },
+    { data: favorites, error: favoritesError },
+    { data: applications, error: applicationsError },
+    { data: runs, error: runsError },
   ] = await Promise.all([
     withTransientSupabaseRetry(() =>
       supabase
@@ -38,17 +40,25 @@ export default async function JobsPage() {
       .order("first_seen_at", { ascending: false }),
     ),
     supabase.from("companies").select("id,name"),
-    supabase.from("job_matches").select("job_id,match_score,recommendation,why_match,gaps"),
     supabase.from("source_registry").select("slug,name,ingestion_mode,status,last_ingested_at").order("name"),
-    user ? supabase.from("favorites").select("job_id").eq("user_id", user.id) : Promise.resolve({ data: [] }),
-    user ? supabase.from("applications").select("job_id,status,application_date").eq("user_id", user.id) : Promise.resolve({ data: [] }),
-    supabase.from("search_runs").select("started_at,completed_at,jobs_discovered,jobs_validated,jobs_active,metadata").order("started_at", { ascending: false }).limit(1),
+    user ? supabase.from("favorites").select("job_id").eq("user_id", user.id) : Promise.resolve({ data: [], error: null }),
+    user ? supabase.from("applications").select("job_id,status,application_date").eq("user_id", user.id) : Promise.resolve({ data: [], error: null }),
+    supabase.from("search_runs").select("started_at,completed_at,jobs_discovered,jobs_validated,jobs_active").order("started_at", { ascending: false }).limit(1),
   ]);
 
   if (jobsError) {
     throw new Error(`Unable to load jobs: ${jobsError.message}`);
   }
 
+  if ([companiesError, sourcesError, runsError, favoritesError, applicationsError].some(Boolean)) {
+    throw new Error("No se pudieron cargar los datos. Intenta de nuevo.");
+  }
+
+  const skills = await getActiveSkills();
+  const matches = (jobsData ?? []).flatMap((job) => {
+    const match = skillCoverage(job.key_skills ?? [], skills);
+    return match ? [{ job_id: job.id, ...match }] : [];
+  }).sort((a, b) => b.match_score - a.match_score);
   const companyMap = new Map((companies as CompanyRow[] | null)?.map((company) => [company.id, company.name]) ?? []);
   const matchMap = new Map((matches as MatchRow[] | null)?.map((match) => [match.job_id, match]) ?? []);
   const favoriteSet = new Set((favorites ?? []).map((favorite) => favorite.job_id));
@@ -84,5 +94,5 @@ export default async function JobsPage() {
     };
   });
 
-  return <JobIntelligenceDashboard jobs={jobs} sources={sources ?? []} lastRun={runs?.[0] ?? null} />;
+  return <JobIntelligenceDashboard key={q ?? ""} initialQuery={q ?? ""} jobs={jobs} sources={sources ?? []} lastRun={runs?.[0] ?? null} />;
 }

@@ -1,4 +1,11 @@
+> Current implementation (2026-09-26): see [Multiuser release](MULTIUSER_RELEASE.md). It supersedes historical global-matching and demo-profile behavior below. Deployment evidence is recorded separately.
+
 # JobPilot AI — Security
+
+> Current evidence (2026-09-26): see [Database reconciliation](DATABASE_RECONCILIATION.md).
+> Earlier phase-status statements below are historical, not a certification of
+> current production behavior. Matching, documents, AI integrity and dependencies
+> still have open blockers. The offline replay does not certify authenticated E2E.
 
 > Binding rules for tenant isolation, data access, and secret handling. Every PR touching data access or auth must be checked against this document. Aligns with the VIDAL ECOSYSTEM Swiss DSG/nDSG compliance baseline.
 > MVP decisions affecting this document are recorded in `docs/ADR.md` (ADR-005 retention, ADR-006 upload trust model) — this document reflects those decisions.

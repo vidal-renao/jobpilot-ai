@@ -1,4 +1,11 @@
+> Current implementation (2026-09-26): see [Multiuser release](MULTIUSER_RELEASE.md). It supersedes historical global-matching and demo-profile behavior below. Deployment evidence is recorded separately.
+
 # JobPilot AI — Roadmap
+
+> Current evidence (2026-09-26): see [Database reconciliation](DATABASE_RECONCILIATION.md).
+> Earlier phase-status statements below are historical, not a certification of
+> current production behavior. Matching, documents, AI integrity and dependencies
+> still have open blockers. The offline replay does not certify authenticated E2E.
 
 > Sequencing for turning the engineering foundation into a working product. Phases are dependency-ordered, not calendar-committed.
 > MVP decisions affecting this roadmap are recorded in `docs/ADR.md` (all six ADRs) — this document reflects them.

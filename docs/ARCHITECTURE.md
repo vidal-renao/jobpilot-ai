@@ -1,4 +1,11 @@
+> Current implementation (2026-09-26): see [Multiuser release](MULTIUSER_RELEASE.md). It supersedes historical global-matching and demo-profile behavior below. Deployment evidence is recorded separately.
+
 # JobPilot AI — Architecture
+
+> Current evidence (2026-09-26): see [Database reconciliation](DATABASE_RECONCILIATION.md).
+> Earlier phase-status statements below are historical, not a certification of
+> current production behavior. Matching, documents, AI integrity and dependencies
+> still have open blockers. The offline replay does not certify authenticated E2E.
 
 > Engineering source of truth for how the system is built. Pairs with `docs/DATABASE.md` (data), `docs/SECURITY.md` (access rules), `docs/AI_ARCHITECTURE.md` (AI subsystem).
 > Status: Phase 2C complete. The Next.js app is initialized (Phase 1A), connected to Supabase with a first RLS-protected table (Phase 1B), has an app shell + Dashboard (Phase 2A), is live in production on Vercel (Phase 2B), and now has a working login flow plus a full Master Career Profile + Professional Profiles domain (Phase 2C — see `ROADMAP.md`). This document's target folder structure (§2) is being built out incrementally as features land, not yet complete end-to-end — §2 below marks exactly which parts are implemented as of Phase 2C, distinct from approved target-state and still-future paths.

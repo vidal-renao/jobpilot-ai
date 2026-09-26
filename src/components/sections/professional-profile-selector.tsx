@@ -3,21 +3,16 @@
 import { useState } from "react";
 
 import { Icon } from "@/components/ui/icon";
-import type { ProfessionalProfileSummary } from "@/lib/demo-data/dashboard";
+
 import { cn } from "@/lib/utils/cn";
 
 export interface ProfessionalProfileSelectorProps {
-  profiles: ProfessionalProfileSummary[];
+  profiles: { id: string; name: string }[];
   activeProfileId: string;
   onChange?: (profileId: string) => void;
 }
 
-/**
- * "Active Professional Profile" selector in the top bar — lets the user
- * switch which Professional Profile the dashboard/jobs views are scoped to.
- * Demo-only for Phase 2A: selection is local state, not persisted (no
- * Professional Profiles CRUD yet — docs/ROADMAP.md Phase 4).
- */
+/** Select an owned professional profile. */
 export function ProfessionalProfileSelector({
   profiles,
   activeProfileId,

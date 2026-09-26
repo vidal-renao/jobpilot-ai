@@ -1,15 +1,28 @@
+> Current implementation (2026-09-26): see [Multiuser release](MULTIUSER_RELEASE.md). It supersedes historical global-matching and demo-profile behavior below. Deployment evidence is recorded separately.
+
 # JobPilot AI — Database Design
 
 > Documents the domain model and relationships for the `jobpilot` Postgres schema (Supabase project `upuhppsbolpdpaighzfq`, region `eu-central-2` — see `ARCHITECTURE.md` §8). Implemented and approved tables are identified below. Migrations are the source of truth for what is live (`supabase/migrations/`, per `ARCHITECTURE.md` §2).
 > MVP decisions affecting this model are recorded in `docs/ADR.md` (ADR-001 skills, ADR-002 CV rendering, ADR-003 match staleness, ADR-006 upload trust model) — this document reflects those decisions.
 >
-> ### Implementation status at a glance
+> ### Verified catalog at 2026-09-26
 >
-> **IMPLEMENTED** (RLS enabled and forced on every user-data table):
-> `profiles`, `master_personal_info`, `master_work_experiences`, `master_education`, `master_certifications`, `master_skills`, `master_languages`, `professional_profiles`, `pp_work_experiences`, `pp_education`, `pp_certifications`, `pp_languages`, `pp_skills`, `documents`, `ai_suggestions`, `companies`, `jobs`, `job_matches`, `applications`, `application_events`, `job_sources`, `job_source_endpoints`, `search_runs`, `job_source_observations`.
+> 28 tables with RLS enabled; 15 force RLS. See
+> [Database reconciliation](DATABASE_RECONCILIATION.md) and the captured catalog
+> for actual columns, constraints and grants. Later sections describe target
+> models unless explicitly consistent with that catalog.
 >
-> **APPROVED / NOT YET IMPLEMENTED** (design below is binding once built, but no migration exists yet):
-> `cv_templates`, `cvs`, `cover_letters`, `embeddings`, `audit_log`, `skill_taxonomy` (deferred, §9).
+> **Present:** `profiles`, `master_personal_info`, `master_work_experiences`,
+> `master_education`, `master_certifications`, `master_skills`, `master_languages`,
+> `professional_profiles`, `pp_work_experiences`, `pp_education`, `pp_certifications`,
+> `pp_languages`, `pp_skills`, `documents`, `ai_suggestions`, `companies`, `jobs`,
+> `job_matches`, `applications`, `job_sources`, `search_runs`, `favorites`, `notes`,
+> `user_profiles`, `sectors`, `subsectors`, `role_families`, `source_registry`.
+>
+> **Absent:** `application_events`, `job_source_endpoints`, `job_source_observations`,
+> `cv_templates`, `cvs`, `cover_letters`, `embeddings`, `audit_log`, `skill_taxonomy`.
+> Table presence does not prove a complete application workflow. Current matches
+> are global; document processing grants and AI integrity remain open blockers.
 
 ---
 
@@ -67,7 +80,7 @@ erDiagram
     AI_SUGGESTIONS }o--|| PROFILES : reviewed_by
 ```
 
-This diagram shows the full target model. `PROFILES`, all `MASTER_*` entities, `PROFESSIONAL_PROFILES`, and all `PP_*` junctions are **implemented** (Phase 1B/2C, see the status summary above); every other entity shown (`DOCUMENTS`, `JOBS`, `JOB_MATCHES`, `APPLICATIONS`, `APPLICATION_EVENTS`, `CVS`, `CV_TEMPLATES`, `COVER_LETTERS`, `AI_SUGGESTIONS`) is **approved, not yet implemented**.
+This diagram shows the target model, not the current catalog. Use the dated inventory above to distinguish existing tables from future entities and relationships.
 
 ---
 
@@ -166,7 +179,7 @@ Same junction pattern against `master_skills`, plus `display_order` and `include
 
 ## 6. CVs (generated artifacts) — **APPROVED / NOT YET IMPLEMENTED**
 
-No migration exists for any table in this section yet. Target phase: Phase 4 (CV Studio / CV Generation & Tailoring, `ROADMAP.md`).
+CV template/rendered-artifact tables are not implemented. The `documents` table exists, with the actual definition in the recovered migrations and catalog; its processing workflow remains blocked.
 
 Per **ADR-002**: career data and CV content remain structured data throughout. A CV is never *only* a PDF — the PDF is a rendered output of structured content through a template, and templates stay separate from career data.
 
@@ -214,9 +227,9 @@ AI parsing (`AI_ARCHITECTURE.md` §4.1–4.2) is only invoked once a document re
 
 ---
 
-## 7. Jobs & Matching — **APPROVED / NOT YET IMPLEMENTED**
+## 7. Jobs & Matching — target design; simpler global tables exist
 
-No migration exists for any table in this section yet. Target phase: `jobs` in Phase 5A, `job_matches` in Phase 5B (`ROADMAP.md`).
+The live `jobs` and `job_matches` tables differ from the target below: jobs use `position` and active/expired/unverified status; matches have one row per job and no user/profile ownership. The offline baseline intentionally preserves that defect for a forward fix.
 
 ### `jobs`
 | Column | Notes |
@@ -255,9 +268,9 @@ Per **ADR-003**: matching is on-demand with staleness invalidation, not auto-rec
 
 ---
 
-## 8. Applications — **APPROVED / NOT YET IMPLEMENTED**
+## 8. Applications — target design; partial tracking exists
 
-No migration exists for any table in this section yet. Target phase: Phase 5B (`ROADMAP.md`).
+The live `applications` table exists with user/job ownership and date fields. `application_events` and artifact version references below remain target design, not implemented behavior.
 
 ### `applications`
 | Column | Notes |
@@ -286,7 +299,7 @@ Same pattern as `cvs`: versioned, generated artifact, `snapshot` jsonb, `status`
 
 ## 9. AI Review Queue — **IMPLEMENTED**
 
-Implemented by `20260907095000_jobpilot_ai_review_gate.sql`; RLS is enabled and forced. The application review workflow is the next delivery step.
+Implemented by `20260907073425_jobpilot_ai_review_gate.sql`; RLS is enabled and forced. The application review workflow is the next delivery step.
 
 ### `ai_suggestions`
 The table every AI output **that could become a fact about the user, or a submitted artifact,** passes through before it can affect master data, profile content, or a submitted artifact. This is the operational implementation of "AI-generated data requires user review" and "AI must never invent facts." **Job-posting parsing (`jobs.parsed_requirements`, §7) explicitly does not use this table** — see `AI_ARCHITECTURE.md` §2/§4.3 for the definitive rule and why the two are different.
