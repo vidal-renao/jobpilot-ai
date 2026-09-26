@@ -1,3 +1,5 @@
+import { getActiveSkills } from "@/lib/domain/professional-profile/active";
+import { skillCoverage } from "@/lib/domain/matching/score";
 import Link from "next/link";
 
 import { createClient } from "@/lib/supabase/server";
@@ -6,7 +8,7 @@ type Match = { job_id: string; match_score: number; recommendation: string; why_
 type Job = { id: string; position: string; location: string; company_id: string; source_name: string; date_posted: string | null; first_seen_at: string };
 type Company = { id: string; name: string };
 
-export const revalidate = 60;
+export const dynamic = "force-dynamic";
 
 export default async function DashboardPage() {
   const supabase = await createClient();
@@ -15,22 +17,29 @@ export default async function DashboardPage() {
   } = await supabase.auth.getUser();
 
   const [
-    { data: jobs },
-    { data: matches },
-    { data: companies },
-    { data: sources },
-    { data: runs },
+    { data: jobs, error: jobsError },
+    { data: companies, error: companiesError },
+    { data: sources, error: sourcesError },
+    { data: runs, error: runsError },
     applicationsResult,
   ] = await Promise.all([
-    supabase.from("jobs").select("id,position,location,company_id,source_name,date_posted,first_seen_at").eq("status", "active"),
-    supabase.from("job_matches").select("job_id,match_score,recommendation,why_match").order("match_score", { ascending: false }),
+    supabase.from("jobs").select("id,position,location,company_id,source_name,date_posted,first_seen_at,key_skills").eq("status", "active"),
     supabase.from("companies").select("id,name"),
     supabase.from("source_registry").select("slug,name,status,last_ingested_at"),
     supabase.from("search_runs").select("started_at,completed_at,jobs_discovered,jobs_validated,jobs_active").order("started_at", { ascending: false }).limit(1),
-    user ? supabase.from("applications").select("status").eq("user_id", user.id) : Promise.resolve({ data: [] }),
+    user ? supabase.from("applications").select("status").eq("user_id", user.id) : Promise.resolve({ data: [], error: null }),
   ]);
 
   const applications = applicationsResult.data ?? [];
+  if ([companiesError, sourcesError, runsError, jobsError, applicationsResult.error].some(Boolean)) {
+    throw new Error("No se pudieron cargar los datos. Intenta de nuevo.");
+  }
+
+  const skills = await getActiveSkills();
+  const matches = (jobs ?? []).flatMap((job) => {
+    const match = skillCoverage(job.key_skills ?? [], skills);
+    return match ? [{ job_id: job.id, ...match }] : [];
+  }).sort((a, b) => b.match_score - a.match_score);
   const companyMap = new Map((companies as Company[] | null)?.map((company) => [company.id, company.name]) ?? []);
   const jobMap = new Map((jobs as Job[] | null)?.map((job) => [job.id, job]) ?? []);
   const topMatches = (matches as Match[] | null)?.slice(0, 5).flatMap((match) => {
@@ -52,7 +61,7 @@ export default async function DashboardPage() {
         <div className="mt-3 flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
           <div>
             <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">Tu búsqueda de empleo, en movimiento</h1>
-            <p className="mt-3 max-w-2xl text-sm leading-6 text-slate-300">Las fuentes alimentan Supabase, JobPilot prioriza las oportunidades y tú controlas el pipeline desde una sola aplicación.</p>
+            <p className="mt-3 max-w-2xl text-sm leading-6 text-slate-300">Compara las habilidades de las ofertas con las de tu perfil profesional seleccionado. Tú controlas cada candidatura.</p>
           </div>
           <div className="flex gap-2">
             <Link href="/jobs" className="rounded-xl bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-blue-500">Ver oportunidades</Link>
@@ -63,7 +72,7 @@ export default async function DashboardPage() {
 
       <section className="grid gap-3 sm:grid-cols-2 xl:grid-cols-5">
         <Metric value={jobs?.length ?? 0} label="Ofertas activas" />
-        <Metric value={`${bestMatch}%`} label="Mejor match" />
+        <Metric value={matches.length ? `${bestMatch}%` : "—"} label="Coincidencia de habilidades" />
         <Metric value={activeSources} label="Fuentes activas" />
         <Metric value={appliedCount} label="En proceso" />
         <Metric value={interviewCount} label="Entrevistas" />
@@ -89,7 +98,7 @@ export default async function DashboardPage() {
                 <span className="hidden rounded-full bg-blue-50 px-2.5 py-1 text-xs font-semibold text-blue-700 sm:inline">{item.recommendation}</span>
               </div>
             ))}
-            {!topMatches.length && <p className="py-8 text-center text-sm text-slate-500">Aún no hay matches calculados.</p>}
+            {!topMatches.length && <p className="py-8 text-center text-sm text-slate-500">Añade habilidades a tu perfil profesional para comparar las ofertas.</p>}
           </div>
         </section>
 

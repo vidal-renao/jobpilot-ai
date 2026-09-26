@@ -44,10 +44,10 @@ type LastRun = {
   jobs_discovered: number;
   jobs_validated: number;
   jobs_active: number;
-  metadata: Record<string, unknown> | null;
 };
 
-type Props = { jobs: Job[]; sources: Source[]; lastRun: LastRun | null };
+type Props = {
+  initialQuery?: string; jobs: Job[]; sources: Source[]; lastRun: LastRun | null };
 
 const STATUS_LABELS: Record<string, string> = {
   not_applied: "Sin aplicar",
@@ -83,8 +83,8 @@ function areaFor(job: Job) {
   return "Otros";
 }
 
-export function JobIntelligenceDashboard({ jobs, sources, lastRun }: Props) {
-  const [query, setQuery] = useState("");
+export function JobIntelligenceDashboard({ jobs, sources, lastRun, initialQuery = "" }: Props) {
+  const [query, setQuery] = useState(initialQuery);
   const [source, setSource] = useState("all");
   const [area, setArea] = useState("all");
   const [freshness, setFreshness] = useState("all");
@@ -137,7 +137,7 @@ export function JobIntelligenceDashboard({ jobs, sources, lastRun }: Props) {
           </div>
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 lg:min-w-[430px]">
             <Metric value={jobs.length} label="Activas" />
-            <Metric value={Math.max(...jobs.map((j) => j.score ?? 0), 0) + "%"} label="Mejor match" />
+            <Metric value={jobs.some((j) => j.score !== null) ? Math.max(...jobs.map((j) => j.score ?? 0), 0) + "%" : "—"} label="Coincidencia de habilidades" />
             <Metric value={favoritesCount} label="Favoritas" />
             <Metric value={appliedCount} label="En proceso" />
           </div>

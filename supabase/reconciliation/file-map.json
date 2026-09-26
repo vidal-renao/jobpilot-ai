@@ -1,0 +1,47 @@
+[
+  {
+    "previousFile": "20260819190629_jobpilot_phase1b_create_profiles.sql",
+    "appliedFile": "20260819190629_jobpilot_phase1b_create_profiles.sql",
+    "exactTextEqual": false
+  },
+  {
+    "previousFile": "20260820191629_jobpilot_phase2c_master_career_profile.sql",
+    "appliedFile": "20260820191629_jobpilot_phase2c_master_career_profile.sql",
+    "exactTextEqual": false
+  },
+  {
+    "previousFile": "20260827203721_jobpilot_phase3a1_documents_storage_foundation.sql",
+    "appliedFile": "20260827203721_jobpilot_phase3a1_documents_storage_foundation.sql",
+    "exactTextEqual": false
+  },
+  {
+    "previousFile": "20260827205349_jobpilot_phase3a1_documents_insert_column_hardening.sql",
+    "appliedFile": "20260827205349_jobpilot_phase3a1_documents_insert_column_hardening.sql",
+    "exactTextEqual": false
+  },
+  {
+    "previousFile": "20260829210700_jobpilot_source_registry.sql",
+    "appliedFile": "20260829210434_jobpilot_job_intelligence_sources.sql",
+    "exactTextEqual": false
+  },
+  {
+    "previousFile": "20260830001200_jobpilot_application_tracking_v1.sql",
+    "appliedFile": "20260829220742_jobpilot_application_tracking_v1.sql",
+    "exactTextEqual": false
+  },
+  {
+    "previousFile": "20260830223200_remove_unstable_dashboard_payload_rpcs.sql",
+    "appliedFile": "20260830203120_remove_unstable_dashboard_payload_rpcs.sql",
+    "exactTextEqual": false
+  },
+  {
+    "previousFile": "20260830223800_add_professional_profile_reference_indexes.sql",
+    "appliedFile": "20260830203607_add_professional_profile_reference_indexes.sql",
+    "exactTextEqual": false
+  },
+  {
+    "previousFile": "20260907095000_jobpilot_ai_review_gate.sql",
+    "appliedFile": "20260907073425_jobpilot_ai_review_gate.sql",
+    "exactTextEqual": false
+  }
+]

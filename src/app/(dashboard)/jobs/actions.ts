@@ -1,5 +1,7 @@
 "use server";
 
+import { z } from "zod";
+
 import { revalidatePath } from "next/cache";
 
 import { requireUserId } from "@/lib/domain/shared/auth-context";
@@ -15,6 +17,7 @@ const APPLICATION_STATUSES = new Set([
 ]);
 
 export async function toggleFavorite(jobId: string, shouldFavorite: boolean) {
+  z.uuid().parse(jobId);
   const userId = await requireUserId();
   const supabase = await createClient();
 
@@ -45,6 +48,7 @@ export async function toggleFavorite(jobId: string, shouldFavorite: boolean) {
 export async function setApplicationStatus(jobId: string, status: string) {
   if (!APPLICATION_STATUSES.has(status)) throw new Error("Estado de candidatura no válido.");
 
+  z.uuid().parse(jobId);
   const userId = await requireUserId();
   const supabase = await createClient();
   const { data: existingApplication, error: lookupError } = await supabase
@@ -62,11 +66,7 @@ export async function setApplicationStatus(jobId: string, status: string) {
     throw new Error("No se pudo actualizar la candidatura. Inténtalo de nuevo.");
   }
 
-  const applicationDate =
-    existingApplication?.application_date ??
-    (["applied", "interview", "rejected", "offer"].includes(status)
-      ? new Date().toISOString().slice(0, 10)
-      : null);
+  const applicationDate = existingApplication?.application_date ?? null;
 
   const { error } = await supabase
     .from("applications")

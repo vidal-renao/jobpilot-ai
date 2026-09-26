@@ -1,5 +1,8 @@
 import "server-only";
 
+import { z } from "zod";
+import { createAdminClient } from "@/lib/supabase/admin";
+import { validatePdfStructure } from "@/lib/ai/parsing/document";
 import { extractPdfText } from "@/lib/ai/parsing/document";
 import { ensureProfileRow, requireUserId } from "@/lib/domain/shared/auth-context";
 import { DomainError } from "@/lib/domain/shared/errors";
@@ -7,6 +10,8 @@ import { createClient } from "@/lib/supabase/server";
 import {
   DOCUMENT_BUCKET,
   type DocumentKind,
+  validatePdfFile,
+  documentKindSchema,
 } from "@/lib/validations/documents";
 
 export interface CareerDocument {
@@ -49,6 +54,7 @@ function mapDocument(row: {
 }
 
 export async function extractDocumentText(id: string): Promise<CareerDocument> {
+  z.uuid().parse(id);
   const userId = await requireUserId();
   const supabase = await createClient();
   const { data: document, error } = await supabase
@@ -63,29 +69,30 @@ export async function extractDocumentText(id: string): Promise<CareerDocument> {
   if (document.kind !== "resume_upload") {
     throw new DomainError("La extracción de perfil solo está disponible para currículums.", "validation_failed");
   }
-  if (!['validated', 'processing'].includes(document.status)) {
+  if (document.status !== 'validated') {
     throw new DomainError("El documento todavía no está listo para analizarse.", "validation_failed");
   }
 
-  await supabase
-    .from("documents")
-    .update({ status: "processing", rejection_reason: null, updated_at: new Date().toISOString() })
-    .eq("id", id)
-    .eq("user_id", userId);
+  const admin = createAdminClient();
+  const { data: claimed, error: claimError } = await admin.from("documents")
+    .update({ status: "processing", rejection_reason: null })
+    .eq("id", id).eq("user_id", userId).eq("status", "validated").is("deleted_at", null)
+    .select("id").maybeSingle();
+  if (claimError || !claimed) throw new DomainError("El documento ya se está procesando o no está disponible.", "validation_failed");
 
   const { data: file, error: downloadError } = await supabase.storage
     .from(document.storage_bucket)
     .download(document.storage_path);
 
   if (downloadError || !file) {
-    await supabase.from("documents").update({ status: "failed", rejection_reason: "storage_download_failed" }).eq("id", id).eq("user_id", userId);
+    await admin.from("documents").update({ status: "failed", rejection_reason: "storage_download_failed" }).eq("id", id).eq("user_id", userId);
     throw new DomainError(`Could not download document: ${downloadError?.message ?? "missing file"}`);
   }
 
   try {
     const { text } = await extractPdfText(new Uint8Array(await file.arrayBuffer()));
     const extractedAt = new Date().toISOString();
-    const { data, error: updateError } = await supabase
+    const { data, error: updateError } = await admin
       .from("documents")
       .update({
         extracted_text: text,
@@ -102,7 +109,7 @@ export async function extractDocumentText(id: string): Promise<CareerDocument> {
     if (updateError || !data) throw new DomainError(`Could not save extracted text: ${updateError?.message ?? "missing row"}`);
     return mapDocument(data as Parameters<typeof mapDocument>[0]);
   } catch (extractionError) {
-    await supabase
+    await admin
       .from("documents")
       .update({ status: "failed", rejection_reason: "text_extraction_failed", updated_at: new Date().toISOString() })
       .eq("id", id)
@@ -132,6 +139,10 @@ export async function storeValidatedPdf(
   const userId = await requireUserId();
   await ensureProfileRow(userId);
   const supabase = await createClient();
+  const validation = validatePdfFile(file);
+  if (validation) throw new DomainError(validation, "validation_failed");
+  documentKindSchema.parse(kind);
+  const admin = createAdminClient();
   const id = crypto.randomUUID();
   const storagePath = `${userId}/${id}.pdf`;
   const bytes = new Uint8Array(await file.arrayBuffer());
@@ -144,17 +155,15 @@ export async function storeValidatedPdf(
     );
   }
 
+  await validatePdfStructure(bytes.slice());
+
   const { error: metadataError } = await supabase.from("documents").insert({
     id,
     user_id: userId,
     kind,
     original_filename: file.name,
-    storage_bucket: DOCUMENT_BUCKET,
-    storage_path: storagePath,
     mime_type_declared: file.type,
-    mime_type_detected: "application/pdf",
     file_size_bytes: file.size,
-    status: "validating",
   });
 
   if (metadataError) {
@@ -170,7 +179,7 @@ export async function storeValidatedPdf(
     });
 
   if (uploadError) {
-    await supabase
+    await admin
       .from("documents")
       .update({ status: "failed", rejection_reason: "storage_upload_failed" })
       .eq("id", id)
@@ -178,17 +187,17 @@ export async function storeValidatedPdf(
     throw new DomainError(`Could not upload document: ${uploadError.message}`);
   }
 
-  const { data, error } = await supabase
+  const { data, error } = await admin
     .from("documents")
-    .update({ status: "validated", updated_at: new Date().toISOString() })
+    .update({ status: "validated", mime_type_detected: "application/pdf", updated_at: new Date().toISOString() })
     .eq("id", id)
     .eq("user_id", userId)
     .select(SELECT_COLUMNS)
     .single();
 
   if (error) {
-    await supabase.storage.from(DOCUMENT_BUCKET).remove([storagePath]);
-    await supabase
+    await admin.storage.from(DOCUMENT_BUCKET).remove([storagePath]);
+    await admin
       .from("documents")
       .update({ status: "failed", rejection_reason: "metadata_finalize_failed" })
       .eq("id", id)
@@ -200,6 +209,7 @@ export async function storeValidatedPdf(
 }
 
 export async function createDocumentDownloadUrl(id: string): Promise<string> {
+  z.uuid().parse(id);
   const userId = await requireUserId();
   const supabase = await createClient();
   const { data: document, error } = await supabase

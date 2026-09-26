@@ -12,6 +12,8 @@
 
 # testing
 /coverage
+/.local-db/
+__pycache__/
 
 # next.js
 /.next/
@@ -43,3 +45,5 @@ next-env.d.ts
 
 # Claude Code local-only settings (may contain local env/secrets, e.g. MCP API keys)
 .claude/settings.local.json
+
+/supabase/.temp/

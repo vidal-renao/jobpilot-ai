@@ -1,4 +1,11 @@
+> Current implementation (2026-09-26): see [Multiuser release](MULTIUSER_RELEASE.md). It supersedes historical global-matching and demo-profile behavior below. Deployment evidence is recorded separately.
+
 # JobPilot AI — System Design Document (SDD)
+
+> Current evidence (2026-09-26): see [Database reconciliation](DATABASE_RECONCILIATION.md).
+> Earlier phase-status statements below are historical, not a certification of
+> current production behavior. Matching, documents, AI integrity and dependencies
+> still have open blockers. The offline replay does not certify authenticated E2E.
 
 > Status: **Phase 1 — Application Foundation**. Phase 0 (docs) and Phase 1A (Next.js 16.3.1 scaffold, pushed to the private GitHub repo `vidal-renao/jobpilot-ai`) are complete. Phase 1B (Supabase integration) is next — no Supabase connection yet, no Stitch screens implemented yet, no Vercel deployment yet.
 > This document is the entry point into the engineering documentation set. Read this first.

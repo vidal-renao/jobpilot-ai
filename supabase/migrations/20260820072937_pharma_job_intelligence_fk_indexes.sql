@@ -1,0 +1,9 @@
+create index if not exists jobpilot_applications_job_id_idx on jobpilot.applications(job_id);
+create index if not exists jobpilot_favorites_job_id_idx on jobpilot.favorites(job_id);
+create index if not exists jobpilot_jobs_role_family_id_idx on jobpilot.jobs(role_family_id);
+create index if not exists jobpilot_jobs_sector_id_idx on jobpilot.jobs(sector_id);
+create index if not exists jobpilot_jobs_subsector_id_idx on jobpilot.jobs(subsector_id);
+create index if not exists jobpilot_notes_job_id_idx on jobpilot.notes(job_id);
+create index if not exists jobpilot_notes_user_id_idx on jobpilot.notes(user_id);
+create index if not exists jobpilot_role_families_subsector_id_idx on jobpilot.role_families(subsector_id);
+create index if not exists jobpilot_subsectors_sector_id_idx on jobpilot.subsectors(sector_id);

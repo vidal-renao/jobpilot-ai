@@ -9,6 +9,8 @@ vi.mock("@/lib/supabase/server", () => ({
   createClient: createClientMock,
 }));
 
+vi.mock("@/lib/domain/professional-profile/active", () => ({ getActiveSkills: vi.fn().mockResolvedValue([]) }));
+
 import DashboardPage from "@/app/(dashboard)/page";
 
 function queryResult<T>(data: T[]) {
@@ -49,10 +51,10 @@ describe("DashboardPage", () => {
     expect(screen.getByText("JobPilot Command Center")).toBeInTheDocument();
     expect(screen.getByText("Tu búsqueda de empleo, en movimiento")).toBeInTheDocument();
     expect(screen.getByText("Ofertas activas")).toBeInTheDocument();
-    expect(screen.getByText("Mejor match")).toBeInTheDocument();
+    expect(screen.getByText("Coincidencia de habilidades")).toBeInTheDocument();
     expect(screen.getByText("Mejores oportunidades ahora")).toBeInTheDocument();
     expect(screen.getByText("Estado del sistema")).toBeInTheDocument();
-    expect(screen.getByText("Aún no hay matches calculados.")).toBeInTheDocument();
-    expect(screen.getByText("0%")).toBeInTheDocument();
+    expect(screen.getByText("Añade habilidades a tu perfil profesional para comparar las ofertas.")).toBeInTheDocument();
+    expect(screen.getByText("—")).toBeInTheDocument();
   });
 });

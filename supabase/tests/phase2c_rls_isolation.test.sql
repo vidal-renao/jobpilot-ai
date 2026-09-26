@@ -1,73 +1,23 @@
--- JobPilot AI — Phase 2C RLS isolation verification.
---
--- Scope: the 12 tables shipped in migration
--- `20260820191629_jobpilot_phase2c_master_career_profile.sql` — the 6 master
--- tables, `professional_profiles`, and the 5 `pp_*` junction tables.
--- Extends the ad hoc verification method used for `jobpilot.profiles` in
--- Phase 1B (docs/SECURITY.md §2) to every Phase 2C table.
---
--- What this proves, per table class:
---   Master tables + professional_profiles (docs/SECURITY.md §2 "owner-only"):
---     - RLS is ENABLED and FORCED (checked once, across all 12 tables).
---     - The owning user (simulated "User A") can INSERT, SELECT, and UPDATE
---       her own row.
---     - User A cannot SELECT another user's ("User B's") row, cannot UPDATE
---       it (the UPDATE affects zero rows, it does not error), and cannot
---       INSERT a row while spoofing `user_id = <User B>` (blocked by the
---       INSERT policy's WITH CHECK clause).
---   Junction tables (pp_work_experiences, pp_education, pp_certifications,
---   pp_languages, pp_skills — docs/DATABASE.md §5, docs/TESTING.md §4
---   "junction-table ownership-chain case"):
---     - User A can associate her own master row into her own profile.
---     - User A CANNOT associate User B's master row into her own profile
---       (the INSERT policy's WITH CHECK also verifies the referenced master
---       row's ownership, not just the profile's).
---     - User A CANNOT associate her own master row into User B's profile.
---     - User B cannot SELECT, UPDATE, or DELETE the junction row User A just
---       created, even though the junction row itself carries no `user_id`
---       column — ownership is derived purely through the EXISTS join to
---       `professional_profiles.user_id`.
---   Anonymous case: the `anon` role has no GRANT on any Phase 2C table (the
---   migration grants only `authenticated`/`service_role`), so anon access is
---   denied outright — checked on a representative master table, on
---   `professional_profiles`, and on one junction table.
---
--- How this runs: everything happens inside a single BEGIN … ROLLBACK
--- transaction against the real project (no local Supabase instance is
--- currently provisioned for this project — see the note below). Two
--- synthetic tenant ids are used; the `auth.users` foreign keys on the 7
--- directly-owned tables are dropped for the duration of the transaction only
--- (Phase 1B precedent) so no row is ever written to the shared `auth.users`
--- table. Every assertion either passes silently or raises an exception
--- (`RAISE EXCEPTION 'FAIL [...]: ...'`), which aborts the whole transaction
--- immediately — so a failure is impossible to miss and nothing partial can
--- ever be committed. The transaction never issues COMMIT under any code
--- path.
---
--- Verified 2026-08-27: 69/69 assertions passed, zero cross-tenant leaks, all
--- 12 tables confirmed RLS-enabled-and-forced, `jobpilot.*` row counts and the
--- dropped FK constraints confirmed fully restored after rollback.
---
--- Known gap (tracked, not a Phase 2C blocker — docs/ROADMAP.md, docs/TESTING.md §3–4):
--- this is not yet part of `npm run test` / CI. docs/TESTING.md §9 requires
--- integration/RLS Vitest runs to target a local or ephemeral Supabase
--- instance, never a shared project — and no Supabase CLI/Docker-based local
--- stack is provisioned for this repo yet. Until that exists, re-run this
--- script by hand (via `supabase db execute -f supabase/tests/phase2c_rls_isolation.test.sql`
--- once the CLI is set up, or by pasting it into the Supabase SQL editor /
--- passing it to the MCP `execute_sql` tool) after any change to a Phase 2C
--- RLS policy. Do not run it against a project with real user data outside a
--- transaction that ends in ROLLBACK.
+-- JobPilot Phase 2C: 69 positive/negative RLS assertions.
+-- Run ONLY with: python scripts/verify_database.py
+-- The runner creates a fresh loopback PostgreSQL cluster with synthetic auth users.
+-- Foreign keys remain enabled. All fixtures roll back. No production connections.
+-- Tests cover six master tables, professional_profiles and five junction tables.
+-- Historical result: 69/69 on 2026-08-27; use runner output for current verification.
 
 begin;
 
-alter table jobpilot.master_personal_info drop constraint master_personal_info_user_id_fkey;
-alter table jobpilot.master_work_experiences drop constraint master_work_experiences_user_id_fkey;
-alter table jobpilot.master_education drop constraint master_education_user_id_fkey;
-alter table jobpilot.master_certifications drop constraint master_certifications_user_id_fkey;
-alter table jobpilot.master_skills drop constraint master_skills_user_id_fkey;
-alter table jobpilot.master_languages drop constraint master_languages_user_id_fkey;
-alter table jobpilot.professional_profiles drop constraint professional_profiles_user_id_fkey;
+do $$ begin
+  if current_setting('application_name') <> 'jobpilot-local-reconciliation' then
+    raise exception 'Run only through scripts/verify_database.py in its fresh local cluster';
+  end if;
+end $$;
+
+-- Synthetic users in a disposable cluster. Keep ALL real foreign keys enabled.
+insert into auth.users (id) values
+  ('a0000000-0000-4000-8000-00000000000a'),
+  ('b0000000-0000-4000-8000-00000000000b');
+insert into jobpilot.profiles (id) select id from auth.users;
 
 do $$
 declare
@@ -334,7 +284,7 @@ begin
 
     execute format('delete from jobpilot.%I where id = $1', rec.tbl) using junction_row_id;
     get diagnostics cnt = row_count;
-    if cnt <> 0 then raise exception 'FAIL [%-delete-cross-tenant]: B deleted %% of A''s junction rows', rec.tbl, cnt; end if;
+    if cnt <> 0 then raise exception 'FAIL [%-delete-cross-tenant]: B deleted % of A''s junction rows', rec.tbl, cnt; end if;
     assertions := assertions + 1;
   end loop;
 
