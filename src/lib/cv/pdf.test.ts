@@ -7,6 +7,12 @@ it("renders a real multipage PDF with accents and no fabricated dates",async()=>
  const buffer=await renderCvPdf({version:1,profileId:"a0000000-0000-4000-8000-00000000000a",person:{name:"María Muñoz",title:"Ingeniería",contact:["Basel"],summary:"Experiencia declarada"},sections:[{title:"Experiencia profesional",items:Array.from({length:18},(_,i)=>({sourceId:String(i),label:`Puesto ${i}`,detail:"Empresa",period:"2021 – julio de 2023",body:"Administración de sistemas y soporte.",bullets:["Gestión técnica y atención al usuario."]}))}]});
  expect(buffer.subarray(0,5).toString()).toBe("%PDF-");
  const pdf=await getDocumentProxy(new Uint8Array(buffer));
+ const page = await pdf.getPage(1);
+ const content = await page.getTextContent();
+ const name = content.items.find(item => "str" in item && item.str === "María Muñoz");
+ const title = content.items.find(item => "str" in item && item.str === "Ingeniería");
+ if (!name || !("transform" in name) || !title || !("transform" in title)) throw new Error("Missing CV header");
+ expect(name.transform[5]).toBeGreaterThan(title.transform[5] + title.height);
  const {text,totalPages}=await extractText(pdf,{mergePages:true});
  expect(totalPages).toBeGreaterThan(1); expect(text).toContain("María Muñoz"); expect(text).toContain("Puesto 17"); expect(text).toContain("2021 – julio de 2023"); expect(text).not.toContain("2021-01-01");
 
