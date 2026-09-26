@@ -47,7 +47,7 @@ type LastRun = {
 };
 
 type Props = {
-  initialQuery?: string; jobs: Job[]; sources: Source[]; lastRun: LastRun | null };
+  timezone: string; jobSort: "recent" | "skills"; now: number; initialQuery?: string; jobs: Job[]; sources: Source[]; lastRun: LastRun | null };
 
 const STATUS_LABELS: Record<string, string> = {
   not_applied: "Sin aplicar",
@@ -67,9 +67,9 @@ function detectedDate(value: string) {
   return new Intl.DateTimeFormat("es-CH", { day: "2-digit", month: "short", year: "numeric" }).format(new Date(value));
 }
 
-function dateTime(value: string | null) {
+function dateTime(value: string | null, timezone: string) {
   if (!value) return "Nunca";
-  return new Intl.DateTimeFormat("es-CH", { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" }).format(new Date(value));
+  return new Intl.DateTimeFormat("es-CH", { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit", timeZone: timezone }).format(new Date(value));
 }
 
 function areaFor(job: Job) {
@@ -83,7 +83,8 @@ function areaFor(job: Job) {
   return "Otros";
 }
 
-export function JobIntelligenceDashboard({ jobs, sources, lastRun, initialQuery = "" }: Props) {
+export function JobIntelligenceDashboard({ jobs, sources, lastRun, timezone, jobSort, now, initialQuery = "" }: Props) {
+  const [error, setError] = useState("");
   const [query, setQuery] = useState(initialQuery);
   const [source, setSource] = useState("all");
   const [area, setArea] = useState("all");
@@ -92,13 +93,13 @@ export function JobIntelligenceDashboard({ jobs, sources, lastRun, initialQuery 
   const [favoriteOnly, setFavoriteOnly] = useState(false);
   const [pending, startTransition] = useTransition();
 
+  const run = (action: () => Promise<void>) => startTransition(async () => { setError(""); try { await action(); } catch { setError("No se pudo guardar el cambio. Inténtalo de nuevo."); } });
+
   const areas = useMemo(() => Array.from(new Set(jobs.map(areaFor))).sort(), [jobs]);
   const sourceNames = useMemo(() => Array.from(new Set(jobs.map((j) => j.sourceName))).sort(), [jobs]);
 
   const filtered = useMemo(() => {
-    const snapshotTime = lastRun
-      ? new Date(lastRun.completed_at ?? lastRun.started_at).getTime()
-      : Math.max(...jobs.map((job) => new Date(job.firstSeenAt).getTime()), 0);
+    const snapshotTime = now;
     return jobs
       .filter((job) => {
         const haystack = `${job.position} ${job.company} ${job.location} ${job.skills.join(" ")}`.toLowerCase();
@@ -119,15 +120,17 @@ export function JobIntelligenceDashboard({ jobs, sources, lastRun, initialQuery 
       .sort((a, b) => {
         const ad = a.datePosted ? new Date(`${a.datePosted}T12:00:00`).getTime() : new Date(a.firstSeenAt).getTime();
         const bd = b.datePosted ? new Date(`${b.datePosted}T12:00:00`).getTime() : new Date(b.firstSeenAt).getTime();
-        return bd - ad || (b.score ?? 0) - (a.score ?? 0);
+        const score = (b.score ?? -1) - (a.score ?? -1);
+        return jobSort === "skills" ? score || bd - ad : bd - ad || score;
       });
-  }, [jobs, query, source, area, freshness, workflow, favoriteOnly, lastRun]);
+  }, [jobs, query, source, area, freshness, workflow, favoriteOnly, now, jobSort]);
 
   const appliedCount = jobs.filter((j) => ["applied", "interview", "offer"].includes(j.applicationStatus)).length;
   const favoritesCount = jobs.filter((j) => j.isFavorite).length;
 
   return (
     <div className="flex flex-col gap-6">
+      {error && <p role="alert" className="rounded border border-error p-3 text-error">{error}</p>}
       <section className="overflow-hidden rounded-3xl border border-slate-200 bg-gradient-to-br from-slate-950 via-slate-900 to-blue-950 p-6 text-white shadow-sm sm:p-8">
         <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
           <div className="max-w-3xl">
@@ -143,7 +146,7 @@ export function JobIntelligenceDashboard({ jobs, sources, lastRun, initialQuery 
           </div>
         </div>
         <div className="mt-5 flex flex-wrap gap-3 text-xs text-slate-300">
-          <span className="rounded-full border border-white/10 bg-white/5 px-3 py-1.5">Última ingesta: {dateTime(lastRun?.completed_at ?? lastRun?.started_at ?? null)}</span>
+          <span className="rounded-full border border-white/10 bg-white/5 px-3 py-1.5">Última ingesta: {dateTime(lastRun?.completed_at ?? lastRun?.started_at ?? null, timezone)}</span>
           <span className="rounded-full border border-white/10 bg-white/5 px-3 py-1.5">Descubiertas: {lastRun?.jobs_discovered ?? 0}</span>
           <span className="rounded-full border border-white/10 bg-white/5 px-3 py-1.5">Validadas: {lastRun?.jobs_validated ?? 0}</span>
         </div>
@@ -155,7 +158,7 @@ export function JobIntelligenceDashboard({ jobs, sources, lastRun, initialQuery 
             <div className="flex items-start justify-between gap-3">
               <div>
                 <p className="font-semibold text-slate-950">{s.name}</p>
-                <p className="mt-1 text-xs text-slate-500">{s.ingestion_mode} · {dateTime(s.last_ingested_at)}</p>
+                <p className="mt-1 text-xs text-slate-500">{s.ingestion_mode} · {dateTime(s.last_ingested_at, timezone)}</p>
               </div>
               <span className={`rounded-full px-2.5 py-1 text-[11px] font-semibold ${s.status === "active" ? "bg-emerald-50 text-emerald-700" : "bg-amber-50 text-amber-700"}`}>{s.status === "active" ? "Activo" : "Pendiente"}</span>
             </div>
@@ -205,8 +208,8 @@ export function JobIntelligenceDashboard({ jobs, sources, lastRun, initialQuery 
 
             <div className="mt-5 flex flex-col gap-3 border-t border-slate-100 pt-4 sm:flex-row sm:items-center sm:justify-between">
               <div className="flex flex-wrap gap-2">
-                <button disabled={pending} type="button" onClick={() => startTransition(() => toggleFavorite(job.id, !job.isFavorite))} className="rounded-xl border border-slate-200 px-3 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-50">{job.isFavorite ? "★ Guardada" : "☆ Guardar"}</button>
-                <select disabled={pending} value={job.applicationStatus} onChange={(e) => startTransition(() => setApplicationStatus(job.id, e.target.value))} className="rounded-xl border border-slate-200 px-3 py-2 text-sm font-medium text-slate-700 disabled:opacity-50">
+                <button disabled={pending} type="button" onClick={() => run(() => toggleFavorite(job.id, !job.isFavorite))} className="rounded-xl border border-slate-200 px-3 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-50">{job.isFavorite ? "★ Guardada" : "☆ Guardar"}</button>
+                <select disabled={pending} value={job.applicationStatus} onChange={(e) => run(() => setApplicationStatus(job.id, e.target.value))} className="rounded-xl border border-slate-200 px-3 py-2 text-sm font-medium text-slate-700 disabled:opacity-50">
                   {Object.entries(STATUS_LABELS).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
                 </select>
               </div>

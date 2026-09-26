@@ -29,7 +29,7 @@ function mapRow(row: {
 }): Education {
   return {
     id: row.id,
-    institution: row.institution,
+    institution: row.institution ?? "",
     degree: row.degree,
     fieldOfStudy: row.field_of_study,
     startDate: row.start_date,
@@ -59,7 +59,7 @@ export async function createEducation(input: EducationInput): Promise<Education>
     .from("master_education")
     .insert({
       user_id: userId,
-      institution: input.institution,
+      institution: input.institution ?? null,
       degree: input.degree ?? null,
       field_of_study: input.fieldOfStudy ?? null,
       start_date: input.startDate ?? null,
@@ -82,7 +82,7 @@ export async function updateEducation(
   const { data, error } = await supabase
     .from("master_education")
     .update({
-      institution: input.institution,
+      institution: input.institution ?? null,
       degree: input.degree ?? null,
       field_of_study: input.fieldOfStudy ?? null,
       start_date: input.startDate ?? null,

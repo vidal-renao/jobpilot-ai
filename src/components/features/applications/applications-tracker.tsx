@@ -1,10 +1,12 @@
 "use client";
 
-import { useTransition } from "react";
+import { useState, useTransition } from "react";
 
+import { ApplicationDetails } from "./application-details";
 import { setApplicationStatus } from "@/app/(dashboard)/jobs/actions";
 
 type Item = {
+  notes: {id:string;body:string}[];
   id: string;
   jobId: string;
   position: string;
@@ -26,6 +28,7 @@ const LABELS: Record<string, string> = {
 };
 
 export function ApplicationsTracker({ items }: { items: Item[] }) {
+  const [error, setError] = useState("");
   const [pending, startTransition] = useTransition();
   const active = items.filter((item) => !["rejected", "offer"].includes(item.status));
   const interviews = items.filter((item) => item.status === "interview").length;
@@ -44,6 +47,7 @@ export function ApplicationsTracker({ items }: { items: Item[] }) {
         </div>
       </section>
 
+      {error && <p role="alert" className="text-error">{error}</p>}
       <div className="grid gap-4 xl:grid-cols-2">
         {items.map((item) => (
           <article key={item.id} className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
@@ -60,11 +64,12 @@ export function ApplicationsTracker({ items }: { items: Item[] }) {
               <div>Seguimiento: {item.followUpDate ?? "—"}</div>
             </div>
             <div className="mt-5 flex flex-wrap items-center gap-2 border-t border-slate-100 pt-4">
-              <select disabled={pending} value={item.status} onChange={(e) => startTransition(() => setApplicationStatus(item.jobId, e.target.value))} className="rounded-xl border border-slate-200 px-3 py-2 text-sm font-medium text-slate-700 disabled:opacity-50">
+              <select aria-label={`Estado de ${item.position}`} disabled={pending} value={item.status} onChange={(e) => startTransition(async () => {try {setError(""); await setApplicationStatus(item.jobId, e.target.value);} catch {setError("No se pudo cambiar el estado. Inténtalo de nuevo.");}})} className="rounded-xl border border-slate-200 px-3 py-2 text-sm font-medium text-slate-700 disabled:opacity-50">
                 {Object.entries(LABELS).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
               </select>
               <a href={item.directJobUrl} target="_blank" rel="noreferrer" className="rounded-xl bg-blue-600 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-700">Abrir oferta ↗</a>
             </div>
+            <ApplicationDetails item={item} />
           </article>
         ))}
       </div>

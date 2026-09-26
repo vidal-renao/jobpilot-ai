@@ -1,13 +1,9 @@
-import { PlaceholderPage } from "@/components/features/shell/placeholder-page";
-
-export default function SettingsPage() {
-  return (
-    <PlaceholderPage
-      title="Settings"
-      description="Account and application settings."
-      icon="settings"
-      emptyHeading="Settings isn't built yet"
-      emptyBody="Account settings aren't scoped to a specific roadmap phase yet."
-    />
-  );
+import { getSettings } from "@/lib/domain/settings";
+import { createClient } from "@/lib/supabase/server";
+import { SettingsForm } from "@/components/features/settings/settings-form";
+export default async function SettingsPage() {
+  const client = await createClient();
+  const { data: { user } } = await client.auth.getUser();
+  const settings = await getSettings();
+  return <SettingsForm initial={settings} email={user?.email ?? ""} confirmed={Boolean(user?.email_confirmed_at)} />;
 }

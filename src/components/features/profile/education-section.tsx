@@ -131,28 +131,29 @@ export function EducationSection({ initialEntries }: { initialEntries: Education
                 <div className="flex items-start justify-between gap-3">
                   <div>
                     <p className="text-body-md font-semibold text-on-surface">
-                      {entry.institution}
+                      {entry.institution || "Centro no indicado"}
                     </p>
                     <p className="text-body-sm text-on-surface-variant">
                       {[entry.degree, entry.fieldOfStudy].filter(Boolean).join(", ")}
                     </p>
+                    {entry.description && <p className="mt-2 whitespace-pre-line text-body-sm text-on-surface-variant">{entry.description}</p>}
                     {(entry.startDate || entry.endDate) && (
                       <p className="text-body-sm text-on-surface-variant">
-                        {entry.startDate ?? "—"} – {entry.endDate ?? "Present"}
+                        {entry.startDate ?? "—"} – {entry.endDate ?? "Fecha no indicada"}
                       </p>
                     )}
                   </div>
                   <div className="flex shrink-0 gap-1">
                     <Button
                       variant="icon"
-                      aria-label={`Edit ${entry.institution}`}
+                      aria-label={`Edit ${entry.institution || "Centro no indicado"}`}
                       onClick={() => openEdit(entry)}
                     >
                       <Icon name="edit" className="text-[18px]" aria-hidden />
                     </Button>
                     <Button
                       variant="icon"
-                      aria-label={`Delete ${entry.institution}`}
+                      aria-label={`Delete ${entry.institution || "Centro no indicado"}`}
                       onClick={() => setConfirmDeleteId(entry.id)}
                     >
                       <Icon name="delete" className="text-[18px]" aria-hidden />
@@ -172,8 +173,7 @@ export function EducationSection({ initialEntries }: { initialEntries: Education
       >
         <div className="flex flex-col gap-4">
           <Input
-            label="Institution"
-            required
+            label="Institution (si se conoce)"
             value={form.institution}
             onChange={(e) => setForm({ ...form, institution: e.target.value })}
             errorText={fieldErrors.institution?.[0]}

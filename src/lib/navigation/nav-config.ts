@@ -66,7 +66,8 @@ export const PROFILE_NAV: NavItem[] = [
   { label: "Education", href: "/profile/education", icon: "school" },
   { label: "Certifications", href: "/profile/certifications", icon: "verified" },
   { label: "Languages", href: "/profile/languages", icon: "translate" },
-  { label: "CVs", href: "/profile/cvs", icon: "description" },
+  { label: "Fuentes del perfil", href: "/profile/sources", icon: "source" },
+  { label: "CVs", href: "/profile/resumes", icon: "description" },
 ];
 
 /** True if `pathname` should keep `item` visually active — sub-routes under

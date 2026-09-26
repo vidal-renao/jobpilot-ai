@@ -177,7 +177,7 @@ export function ProfessionalProfileEditor({ data }: { data: ProfileEditorData })
           rows={data.workExperiences.map((w) => ({
             masterId: w.id,
             primary: `${w.title} · ${w.company}`,
-            secondary: `${w.startDate} – ${w.endDate ?? "Present"}`,
+            secondary: w.periodLabel ?? `${w.startDate ?? "Fecha no indicada"} – ${w.endDate ?? "Actualidad"}`,
           }))}
           selected={data.selections.work_experiences}
         />

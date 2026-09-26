@@ -1,0 +1,16 @@
+"use server";
+import { revalidatePath } from "next/cache";
+import { updateApplicationDates,addApplicationNote,deleteApplicationNote } from "@/lib/domain/applications";
+import { actionOk,actionErrorFromUnknown } from "@/lib/domain/shared/action-result";
+export async function saveDates(id:string,applicationDate:string,followUpDate:string) {
+  try { await updateApplicationDates(id,{applicationDate:applicationDate||null,followUpDate:followUpDate||null}); revalidatePath("/applications"); revalidatePath("/jobs"); return actionOk(null); }
+  catch(error) {return actionErrorFromUnknown(error,"Revisa las fechas e inténtalo de nuevo.");}
+}
+export async function saveNote(jobId:string,body:string) {
+  try {await addApplicationNote(jobId,body); revalidatePath("/applications"); return actionOk(null);}
+  catch(error) {return actionErrorFromUnknown(error,"No se pudo guardar la nota.");}
+}
+export async function removeNote(id:string) {
+  try {await deleteApplicationNote(id); revalidatePath("/applications"); return actionOk(null);}
+  catch(error) {return actionErrorFromUnknown(error,"No se pudo eliminar la nota.");}
+}
