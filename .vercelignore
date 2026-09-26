@@ -1,0 +1,4 @@
+.local-db
+supabase/.temp
+__pycache__
+coverage
