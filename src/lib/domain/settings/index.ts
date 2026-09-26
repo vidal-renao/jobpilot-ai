@@ -25,7 +25,7 @@ export async function exportAccountData() {
   for (const table of tables) {
     const rows: unknown[] = [];
     for (let offset=0; ; offset+=500) {
-      const {data,error}=await client.from(table).select("*").eq(table === "profiles" ? "id" : "user_id",userId).order(["account_settings","user_profiles"].includes(table) ? "user_id" : "id").range(offset,offset+499);
+      const {data,error}=await client.from(table).select("*").eq(table === "profiles" ? "id" : "user_id",userId).order(table === "favorites" ? "job_id" : ["account_settings","user_profiles"].includes(table) ? "user_id" : "id").range(offset,offset+499);
       if(error) throw new DomainError("Could not export account data");
       rows.push(...(data ?? []));
       if(!data || data.length<500) break;
