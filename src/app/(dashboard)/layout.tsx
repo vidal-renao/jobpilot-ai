@@ -10,5 +10,5 @@ export default async function DashboardLayout({ children }: { children: ReactNod
   if (!user) redirect("/login");
   const { profiles, active } = await getActiveProfile();
   const initials = (user.email?.slice(0, 2) ?? "JP").toUpperCase();
-  return <AppShell profiles={profiles} activeProfileId={active?.id ?? ""} initials={initials}>{children}</AppShell>;
+  return <AppShell profiles={profiles} activeProfileId={active?.id ?? ""} initials={initials} email={user.email ?? "Mi cuenta"}>{children}</AppShell>;
 }

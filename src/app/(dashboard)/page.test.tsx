@@ -13,6 +13,8 @@ vi.mock("@/lib/domain/professional-profile/active", () => ({ getActiveSkills: vi
 
 vi.mock("@/lib/domain/settings", () => ({ getSettings: vi.fn().mockResolvedValue({timezone:"Europe/Zurich",job_sort:"recent"}) }));
 
+vi.mock("@/lib/domain/career-profile/personal-info", () => ({ getPersonalInfo: vi.fn().mockResolvedValue(null) }));
+
 import DashboardPage from "@/app/(dashboard)/page";
 
 function queryResult<T>(data: T[]) {
@@ -50,12 +52,12 @@ describe("DashboardPage", () => {
     const ui = await DashboardPage();
     render(ui);
 
-    expect(screen.getByText("JobPilot Command Center")).toBeInTheDocument();
-    expect(screen.getByText("Tu búsqueda de empleo, en movimiento")).toBeInTheDocument();
+    expect(screen.getByText("Mi espacio")).toBeInTheDocument();
+    expect(screen.getByText("Bienvenido a JobPilot")).toBeInTheDocument();
     expect(screen.getByText("Ofertas activas")).toBeInTheDocument();
     expect(screen.getByText("Coincidencia de habilidades")).toBeInTheDocument();
-    expect(screen.getByText("Mejores oportunidades ahora")).toBeInTheDocument();
-    expect(screen.getByText("Estado del sistema")).toBeInTheDocument();
+    expect(screen.getByText("Ofertas para explorar")).toBeInTheDocument();
+    expect(screen.getByText("Fuentes del catálogo")).toBeInTheDocument();
     expect(screen.getByText("Añade habilidades a tu perfil profesional para comparar las ofertas.")).toBeInTheDocument();
     expect(screen.getByText("—")).toBeInTheDocument();
   });

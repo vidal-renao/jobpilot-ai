@@ -10,14 +10,14 @@ import { BottomTabBar } from "@/components/sections/bottom-tab-bar";
 describe("BottomTabBar", () => {
   it("renders the canonical 5-tab mobile navigation", () => {
     render(<BottomTabBar />);
-    for (const label of ["Home", "Profile", "Jobs", "Applications", "More"]) {
+    for (const label of ["Inicio", "Mi perfil", "Ofertas", "Candidaturas", "Más"]) {
       expect(screen.getByRole("link", { name: label })).toBeInTheDocument();
     }
   });
 
   it("marks Home active on the root route", () => {
     render(<BottomTabBar />);
-    expect(screen.getByRole("link", { name: "Home" })).toHaveAttribute(
+    expect(screen.getByRole("link", { name: "Inicio" })).toHaveAttribute(
       "aria-current",
       "page",
     );

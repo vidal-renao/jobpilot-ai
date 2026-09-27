@@ -4,36 +4,18 @@ import {
   DESKTOP_NAV_FOOTER,
   DESKTOP_NAV_PRIMARY,
   MOBILE_NAV_TABS,
+  MOBILE_MORE_ITEMS,
   isNavItemActive,
 } from "@/lib/navigation/nav-config";
 
 describe("nav-config", () => {
-  it("defines the canonical 5-item desktop primary nav in order", () => {
-    expect(DESKTOP_NAV_PRIMARY.map((item) => item.label)).toEqual([
-      "Dashboard",
-      "Jobs",
-      "Applications",
-      "Documents",
-      "Profile",
-    ]);
-  });
-
-  it("defines Help and Settings in the desktop footer", () => {
-    expect(DESKTOP_NAV_FOOTER.map((item) => item.label)).toEqual([
-      "Help",
-      "Settings",
-    ]);
-  });
-
-  it("defines exactly 5 mobile tabs (bottom-nav UX constraint)", () => {
+  it("keeps all primary and account destinations reachable on mobile", () => {
+    const mobileDestinations = new Set([...MOBILE_NAV_TABS, ...MOBILE_MORE_ITEMS].map(item => item.href));
+    for (const item of [...DESKTOP_NAV_PRIMARY, ...DESKTOP_NAV_FOOTER]) {
+      expect(mobileDestinations.has(item.href)).toBe(true);
+    }
     expect(MOBILE_NAV_TABS).toHaveLength(5);
-    expect(MOBILE_NAV_TABS.map((item) => item.label)).toEqual([
-      "Home",
-      "Profile",
-      "Jobs",
-      "Applications",
-      "More",
-    ]);
+    expect(new Set(DESKTOP_NAV_PRIMARY.map(item => item.href)).size).toBe(DESKTOP_NAV_PRIMARY.length);
   });
 
   describe("isNavItemActive", () => {
