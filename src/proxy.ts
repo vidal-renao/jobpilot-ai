@@ -1,4 +1,4 @@
-import { type NextRequest } from "next/server";
+import { NextResponse, type NextRequest } from "next/server";
 
 import { updateSession } from "@/lib/supabase/proxy";
 
@@ -8,6 +8,8 @@ import { updateSession } from "@/lib/supabase/proxy";
  * Supabase Auth session cookie on every non-static request.
  */
 export async function proxy(request: NextRequest) {
+  // The scheduled endpoint authenticates its own CRON_SECRET; no browser session required.
+  if (request.nextUrl.pathname === "/api/cron/jobs") return NextResponse.next();
   return await updateSession(request);
 }
 

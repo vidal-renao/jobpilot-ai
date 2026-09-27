@@ -25,7 +25,7 @@ describe("BottomTabBar", () => {
 
   it("is hidden at lg and above (mobile-only chrome, DESIGN_NORMALIZATION_PLAN.md §14)", () => {
     render(<BottomTabBar />);
-    const nav = screen.getByRole("navigation", { name: "Primary" });
+    const nav = screen.getByRole("navigation", { name: "Principal" });
     expect(nav.className).toContain("lg:hidden");
   });
 });

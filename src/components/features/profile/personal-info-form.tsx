@@ -1,4 +1,6 @@
 "use client";
+import { useI18n } from "@/lib/i18n/provider";
+
 
 import { useState, type FormEvent } from "react";
 
@@ -12,6 +14,7 @@ export interface PersonalInfoFormProps {
 }
 
 export function PersonalInfoForm({ initialValue }: PersonalInfoFormProps) {
+  const t = useI18n();
   const [values, setValues] = useState({
     fullName: initialValue?.fullName ?? "",
     headline: initialValue?.headline ?? "",
@@ -51,50 +54,50 @@ export function PersonalInfoForm({ initialValue }: PersonalInfoFormProps) {
     <form onSubmit={handleSubmit} className="flex flex-col gap-4">
       <div className="grid gap-4 sm:grid-cols-2">
         <Input
-          label="Full name"
+          label={t("Full name")}
           value={values.fullName}
           onChange={(e) => set("fullName", e.target.value)}
           errorText={fieldErrors.fullName?.[0]}
         />
         <Input
-          label="Professional headline"
+          label={t("Professional headline")}
           value={values.headline}
           onChange={(e) => set("headline", e.target.value)}
           errorText={fieldErrors.headline?.[0]}
         />
         <Input
-          label="Location"
+          label={t("Location")}
           value={values.location}
           onChange={(e) => set("location", e.target.value)}
           errorText={fieldErrors.location?.[0]}
         />
         <Input
-          label="Phone"
+          label={t("Phone")}
           value={values.phone}
           onChange={(e) => set("phone", e.target.value)}
           errorText={fieldErrors.phone?.[0]}
         />
         <Input
-          label="Contact email"
+          label={t("Contact email")}
           type="email"
           value={values.contactEmail}
           onChange={(e) => set("contactEmail", e.target.value)}
           errorText={fieldErrors.contactEmail?.[0]}
         />
         <Input
-          label="LinkedIn URL"
+          label={t("LinkedIn URL")}
           value={values.linkedinUrl}
           onChange={(e) => set("linkedinUrl", e.target.value)}
           errorText={fieldErrors.linkedinUrl?.[0]}
         />
         <Input
-          label="Portfolio URL"
+          label={t("Portfolio URL")}
           value={values.portfolioUrl}
           onChange={(e) => set("portfolioUrl", e.target.value)}
           errorText={fieldErrors.portfolioUrl?.[0]}
         />
         <Input
-          label="GitHub URL"
+          label={t("GitHub URL")}
           value={values.githubUrl}
           onChange={(e) => set("githubUrl", e.target.value)}
           errorText={fieldErrors.githubUrl?.[0]}
@@ -102,9 +105,7 @@ export function PersonalInfoForm({ initialValue }: PersonalInfoFormProps) {
       </div>
 
       <div className="flex flex-col gap-1">
-        <label htmlFor="summary" className="text-body-sm font-medium text-on-surface">
-          Professional summary
-        </label>
+        <label htmlFor="summary" className="text-body-sm font-medium text-on-surface">{t("Professional summary")}</label>
         <textarea
           id="summary"
           value={values.summary}
@@ -125,13 +126,9 @@ export function PersonalInfoForm({ initialValue }: PersonalInfoFormProps) {
       )}
 
       <div className="flex items-center gap-3">
-        <Button type="submit" loading={saving}>
-          Save changes
-        </Button>
+        <Button type="submit" loading={saving}>{t("Save changes")}</Button>
         {savedAt && (
-          <span role="status" className="text-body-sm text-on-tertiary-container">
-            Saved
-          </span>
+          <span role="status" className="text-body-sm text-on-tertiary-container">{t("Saved")}</span>
         )}
       </div>
     </form>

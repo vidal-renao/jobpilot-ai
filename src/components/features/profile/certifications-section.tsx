@@ -1,4 +1,6 @@
 "use client";
+import { useI18n } from "@/lib/i18n/provider";
+
 
 import { useState } from "react";
 
@@ -40,6 +42,7 @@ export function CertificationsSection({
 }: {
   initialEntries: Certification[];
 }) {
+  const t = useI18n();
   const [entries, setEntries] = useState(initialEntries);
   const [modalOpen, setModalOpen] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
@@ -116,15 +119,13 @@ export function CertificationsSection({
   return (
     <div className="flex flex-col gap-4">
       <Button variant="primary" onClick={openAdd} className="self-start">
-        <Icon name="add" className="text-[18px]" aria-hidden />
-        Add certification
-      </Button>
+        <Icon name="add" className="text-[18px]" aria-hidden />{t("Add certification")}</Button>
 
       {entries.length === 0 ? (
         <EmptyState
           icon="verified"
-          heading="No certifications yet"
-          body="Add certifications so they can be selected into any Professional Profile."
+          heading={t("No certifications yet")}
+          body={t("Add certifications so they can be selected into any Professional Profile.")}
           action={
             <Button variant="primary" onClick={openAdd}>
               Add certification
@@ -143,8 +144,7 @@ export function CertificationsSection({
                       {entry.issuingOrganization}
                     </p>
                     {(entry.issueDate || entry.issueDateLabel || entry.expiryDate) && (
-                      <p className="text-body-sm text-on-surface-variant">
-                        Issued {entry.issueDate ?? entry.issueDateLabel ?? "—"}
+                      <p className="text-body-sm text-on-surface-variant">{t("Issued")}{entry.issueDate ?? entry.issueDateLabel ?? "—"}
                         {entry.expiryDate ? ` · Expires ${entry.expiryDate}` : ""}
                       </p>
                     )}
@@ -179,27 +179,27 @@ export function CertificationsSection({
       >
         <div className="flex flex-col gap-4">
           <Input
-            label="Certification name"
+            label={t("Certification name")}
             required
             value={form.name}
             onChange={(e) => setForm({ ...form, name: e.target.value })}
             errorText={fieldErrors.name?.[0]}
           />
           <Input
-            label="Issuing organization"
+            label={t("Issuing organization")}
             value={form.issuingOrganization}
             onChange={(e) => setForm({ ...form, issuingOrganization: e.target.value })}
           />
-          <Input label="Año o período de expedición conocido" value={form.issueDateLabel} onChange={(e) => setForm({ ...form, issueDateLabel: e.target.value })} />
+          <Input label={t("Año o período de expedición conocido")} value={form.issueDateLabel} onChange={(e) => setForm({ ...form, issueDateLabel: e.target.value })} />
           <div className="grid grid-cols-2 gap-4">
             <Input
-              label="Issue date"
+              label={t("Issue date")}
               type="date"
               value={form.issueDate}
               onChange={(e) => setForm({ ...form, issueDate: e.target.value })}
             />
             <Input
-              label="Expiry date"
+              label={t("Expiry date")}
               type="date"
               value={form.expiryDate}
               onChange={(e) => setForm({ ...form, expiryDate: e.target.value })}
@@ -207,12 +207,12 @@ export function CertificationsSection({
             />
           </div>
           <Input
-            label="Credential ID"
+            label={t("Credential ID")}
             value={form.credentialId}
             onChange={(e) => setForm({ ...form, credentialId: e.target.value })}
           />
           <Input
-            label="Credential URL"
+            label={t("Credential URL")}
             value={form.credentialUrl}
             onChange={(e) => setForm({ ...form, credentialUrl: e.target.value })}
             errorText={fieldErrors.credentialUrl?.[0]}
@@ -220,17 +220,13 @@ export function CertificationsSection({
 
           {formError && (
             <p role="alert" className="text-body-sm text-error">
-              {formError}
+              {t(formError)}
             </p>
           )}
 
           <div className="flex justify-end gap-2">
-            <Button variant="secondary" onClick={() => setModalOpen(false)}>
-              Cancel
-            </Button>
-            <Button variant="primary" loading={saving} onClick={handleSubmit}>
-              Save
-            </Button>
+            <Button variant="secondary" onClick={() => setModalOpen(false)}>{t("Cancel")}</Button>
+            <Button variant="primary" loading={saving} onClick={handleSubmit}>{t("Save")}</Button>
           </div>
         </div>
       </Modal>
@@ -238,22 +234,15 @@ export function CertificationsSection({
       <Modal
         open={confirmDeleteId !== null}
         onClose={() => setConfirmDeleteId(null)}
-        title="Remove certification?"
+        title={t("Remove certification?")}
       >
-        <p className="text-body-md text-on-surface-variant">
-          This removes it from your Master Career Profile and any Professional
-          Profiles referencing it.
-        </p>
+        <p className="text-body-md text-on-surface-variant">{t("This removes it from your Master Career Profile and any Professional Profiles referencing it.")}</p>
         <div className="mt-4 flex justify-end gap-2">
-          <Button variant="secondary" onClick={() => setConfirmDeleteId(null)}>
-            Cancel
-          </Button>
+          <Button variant="secondary" onClick={() => setConfirmDeleteId(null)}>{t("Cancel")}</Button>
           <Button
             variant="destructive"
             onClick={() => confirmDeleteId && handleDelete(confirmDeleteId)}
-          >
-            Remove
-          </Button>
+          >{t("Remove")}</Button>
         </div>
       </Modal>
     </div>

@@ -1,12 +1,15 @@
+
+import { getTranslator } from "@/lib/i18n/server";
 import { MatchScoreBadge } from "@/components/ui/badge-match-score";
 import { Card, CardHeader, CardTitle } from "@/components/ui/card";
 import type { JobMatchSummary } from "@/lib/demo-data/dashboard";
 
-export function BestMatchesCard({ matches }: { matches: JobMatchSummary[] }) {
+export async function BestMatchesCard({ matches }: { matches: JobMatchSummary[] }) {
+  const t = await getTranslator();
   return (
     <Card size="large">
       <CardHeader>
-        <CardTitle>Best job matches</CardTitle>
+        <CardTitle>{t("Best job matches")}</CardTitle>
       </CardHeader>
       <ul className="flex flex-col gap-3">
         {matches.map((match) => (

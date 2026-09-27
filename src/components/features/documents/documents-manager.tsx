@@ -1,4 +1,6 @@
 "use client";
+import { useI18n } from "@/lib/i18n/provider";
+
 
 import { useRef, useState, useTransition } from "react";
 
@@ -29,6 +31,7 @@ export function DocumentsManager({
 }: {
   initialDocuments: CareerDocument[];
 }) {
+  const t = useI18n();
   const [documents, setDocuments] = useState(initialDocuments);
   const [kind, setKind] = useState<CareerDocument["kind"]>("resume_upload");
   const [message, setMessage] = useState<string | null>(null);
@@ -100,9 +103,7 @@ export function DocumentsManager({
       >
         <div className="grid gap-4 md:grid-cols-[minmax(0,1fr)_220px_auto] md:items-end">
           <div className="flex flex-col gap-1">
-            <label htmlFor="document-file" className="text-body-sm font-medium">
-              Archivo PDF
-            </label>
+            <label htmlFor="document-file" className="text-body-sm font-medium">{t("Archivo PDF")}</label>
             <input
               ref={inputRef}
               id="document-file"
@@ -112,14 +113,10 @@ export function DocumentsManager({
               required
               className="h-12 rounded-md border border-outline-variant bg-white px-3 py-2 text-body-sm file:mr-3 file:rounded file:border-0 file:bg-surface-container file:px-3 file:py-1"
             />
-            <p className="text-xs text-on-surface-variant">
-              Máximo 5 MB. Se valida el tipo, la extensión y la firma interna.
-            </p>
+            <p className="text-xs text-on-surface-variant">{t("Máximo 5 MB. Se valida el tipo, la extensión y la firma interna.")}</p>
           </div>
           <div className="flex flex-col gap-1">
-            <label htmlFor="document-kind" className="text-body-sm font-medium">
-              Tipo
-            </label>
+            <label htmlFor="document-kind" className="text-body-sm font-medium">{t("Tipo")}</label>
             <select
               id="document-kind"
               name="kind"
@@ -131,15 +128,13 @@ export function DocumentsManager({
             >
               {Object.entries(KIND_LABELS).map(([value, label]) => (
                 <option key={value} value={value}>
-                  {label}
+                  {t(label)}
                 </option>
               ))}
             </select>
           </div>
           <Button type="submit" loading={pending} className="h-12">
-            <Icon name="add" aria-hidden />
-            Subir documento
-          </Button>
+            <Icon name="add" aria-hidden />{t("Subir documento")}</Button>
         </div>
       </form>
 
@@ -152,8 +147,8 @@ export function DocumentsManager({
       {documents.length === 0 ? (
         <EmptyState
           icon="description"
-          heading="Todavía no hay documentos"
-          body="Sube tu CV o certificados. Permanecerán privados y protegidos por tu sesión."
+          heading={t("Todavía no hay documentos")}
+          body={t("Sube tu CV o certificados. Permanecerán privados y protegidos por tu sesión.")}
         />
       ) : (
         <ul className="grid gap-3">
@@ -168,8 +163,8 @@ export function DocumentsManager({
               <div className="min-w-0 flex-1">
                 <p className="truncate font-medium">{document.originalFilename}</p>
                 <p className="text-body-sm text-on-surface-variant">
-                  {KIND_LABELS[document.kind]} · {formatSize(document.fileSizeBytes)} ·{" "}
-                  {document.status === "validated" ? "Validado" : document.status}
+                  {t(KIND_LABELS[document.kind])} · {formatSize(document.fileSizeBytes)} ·{" "}
+                  {document.status === "validated" ? t("Validado") : document.status}
                 </p>
               </div>
               <div className="flex gap-2">
@@ -179,7 +174,7 @@ export function DocumentsManager({
                     disabled={pending}
                     onClick={() => handleProcess(document.id)}
                   >
-                    {document.textExtractedAt ? "Volver a analizar" : "Analizar CV"}
+                    {document.textExtractedAt ? t("Volver a analizar") : t("Analizar CV")}
                   </Button>
                 )}
                 <Button
@@ -187,17 +182,13 @@ export function DocumentsManager({
                   variant="secondary"
                   disabled={pending}
                   onClick={() => handleDownload(document.id)}
-                >
-                  Abrir
-                </Button>
+                >{t("Abrir")}</Button>
                 <Button
                   type="button"
                   variant="destructive"
                   disabled={pending}
                   onClick={() => setDocumentToRemove(document)}
-                >
-                  Eliminar
-                </Button>
+                >{t("Eliminar")}</Button>
               </div>
             </li>
           ))}
@@ -207,23 +198,17 @@ export function DocumentsManager({
       <Modal
         open={documentToRemove !== null}
         onClose={() => setDocumentToRemove(null)}
-        title="Eliminar documento"
+        title={t("Eliminar documento")}
       >
-        <p className="text-body-md text-on-surface-variant">
-          ¿Quieres eliminar {documentToRemove?.originalFilename}? Dejará de aparecer en tu cuenta.
-        </p>
+        <p className="text-body-md text-on-surface-variant">{t("¿Quieres eliminar")}{documentToRemove?.originalFilename}{t("? Dejará de aparecer en tu cuenta.")}</p>
         <div className="mt-6 flex justify-end gap-2">
-          <Button type="button" variant="secondary" onClick={() => setDocumentToRemove(null)}>
-            Cancelar
-          </Button>
+          <Button type="button" variant="secondary" onClick={() => setDocumentToRemove(null)}>{t("Cancelar")}</Button>
           <Button
             type="button"
             variant="destructive"
             loading={pending}
             onClick={() => documentToRemove && handleRemove(documentToRemove.id)}
-          >
-            Eliminar
-          </Button>
+          >{t("Eliminar")}</Button>
         </div>
       </Modal>
     </div>

@@ -16,6 +16,7 @@ export function AppShell({ children, ...topBar }: AppShellProps) {
         <main id="main-content" tabIndex={-1} className="flex-1 px-4 pb-24 pt-7 sm:px-6 lg:px-10 lg:pb-10 lg:pt-10">
           <div className="mx-auto w-full max-w-[1440px]">{children}</div>
         </main>
+        <footer className="border-t border-slate-200 px-4 pb-24 pt-6 text-center text-xs text-slate-500 lg:pb-6"><a href="https://vidal-pro-portfolio.vercel.app" target="_blank" rel="noreferrer" className="hover:text-blue-700">© {new Date().getFullYear()} Vidal Reñao · Basel, Switzerland</a></footer>
       </div>
       <BottomTabBar />
     </div>

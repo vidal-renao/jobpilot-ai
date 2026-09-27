@@ -9,7 +9,7 @@ vi.mock("@/lib/supabase/server", () => ({
   createClient: createClientMock,
 }));
 
-vi.mock("@/lib/domain/professional-profile/active", () => ({ getActiveSkills: vi.fn().mockResolvedValue([]) }));
+vi.mock("@/lib/domain/professional-profile/active", () => ({ getActiveSkills: vi.fn().mockResolvedValue([]), getActiveProfile:vi.fn().mockResolvedValue({active:null}) }));
 
 vi.mock("@/lib/domain/settings", () => ({ getSettings: vi.fn().mockResolvedValue({timezone:"Europe/Zurich",job_sort:"recent"}) }));
 
@@ -20,13 +20,15 @@ import DashboardPage from "@/app/(dashboard)/page";
 function queryResult<T>(data: T[]) {
   const query: {
     select: ReturnType<typeof vi.fn>;
+    not: ReturnType<typeof vi.fn>;
+    gte: ReturnType<typeof vi.fn>;
     eq: ReturnType<typeof vi.fn>;
     order: ReturnType<typeof vi.fn>;
     limit: ReturnType<typeof vi.fn>;
     then: PromiseLike<{ data: T[]; error: null }>["then"];
   } = {
     select: vi.fn(),
-    eq: vi.fn(),
+    eq: vi.fn(), not:vi.fn(),gte:vi.fn(),
     order: vi.fn(),
     limit: vi.fn(),
     then: (onFulfilled, onRejected) =>
@@ -35,6 +37,7 @@ function queryResult<T>(data: T[]) {
 
   query.select.mockReturnValue(query);
   query.eq.mockReturnValue(query);
+  query.not.mockReturnValue(query);query.gte.mockReturnValue(query);
   query.order.mockReturnValue(query);
   query.limit.mockReturnValue(query);
   return query;
@@ -54,7 +57,7 @@ describe("DashboardPage", () => {
 
     expect(screen.getByText("Mi espacio")).toBeInTheDocument();
     expect(screen.getByText("Bienvenido a JobPilot")).toBeInTheDocument();
-    expect(screen.getByText("Ofertas activas")).toBeInTheDocument();
+    expect(screen.getByText("Compatibles verificadas")).toBeInTheDocument();
     expect(screen.getByText("Coincidencia de habilidades")).toBeInTheDocument();
     expect(screen.getByText("Ofertas para explorar")).toBeInTheDocument();
     expect(screen.getByText("Fuentes del catálogo")).toBeInTheDocument();

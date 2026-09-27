@@ -1,4 +1,6 @@
 "use client";
+import { useI18n } from "@/lib/i18n/provider";
+
 
 import { useState } from "react";
 
@@ -27,6 +29,7 @@ const EMPTY_FORM: FormState = {
 };
 
 export function SkillsSection({ initialSkills }: { initialSkills: Skill[] }) {
+  const t = useI18n();
   const [skills, setSkills] = useState(initialSkills);
   const [modalOpen, setModalOpen] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
@@ -94,15 +97,13 @@ export function SkillsSection({ initialSkills }: { initialSkills: Skill[] }) {
   return (
     <div className="flex flex-col gap-4">
       <Button variant="primary" onClick={openAdd} className="self-start">
-        <Icon name="add" className="text-[18px]" aria-hidden />
-        Add skill
-      </Button>
+        <Icon name="add" className="text-[18px]" aria-hidden />{t("Add skill")}</Button>
 
       {skills.length === 0 ? (
         <EmptyState
           icon="psychology"
-          heading="No skills yet"
-          body="List your skills so they can be selected into any Professional Profile."
+          heading={t("No skills yet")}
+          body={t("List your skills so they can be selected into any Professional Profile.")}
           action={
             <Button variant="primary" onClick={openAdd}>
               Add your first skill
@@ -116,7 +117,7 @@ export function SkillsSection({ initialSkills }: { initialSkills: Skill[] }) {
               <div className="flex items-center gap-2 rounded-full border border-outline-variant bg-surface-container-lowest py-1.5 pl-3 pr-2">
                 <span className="text-body-sm text-on-surface">
                   {skill.displayName}
-                  {skill.proficiency ? ` · ${skill.proficiency}` : ""}
+                  {skill.proficiency ? ` · ${t(skill.proficiency)}` : ""}
                 </span>
                 <button
                   type="button"
@@ -147,29 +148,27 @@ export function SkillsSection({ initialSkills }: { initialSkills: Skill[] }) {
       >
         <div className="flex flex-col gap-4">
           <Input
-            label="Skill name"
+            label={t("Skill name")}
             required
             value={form.displayName}
             onChange={(e) => setForm({ ...form, displayName: e.target.value })}
             errorText={fieldErrors.displayName?.[0]}
           />
           <Input
-            label="Category"
-            helperText="e.g. technical, soft skill, tool"
+            label={t("Category")}
+            helperText={t("e.g. technical, soft skill, tool")}
             value={form.category}
             onChange={(e) => setForm({ ...form, category: e.target.value })}
           />
           <div className="flex flex-col gap-1">
-            <label htmlFor="proficiency" className="text-body-sm font-medium text-on-surface">
-              Proficiency
-            </label>
+            <label htmlFor="proficiency" className="text-body-sm font-medium text-on-surface">{t("Proficiency")}</label>
             <select
               id="proficiency"
               value={form.proficiency}
               onChange={(e) => setForm({ ...form, proficiency: e.target.value })}
               className="h-12 rounded-md border border-outline-variant bg-surface-container-lowest px-4 text-body-md text-on-surface focus:border-secondary focus:outline-none focus:ring-2 focus:ring-secondary/50"
             >
-              <option value="">Not specified</option>
+              <option value="">{t("Not specified")}</option>
               {PROFICIENCIES.map((p) => (
                 <option key={p} value={p}>
                   {p.charAt(0).toUpperCase() + p.slice(1)}
@@ -178,7 +177,7 @@ export function SkillsSection({ initialSkills }: { initialSkills: Skill[] }) {
             </select>
           </div>
           <Input
-            label="Years of experience"
+            label={t("Years of experience")}
             type="number"
             min={0}
             max={60}
@@ -188,17 +187,13 @@ export function SkillsSection({ initialSkills }: { initialSkills: Skill[] }) {
 
           {formError && (
             <p role="alert" className="text-body-sm text-error">
-              {formError}
+              {t(formError)}
             </p>
           )}
 
           <div className="flex justify-end gap-2">
-            <Button variant="secondary" onClick={() => setModalOpen(false)}>
-              Cancel
-            </Button>
-            <Button variant="primary" loading={saving} onClick={handleSubmit}>
-              Save
-            </Button>
+            <Button variant="secondary" onClick={() => setModalOpen(false)}>{t("Cancel")}</Button>
+            <Button variant="primary" loading={saving} onClick={handleSubmit}>{t("Save")}</Button>
           </div>
         </div>
       </Modal>
@@ -206,22 +201,15 @@ export function SkillsSection({ initialSkills }: { initialSkills: Skill[] }) {
       <Modal
         open={confirmDeleteId !== null}
         onClose={() => setConfirmDeleteId(null)}
-        title="Remove skill?"
+        title={t("Remove skill?")}
       >
-        <p className="text-body-md text-on-surface-variant">
-          This removes it from your Master Career Profile and any Professional
-          Profiles referencing it.
-        </p>
+        <p className="text-body-md text-on-surface-variant">{t("This removes it from your Master Career Profile and any Professional Profiles referencing it.")}</p>
         <div className="mt-4 flex justify-end gap-2">
-          <Button variant="secondary" onClick={() => setConfirmDeleteId(null)}>
-            Cancel
-          </Button>
+          <Button variant="secondary" onClick={() => setConfirmDeleteId(null)}>{t("Cancel")}</Button>
           <Button
             variant="destructive"
             onClick={() => confirmDeleteId && handleDelete(confirmDeleteId)}
-          >
-            Remove
-          </Button>
+          >{t("Remove")}</Button>
         </div>
       </Modal>
     </div>

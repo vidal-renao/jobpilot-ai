@@ -1,4 +1,6 @@
 "use client";
+import { useI18n } from "@/lib/i18n/provider";
+
 
 import { useState, useTransition } from "react";
 
@@ -10,7 +12,8 @@ import {
 import { Button } from "@/components/ui/button";
 import { Card, CardHeader, CardTitle } from "@/components/ui/card";
 import { EmptyState } from "@/components/ui/empty-state";
-import { Input } from "@/components/ui/input";
+import { Autocomplete } from "@/components/ui/autocomplete";
+import { ROLE_OPTIONS, INDUSTRY_OPTIONS } from "@/lib/catalogue/roles";
 import type { SelectableEntity } from "@/lib/domain/professional-profile";
 
 interface SelectableRow {
@@ -36,8 +39,10 @@ function SelectionList({
   emptyLinkHref: string;
   emptyLabel: string;
 }) {
+  const t = useI18n();
   const [checkedIds, setCheckedIds] = useState(selected);
-  const [, startTransition] = useTransition();
+  const [pending, startTransition] = useTransition();
+  const [selectionError, setSelectionError] = useState<string | null>(null);
 
   function toggle(masterId: string) {
     const next = new Set(checkedIds);
@@ -45,8 +50,12 @@ function SelectionList({
     if (willInclude) next.add(masterId);
     else next.delete(masterId);
     setCheckedIds(next);
-    startTransition(() => {
-      toggleProfileSelection(profileId, entity, masterId, willInclude);
+    startTransition(async () => {
+      try {
+        const result = await toggleProfileSelection(profileId, entity, masterId, willInclude);
+        if (!result.success) throw new Error(result.error);
+        setSelectionError(null);
+      } catch { setCheckedIds(checkedIds); setSelectionError(t("No se pudo guardar la selección.")); }
     });
   }
 
@@ -54,11 +63,11 @@ function SelectionList({
     return (
       <EmptyState
         icon={icon}
-        heading="Nothing here yet"
-        body="Add entries to your Master Career Profile first, then come back to select them into this Professional Profile."
+        heading={t("Nothing here yet")}
+        body={t("Add entries to your Master Career Profile first, then come back to select them into this Professional Profile.")}
         action={
           <a href={emptyLinkHref} className="text-body-sm font-medium text-secondary hover:underline">
-            Go to {emptyLabel}
+            {t("Ir a")} {t(emptyLabel)}
           </a>
         }
       />
@@ -66,12 +75,13 @@ function SelectionList({
   }
 
   return (
-    <ul className="flex flex-col gap-2">
+    <div>{selectionError && <p role="alert" className="text-error">{selectionError}</p>}<ul className="flex flex-col gap-2">
       {rows.map((row) => (
         <li key={row.masterId}>
           <label className="flex cursor-pointer items-center gap-3 rounded-md border border-outline-variant p-3 hover:bg-surface-container-low">
             <input
               type="checkbox"
+              disabled={pending}
               checked={checkedIds.has(row.masterId)}
               onChange={() => toggle(row.masterId)}
               className="accent-secondary"
@@ -87,11 +97,12 @@ function SelectionList({
           </label>
         </li>
       ))}
-    </ul>
+    </ul></div>
   );
 }
 
 export function ProfessionalProfileEditor({ data }: { data: ProfileEditorData }) {
+  const t = useI18n();
   const [name, setName] = useState(data.profile.name);
   const [targetRole, setTargetRole] = useState(data.profile.targetRole ?? "");
   const [targetIndustry, setTargetIndustry] = useState(data.profile.targetIndustry ?? "");
@@ -103,6 +114,7 @@ export function ProfessionalProfileEditor({ data }: { data: ProfileEditorData })
   async function handleSaveMeta() {
     setSaving(true);
     setFormError(null);
+    try {
     const result = await editProfessionalProfile(data.profile.id, {
       name,
       targetRole: targetRole || undefined,
@@ -116,28 +128,28 @@ export function ProfessionalProfileEditor({ data }: { data: ProfileEditorData })
       return;
     }
     setSavedAt(Date.now());
+    } catch {setFormError(t("No se pudo guardar el cambio. Inténtalo de nuevo."));} finally {setSaving(false);}
   }
 
   return (
     <div className="flex flex-col gap-6">
       <Card size="large">
         <CardHeader>
-          <CardTitle>Profile details</CardTitle>
+          <CardTitle>{t("Profile details")}</CardTitle>
         </CardHeader>
         <div className="flex flex-col gap-4">
-          <Input label="Profile name" required value={name} onChange={(e) => setName(e.target.value)} />
+          <Autocomplete options={ROLE_OPTIONS} label={t("Profile name")} required value={name} onValueChange={setName} />
           <div className="grid gap-4 sm:grid-cols-2">
-            <Input label="Target role" value={targetRole} onChange={(e) => setTargetRole(e.target.value)} />
-            <Input
-              label="Target industry"
+            <Autocomplete options={ROLE_OPTIONS} label={t("Target role")} value={targetRole} onValueChange={setTargetRole} />
+            <Autocomplete
+              options={INDUSTRY_OPTIONS}
+              label={t("Target industry")}
               value={targetIndustry}
-              onChange={(e) => setTargetIndustry(e.target.value)}
+              onValueChange={setTargetIndustry}
             />
           </div>
           <div className="flex flex-col gap-1">
-            <label htmlFor="pp-summary" className="text-body-sm font-medium text-on-surface">
-              Summary
-            </label>
+            <label htmlFor="pp-summary" className="text-body-sm font-medium text-on-surface">{t("Summary")}</label>
             <textarea
               id="pp-summary"
               rows={3}
@@ -148,17 +160,13 @@ export function ProfessionalProfileEditor({ data }: { data: ProfileEditorData })
           </div>
           {formError && (
             <p role="alert" className="text-body-sm text-error">
-              {formError}
+              {t(formError)}
             </p>
           )}
           <div className="flex items-center gap-3">
-            <Button variant="primary" loading={saving} onClick={handleSaveMeta}>
-              Save changes
-            </Button>
+            <Button variant="primary" loading={saving} onClick={handleSaveMeta}>{t("Save changes")}</Button>
             {savedAt && (
-              <span role="status" className="text-body-sm text-on-tertiary-container">
-                Saved
-              </span>
+              <span role="status" className="text-body-sm text-on-tertiary-container">{t("Saved")}</span>
             )}
           </div>
         </div>
@@ -166,14 +174,14 @@ export function ProfessionalProfileEditor({ data }: { data: ProfileEditorData })
 
       <Card size="large">
         <CardHeader>
-          <CardTitle>Work experience</CardTitle>
+          <CardTitle>{t("Work experience")}</CardTitle>
         </CardHeader>
         <SelectionList
           profileId={data.profile.id}
           entity="work_experiences"
           icon="work"
           emptyLinkHref="/profile/work-experience"
-          emptyLabel="Work Experience"
+          emptyLabel={t("Work Experience")}
           rows={data.workExperiences.map((w) => ({
             masterId: w.id,
             primary: `${w.title} · ${w.company}`,
@@ -185,14 +193,14 @@ export function ProfessionalProfileEditor({ data }: { data: ProfileEditorData })
 
       <Card size="large">
         <CardHeader>
-          <CardTitle>Skills</CardTitle>
+          <CardTitle>{t("Skills")}</CardTitle>
         </CardHeader>
         <SelectionList
           profileId={data.profile.id}
           entity="skills"
           icon="psychology"
           emptyLinkHref="/profile/skills"
-          emptyLabel="Skills"
+          emptyLabel={t("Skills")}
           rows={data.skills.map((s) => ({ masterId: s.id, primary: s.displayName, secondary: s.proficiency ?? undefined }))}
           selected={data.selections.skills}
         />
@@ -200,14 +208,14 @@ export function ProfessionalProfileEditor({ data }: { data: ProfileEditorData })
 
       <Card size="large">
         <CardHeader>
-          <CardTitle>Education</CardTitle>
+          <CardTitle>{t("Education")}</CardTitle>
         </CardHeader>
         <SelectionList
           profileId={data.profile.id}
           entity="education"
           icon="school"
           emptyLinkHref="/profile/education"
-          emptyLabel="Education"
+          emptyLabel={t("Education")}
           rows={data.education.map((e) => ({
             masterId: e.id,
             primary: e.institution,
@@ -219,14 +227,14 @@ export function ProfessionalProfileEditor({ data }: { data: ProfileEditorData })
 
       <Card size="large">
         <CardHeader>
-          <CardTitle>Certifications</CardTitle>
+          <CardTitle>{t("Certifications")}</CardTitle>
         </CardHeader>
         <SelectionList
           profileId={data.profile.id}
           entity="certifications"
           icon="verified"
           emptyLinkHref="/profile/certifications"
-          emptyLabel="Certifications"
+          emptyLabel={t("Certifications")}
           rows={data.certifications.map((c) => ({
             masterId: c.id,
             primary: c.name,
@@ -238,14 +246,14 @@ export function ProfessionalProfileEditor({ data }: { data: ProfileEditorData })
 
       <Card size="large">
         <CardHeader>
-          <CardTitle>Languages</CardTitle>
+          <CardTitle>{t("Languages")}</CardTitle>
         </CardHeader>
         <SelectionList
           profileId={data.profile.id}
           entity="languages"
           icon="translate"
           emptyLinkHref="/profile/languages"
-          emptyLabel="Languages"
+          emptyLabel={t("Languages")}
           rows={data.languages.map((l) => ({
             masterId: l.id,
             primary: l.languageName,

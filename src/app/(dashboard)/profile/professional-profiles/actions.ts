@@ -1,4 +1,5 @@
 "use server";
+import { selectActiveProfile } from "@/app/(dashboard)/profile-selection";
 
 import { revalidatePath } from "next/cache";
 
@@ -48,6 +49,8 @@ export async function addProfessionalProfile(
   }
   try {
     const result = await createProfessionalProfile(parsed.data);
+    if (parsed.data.isDefault) await selectActiveProfile(result.id);
+    revalidatePath("/", "layout");
     revalidatePath("/profile/professional-profiles");
     return actionOk(result);
   } catch (err) {
@@ -65,6 +68,7 @@ export async function editProfessionalProfile(
   }
   try {
     const result = await updateProfessionalProfile(id, parsed.data);
+    revalidatePath("/", "layout");
     revalidatePath("/profile/professional-profiles");
     revalidatePath(`/profile/professional-profiles/${id}`);
     return actionOk(result);
@@ -76,6 +80,7 @@ export async function editProfessionalProfile(
 export async function removeProfessionalProfile(id: string): Promise<ActionResult<null>> {
   try {
     await softDeleteProfessionalProfile(id);
+    revalidatePath("/", "layout");
     revalidatePath("/profile/professional-profiles");
     return actionOk(null);
   } catch (err) {
@@ -151,6 +156,7 @@ export async function toggleProfileSelection(
 ): Promise<ActionResult<null>> {
   try {
     await setSelection(profileId, entity, masterId, include);
+    revalidatePath("/", "layout");
     revalidatePath(`/profile/professional-profiles/${profileId}`);
     return actionOk(null);
   } catch (err) {

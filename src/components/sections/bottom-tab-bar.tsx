@@ -1,4 +1,6 @@
 "use client";
+import { useI18n } from "@/lib/i18n/provider";
+
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -10,11 +12,12 @@ import { cn } from "@/lib/utils/cn";
 /** Canonical mobile bottom tab bar — approved Phase 2A product decision
  * (see src/lib/navigation/nav-config.ts). Hidden at `lg:` and above. */
 export function BottomTabBar() {
+  const t = useI18n();
   const pathname = usePathname();
 
   return (
     <nav
-      aria-label="Primary"
+      aria-label={t("Primary")}
       className="fixed bottom-0 left-0 right-0 z-10 flex h-16 items-stretch justify-around border-t border-outline-variant bg-surface-container-lowest pb-[env(safe-area-inset-bottom)] lg:hidden"
     >
       {MOBILE_NAV_TABS.map((item) => {
@@ -30,7 +33,7 @@ export function BottomTabBar() {
             )}
           >
             <Icon name={item.icon} filled={active} className="text-[22px]" aria-hidden />
-            {item.label}
+            {t(item.label)}
           </Link>
         );
       })}
