@@ -1,7 +1,7 @@
 "use client";
 import {useI18n} from "@/lib/i18n/provider";
 
-import { useEffect, useRef, type ReactNode } from "react";
+import { useEffect, useEffectEvent, useRef, type ReactNode } from "react";
 
 import { Icon } from "@/components/ui/icon";
 
@@ -19,13 +19,22 @@ export function Modal({ open, onClose, title, children }: ModalProps) {
   const dialogRef = useRef<HTMLDivElement>(null);
   const triggerRef = useRef<Element | null>(null);
 
+  const closeFromKeyboard=useEffectEvent(()=>onClose());
+
   useEffect(() => {
     if (!open) return;
     triggerRef.current = document.activeElement;
     dialogRef.current?.focus();
 
     function onKeyDown(event: KeyboardEvent) {
-      if (event.key === "Escape") onClose();
+      if (event.key === "Escape") closeFromKeyboard();
+      if (event.key === "Tab" && dialogRef.current) {
+        const elements=Array.from(dialogRef.current.querySelectorAll<HTMLElement>('button:not([disabled]),input:not([disabled]),select:not([disabled]),textarea:not([disabled]),a[href],[tabindex="0"]'));
+        const first=elements[0],last=elements.at(-1);
+        if (!first) {event.preventDefault();dialogRef.current.focus();}
+        else if(event.shiftKey && (document.activeElement===first || document.activeElement===dialogRef.current)){event.preventDefault();last?.focus();}
+        else if(!event.shiftKey && document.activeElement===last){event.preventDefault();first.focus();}
+      }
     }
     document.addEventListener("keydown", onKeyDown);
     return () => {
@@ -34,7 +43,7 @@ export function Modal({ open, onClose, title, children }: ModalProps) {
         triggerRef.current.focus();
       }
     };
-  }, [open, onClose]);
+  }, [open]);
 
   if (!open) return null;
 
