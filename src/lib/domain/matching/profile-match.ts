@@ -17,5 +17,8 @@ export function profileMatch(job:{position:string;key_skills:string[]},profile:{
   const evidence=skills.flatMap(skill=>skill.display_name==="DNS/DHCP"?[{...skill,display_name:"DNS"},{...skill,display_name:"DHCP"}]:[skill]);
   const coverage=skillCoverage(job.key_skills.map(canonicalSkill),evidence.map(skill=>({...skill,display_name:canonicalSkill(skill.display_name)})));
   if(!roleCompatible || !coverage || coverage.match_score===0)return null;
+  // Generic tooling (Linux/Git/CI) alone does not establish development compatibility.
+  const developmentSkills=new Set(["typescript","javascript","react","nextjs","nodejs","python","java","c#","php","sql","postgresql","mysql","supabase","rest","html","css","tailwind css"]);
+  if(preferred==="software" && !coverage.evidence.some(item=>developmentSkills.has(item.requirement)))return null;
   return {...coverage,roleCompatible:true,why_match:`${coverage.evidence.length}/${job.key_skills.length} · ${target}`};
 }

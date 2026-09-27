@@ -20,6 +20,7 @@ describe("profile-aware evidence",()=>{
   const result=profileMatch({...job,key_skills:["React","Python"]},fullstack,skills);
   expect(result?.match_score).toBe(50);expect(result?.evidence).toEqual([{requirement:"react",masterSkillId:"real-react"}]);
  });
+ it("does not recommend development roles on Linux alone",()=>{expect(profileMatch({position:"Kernel Software Engineer",key_skills:["Linux","C++"]},fullstack,skills)).toBeNull();});
  it("normalizes supported aliases without fabricating related skills",()=>{
   expect(canonicalSkill("Next.js 16")).toBe(canonicalSkill("Next.js"));
   expect(canonicalSkill("Java")).not.toBe(canonicalSkill("JavaScript"));
