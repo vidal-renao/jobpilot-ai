@@ -127,9 +127,7 @@ export function CertificationsSection({
           heading={t("No certifications yet")}
           body={t("Add certifications so they can be selected into any Professional Profile.")}
           action={
-            <Button variant="primary" onClick={openAdd}>
-              Add certification
-            </Button>
+            <Button variant="primary" onClick={openAdd}>{t("Add certification")}</Button>
           }
         />
       ) : (

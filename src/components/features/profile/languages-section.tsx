@@ -99,9 +99,7 @@ export function LanguagesSection({ initialEntries }: { initialEntries: Language[
           heading={t("No languages yet")}
           body={t("Add languages so they can be selected into any Professional Profile.")}
           action={
-            <Button variant="primary" onClick={openAdd}>
-              Add language
-            </Button>
+            <Button variant="primary" onClick={openAdd}>{t("Add language")}</Button>
           }
         />
       ) : (

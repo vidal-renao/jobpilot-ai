@@ -2108,5 +2108,25 @@
     "es": "Si existe una cuenta con ese correo, recibirás un enlace de recuperación. Abre el mensaje más reciente.",
     "en": "If an account exists for that email, you will receive a recovery link. Open the most recent message.",
     "de": "Falls ein Konto mit dieser E-Mail-Adresse existiert, erhältst du einen Wiederherstellungslink. Öffne die neueste Nachricht."
+  },
+  "Add your first skill": {
+    "en": "Add your first skill",
+    "de": "Erste Fähigkeit hinzufügen",
+    "es": "Añade tu primera habilidad"
+  },
+  "Add your first role": {
+    "en": "Add your first role",
+    "de": "Erste Berufserfahrung hinzufügen",
+    "es": "Añade tu primera experiencia"
+  },
+  "Al menos 6 caracteres.": {
+    "en": "At least 6 characters.",
+    "de": "Mindestens 6 Zeichen.",
+    "es": "Al menos 6 caracteres."
+  },
+  "Distingue entre mayúsculas y minúsculas.": {
+    "en": "Case-sensitive.",
+    "de": "Groß- und Kleinschreibung beachten.",
+    "es": "Distingue entre mayúsculas y minúsculas."
   }
 }

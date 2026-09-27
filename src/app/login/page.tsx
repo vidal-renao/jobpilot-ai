@@ -1,4 +1,5 @@
 "use client";
+import {LanguageSwitcher} from "@/components/sections/language-switcher";
 import { useI18n } from "@/lib/i18n/provider";
 
 
@@ -62,7 +63,7 @@ export default function LoginPage() {
 
   return (
     <div className="flex min-h-full items-center justify-center bg-background px-4 py-16">
-      <div className="w-full max-w-sm rounded-xl border border-outline-variant bg-surface-container-lowest p-6">
+      <div className="w-full max-w-sm rounded-xl border border-outline-variant bg-surface-container-lowest p-6"><div className="mb-4 flex justify-end"><LanguageSwitcher/></div>
         <h1 className="text-headline-md font-semibold text-on-surface">JobPilot AI</h1>
         <p className="mt-1 text-body-sm text-on-surface-variant">
           {mode === "sign-in" ? t("Inicia sesión en tu cuenta") : t("Crea tu cuenta")}
@@ -70,7 +71,7 @@ export default function LoginPage() {
 
         <form onSubmit={handleSubmit} className="mt-6 flex flex-col gap-4">
           <Input id="email" type="email" label={t("Correo electrónico")} placeholder={t("nombre@ejemplo.com")} helperText={t("Usa tu correo electrónico, no tu nombre de usuario.")} required autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} />
-          <Input id="password" type="password" label={t("Contraseña")} required minLength={mode === "sign-up" ? 6 : undefined} autoComplete={mode === "sign-in" ? "current-password" : "new-password"} value={password} onChange={(e) => setPassword(e.target.value)} helperText={mode === "sign-up" ? "Al menos 6 caracteres." : "Distingue entre mayúsculas y minúsculas."} />
+          <Input id="password" type="password" label={t("Contraseña")} required minLength={mode === "sign-up" ? 6 : undefined} autoComplete={mode === "sign-in" ? "current-password" : "new-password"} value={password} onChange={(e) => setPassword(e.target.value)} helperText={mode === "sign-up" ? t("Al menos 6 caracteres.") : t("Distingue entre mayúsculas y minúsculas.")} />
 
           {mode === "sign-in" && (
             <div className="-mt-1 text-right">

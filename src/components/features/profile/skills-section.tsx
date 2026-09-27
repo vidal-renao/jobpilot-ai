@@ -105,9 +105,7 @@ export function SkillsSection({ initialSkills }: { initialSkills: Skill[] }) {
           heading={t("No skills yet")}
           body={t("List your skills so they can be selected into any Professional Profile.")}
           action={
-            <Button variant="primary" onClick={openAdd}>
-              Add your first skill
-            </Button>
+            <Button variant="primary" onClick={openAdd}>{t("Add your first skill")}</Button>
           }
         />
       ) : (
@@ -171,7 +169,7 @@ export function SkillsSection({ initialSkills }: { initialSkills: Skill[] }) {
               <option value="">{t("Not specified")}</option>
               {PROFICIENCIES.map((p) => (
                 <option key={p} value={p}>
-                  {p.charAt(0).toUpperCase() + p.slice(1)}
+                  {t(p)}
                 </option>
               ))}
             </select>

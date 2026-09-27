@@ -119,9 +119,7 @@ export function EducationSection({ initialEntries }: { initialEntries: Education
           heading={t("No education yet")}
           body={t("Add your education history so it can be selected into any Professional Profile.")}
           action={
-            <Button variant="primary" onClick={openAdd}>
-              Add education
-            </Button>
+            <Button variant="primary" onClick={openAdd}>{t("Add education")}</Button>
           }
         />
       ) : (

@@ -159,9 +159,7 @@ export function WorkExperienceSection({
           heading={t("No work experience yet")}
           body={t("Add your work history so it can be selected into any Professional Profile.")}
           action={
-            <Button variant="primary" onClick={openAdd}>
-              Add your first role
-            </Button>
+            <Button variant="primary" onClick={openAdd}>{t("Add your first role")}</Button>
           }
         />
       ) : (

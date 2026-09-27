@@ -1,4 +1,5 @@
 "use client";
+import {LanguageSwitcher} from "@/components/sections/language-switcher";
 import { useI18n } from "@/lib/i18n/provider";
 
 
