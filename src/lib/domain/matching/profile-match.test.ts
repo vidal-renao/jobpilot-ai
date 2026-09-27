@@ -21,6 +21,9 @@ describe("profile-aware evidence",()=>{
   expect(result?.match_score).toBe(50);expect(result?.evidence).toEqual([{requirement:"react",masterSkillId:"real-react"}]);
  });
  it("does not recommend development roles on Linux alone",()=>{expect(profileMatch({position:"Kernel Software Engineer",key_skills:["Linux","C++"]},fullstack,skills)).toBeNull();});
+ it("does not recommend leadership or architecture on shared tools alone",()=>{
+  for(const position of ["Senior Design Manager (Infrastructure)","Distinguished Engineer, Core DevOps","Software Architect"]){expect(profileMatch({position,key_skills:["Linux","React"]},systems,skills)).toBeNull();expect(profileMatch({position,key_skills:["React"]},fullstack,skills)).toBeNull();}
+ });
  it("normalizes supported aliases without fabricating related skills",()=>{
   expect(canonicalSkill("Next.js 16")).toBe(canonicalSkill("Next.js"));
   expect(canonicalSkill("Java")).not.toBe(canonicalSkill("JavaScript"));

@@ -560,9 +560,9 @@
     "es": "Guardar preferencias"
   },
   "Habilidades coincidentes / requeridas y objetivo:": {
-    "en": "Matching / required skills and target role:",
-    "de": "Passende / geforderte Kompetenzen und Berufsziel:",
-    "es": "Habilidades coincidentes / requeridas y objetivo:"
+    "es": "Habilidades coincidentes / detectadas y objetivo:",
+    "en": "Matched / detected skills and target:",
+    "de": "Passende / erkannte Fähigkeiten und Ziel:"
   },
   "Habilitada": {
     "en": "Enabled",

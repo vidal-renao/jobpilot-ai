@@ -9,6 +9,10 @@ export function canonicalSkill(value:string) {
 export function profileMatch(job:{position:string;key_skills:string[]},profile:{name:string;target_role:string|null}|null,skills:SkillEvidence[]) {
   if(!profile)return null;
   const target=profile.target_role || profile.name;
+  // Leadership and principal/architect tracks need an explicitly matching target.
+  // Shared technologies alone must not turn a hands-on profile into a manager.
+  const specialisedTrack=/\b(manager|director|head|chief|president|distinguished|fellow|principal|architect|gerente|leiter|arquitecto)\b/;
+  if(specialisedTrack.test(normalizeText(job.position)) && !specialisedTrack.test(normalizeText(target)))return null;
   const preferred=roleGroup(target) ?? roleGroup(profile.name);
   const offered=roleGroup(job.position);
   const groups=preferred==="systems"?["systems","network","cloud"]:preferred==="software"?["software","ai"]:[preferred];
