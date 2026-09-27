@@ -171,7 +171,7 @@ export function JobIntelligenceDashboard({ jobs, sources, lastRun, ingestionStat
         ))}
       </section>
 
-      <section className="grid gap-3 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm md:grid-cols-3 xl:grid-cols-6">
+      <section className="grid min-w-0 grid-cols-1 gap-3 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm [&>input]:min-w-0 [&>input]:w-full [&>select]:min-w-0 [&>select]:w-full md:grid-cols-3 xl:grid-cols-6">
         <input aria-label={t("Buscar ofertas")} value={query} onChange={(e) => setQuery(e.target.value)} placeholder={t("Buscar puesto, empresa, skill…")} className="rounded-xl border border-slate-200 px-3 py-2.5 text-sm outline-none ring-blue-500 transition focus:ring-2 md:col-span-2" />
         <select aria-label={t("Localidad")} value={area} onChange={(e) => setArea(e.target.value)} className="rounded-xl border border-slate-200 px-3 py-2.5 text-sm"><option value="all">{t("Todas las localidades")}</option>{areas.map((x) => <option key={x}>{x}</option>)}</select>
         <select aria-label={t("Fuente")} value={source} onChange={(e) => setSource(e.target.value)} className="rounded-xl border border-slate-200 px-3 py-2.5 text-sm"><option value="all">{t("Todas las fuentes")}</option>{sourceNames.map((x) => <option key={x}>{x}</option>)}</select>
