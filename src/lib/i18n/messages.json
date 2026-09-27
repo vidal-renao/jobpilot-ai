@@ -1,0 +1,2132 @@
+{
+  "Abrir": {
+    "en": "Open",
+    "de": "Öffnen",
+    "es": "Abrir"
+  },
+  "Abrir fuente original ↗": {
+    "en": "Open original source ↗",
+    "de": "Originalquelle öffnen ↗",
+    "es": "Abrir fuente original ↗"
+  },
+  "Abrir oferta ↗": {
+    "en": "Open job ↗",
+    "de": "Stellenanzeige öffnen ↗",
+    "es": "Abrir oferta ↗"
+  },
+  "Activas": {
+    "en": "Active",
+    "de": "Aktiv",
+    "es": "Activas"
+  },
+  "Active": {
+    "en": "Active",
+    "de": "Aktiv",
+    "es": "Activo"
+  },
+  "Actualización automática diaria": {
+    "en": "Daily automatic update",
+    "de": "Tägliche automatische Aktualisierung",
+    "es": "Actualización automática diaria"
+  },
+  "Actualización de ofertas": {
+    "en": "Job updates",
+    "de": "Stellenaktualisierungen",
+    "es": "Actualización de ofertas"
+  },
+  "Actualización pendiente": {
+    "en": "Update pending",
+    "de": "Aktualisierung ausstehend",
+    "es": "Actualización pendiente"
+  },
+  "Add certification": {
+    "en": "Add certification",
+    "de": "Zertifikat hinzufügen",
+    "es": "Añadir certificación"
+  },
+  "Add education": {
+    "en": "Add education",
+    "de": "Ausbildung hinzufügen",
+    "es": "Añadir formación"
+  },
+  "Add language": {
+    "en": "Add language",
+    "de": "Sprache hinzufügen",
+    "es": "Añadir idioma"
+  },
+  "Add skill": {
+    "en": "Add skill",
+    "de": "Kompetenz hinzufügen",
+    "es": "Añadir habilidad"
+  },
+  "Add work experience": {
+    "en": "Add work experience",
+    "de": "Berufserfahrung hinzufügen",
+    "es": "Añadir experiencia"
+  },
+  "Ajustes": {
+    "en": "Settings",
+    "de": "Einstellungen",
+    "es": "Ajustes"
+  },
+  "Ajustes de la cuenta": {
+    "en": "Account settings",
+    "de": "Kontoeinstellungen",
+    "es": "Ajustes de la cuenta"
+  },
+  "Analizar CV": {
+    "en": "Analyse CV",
+    "de": "Lebenslauf analysieren",
+    "es": "Analizar CV"
+  },
+  "Aplicado:": {
+    "en": "Applied:",
+    "de": "Beworben:",
+    "es": "Aplicado:"
+  },
+  "Application Pipeline": {
+    "en": "Application tracker",
+    "de": "Bewerbungsübersicht",
+    "es": "Seguimiento de candidaturas"
+  },
+  "Applied": {
+    "en": "Applied",
+    "de": "Beworben",
+    "es": "Enviada"
+  },
+  "Arbeitnow": {
+    "en": "Arbeitnow",
+    "de": "Arbeitnow",
+    "es": "Arbeitnow"
+  },
+  "Archivar": {
+    "en": "Archive",
+    "de": "Archivieren",
+    "es": "Archivar"
+  },
+  "Archivo PDF": {
+    "en": "PDF file",
+    "de": "PDF-Datei",
+    "es": "Archivo PDF"
+  },
+  "Automática": {
+    "en": "Automatic",
+    "de": "Automatisch",
+    "es": "Automática"
+  },
+  "Ayuda": {
+    "en": "Help",
+    "de": "Hilfe",
+    "es": "Ayuda"
+  },
+  "Ayuda de JobPilot": {
+    "en": "JobPilot help",
+    "de": "JobPilot-Hilfe",
+    "es": "Ayuda de JobPilot"
+  },
+  "Año o período de expedición conocido": {
+    "en": "Known year or period of issue",
+    "de": "Bekanntes Ausstellungsjahr oder Zeitraum",
+    "es": "Año o período de expedición conocido"
+  },
+  "Back to sign in": {
+    "en": "Back to sign in",
+    "de": "Zurück zur Anmeldung",
+    "es": "Volver al inicio de sesión"
+  },
+  "Best job matches": {
+    "en": "Best job matches",
+    "de": "Passende Stellen",
+    "es": "Mejores coincidencias"
+  },
+  "Bienvenido a JobPilot": {
+    "en": "Welcome to JobPilot",
+    "de": "Willkommen bei JobPilot",
+    "es": "Bienvenido a JobPilot"
+  },
+  "Buscar ofertas": {
+    "en": "Search jobs",
+    "de": "Stellen suchen",
+    "es": "Buscar ofertas"
+  },
+  "Buscar puesto, empresa, skill…": {
+    "en": "Search role, company, skill…",
+    "de": "Beruf, Unternehmen, Kompetenz suchen…",
+    "es": "Buscar puesto, empresa, skill…"
+  },
+  "CV y certificados": {
+    "en": "CV and certificates",
+    "de": "Lebenslauf und Zertifikate",
+    "es": "CV y certificados"
+  },
+  "Cambiando perfil…": {
+    "en": "Switching profile…",
+    "de": "Profil wird gewechselt…",
+    "es": "Cambiando perfil…"
+  },
+  "Cambiar o recuperar contraseña": {
+    "en": "Change or recover password",
+    "de": "Passwort ändern oder zurücksetzen",
+    "es": "Cambiar o recuperar contraseña"
+  },
+  "Cancel": {
+    "en": "Cancel",
+    "de": "Abbrechen",
+    "es": "Cancelar"
+  },
+  "Cancelar": {
+    "en": "Cancel",
+    "de": "Abbrechen",
+    "es": "Cancelar"
+  },
+  "Candidatura": {
+    "en": "Application",
+    "de": "Bewerbung",
+    "es": "Candidatura"
+  },
+  "Candidaturas": {
+    "en": "Applications",
+    "de": "Bewerbungen",
+    "es": "Candidaturas"
+  },
+  "Candidaturas bajo control": {
+    "en": "Your applications at a glance",
+    "de": "Deine Bewerbungen im Überblick",
+    "es": "Candidaturas bajo control"
+  },
+  "Cargando JobPilot": {
+    "en": "Loading JobPilot",
+    "de": "JobPilot wird geladen",
+    "es": "Cargando JobPilot"
+  },
+  "Category": {
+    "en": "Category",
+    "de": "Kategorie",
+    "es": "Categoría"
+  },
+  "Centro no indicado": {
+    "en": "Institution not specified",
+    "de": "Einrichtung nicht angegeben",
+    "es": "Centro no indicado"
+  },
+  "Cerrar sesión": {
+    "en": "Sign out",
+    "de": "Abmelden",
+    "es": "Cerrar sesión"
+  },
+  "Certification name": {
+    "en": "Certification name",
+    "de": "Name des Zertifikats",
+    "es": "Nombre de la certificación"
+  },
+  "Certifications": {
+    "en": "Certifications",
+    "de": "Zertifikate",
+    "es": "Certificaciones"
+  },
+  "Coincidencia de habilidades": {
+    "en": "Skills coverage",
+    "de": "Kompetenzabdeckung",
+    "es": "Coincidencia de habilidades"
+  },
+  "Company": {
+    "en": "Company",
+    "de": "Unternehmen",
+    "es": "Empresa"
+  },
+  "Compatibles verificadas": {
+    "en": "Verified matches",
+    "de": "Geprüfte passende Stellen",
+    "es": "Compatibles verificadas"
+  },
+  "Confirm password": {
+    "en": "Confirm password",
+    "de": "Passwort bestätigen",
+    "es": "Confirmar contraseña"
+  },
+  "Consultar fuentes de mi perfil": {
+    "en": "View profile sources",
+    "de": "Profilquellen ansehen",
+    "es": "Consultar fuentes de mi perfil"
+  },
+  "Consultar texto importado": {
+    "en": "View imported text",
+    "de": "Importierten Text ansehen",
+    "es": "Consultar texto importado"
+  },
+  "Contact email": {
+    "en": "Contact email",
+    "de": "Kontakt-E-Mail",
+    "es": "Correo de contacto"
+  },
+  "Contraseña": {
+    "en": "Password",
+    "de": "Passwort",
+    "es": "Contraseña"
+  },
+  "Contrato no indicado": {
+    "en": "Contract not specified",
+    "de": "Vertrag nicht angegeben",
+    "es": "Contrato no indicado"
+  },
+  "Correo confirmado": {
+    "en": "Email confirmed",
+    "de": "E-Mail bestätigt",
+    "es": "Correo confirmado"
+  },
+  "Correo electrónico": {
+    "en": "Email address",
+    "de": "E-Mail-Adresse",
+    "es": "Correo electrónico"
+  },
+  "Correo pendiente de confirmación": {
+    "en": "Email awaiting confirmation",
+    "de": "E-Mail-Bestätigung ausstehend",
+    "es": "Correo pendiente de confirmación"
+  },
+  "Crea tu cuenta": {
+    "en": "Create your account",
+    "de": "Konto erstellen",
+    "es": "Crea tu cuenta"
+  },
+  "Crea tu primer perfil profesional": {
+    "en": "Create your first professional profile",
+    "de": "Erstes Berufsprofil erstellen",
+    "es": "Crea tu primer perfil profesional"
+  },
+  "Crear cuenta": {
+    "en": "Create account",
+    "de": "Konto erstellen",
+    "es": "Crear cuenta"
+  },
+  "Crear perfil profesional": {
+    "en": "Create professional profile",
+    "de": "Berufsprofil erstellen",
+    "es": "Crear perfil profesional"
+  },
+  "Crear una nueva versión": {
+    "en": "Create a new version",
+    "de": "Neue Version erstellen",
+    "es": "Crear una nueva versión"
+  },
+  "Create": {
+    "en": "Create",
+    "de": "Erstellen",
+    "es": "Crear"
+  },
+  "Credential ID": {
+    "en": "Credential ID",
+    "de": "Zertifikats-ID",
+    "es": "Identificador de la credencial"
+  },
+  "Credential URL": {
+    "en": "Credential URL",
+    "de": "Zertifikats-URL",
+    "es": "Enlace de la credencial"
+  },
+  "Cuenta y seguridad": {
+    "en": "Account and security",
+    "de": "Konto und Sicherheit",
+    "es": "Cuenta y seguridad"
+  },
+  "Cómo funcionan estos avisos": {
+    "en": "How these reminders work",
+    "de": "So funktionieren diese Hinweise",
+    "es": "Cómo funcionan estos avisos"
+  },
+  "Degree": {
+    "en": "Degree",
+    "de": "Abschluss",
+    "es": "Titulación"
+  },
+  "Descargar PDF": {
+    "en": "Download PDF",
+    "de": "PDF herunterladen",
+    "es": "Descargar PDF"
+  },
+  "Descargar esta versión en PDF": {
+    "en": "Download this version as PDF",
+    "de": "Diese Version als PDF herunterladen",
+    "es": "Descargar esta versión en PDF"
+  },
+  "Description": {
+    "en": "Description",
+    "de": "Beschreibung",
+    "es": "Descripción"
+  },
+  "Descubiertas:": {
+    "en": "Discovered:",
+    "de": "Gefunden:",
+    "es": "Descubiertas:"
+  },
+  "Detectada:": {
+    "en": "First seen:",
+    "de": "Erstmals erfasst:",
+    "es": "Detectada:"
+  },
+  "Documentos privados": {
+    "en": "Private documents",
+    "de": "Private Dokumente",
+    "es": "Documentos privados"
+  },
+  "Documentos": {
+    "en": "Documents",
+    "de": "Dokumente",
+    "es": "Documentos"
+  },
+  "Edit": {
+    "en": "Edit",
+    "de": "Bearbeiten",
+    "es": "Editar"
+  },
+  "Editar datos personales": {
+    "en": "Edit personal details",
+    "de": "Persönliche Daten bearbeiten",
+    "es": "Editar datos personales"
+  },
+  "Education": {
+    "en": "Education",
+    "de": "Ausbildung",
+    "es": "Formación"
+  },
+  "Ej.: 2021 – julio de 2023": {
+    "en": "E.g. 2021 – July 2023",
+    "de": "Z. B. 2021 – Juli 2023",
+    "es": "Ej.: 2021 – julio de 2023"
+  },
+  "Eliminar": {
+    "en": "Remove",
+    "de": "Entfernen",
+    "es": "Eliminar"
+  },
+  "Eliminar documento": {
+    "en": "Remove document",
+    "de": "Dokument entfernen",
+    "es": "Eliminar documento"
+  },
+  "Eliminar nota": {
+    "en": "Remove note",
+    "de": "Notiz entfernen",
+    "es": "Eliminar nota"
+  },
+  "Email": {
+    "en": "Email",
+    "de": "E-Mail",
+    "es": "Correo electrónico"
+  },
+  "Employment type": {
+    "en": "Employment type",
+    "de": "Beschäftigungsart",
+    "es": "Tipo de empleo"
+  },
+  "En proceso": {
+    "en": "In progress",
+    "de": "In Bearbeitung",
+    "es": "En proceso"
+  },
+  "End date": {
+    "en": "End date",
+    "de": "Enddatum",
+    "es": "Fecha de finalización"
+  },
+  "Enlace comprobado:": {
+    "en": "Link checked:",
+    "de": "Link geprüft:",
+    "es": "Enlace comprobado:"
+  },
+  "Entrevistas": {
+    "en": "Interviews",
+    "de": "Vorstellungsgespräche",
+    "es": "Entrevistas"
+  },
+  "Estado": {
+    "en": "Status",
+    "de": "Status",
+    "es": "Estado"
+  },
+  "Expiry date": {
+    "en": "Expiry date",
+    "de": "Ablaufdatum",
+    "es": "Fecha de caducidad"
+  },
+  "Exportar mis datos": {
+    "en": "Export my data",
+    "de": "Meine Daten exportieren",
+    "es": "Exportar mis datos"
+  },
+  "Favoritas": {
+    "en": "Saved jobs",
+    "de": "Gespeicherte Stellen",
+    "es": "Favoritas"
+  },
+  "Fecha": {
+    "en": "Date",
+    "de": "Datum",
+    "es": "Fecha"
+  },
+  "Fecha de seguimiento pasada": {
+    "en": "Follow-up date has passed",
+    "de": "Nachfassdatum überschritten",
+    "es": "Fecha de seguimiento pasada"
+  },
+  "Fecha no indicada": {
+    "en": "Date not specified",
+    "de": "Datum nicht angegeben",
+    "es": "Fecha no indicada"
+  },
+  "Fecha pasada · revisar": {
+    "en": "Past date · review",
+    "de": "Datum überschritten · prüfen",
+    "es": "Fecha pasada · revisar"
+  },
+  "Fecha real de envío": {
+    "en": "Actual application date",
+    "de": "Tatsächliches Bewerbungsdatum",
+    "es": "Fecha real de envío"
+  },
+  "Fechas y notas privadas": {
+    "en": "Dates and private notes",
+    "de": "Termine und private Notizen",
+    "es": "Fechas y notas privadas"
+  },
+  "Field of study": {
+    "en": "Field of study",
+    "de": "Fachrichtung",
+    "es": "Especialidad"
+  },
+  "Fuente": {
+    "en": "Source",
+    "de": "Quelle",
+    "es": "Fuente"
+  },
+  "Fuente:": {
+    "en": "Source:",
+    "de": "Quelle:",
+    "es": "Fuente:"
+  },
+  "Fuentes de tu perfil": {
+    "en": "Your profile sources",
+    "de": "Deine Profilquellen",
+    "es": "Fuentes de tu perfil"
+  },
+  "Fuentes del catálogo": {
+    "en": "Catalogue sources",
+    "de": "Katalogquellen",
+    "es": "Fuentes del catálogo"
+  },
+  "Fuentes habilitadas": {
+    "en": "Enabled sources",
+    "de": "Aktivierte Quellen",
+    "es": "Fuentes habilitadas"
+  },
+  "Full name": {
+    "en": "Full name",
+    "de": "Vollständiger Name",
+    "es": "Nombre completo"
+  },
+  "Generar CV": {
+    "en": "Generate CV",
+    "de": "Lebenslauf erstellen",
+    "es": "Generar CV"
+  },
+  "Gestionar candidaturas →": {
+    "en": "Manage applications →",
+    "de": "Bewerbungen verwalten →",
+    "es": "Gestionar candidaturas →"
+  },
+  "Gestionar documentos": {
+    "en": "Manage documents",
+    "de": "Dokumente verwalten",
+    "es": "Gestionar documentos"
+  },
+  "GitHub URL": {
+    "en": "GitHub URL",
+    "de": "GitHub-URL",
+    "es": "URL de GitHub"
+  },
+  "Guardar fechas": {
+    "en": "Save dates",
+    "de": "Termine speichern",
+    "es": "Guardar fechas"
+  },
+  "Guardar nota": {
+    "en": "Save note",
+    "de": "Notiz speichern",
+    "es": "Guardar nota"
+  },
+  "Guardar preferencias": {
+    "en": "Save preferences",
+    "de": "Einstellungen speichern",
+    "es": "Guardar preferencias"
+  },
+  "Habilidades coincidentes / requeridas y objetivo:": {
+    "en": "Matching / required skills and target role:",
+    "de": "Passende / geforderte Kompetenzen und Berufsziel:",
+    "es": "Habilidades coincidentes / requeridas y objetivo:"
+  },
+  "Habilitada": {
+    "en": "Enabled",
+    "de": "Aktiviert",
+    "es": "Habilitada"
+  },
+  "Here&apos;s your job search overview.": {
+    "en": "Here is your job search overview.",
+    "de": "Hier ist die Übersicht deiner Stellensuche.",
+    "es": "Aquí tienes el resumen de tu búsqueda de empleo."
+  },
+  "Hoy": {
+    "en": "Today",
+    "de": "Heute",
+    "es": "Hoy"
+  },
+  "I currently work here": {
+    "en": "I currently work here",
+    "de": "Ich arbeite derzeit hier",
+    "es": "Actualmente trabajo aquí"
+  },
+  "Inicia sesión en tu cuenta": {
+    "en": "Sign in to your account",
+    "de": "Melde dich in deinem Konto an",
+    "es": "Inicia sesión en tu cuenta"
+  },
+  "Iniciar sesión": {
+    "en": "Sign in",
+    "de": "Anmelden",
+    "es": "Iniciar sesión"
+  },
+  "Institution (si se conoce)": {
+    "en": "Institution (if known)",
+    "de": "Einrichtung (falls bekannt)",
+    "es": "Centro (si se conoce)"
+  },
+  "Ir a mis candidaturas": {
+    "en": "Go to my applications",
+    "de": "Zu meinen Bewerbungen",
+    "es": "Ir a mis candidaturas"
+  },
+  "Issue date": {
+    "en": "Issue date",
+    "de": "Ausstellungsdatum",
+    "es": "Fecha de expedición"
+  },
+  "Issued": {
+    "en": "Issued",
+    "de": "Ausgestellt",
+    "es": "Expedida"
+  },
+  "Issuing organization": {
+    "en": "Issuing organization",
+    "de": "Ausstellende Organisation",
+    "es": "Organización emisora"
+  },
+  "Job title": {
+    "en": "Job title",
+    "de": "Stellenbezeichnung",
+    "es": "Puesto"
+  },
+  "JobPilot AI · Inicio": {
+    "en": "JobPilot AI · Home",
+    "de": "JobPilot AI · Start",
+    "es": "JobPilot AI · Inicio"
+  },
+  "JobPilot Intelligence Engine ·": {
+    "en": "JobPilot Intelligence Engine ·",
+    "de": "JobPilot Intelligence Engine ·",
+    "es": "JobPilot Intelligence Engine ·"
+  },
+  "JobPilot no pudo cargar esta sección": {
+    "en": "JobPilot could not load this section",
+    "de": "JobPilot konnte diesen Bereich nicht laden",
+    "es": "JobPilot no pudo cargar esta sección"
+  },
+  "Key achievements (one per line)": {
+    "en": "Key achievements (one per line)",
+    "de": "Wichtige Erfolge (einer pro Zeile)",
+    "es": "Logros principales (uno por línea)"
+  },
+  "Language": {
+    "en": "Language",
+    "de": "Sprache",
+    "es": "Idioma"
+  },
+  "Languages": {
+    "en": "Languages",
+    "de": "Sprachen",
+    "es": "Idiomas"
+  },
+  "LinkedIn URL": {
+    "en": "LinkedIn URL",
+    "de": "LinkedIn-URL",
+    "es": "URL de LinkedIn"
+  },
+  "Localidad": {
+    "en": "Location",
+    "de": "Ort",
+    "es": "Localidad"
+  },
+  "Location": {
+    "en": "Location",
+    "de": "Standort",
+    "es": "Ubicación"
+  },
+  "Make this my active profile": {
+    "en": "Make this my active profile",
+    "de": "Als aktives Profil verwenden",
+    "es": "Usar como perfil activo"
+  },
+  "Match": {
+    "en": "Match",
+    "de": "Übereinstimmung",
+    "es": "Coincidencia"
+  },
+  "Mayor coincidencia de habilidades": {
+    "en": "Highest skills coverage",
+    "de": "Höchste Kompetenzabdeckung",
+    "es": "Mayor coincidencia de habilidades"
+  },
+  "Mi espacio": {
+    "en": "My workspace",
+    "de": "Mein Bereich",
+    "es": "Mi espacio"
+  },
+  "Mi espacio / Avisos": {
+    "en": "My workspace / Reminders",
+    "de": "Mein Bereich / Hinweise",
+    "es": "Mi espacio / Avisos"
+  },
+  "Mi perfil": {
+    "en": "My profile",
+    "de": "Mein Profil",
+    "es": "Mi perfil"
+  },
+  "Mis CVs": {
+    "en": "My CVs",
+    "de": "Meine Lebensläufe",
+    "es": "Mis CVs"
+  },
+  "Mis tareas": {
+    "en": "My tasks",
+    "de": "Meine Aufgaben",
+    "es": "Mis tareas"
+  },
+  "Mis perfiles": {
+    "en": "My profiles",
+    "de": "Meine Profile",
+    "es": "Mis perfiles"
+  },
+  "Mis candidaturas": {
+    "en": "My applications",
+    "de": "Meine Bewerbungen",
+    "es": "Mis candidaturas"
+  },
+  "Más opciones": {
+    "en": "More options",
+    "de": "Weitere Optionen",
+    "es": "Más opciones"
+  },
+  "Más recientes primero": {
+    "en": "Newest first",
+    "de": "Neueste zuerst",
+    "es": "Más recientes primero"
+  },
+  "Máximo 5 MB. Se valida el tipo, la extensión y la firma interna.": {
+    "en": "Maximum 5 MB. File type, extension and internal signature are checked.",
+    "de": "Maximal 5 MB. Dateityp, Endung und interne Signatur werden geprüft.",
+    "es": "Máximo 5 MB. Se valida el tipo, la extensión y la firma interna."
+  },
+  "Native": {
+    "en": "Native",
+    "de": "Muttersprache",
+    "es": "Nativo"
+  },
+  "Navegación principal": {
+    "en": "Main navigation",
+    "de": "Hauptnavigation",
+    "es": "Navegación principal"
+  },
+  "New Professional Profile": {
+    "en": "New Professional Profile",
+    "de": "Neues Berufsprofil",
+    "es": "Nuevo perfil profesional"
+  },
+  "New password": {
+    "en": "New password",
+    "de": "Neues Passwort",
+    "es": "Nueva contraseña"
+  },
+  "New profile": {
+    "en": "New profile",
+    "de": "Neues Profil",
+    "es": "Nuevo perfil"
+  },
+  "No Professional Profiles yet": {
+    "en": "No professional profiles yet",
+    "de": "Noch keine Berufsprofile",
+    "es": "Todavía no hay perfiles profesionales"
+  },
+  "No applications yet": {
+    "en": "No applications yet",
+    "de": "Noch keine Bewerbungen",
+    "es": "Todavía no hay candidaturas"
+  },
+  "No certifications yet": {
+    "en": "No certifications yet",
+    "de": "Noch keine Zertifikate",
+    "es": "Todavía no hay certificaciones"
+  },
+  "No education yet": {
+    "en": "No education yet",
+    "de": "Noch keine Ausbildung erfasst",
+    "es": "Todavía no hay formación registrada"
+  },
+  "No languages yet": {
+    "en": "No languages yet",
+    "de": "Noch keine Sprachen",
+    "es": "Todavía no hay idiomas"
+  },
+  "No skills yet": {
+    "en": "No skills yet",
+    "de": "Noch keine Kompetenzen",
+    "es": "Todavía no hay habilidades"
+  },
+  "No tienes seguimientos pendientes para hoy": {
+    "en": "No follow-ups due today",
+    "de": "Heute stehen keine Nachfassaktionen an",
+    "es": "No tienes seguimientos pendientes para hoy"
+  },
+  "No tienes seguimientos programados": {
+    "en": "No follow-ups scheduled",
+    "de": "Keine Nachfassaktionen geplant",
+    "es": "No tienes seguimientos programados"
+  },
+  "No work experience yet": {
+    "en": "No work experience yet",
+    "de": "Noch keine Berufserfahrung",
+    "es": "Todavía no hay experiencia registrada"
+  },
+  "Not specified": {
+    "en": "Not specified",
+    "de": "Nicht angegeben",
+    "es": "No indicado"
+  },
+  "Nothing here yet": {
+    "en": "Nothing here yet",
+    "de": "Hier ist noch nichts vorhanden",
+    "es": "Todavía no hay datos"
+  },
+  "Nueva nota": {
+    "en": "New note",
+    "de": "Neue Notiz",
+    "es": "Nueva nota"
+  },
+  "Nuevas": {
+    "en": "New",
+    "de": "Neu",
+    "es": "Nuevas"
+  },
+  "Ofertas": {
+    "en": "Jobs",
+    "de": "Stellen",
+    "es": "Ofertas"
+  },
+  "Ofertas activas": {
+    "en": "Active jobs",
+    "de": "Aktive Stellen",
+    "es": "Ofertas activas"
+  },
+  "Ofertas para explorar": {
+    "en": "Jobs to explore",
+    "de": "Stellen entdecken",
+    "es": "Ofertas para explorar"
+  },
+  "Orden inicial de las ofertas": {
+    "en": "Default job order",
+    "de": "Standard-Sortierung der Stellen",
+    "es": "Orden inicial de las ofertas"
+  },
+  "Passwords do not match.": {
+    "en": "Passwords do not match.",
+    "de": "Die Passwörter stimmen nicht überein.",
+    "es": "Las contraseñas no coinciden."
+  },
+  "Pendiente": {
+    "en": "Pending",
+    "de": "Ausstehend",
+    "es": "Pendiente"
+  },
+  "Pensum no indicado": {
+    "en": "Workload not specified",
+    "de": "Pensum nicht angegeben",
+    "es": "Pensum no indicado"
+  },
+  "Perfil activo": {
+    "en": "Active profile",
+    "de": "Aktives Profil",
+    "es": "Perfil activo"
+  },
+  "Perfil profesional": {
+    "en": "Professional profile",
+    "de": "Berufsprofil",
+    "es": "Perfil profesional"
+  },
+  "Perfil profesional activo": {
+    "en": "Active professional profile",
+    "de": "Aktives Berufsprofil",
+    "es": "Perfil profesional activo"
+  },
+  "Personal Information": {
+    "en": "Personal information",
+    "de": "Persönliche Daten",
+    "es": "Datos personales"
+  },
+  "Período conocido (si no conoces las fechas exactas)": {
+    "en": "Known period (if exact dates are unknown)",
+    "de": "Bekannter Zeitraum (wenn genaue Daten unbekannt sind)",
+    "es": "Período conocido (si no conoces las fechas exactas)"
+  },
+  "Phone": {
+    "en": "Phone",
+    "de": "Telefon",
+    "es": "Teléfono"
+  },
+  "Portfolio URL": {
+    "en": "Portfolio URL",
+    "de": "Portfolio-URL",
+    "es": "URL del portfolio"
+  },
+  "Position": {
+    "en": "Position",
+    "de": "Position",
+    "es": "Puesto"
+  },
+  "Preferencias de la aplicación": {
+    "en": "Application preferences",
+    "de": "App-Einstellungen",
+    "es": "Preferencias de la aplicación"
+  },
+  "Primary": {
+    "en": "Primary",
+    "de": "Hauptnavigation",
+    "es": "Principal"
+  },
+  "Professional Profiles": {
+    "en": "Professional profiles",
+    "de": "Berufsprofile",
+    "es": "Perfiles profesionales"
+  },
+  "Professional headline": {
+    "en": "Professional headline",
+    "de": "Berufliche Kurzbezeichnung",
+    "es": "Titular profesional"
+  },
+  "Professional summary": {
+    "en": "Professional summary",
+    "de": "Berufliches Kurzprofil",
+    "es": "Resumen profesional"
+  },
+  "Proficiency": {
+    "en": "Proficiency",
+    "de": "Sprachniveau",
+    "es": "Nivel"
+  },
+  "Profile details": {
+    "en": "Profile details",
+    "de": "Profildetails",
+    "es": "Detalles del perfil"
+  },
+  "Profile name": {
+    "en": "Profile name",
+    "de": "Profilname",
+    "es": "Nombre del perfil"
+  },
+  "Profile sections": {
+    "en": "Profile sections",
+    "de": "Profilbereiche",
+    "es": "Secciones del perfil"
+  },
+  "Profile strength": {
+    "en": "Profile completeness",
+    "de": "Vollständigkeit des Profils",
+    "es": "Perfil completado"
+  },
+  "Programado para hoy": {
+    "en": "Scheduled for today",
+    "de": "Für heute geplant",
+    "es": "Programado para hoy"
+  },
+  "Próximamente": {
+    "en": "Upcoming",
+    "de": "Demnächst",
+    "es": "Próximamente"
+  },
+  "Próximo seguimiento": {
+    "en": "Next follow-up",
+    "de": "Nächste Nachfassaktion",
+    "es": "Próximo seguimiento"
+  },
+  "Publicada:": {
+    "en": "Published:",
+    "de": "Veröffentlicht:",
+    "es": "Publicada:"
+  },
+  "Recent applications": {
+    "en": "Recent applications",
+    "de": "Letzte Bewerbungen",
+    "es": "Candidaturas recientes"
+  },
+  "Recover JobPilot AI": {
+    "en": "Recover JobPilot AI",
+    "de": "JobPilot AI wiederherstellen",
+    "es": "Recuperar acceso a JobPilot AI"
+  },
+  "Recuperar contraseña": {
+    "en": "Recover password",
+    "de": "Passwort zurücksetzen",
+    "es": "Recuperar contraseña"
+  },
+  "Referencia:": {
+    "en": "Reference:",
+    "de": "Referenz:",
+    "es": "Referencia:"
+  },
+  "Reintentar": {
+    "en": "Retry",
+    "de": "Erneut versuchen",
+    "es": "Reintentar"
+  },
+  "Remove": {
+    "en": "Remove",
+    "de": "Entfernen",
+    "es": "Retirar"
+  },
+  "Remove Professional Profile?": {
+    "en": "Remove professional profile?",
+    "de": "Berufsprofil entfernen?",
+    "es": "¿Retirar el perfil profesional?"
+  },
+  "Remove certification?": {
+    "en": "Remove certification?",
+    "de": "Zertifikat entfernen?",
+    "es": "¿Retirar la certificación?"
+  },
+  "Remove education entry?": {
+    "en": "Remove education entry?",
+    "de": "Ausbildungseintrag entfernen?",
+    "es": "¿Retirar la formación?"
+  },
+  "Remove language?": {
+    "en": "Remove language?",
+    "de": "Sprache entfernen?",
+    "es": "¿Retirar el idioma?"
+  },
+  "Remove skill?": {
+    "en": "Remove skill?",
+    "de": "Kompetenz entfernen?",
+    "es": "¿Retirar la habilidad?"
+  },
+  "Remove work experience?": {
+    "en": "Remove work experience?",
+    "de": "Berufserfahrung entfernen?",
+    "es": "¿Retirar la experiencia?"
+  },
+  "Revisar CV": {
+    "en": "Review CV",
+    "de": "Lebenslauf prüfen",
+    "es": "Revisar CV"
+  },
+  "Revisar candidatura": {
+    "en": "Review application",
+    "de": "Bewerbung prüfen",
+    "es": "Revisar candidatura"
+  },
+  "Revisar los datos incluidos en este perfil": {
+    "en": "Review data included in this profile",
+    "de": "In diesem Profil enthaltene Daten prüfen",
+    "es": "Revisar los datos incluidos en este perfil"
+  },
+  "Revisar mi perfil": {
+    "en": "Review my profile",
+    "de": "Mein Profil prüfen",
+    "es": "Revisar mi perfil"
+  },
+  "Revisar mi zona horaria →": {
+    "en": "Review my time zone →",
+    "de": "Meine Zeitzone prüfen →",
+    "es": "Revisar mi zona horaria →"
+  },
+  "Revisar seguimiento:": {
+    "en": "Review follow-up:",
+    "de": "Nachfassaktion prüfen:",
+    "es": "Revisar seguimiento:"
+  },
+  "Revisar →": {
+    "en": "Review →",
+    "de": "Prüfen →",
+    "es": "Revisar →"
+  },
+  "Saltar al contenido": {
+    "en": "Skip to content",
+    "de": "Zum Inhalt springen",
+    "es": "Saltar al contenido"
+  },
+  "Save": {
+    "en": "Save",
+    "de": "Speichern",
+    "es": "Guardar"
+  },
+  "Save changes": {
+    "en": "Save changes",
+    "de": "Änderungen speichern",
+    "es": "Guardar cambios"
+  },
+  "Saved": {
+    "en": "Saved",
+    "de": "Gespeichert",
+    "es": "Guardado"
+  },
+  "Seguimiento:": {
+    "en": "Follow-up:",
+    "de": "Nachfassen:",
+    "es": "Seguimiento:"
+  },
+  "Seguimientos programados": {
+    "en": "Scheduled follow-ups",
+    "de": "Geplante Nachfassaktionen",
+    "es": "Seguimientos programados"
+  },
+  "Según tu perfil activo": {
+    "en": "Based on your active profile",
+    "de": "Basierend auf deinem aktiven Profil",
+    "es": "Según tu perfil activo"
+  },
+  "Selecciona un perfil profesional": {
+    "en": "Select a professional profile",
+    "de": "Berufsprofil auswählen",
+    "es": "Selecciona un perfil profesional"
+  },
+  "Send recovery email": {
+    "en": "Send recovery email",
+    "de": "E-Mail zum Zurücksetzen senden",
+    "es": "Enviar correo de recuperación"
+  },
+  "Sesión": {
+    "en": "Session",
+    "de": "Sitzung",
+    "es": "Sesión"
+  },
+  "Set a new password": {
+    "en": "Set a new password",
+    "de": "Neues Passwort festlegen",
+    "es": "Establecer nueva contraseña"
+  },
+  "Si no puedes entrar": {
+    "en": "If you cannot sign in",
+    "de": "Wenn die Anmeldung nicht gelingt",
+    "es": "Si no puedes entrar"
+  },
+  "Sin ingesta todavía": {
+    "en": "Not collected yet",
+    "de": "Noch nicht erfasst",
+    "es": "Sin ingesta todavía"
+  },
+  "Skill name": {
+    "en": "Skill name",
+    "de": "Bezeichnung der Kompetenz",
+    "es": "Nombre de la habilidad"
+  },
+  "Skills": {
+    "en": "Skills",
+    "de": "Kompetenzen",
+    "es": "Habilidades"
+  },
+  "Start date": {
+    "en": "Start date",
+    "de": "Anfangsdatum",
+    "es": "Fecha de inicio"
+  },
+  "Status": {
+    "en": "Status",
+    "de": "Status",
+    "es": "Estado"
+  },
+  "Subir documento": {
+    "en": "Upload document",
+    "de": "Dokument hochladen",
+    "es": "Subir documento"
+  },
+  "Summary": {
+    "en": "Summary",
+    "de": "Zusammenfassung",
+    "es": "Resumen"
+  },
+  "Target industry": {
+    "en": "Target industry",
+    "de": "Zielbranche",
+    "es": "Sector objetivo"
+  },
+  "Target role": {
+    "en": "Target role",
+    "de": "Zielberuf",
+    "es": "Puesto objetivo"
+  },
+  "Tipo": {
+    "en": "Type",
+    "de": "Typ",
+    "es": "Tipo"
+  },
+  "Todas las fechas": {
+    "en": "All dates",
+    "de": "Alle Zeiträume",
+    "es": "Todas las fechas"
+  },
+  "Todas las fuentes": {
+    "en": "All sources",
+    "de": "Alle Quellen",
+    "es": "Todas las fuentes"
+  },
+  "Todas las localidades": {
+    "en": "All locations",
+    "de": "Alle Orte",
+    "es": "Todas las localidades"
+  },
+  "Todavía no hay documentos": {
+    "en": "No documents yet",
+    "de": "Noch keine Dokumente",
+    "es": "Todavía no hay documentos"
+  },
+  "Todo el pipeline": {
+    "en": "All application statuses",
+    "de": "Alle Bewerbungsstatus",
+    "es": "Todo el pipeline"
+  },
+  "Todos mis avisos →": {
+    "en": "All my reminders →",
+    "de": "Alle meine Hinweise →",
+    "es": "Todos mis avisos →"
+  },
+  "Tu espacio profesional": {
+    "en": "Your professional workspace",
+    "de": "Dein beruflicher Bereich",
+    "es": "Tu espacio profesional"
+  },
+  "Tu radar diario de empleo": {
+    "en": "Your daily job radar",
+    "de": "Dein täglicher Stellenradar",
+    "es": "Tu radar diario de empleo"
+  },
+  "Tus datos": {
+    "en": "Your data",
+    "de": "Deine Daten",
+    "es": "Tus datos"
+  },
+  "Tus próximos pasos": {
+    "en": "Your next steps",
+    "de": "Deine nächsten Schritte",
+    "es": "Tus próximos pasos"
+  },
+  "Unable to send the recovery email.": {
+    "en": "Unable to send the recovery email.",
+    "de": "Die E-Mail konnte nicht gesendet werden.",
+    "es": "No se pudo enviar el correo de recuperación."
+  },
+  "Update password": {
+    "en": "Update password",
+    "de": "Passwort aktualisieren",
+    "es": "Actualizar contraseña"
+  },
+  "Use at least 12 characters.": {
+    "en": "Use at least 12 characters.",
+    "de": "Verwende mindestens 12 Zeichen.",
+    "es": "Usa al menos 12 caracteres."
+  },
+  "Validadas": {
+    "en": "Verified",
+    "de": "Geprüft",
+    "es": "Validadas"
+  },
+  "Validadas:": {
+    "en": "Verified:",
+    "de": "Geprüft:",
+    "es": "Validadas:"
+  },
+  "Validado": {
+    "en": "Validated",
+    "de": "Validiert",
+    "es": "Validado"
+  },
+  "Validating your secure recovery link…": {
+    "en": "Validating your secure recovery link…",
+    "de": "Dein sicherer Wiederherstellungslink wird geprüft…",
+    "es": "Validando tu enlace seguro de recuperación…"
+  },
+  "Ver puesto verificado ↗": {
+    "en": "View verified job ↗",
+    "de": "Geprüfte Stellenanzeige öffnen ↗",
+    "es": "Ver puesto verificado ↗"
+  },
+  "Ver todas →": {
+    "en": "View all →",
+    "de": "Alle ansehen →",
+    "es": "Ver todas →"
+  },
+  "Versiones guardadas": {
+    "en": "Saved versions",
+    "de": "Gespeicherte Versionen",
+    "es": "Versiones guardadas"
+  },
+  "Volver a analizar": {
+    "en": "Analyse again",
+    "de": "Erneut analysieren",
+    "es": "Volver a analizar"
+  },
+  "Volver al inicio": {
+    "en": "Back to home",
+    "de": "Zurück zum Start",
+    "es": "Volver al inicio"
+  },
+  "Work Experience": {
+    "en": "Work experience",
+    "de": "Berufserfahrung",
+    "es": "Experiencia laboral"
+  },
+  "Work experience": {
+    "en": "Work experience",
+    "de": "Berufserfahrung",
+    "es": "Experiencia laboral"
+  },
+  "Years of experience": {
+    "en": "Years of experience",
+    "de": "Jahre Erfahrung",
+    "es": "Años de experiencia"
+  },
+  "Zona horaria": {
+    "en": "Time zone",
+    "de": "Zeitzone",
+    "es": "Zona horaria"
+  },
+  "e.g. \"Backend Engineer — DACH\"": {
+    "en": "e.g. \"Backend Engineer — DACH\"",
+    "de": "z. B. „Backend Engineer — DACH“",
+    "es": "p. ej. «Backend Engineer — DACH»"
+  },
+  "e.g. technical, soft skill, tool": {
+    "en": "e.g. technical, soft skill, tool",
+    "de": "z. B. fachlich, persönlich, Werkzeug",
+    "es": "p. ej. técnica, interpersonal, herramienta"
+  },
+  "nombre@ejemplo.com": {
+    "en": "name@example.com",
+    "de": "name@beispiel.de",
+    "es": "nombre@ejemplo.com"
+  },
+  "skills ·": {
+    "en": "skills ·",
+    "de": "Kompetenzen ·",
+    "es": "habilidades ·"
+  },
+  "yrs": {
+    "en": "yrs",
+    "de": "Jahre",
+    "es": "años"
+  },
+  "¿No tienes cuenta? Crea una": {
+    "en": "No account? Create one",
+    "de": "Noch kein Konto? Erstelle eines",
+    "es": "¿No tienes cuenta? Crea una"
+  },
+  "¿Olvidaste tu contraseña?": {
+    "en": "Forgot your password?",
+    "de": "Passwort vergessen?",
+    "es": "¿Olvidaste tu contraseña?"
+  },
+  "¿Quieres eliminar": {
+    "en": "Do you want to remove",
+    "de": "Möchtest du entfernen:",
+    "es": "¿Quieres eliminar"
+  },
+  "¿Ya tienes cuenta? Inicia sesión": {
+    "en": "Already have an account? Sign in",
+    "de": "Schon ein Konto? Anmelden",
+    "es": "¿Ya tienes cuenta? Inicia sesión"
+  },
+  "Última ingesta:": {
+    "en": "Last collection:",
+    "de": "Letzte Erfassung:",
+    "es": "Última ingesta:"
+  },
+  "Última recopilación": {
+    "en": "Last collection",
+    "de": "Letzte Erfassung",
+    "es": "Última recopilación"
+  },
+  "Última semana": {
+    "en": "Last week",
+    "de": "Letzte Woche",
+    "es": "Última semana"
+  },
+  "Últimas 24 h": {
+    "en": "Last 24 hours",
+    "de": "Letzte 24 Stunden",
+    "es": "Últimas 24 h"
+  },
+  "Últimos 3 días": {
+    "en": "Last 3 days",
+    "de": "Letzte 3 Tage",
+    "es": "Últimos 3 días"
+  },
+  "★ Guardada": {
+    "en": "★ Saved",
+    "de": "★ Gespeichert",
+    "es": "★ Guardada"
+  },
+  "★ Solo favoritas": {
+    "en": "★ Saved only",
+    "de": "★ Nur gespeicherte",
+    "es": "★ Solo favoritas"
+  },
+  "☆ Favoritas": {
+    "en": "☆ Saved jobs",
+    "de": "☆ Gespeicherte Stellen",
+    "es": "☆ Favoritas"
+  },
+  "☆ Guardar": {
+    "en": "☆ Save",
+    "de": "☆ Speichern",
+    "es": "☆ Guardar"
+  },
+  "Idioma": {
+    "en": "Language",
+    "de": "Sprache",
+    "es": "Idioma"
+  },
+  "No se pudo cambiar el idioma.": {
+    "en": "Could not change language.",
+    "de": "Die Sprache konnte nicht geändert werden.",
+    "es": "No se pudo cambiar el idioma."
+  },
+  "Inicio": {
+    "en": "Home",
+    "de": "Start",
+    "es": "Inicio"
+  },
+  "Más": {
+    "en": "More",
+    "de": "Mehr",
+    "es": "Más"
+  },
+  "Avisos": {
+    "en": "Reminders",
+    "de": "Hinweise",
+    "es": "Avisos"
+  },
+  "Datos personales": {
+    "en": "Personal details",
+    "de": "Persönliche Daten",
+    "es": "Datos personales"
+  },
+  "Perfiles profesionales": {
+    "en": "Professional profiles",
+    "de": "Berufsprofile",
+    "es": "Perfiles profesionales"
+  },
+  "Experiencia": {
+    "en": "Experience",
+    "de": "Erfahrung",
+    "es": "Experiencia"
+  },
+  "Habilidades": {
+    "en": "Skills",
+    "de": "Kompetenzen",
+    "es": "Habilidades"
+  },
+  "Formación": {
+    "en": "Education",
+    "de": "Ausbildung",
+    "es": "Formación"
+  },
+  "Certificaciones": {
+    "en": "Certifications",
+    "de": "Zertifikate",
+    "es": "Certificaciones"
+  },
+  "Idiomas": {
+    "en": "Languages",
+    "de": "Sprachen",
+    "es": "Idiomas"
+  },
+  "Fuentes del perfil": {
+    "en": "Profile sources",
+    "de": "Profilquellen",
+    "es": "Fuentes del perfil"
+  },
+  "CVs": {
+    "en": "CVs",
+    "de": "Lebensläufe",
+    "es": "CVs"
+  },
+  "Sin aplicar": {
+    "en": "Not applied",
+    "de": "Nicht beworben",
+    "es": "Sin aplicar"
+  },
+  "Preparando": {
+    "en": "Preparing",
+    "de": "In Vorbereitung",
+    "es": "Preparando"
+  },
+  "Aplicado": {
+    "en": "Applied",
+    "de": "Beworben",
+    "es": "Aplicado"
+  },
+  "Entrevista": {
+    "en": "Interview",
+    "de": "Vorstellungsgespräch",
+    "es": "Entrevista"
+  },
+  "Rechazado": {
+    "en": "Rejected",
+    "de": "Abgelehnt",
+    "es": "Rechazado"
+  },
+  "Oferta": {
+    "en": "Offer",
+    "de": "Angebot",
+    "es": "Oferta"
+  },
+  "No verificada": {
+    "en": "Not verified",
+    "de": "Nicht geprüft",
+    "es": "No verificada"
+  },
+  "Nunca": {
+    "en": "Never",
+    "de": "Nie",
+    "es": "Nunca"
+  },
+  "Otros": {
+    "en": "Other",
+    "de": "Andere",
+    "es": "Otros"
+  },
+  "No se pudo cerrar la sesión. Inténtalo de nuevo.": {
+    "en": "Could not sign out. Try again.",
+    "de": "Abmelden fehlgeschlagen. Versuche es erneut.",
+    "es": "No se pudo cerrar la sesión. Inténtalo de nuevo."
+  },
+  "No se pudo cambiar de perfil.": {
+    "en": "Could not switch profile.",
+    "de": "Das Profil konnte nicht gewechselt werden.",
+    "es": "No se pudo cambiar de perfil."
+  },
+  "? Dejará de aparecer en tu cuenta.": {
+    "en": "? It will no longer appear in your account.",
+    "de": "? Der Eintrag wird nicht mehr in deinem Konto angezeigt.",
+    "es": "? Dejará de aparecer en tu cuenta."
+  },
+  "A Professional Profile is a tailored view of your Master Career Profile — pick which experience, skills, education, certifications, and languages to feature for a specific role or industry.": {
+    "en": "A professional profile selects your existing experience, skills, education, certificates and languages for a particular role or industry.",
+    "de": "Ein Berufsprofil wählt deine vorhandene Erfahrung, Kompetenzen, Ausbildung, Zertifikate und Sprachen für einen Beruf oder eine Branche aus.",
+    "es": "Un perfil profesional selecciona tu experiencia, habilidades, formación, certificaciones e idiomas para un puesto o sector concreto."
+  },
+  "Add certifications so they can be selected into any Professional Profile.": {
+    "en": "Add certifications so they can be selected in your professional profiles.",
+    "de": "Füge Zertifikate hinzu, um sie in deinen Berufsprofilen auszuwählen.",
+    "es": "Añade certificaciones para seleccionarlas en tus perfiles profesionales."
+  },
+  "Add entries to your Master Career Profile first, then come back to select them into this Professional Profile.": {
+    "en": "Add entries to your master profile first, then select them in this professional profile.",
+    "de": "Ergänze zuerst dein Basisprofil und wähle die Einträge danach für dieses Berufsprofil aus.",
+    "es": "Añade primero datos a tu perfil maestro y después selecciónalos en este perfil profesional."
+  },
+  "Add languages so they can be selected into any Professional Profile.": {
+    "en": "Add languages so they can be selected in your professional profiles.",
+    "de": "Füge Sprachen hinzu, um sie in deinen Berufsprofilen auszuwählen.",
+    "es": "Añade idiomas para seleccionarlos en tus perfiles profesionales."
+  },
+  "Add your education history so it can be selected into any Professional Profile.": {
+    "en": "Add your education so it can be selected in your professional profiles.",
+    "de": "Erfasse deine Ausbildung, um sie in deinen Berufsprofilen auszuwählen.",
+    "es": "Añade tu formación para seleccionarla en tus perfiles profesionales."
+  },
+  "Add your work history so it can be selected into any Professional Profile.": {
+    "en": "Add your work history so it can be selected in your professional profiles.",
+    "de": "Erfasse deine Berufserfahrung, um sie in deinen Berufsprofilen auszuwählen.",
+    "es": "Añade tu experiencia para seleccionarla en tus perfiles profesionales."
+  },
+  "Al retirar un documento o CV se archiva en tu cuenta. No se realiza un borrado definitivo automático.": {
+    "en": "Removing a document or CV archives it in your account. It is not permanently deleted automatically.",
+    "de": "Entfernte Dokumente und Lebensläufe werden in deinem Konto archiviert und nicht automatisch endgültig gelöscht.",
+    "es": "Al retirar un documento o CV se archiva en tu cuenta. No se realiza un borrado definitivo automático."
+  },
+  "Añade habilidades a tu perfil profesional para comparar las ofertas.": {
+    "en": "Add skills to your professional profile to compare jobs.",
+    "de": "Ergänze Kompetenzen in deinem Berufsprofil, um Stellen zu vergleichen.",
+    "es": "Añade habilidades a tu perfil profesional para comparar las ofertas."
+  },
+  "Añade una fecha de seguimiento a una candidatura para verla aquí.": {
+    "en": "Add a follow-up date to an application to see it here.",
+    "de": "Füge einer Bewerbung ein Nachfassdatum hinzu, damit sie hier erscheint.",
+    "es": "Añade una fecha de seguimiento a una candidatura para verla aquí."
+  },
+  "Aún no has generado ningún CV. Selecciona un perfil para crear el primero.": {
+    "en": "You have not generated a CV yet. Select a profile to create your first one.",
+    "de": "Du hast noch keinen Lebenslauf erstellt. Wähle ein Profil für deine erste Version.",
+    "es": "Aún no has generado ningún CV. Selecciona un perfil para crear el primero."
+  },
+  "Aún no hay candidaturas. Desde Jobs cambia una oferta a “Preparando” o “Aplicado” y aparecerá aquí.": {
+    "en": "No applications yet. Set a job to Preparing or Applied from the jobs page to see it here.",
+    "de": "Noch keine Bewerbungen. Setze eine Stelle unter Stellen auf In Vorbereitung oder Beworben, damit sie hier erscheint.",
+    "es": "Aún no hay candidaturas. Desde Jobs cambia una oferta a “Preparando” o “Aplicado” y aparecerá aquí."
+  },
+  "Choose a strong password for your JobPilot AI account.": {
+    "en": "Choose a strong password for your JobPilot AI account.",
+    "de": "Wähle ein sicheres Passwort für dein JobPilot-AI-Konto.",
+    "es": "Elige una contraseña segura para tu cuenta de JobPilot AI."
+  },
+  "Choose which Master Career Profile facts this Professional Profile references. Nothing here is copied — only referenced.": {
+    "en": "Choose the master profile facts to include in this professional profile. The original records remain the source.",
+    "de": "Wähle die Angaben aus dem Basisprofil für dieses Berufsprofil. Die Originaleinträge bleiben die Quelle.",
+    "es": "Selecciona los datos del perfil maestro que quieres incluir. Los registros originales siguen siendo la fuente."
+  },
+  "Cierra la sesión de este navegador al terminar, especialmente en un equipo compartido.": {
+    "en": "Sign out of this browser when finished, especially on a shared computer.",
+    "de": "Melde dich nach der Nutzung ab, insbesondere an gemeinsam genutzten Computern.",
+    "es": "Cierra la sesión de este navegador al terminar, especialmente en un equipo compartido."
+  },
+  "Crea versiones descargables a partir de los datos seleccionados en cada perfil profesional.": {
+    "en": "Create downloadable versions from the data selected in each professional profile.",
+    "de": "Erstelle herunterladbare Versionen aus den Angaben deines Berufsprofils.",
+    "es": "Crea versiones descargables a partir de los datos seleccionados en cada perfil profesional."
+  },
+  "Cuando programes una fecha en Candidaturas, te mostraremos aquí los próximos pasos.": {
+    "en": "Schedule a date in Applications to see your next steps here.",
+    "de": "Plane unter Bewerbungen einen Termin, damit deine nächsten Schritte hier erscheinen.",
+    "es": "Cuando programes una fecha en Candidaturas, te mostraremos aquí los próximos pasos."
+  },
+  "De tu trayectoria a una candidatura preparada, paso a paso.": {
+    "en": "From your experience to a prepared application, step by step.",
+    "de": "Von deiner Erfahrung zur vorbereiteten Bewerbung, Schritt für Schritt.",
+    "es": "De tu trayectoria a una candidatura preparada, paso a paso."
+  },
+  "Descarga tus datos y las versiones de CV guardadas en un archivo JSON. Los documentos originales se descargan desde Documentos.": {
+    "en": "Download your data and saved CV versions as JSON. Download original files from Documents.",
+    "de": "Lade deine Daten und gespeicherten Lebenslaufversionen als JSON herunter. Originaldateien findest du unter Dokumente.",
+    "es": "Descarga tus datos y las versiones de CV guardadas en un archivo JSON. Los documentos originales se descargan desde Documentos."
+  },
+  "Documentos originales utilizados para incorporar tu trayectoria. Puedes contrastarlos con tus datos y corregirlos desde cada sección del perfil. El texto original se conserva como referencia.": {
+    "en": "Original documents used to import your experience. Compare them with your profile and correct each section as needed. Original text is retained as a reference.",
+    "de": "Originaldokumente für den Import deiner Angaben. Vergleiche sie mit deinem Profil und korrigiere die jeweiligen Bereiche. Der Originaltext bleibt als Referenz erhalten.",
+    "es": "Documentos originales utilizados para incorporar tu trayectoria. Puedes contrastarlos con tus datos y corregirlos desde cada sección del perfil. El texto original se conserva como referencia."
+  },
+  "El correo de contacto del CV se edita en tu perfil; no cambia el correo de acceso.": {
+    "en": "Edit your CV contact email in your profile. This does not change your sign-in email.",
+    "de": "Die Kontakt-E-Mail im Lebenslauf wird im Profil bearbeitet. Deine Anmelde-E-Mail bleibt unverändert.",
+    "es": "El correo de contacto del CV se edita en tu perfil; no cambia el correo de acceso."
+  },
+  "El seguimiento se guarda aquí; no envía un aviso ni un correo automático.": {
+    "en": "Follow-ups are saved here; no automatic message or email is sent.",
+    "de": "Nachfassaktionen werden hier gespeichert. Es werden keine automatischen Nachrichten oder E-Mails gesendet.",
+    "es": "El seguimiento se guarda aquí; no envía un aviso ni un correo automático."
+  },
+  "Every role you add here can be selected into any Professional Profile.": {
+    "en": "Every role added here can be selected in your professional profiles.",
+    "de": "Jede hier erfasste Tätigkeit kann in deinen Berufsprofilen ausgewählt werden.",
+    "es": "Cada experiencia que añadas aquí puede seleccionarse en tus perfiles profesionales."
+  },
+  "Free-text skills for now — normalized for matching and dedup behind the scenes.": {
+    "en": "Record your skills for matching and selection in your professional profiles.",
+    "de": "Erfasse deine Kompetenzen für den Stellenvergleich und deine Berufsprofile.",
+    "es": "Registra tus habilidades para comparar ofertas y seleccionarlas en tus perfiles profesionales."
+  },
+  "La coincidencia compara el puesto objetivo y las habilidades; no estima la probabilidad de contratación. Consulta los idiomas, la experiencia y la ubicación en el anuncio original.": {
+    "en": "Matching compares the target role and skills; it does not predict hiring probability. Check language, experience and location requirements in the original listing.",
+    "de": "Der Vergleich berücksichtigt Berufsziel und Kompetenzen, nicht die Wahrscheinlichkeit einer Einstellung. Prüfe Sprachen, Erfahrung und Standort in der Originalanzeige.",
+    "es": "La coincidencia compara el puesto objetivo y las habilidades; no estima la probabilidad de contratación. Consulta los idiomas, la experiencia y la ubicación en el anuncio original."
+  },
+  "La sesión sigue protegida. Puedes reintentar la carga o volver al panel principal.": {
+    "en": "Your session remains protected. Retry loading or return to your workspace.",
+    "de": "Deine Sitzung bleibt geschützt. Versuche es erneut oder kehre zur Übersicht zurück.",
+    "es": "La sesión sigue protegida. Puedes reintentar la carga o volver al panel principal."
+  },
+  "La versión conserva los datos de ese momento. Editar tu perfil después no modifica los CVs ya guardados.": {
+    "en": "This version preserves the data at creation time. Later profile edits do not change saved CVs.",
+    "de": "Diese Version bewahrt die Angaben zum Erstellungszeitpunkt. Spätere Profiländerungen ändern gespeicherte Lebensläufe nicht.",
+    "es": "La versión conserva los datos de ese momento. Editar tu perfil después no modifica los CVs ya guardados."
+  },
+  "Languages you speak, selectable into any Professional Profile.": {
+    "en": "Languages you speak, available for your professional profiles.",
+    "de": "Deine Sprachkenntnisse für deine Berufsprofile.",
+    "es": "Los idiomas que hablas, disponibles para tus perfiles profesionales."
+  },
+  "List your skills so they can be selected into any Professional Profile.": {
+    "en": "List your skills for selection in your professional profiles.",
+    "de": "Erfasse deine Kompetenzen für die Auswahl in deinen Berufsprofilen.",
+    "es": "Añade tus habilidades para seleccionarlas en tus perfiles profesionales."
+  },
+  "Los recordatorios de tus candidaturas, reunidos aquí. Se muestran según la zona horaria de tu cuenta.": {
+    "en": "Your application reminders in one place, using your account time zone.",
+    "de": "Deine Bewerbungserinnerungen an einem Ort, in der Zeitzone deines Kontos.",
+    "es": "Los recordatorios de tus candidaturas, reunidos aquí. Se muestran según la zona horaria de tu cuenta."
+  },
+  "Mueve cada oportunidad por el pipeline y vuelve al anuncio original cuando necesites preparar el siguiente paso.": {
+    "en": "Update each application's progress and return to the original listing to prepare your next step.",
+    "de": "Aktualisiere den Stand jeder Bewerbung und öffne die Originalanzeige für den nächsten Schritt.",
+    "es": "Mueve cada oportunidad por el pipeline y vuelve al anuncio original cuando necesites preparar el siguiente paso."
+  },
+  "No hay ofertas verificadas compatibles con este perfil y estos filtros.": {
+    "en": "No verified jobs match this profile and these filters.",
+    "de": "Keine geprüften Stellen passen zu diesem Profil und diesen Filtern.",
+    "es": "No hay ofertas verificadas compatibles con este perfil y estos filtros."
+  },
+  "No se pudo conectar con el servicio. Comprueba tu conexión e inténtalo de nuevo.": {
+    "en": "Could not connect to the service. Check your connection and try again.",
+    "de": "Die Verbindung ist fehlgeschlagen. Prüfe deine Internetverbindung und versuche es erneut.",
+    "es": "No se pudo conectar con el servicio. Comprueba tu conexión e inténtalo de nuevo."
+  },
+  "No se pudo crear la cuenta. Comprueba el correo y usa una contraseña de al menos 6 caracteres. Si ya tienes cuenta, inicia sesión o recupera tu contraseña.": {
+    "en": "Could not create the account. Check your email and use at least 6 password characters. If you already have an account, sign in or reset your password.",
+    "de": "Das Konto konnte nicht erstellt werden. Prüfe die E-Mail und verwende mindestens 6 Passwortzeichen. Bei einem bestehenden Konto kannst du dich anmelden oder das Passwort zurücksetzen.",
+    "es": "No se pudo crear la cuenta. Comprueba el correo y usa una contraseña de al menos 6 caracteres. Si ya tienes cuenta, inicia sesión o recupera tu contraseña."
+  },
+  "No se pudo guardar el cambio. Inténtalo de nuevo.": {
+    "en": "Could not save the change. Try again.",
+    "de": "Die Änderung konnte nicht gespeichert werden. Versuche es erneut.",
+    "es": "No se pudo guardar el cambio. Inténtalo de nuevo."
+  },
+  "No se pudo guardar la selección.": {
+    "en": "Could not save the selection.",
+    "de": "Die Auswahl konnte nicht gespeichert werden.",
+    "es": "No se pudo guardar la selección."
+  },
+  "Ofertas compatibles con tu puesto objetivo y tus habilidades seleccionadas. Solo se muestran anuncios comprobados en la fuente durante las últimas 48 horas.": {
+    "en": "Jobs matching your target role and selected skills. Only listings checked at the source within the last 48 hours are shown.",
+    "de": "Stellen passend zu deinem Berufsziel und deinen ausgewählten Kompetenzen. Angezeigt werden nur innerhalb der letzten 48 Stunden an der Quelle geprüfte Anzeigen.",
+    "es": "Ofertas compatibles con tu puesto objetivo y tus habilidades seleccionadas. Solo se muestran anuncios comprobados en la fuente durante las últimas 48 horas."
+  },
+  "Once you apply to a job, it will show up here with its status and match score.": {
+    "en": "Once you record an application, it appears here with its status and match score.",
+    "de": "Sobald du eine Bewerbung erfasst, erscheint sie hier mit Status und Übereinstimmung.",
+    "es": "Cuando registres una candidatura, aparecerá aquí con su estado y coincidencia."
+  },
+  "Recovery session is not ready. Request a new reset email and open the newest link.": {
+    "en": "Recovery session is not ready. Request a new reset email and open the newest link.",
+    "de": "Die Wiederherstellungssitzung ist nicht bereit. Fordere eine neue E-Mail an und öffne den neuesten Link.",
+    "es": "La sesión de recuperación no está lista. Solicita otro correo y abre el enlace más reciente."
+  },
+  "Se aplica a las horas de recopilación y actividad.": {
+    "en": "Used for collection and activity times.",
+    "de": "Wird für Erfassungs- und Aktivitätszeiten verwendet.",
+    "es": "Se aplica a las horas de recopilación y actividad."
+  },
+  "Se consultan dentro de JobPilot. No se envían correos ni notificaciones automáticas. Cambia o retira la fecha desde Candidaturas cuando completes un seguimiento; las candidaturas cerradas dejan de aparecer aquí.": {
+    "en": "View reminders inside JobPilot. No automatic email or push notifications are sent. Change or remove the date in Applications after following up; closed applications no longer appear here.",
+    "de": "Hinweise werden in JobPilot angezeigt. Es gibt keine automatischen E-Mails oder Push-Nachrichten. Ändere oder entferne nach dem Nachfassen das Datum unter Bewerbungen. Abgeschlossene Bewerbungen erscheinen hier nicht mehr.",
+    "es": "Se consultan dentro de JobPilot. No se envían correos ni notificaciones automáticas. Cambia o retira la fecha desde Candidaturas cuando completes un seguimiento; las candidaturas cerradas dejan de aparecer aquí."
+  },
+  "Send a secure recovery link to your email.": {
+    "en": "Send a secure recovery link to your email.",
+    "de": "Sende einen sicheren Wiederherstellungslink an deine E-Mail.",
+    "es": "Envía un enlace seguro de recuperación a tu correo."
+  },
+  "Sube archivos PDF protegidos. JobPilot valida el documento antes de permitir cualquier procesamiento o extracción.": {
+    "en": "Upload PDF files privately. JobPilot validates each document before processing or extraction.",
+    "de": "Lade PDF-Dateien privat hoch. JobPilot prüft jedes Dokument vor der Verarbeitung oder Texterkennung.",
+    "es": "Sube archivos PDF protegidos. JobPilot valida el documento antes de permitir cualquier procesamiento o extracción."
+  },
+  "Sube tu CV o certificados. Permanecerán privados y protegidos por tu sesión.": {
+    "en": "Upload your CV or certificates. They remain private and protected by your session.",
+    "de": "Lade deinen Lebenslauf oder Zertifikate hoch. Sie bleiben privat und durch deine Sitzung geschützt.",
+    "es": "Sube tu CV o certificados. Permanecerán privados y protegidos por tu sesión."
+  },
+  "Tailored views of your Master Career Profile — each one references your facts, never copies them.": {
+    "en": "Tailored profiles based on your master career records, without duplicating your facts.",
+    "de": "Individuelle Profile auf Grundlage deiner beruflichen Stammdaten, ohne Angaben zu duplizieren.",
+    "es": "Perfiles adaptados a partir de tu trayectoria, sin duplicar tus datos."
+  },
+  "This is your Master Career Profile — the factual source of truth every Professional Profile draws from.": {
+    "en": "Your master career profile supplies the facts used by all your professional profiles.",
+    "de": "Dein Basisprofil enthält die Angaben für alle deine Berufsprofile.",
+    "es": "Tu perfil maestro contiene los datos que utilizan todos tus perfiles profesionales."
+  },
+  "This removes it from your Master Career Profile and any Professional Profiles referencing it.": {
+    "en": "This archives the entry and removes it from profiles that reference it.",
+    "de": "Der Eintrag wird archiviert und aus den verknüpften Profilen entfernt.",
+    "es": "Se archivará el registro y dejará de aparecer en los perfiles que lo utilizan."
+  },
+  "This removes it from your Master Career Profile and any Professional Profiles referencing it. This can be recovered by support if needed.": {
+    "en": "This archives the entry and removes it from profiles that reference it. Contact support if recovery is needed.",
+    "de": "Der Eintrag wird archiviert und aus verknüpften Profilen entfernt. Bei Bedarf kann der Support die Wiederherstellung prüfen.",
+    "es": "Se archivará el registro y dejará de aparecer en los perfiles que lo utilizan. Contacta con soporte si necesitas recuperarlo."
+  },
+  "This removes the profile and its selections — your Master Career Profile data (work experience, skills, etc.) is not affected.": {
+    "en": "This archives the profile and its selections. Your master career records remain unchanged.",
+    "de": "Das Profil und seine Auswahl werden archiviert. Deine beruflichen Stammdaten bleiben unverändert.",
+    "es": "Se archivará el perfil y su selección. Los datos de tu trayectoria no se modificarán."
+  },
+  "Todavía no hay fuentes importadas. Puedes añadir tu trayectoria manualmente o subir un documento en Documentos para revisarlo.": {
+    "en": "No sources imported yet. Add your experience manually or upload a file in Documents for review.",
+    "de": "Noch keine Quellen importiert. Erfasse deine Erfahrung manuell oder lade unter Dokumente eine Datei zur Prüfung hoch.",
+    "es": "Todavía no hay fuentes importadas. Puedes añadir tu trayectoria manualmente o subir un documento en Documentos para revisarlo."
+  },
+  "Tu cuenta, tus preferencias de búsqueda y el control de tus datos.": {
+    "en": "Your account, search preferences and data controls.",
+    "de": "Dein Konto, deine Sucheinstellungen und die Kontrolle über deine Daten.",
+    "es": "Tu cuenta, tus preferencias de búsqueda y el control de tus datos."
+  },
+  "Tu perfil, tus oportunidades y el siguiente paso de cada candidatura.": {
+    "en": "Your profile, opportunities and the next step for every application.",
+    "de": "Dein Profil, deine Chancen und der nächste Schritt jeder Bewerbung.",
+    "es": "Tu perfil, tus oportunidades y el siguiente paso de cada candidatura."
+  },
+  "Usa tu correo de registro, no tu nombre. Revisa posibles espacios o errores de escritura. Si no recuerdas la contraseña, solicita su recuperación. Por privacidad, un fallo de acceso no confirma si existe una cuenta con ese correo.": {
+    "en": "Use your registered email, not your name. Check for spaces or typing errors. Reset your password if needed. To protect privacy, a failed sign-in does not reveal whether an account exists.",
+    "de": "Verwende deine registrierte E-Mail statt deines Namens. Prüfe Leerzeichen und Tippfehler. Setze bei Bedarf dein Passwort zurück. Aus Datenschutzgründen bestätigt eine fehlgeschlagene Anmeldung nicht, ob das Konto existiert.",
+    "es": "Usa tu correo de registro, no tu nombre. Revisa posibles espacios o errores de escritura. Si no recuerdas la contraseña, solicita su recuperación. Por privacidad, un fallo de acceso no confirma si existe una cuenta con ese correo."
+  },
+  "Usa tu correo electrónico, no tu nombre de usuario.": {
+    "en": "Use your email address, not your username.",
+    "de": "Verwende deine E-Mail-Adresse, nicht deinen Benutzernamen.",
+    "es": "Usa tu correo electrónico, no tu nombre de usuario."
+  },
+  "Your certifications, selectable into any Professional Profile.": {
+    "en": "Your certifications, available for professional profiles.",
+    "de": "Deine Zertifikate für deine Berufsprofile.",
+    "es": "Tus certificaciones, disponibles para tus perfiles profesionales."
+  },
+  "Your education history, selectable into any Professional Profile.": {
+    "en": "Your education history, available for professional profiles.",
+    "de": "Deine Ausbildung für deine Berufsprofile.",
+    "es": "Tu formación, disponible para tus perfiles profesionales."
+  },
+  "· Recopilación diaria. La disponibilidad puede cambiar después de la comprobación.": {
+    "en": "· Daily collection. Availability may change after verification.",
+    "de": "· Tägliche Erfassung. Die Verfügbarkeit kann sich nach der Prüfung ändern.",
+    "es": "· Recopilación diaria. La disponibilidad puede cambiar después de la comprobación."
+  },
+  "Mi cuenta": {
+    "en": "My account",
+    "de": "Mein Konto",
+    "es": "Mi cuenta"
+  },
+  "Hola": {
+    "en": "Hello",
+    "de": "Hallo",
+    "es": "Hola"
+  },
+  "Elige cómo presentarte a cada oferta": {
+    "en": "Choose how to present yourself for each job",
+    "de": "Wähle dein Profil für jede Stelle",
+    "es": "Elige cómo presentarte a cada oferta"
+  },
+  "Prepara y descarga tus versiones": {
+    "en": "Prepare and download your versions",
+    "de": "Versionen erstellen und herunterladen",
+    "es": "Prepara y descarga tus versiones"
+  },
+  "Actualiza estados, fechas y notas": {
+    "en": "Update statuses, dates and notes",
+    "de": "Status, Termine und Notizen aktualisieren",
+    "es": "Actualiza estados, fechas y notas"
+  },
+  "Seguimientos próximos en Avisos": {
+    "en": "Upcoming follow-ups in Alerts",
+    "de": "Anstehende Nachfassaktionen unter Hinweise",
+    "es": "Seguimientos próximos en Avisos"
+  },
+  "Create your first profile": {
+    "en": "Create your first profile",
+    "de": "Erstes Profil erstellen",
+    "es": "Crea tu primer perfil"
+  },
+  "Close dialog": {
+    "en": "Close dialog",
+    "de": "Dialog schließen",
+    "es": "Cerrar ventana"
+  },
+  "Ir a": {
+    "en": "Go to",
+    "de": "Öffnen",
+    "es": "Ir a"
+  },
+  "Preferencias guardadas.": {
+    "en": "Preferences saved.",
+    "de": "Einstellungen gespeichert.",
+    "es": "Preferencias guardadas."
+  },
+  "No se pudieron guardar. Inténtalo de nuevo.": {
+    "en": "Could not save. Please try again.",
+    "de": "Speichern fehlgeschlagen. Bitte erneut versuchen.",
+    "es": "No se pudieron guardar. Inténtalo de nuevo."
+  },
+  "No se pudo cerrar la sesión.": {
+    "en": "Could not sign out.",
+    "de": "Abmelden fehlgeschlagen.",
+    "es": "No se pudo cerrar la sesión."
+  },
+  "Currículum": {
+    "en": "Résumé",
+    "de": "Lebenslauf",
+    "es": "Currículum"
+  },
+  "Certificado": {
+    "en": "Certificate",
+    "de": "Zertifikat",
+    "es": "Certificado"
+  },
+  "Otro documento": {
+    "en": "Other document",
+    "de": "Anderes Dokument",
+    "es": "Otro documento"
+  },
+  "Documento validado y guardado de forma privada.": {
+    "en": "Document validated and saved privately.",
+    "de": "Dokument geprüft und privat gespeichert.",
+    "es": "Documento validado y guardado de forma privada."
+  },
+  "Texto del currículum extraído. El siguiente paso será revisar los datos detectados.": {
+    "en": "Résumé text extracted. Review the detected information next.",
+    "de": "Lebenslauftext extrahiert. Prüfe als Nächstes die erkannten Angaben.",
+    "es": "Texto del currículum extraído. El siguiente paso será revisar los datos detectados."
+  },
+  "Documento eliminado.": {
+    "en": "Document archived.",
+    "de": "Dokument archiviert.",
+    "es": "Documento archivado."
+  },
+  "Guardado.": {
+    "en": "Saved.",
+    "de": "Gespeichert.",
+    "es": "Guardado."
+  },
+  "No se pudo guardar.": {
+    "en": "Could not save.",
+    "de": "Speichern fehlgeschlagen.",
+    "es": "No se pudo guardar."
+  },
+  "Error de conexión. Inténtalo de nuevo.": {
+    "en": "Connection error. Please try again.",
+    "de": "Verbindungsfehler. Bitte erneut versuchen.",
+    "es": "Error de conexión. Inténtalo de nuevo."
+  },
+  "CV guardado. Puedes revisarlo y descargar el PDF.": {
+    "en": "CV saved. You can review it and download the PDF.",
+    "de": "Lebenslauf gespeichert. Du kannst ihn prüfen und als PDF herunterladen.",
+    "es": "CV guardado. Puedes revisarlo y descargar el PDF."
+  },
+  "No se pudo generar el CV.": {
+    "en": "Could not generate the CV.",
+    "de": "Lebenslauf konnte nicht erstellt werden.",
+    "es": "No se pudo generar el CV."
+  },
+  "CV archivado.": {
+    "en": "CV archived.",
+    "de": "Lebenslauf archiviert.",
+    "es": "CV archivado."
+  },
+  "No se pudo archivar.": {
+    "en": "Could not archive.",
+    "de": "Archivieren fehlgeschlagen.",
+    "es": "No se pudo archivar."
+  },
+  "No se pudo cambiar el estado. Inténtalo de nuevo.": {
+    "en": "Could not update the status. Please try again.",
+    "de": "Status konnte nicht geändert werden. Bitte erneut versuchen.",
+    "es": "No se pudo cambiar el estado. Inténtalo de nuevo."
+  },
+  "Full-time": {
+    "en": "Full-time",
+    "de": "Vollzeit",
+    "es": "Jornada completa"
+  },
+  "Part-time": {
+    "en": "Part-time",
+    "de": "Teilzeit",
+    "es": "Jornada parcial"
+  },
+  "Contract": {
+    "en": "Contract",
+    "de": "Vertrag",
+    "es": "Contrato"
+  },
+  "Internship": {
+    "en": "Internship",
+    "de": "Praktikum",
+    "es": "Prácticas"
+  },
+  "Self-employed": {
+    "en": "Self-employed",
+    "de": "Selbstständig",
+    "es": "Autónomo"
+  },
+  "beginner": {
+    "en": "Beginner",
+    "de": "Anfänger",
+    "es": "Principiante"
+  },
+  "intermediate": {
+    "en": "Intermediate",
+    "de": "Fortgeschritten",
+    "es": "Intermedio"
+  },
+  "advanced": {
+    "en": "Advanced",
+    "de": "Sehr gute Kenntnisse",
+    "es": "Avanzado"
+  },
+  "expert": {
+    "en": "Expert",
+    "de": "Experte",
+    "es": "Experto"
+  },
+  "native": {
+    "en": "Native",
+    "de": "Muttersprache",
+    "es": "Nativo"
+  },
+  "Revisa tu correo para confirmar la cuenta. Después podrás iniciar sesión.": {
+    "en": "Check your email to confirm your account. You can then sign in.",
+    "de": "Bestätige dein Konto über die E-Mail. Danach kannst du dich anmelden.",
+    "es": "Revisa tu correo para confirmar la cuenta. Después podrás iniciar sesión."
+  },
+  "El correo electrónico o la contraseña no coinciden. Usa el correo con el que creaste tu cuenta, no tu nombre de usuario. Revisa ambos datos o pulsa «¿Olvidaste tu contraseña?» para recuperarla.": {
+    "en": "The email or password does not match. Use the email you registered with, not your username. Check both fields or choose “Forgot your password?” to reset it.",
+    "de": "E-Mail-Adresse oder Passwort stimmen nicht überein. Verwende deine registrierte E-Mail-Adresse statt deines Benutzernamens. Prüfe beide Angaben oder wähle „Passwort vergessen?“, um es zurückzusetzen.",
+    "es": "El correo electrónico o la contraseña no coinciden. Usa el correo con el que creaste tu cuenta, no tu nombre de usuario. Revisa ambos datos o pulsa «¿Olvidaste tu contraseña?» para recuperarla."
+  },
+  "No se pudo iniciar sesión. Inténtalo de nuevo en unos minutos. Si aún no has confirmado tu cuenta, revisa tu correo.": {
+    "en": "Could not sign in. Try again in a few minutes. If you have not confirmed your account, check your email.",
+    "de": "Anmelden fehlgeschlagen. Versuche es in einigen Minuten erneut. Falls du dein Konto noch nicht bestätigt hast, prüfe deine E-Mails.",
+    "es": "No se pudo iniciar sesión. Inténtalo de nuevo en unos minutos. Si aún no has confirmado tu cuenta, revisa tu correo."
+  },
+  "1. Completa tu trayectoria": {
+    "en": "1. Complete your career history",
+    "de": "1. Vervollständige deinen Werdegang",
+    "es": "1. Completa tu trayectoria"
+  },
+  "2. Prepara tus enfoques profesionales": {
+    "en": "2. Prepare your professional profiles",
+    "de": "2. Erstelle deine beruflichen Profile",
+    "es": "2. Prepara tus enfoques profesionales"
+  },
+  "3. Revisa tus documentos": {
+    "en": "3. Review your documents",
+    "de": "3. Prüfe deine Dokumente",
+    "es": "3. Revisa tus documentos"
+  },
+  "4. Crea y descarga un CV": {
+    "en": "4. Create and download a CV",
+    "de": "4. Erstelle einen Lebenslauf und lade ihn herunter",
+    "es": "4. Crea y descarga un CV"
+  },
+  "5. Organiza las oportunidades": {
+    "en": "5. Organise opportunities",
+    "de": "5. Organisiere deine Stellenangebote",
+    "es": "5. Organiza las oportunidades"
+  },
+  "6. Lleva el seguimiento": {
+    "en": "6. Track your follow-ups",
+    "de": "6. Behalte deine Bewerbungen im Blick",
+    "es": "6. Lleva el seguimiento"
+  },
+  "7. Ajusta tu cuenta": {
+    "en": "7. Set up your account",
+    "de": "7. Passe dein Konto an",
+    "es": "7. Ajusta tu cuenta"
+  },
+  "Abrir mi perfil": {
+    "en": "Open my profile",
+    "de": "Mein Profil öffnen",
+    "es": "Abrir mi perfil"
+  },
+  "Gestionar perfiles": {
+    "en": "Manage profiles",
+    "de": "Profile verwalten",
+    "es": "Gestionar perfiles"
+  },
+  "Abrir documentos": {
+    "en": "Open documents",
+    "de": "Dokumente öffnen",
+    "es": "Abrir documentos"
+  },
+  "Crear un CV": {
+    "en": "Create a CV",
+    "de": "Lebenslauf erstellen",
+    "es": "Crear un CV"
+  },
+  "Buscar oportunidades": {
+    "en": "Find opportunities",
+    "de": "Stellenangebote suchen",
+    "es": "Buscar oportunidades"
+  },
+  "Abrir ajustes": {
+    "en": "Open settings",
+    "de": "Einstellungen öffnen",
+    "es": "Abrir ajustes"
+  },
+  "Tus datos personales, empleos, estudios, cursos, idiomas y habilidades forman tu perfil maestro. Conserva las fechas conocidas y distingue empleo, formación y proyectos personales.": {
+    "en": "Your personal details, work, education, courses, languages and skills form your master profile. Keep known dates and distinguish employment, education and personal projects.",
+    "de": "Deine persönlichen Angaben, Berufserfahrung, Ausbildung, Kurse, Sprachen und Fähigkeiten bilden dein Hauptprofil. Bewahre bekannte Datumsangaben und unterscheide Beschäftigung, Ausbildung und eigene Projekte.",
+    "es": "Tus datos personales, empleos, estudios, cursos, idiomas y habilidades forman tu perfil maestro. Conserva las fechas conocidas y distingue empleo, formación y proyectos personales."
+  },
+  "Crea perfiles para distintos puestos. Cada uno selecciona datos de tu trayectoria sin duplicarlos. El selector superior determina las habilidades que se comparan con las ofertas.": {
+    "en": "Create profiles for different roles. Each profile selects information from your career history without duplicating it. The top selector determines which skills are compared with jobs.",
+    "de": "Erstelle Profile für unterschiedliche Stellen. Jedes Profil wählt Angaben aus deinem Werdegang aus, ohne sie zu duplizieren. Die Auswahl oben bestimmt, welche Fähigkeiten mit Stellen verglichen werden.",
+    "es": "Crea perfiles para distintos puestos. Cada uno selecciona datos de tu trayectoria sin duplicarlos. El selector superior determina las habilidades que se comparan con las ofertas."
+  },
+  "Sube documentos propios, revisa su extracción y acepta únicamente información correcta. Las sugerencias no se incorporan a tu trayectoria sin tu revisión.": {
+    "en": "Upload your documents, review extracted text and accept only accurate information. Suggestions are not added to your career history without your review.",
+    "de": "Lade eigene Dokumente hoch, prüfe den extrahierten Text und übernimm nur korrekte Angaben. Vorschläge werden erst nach deiner Prüfung in deinen Werdegang aufgenommen.",
+    "es": "Sube documentos propios, revisa su extracción y acepta únicamente información correcta. Las sugerencias no se incorporan a tu trayectoria sin tu revisión."
+  },
+  "Elige un perfil y genera una versión con sus datos seleccionados. Revísala antes de descargar el PDF. Cada versión conserva los datos de ese momento; tras editar tu perfil, genera otra versión.": {
+    "en": "Choose a profile and generate a version using its selected details. Review it before downloading the PDF. Each version preserves the information at that time; generate a new version after editing your profile.",
+    "de": "Wähle ein Profil und erstelle eine Version mit den ausgewählten Angaben. Prüfe sie vor dem PDF-Download. Jede Version bewahrt den damaligen Stand; erstelle nach Profiländerungen eine neue Version.",
+    "es": "Elige un perfil y genera una versión con sus datos seleccionados. Revísala antes de descargar el PDF. Cada versión conserva los datos de ese momento; tras editar tu perfil, genera otra versión."
+  },
+  "Filtra ofertas, guarda favoritas y cambia su estado. La coincidencia compara habilidades declaradas; no es una garantía de contratación. Comprueba la vigencia de cada anuncio en su web original.": {
+    "en": "Filter jobs, save favourites and update their status. Matching compares declared skills; it does not guarantee employment. Check that each job is still available on its original website.",
+    "de": "Filtere Stellen, speichere Favoriten und aktualisiere den Status. Der Abgleich vergleicht angegebene Fähigkeiten und garantiert keine Einstellung. Prüfe die Verfügbarkeit auf der ursprünglichen Website.",
+    "es": "Filtra ofertas, guarda favoritas y cambia su estado. La coincidencia compara habilidades declaradas; no es una garantía de contratación. Comprueba la vigencia de cada anuncio en su web original."
+  },
+  "Anota las fechas reales de envío y seguimiento. Cambiar una candidatura a Aplicado no envía nada al empleador. El envío se realiza por tu cuenta desde el anuncio original.": {
+    "en": "Record actual application and follow-up dates. Marking an application as Applied does not send anything to an employer. You submit it yourself through the original listing.",
+    "de": "Erfasse tatsächliche Bewerbungs- und Nachfassdaten. Der Status „Beworben“ sendet nichts an den Arbeitgeber. Du bewirbst dich selbst über die ursprüngliche Anzeige.",
+    "es": "Anota las fechas reales de envío y seguimiento. Cambiar una candidatura a Aplicado no envía nada al empleador. El envío se realiza por tu cuenta desde el anuncio original."
+  },
+  "Configura la zona horaria y el orden de las ofertas, exporta tus datos o cierra la sesión de este navegador. El correo de contacto de un CV puede ser distinto del correo con el que accedes.": {
+    "en": "Set your timezone and job sorting, export your data or sign out of this browser. Your CV contact email can differ from your sign-in email.",
+    "de": "Lege Zeitzone und Stellensortierung fest, exportiere deine Daten oder melde dich ab. Die Kontaktadresse im Lebenslauf kann sich von deiner Anmeldeadresse unterscheiden.",
+    "es": "Configura la zona horaria y el orden de las ofertas, exporta tus datos o cierra la sesión de este navegador. El correo de contacto de un CV puede ser distinto del correo con el que accedes."
+  },
+  "Greenhouse": {
+    "en": "Greenhouse",
+    "de": "Greenhouse",
+    "es": "Greenhouse"
+  },
+  "Si existe una cuenta con ese correo, recibirás un enlace de recuperación. Abre el mensaje más reciente.": {
+    "es": "Si existe una cuenta con ese correo, recibirás un enlace de recuperación. Abre el mensaje más reciente.",
+    "en": "If an account exists for that email, you will receive a recovery link. Open the most recent message.",
+    "de": "Falls ein Konto mit dieser E-Mail-Adresse existiert, erhältst du einen Wiederherstellungslink. Öffne die neueste Nachricht."
+  },
+  "Add your first skill": {
+    "en": "Add your first skill",
+    "de": "Erste Fähigkeit hinzufügen",
+    "es": "Añade tu primera habilidad"
+  },
+  "Add your first role": {
+    "en": "Add your first role",
+    "de": "Erste Berufserfahrung hinzufügen",
+    "es": "Añade tu primera experiencia"
+  },
+  "Al menos 6 caracteres.": {
+    "en": "At least 6 characters.",
+    "de": "Mindestens 6 Zeichen.",
+    "es": "Al menos 6 caracteres."
+  },
+  "Distingue entre mayúsculas y minúsculas.": {
+    "en": "Case-sensitive.",
+    "de": "Groß- und Kleinschreibung beachten.",
+    "es": "Distingue entre mayúsculas y minúsculas."
+  }
+}

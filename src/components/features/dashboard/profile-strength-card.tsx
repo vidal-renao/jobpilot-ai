@@ -1,12 +1,15 @@
+
+import { getTranslator } from "@/lib/i18n/server";
 import { Card, CardHeader, CardTitle } from "@/components/ui/card";
 import { Icon } from "@/components/ui/icon";
 import type { ProfileStrength } from "@/lib/demo-data/dashboard";
 
-export function ProfileStrengthCard({ strength }: { strength: ProfileStrength }) {
+export async function ProfileStrengthCard({ strength }: { strength: ProfileStrength }) {
+  const t = await getTranslator();
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Profile strength</CardTitle>
+        <CardTitle>{t("Profile strength")}</CardTitle>
         <span className="text-headline-md font-semibold text-on-tertiary-container">
           {strength.percent}%
         </span>
@@ -16,7 +19,7 @@ export function ProfileStrengthCard({ strength }: { strength: ProfileStrength })
         aria-valuenow={strength.percent}
         aria-valuemin={0}
         aria-valuemax={100}
-        aria-label="Profile strength"
+        aria-label={t("Profile strength")}
         className="mb-4 h-2 w-full overflow-hidden rounded-full bg-surface-container-high"
       >
         <div

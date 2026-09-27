@@ -1,4 +1,5 @@
 "use client";
+import {useI18n} from "@/lib/i18n/provider";
 
 import { useEffect, useRef, type ReactNode } from "react";
 
@@ -14,6 +15,7 @@ export interface ModalProps {
 /** Canonical modal — DESIGN_NORMALIZATION_PLAN.md §15: dismissible via Esc,
  * returns focus to the trigger on close, traps focus while open. */
 export function Modal({ open, onClose, title, children }: ModalProps) {
+  const t=useI18n();
   const dialogRef = useRef<HTMLDivElement>(null);
   const triggerRef = useRef<Element | null>(null);
 
@@ -55,7 +57,7 @@ export function Modal({ open, onClose, title, children }: ModalProps) {
           <button
             type="button"
             onClick={onClose}
-            aria-label="Close dialog"
+            aria-label={t("Close dialog")}
             className="flex h-8 w-8 items-center justify-center rounded-full text-on-surface-variant hover:bg-surface-container-high"
           >
             <Icon name="close" className="text-[20px]" aria-hidden />

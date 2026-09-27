@@ -1,4 +1,6 @@
 "use client";
+import { useI18n } from "@/lib/i18n/provider";
+
 
 import Link from "next/link";
 import { useState } from "react";
@@ -11,7 +13,8 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { EmptyState } from "@/components/ui/empty-state";
 import { Icon } from "@/components/ui/icon";
-import { Input } from "@/components/ui/input";
+import { Autocomplete } from "@/components/ui/autocomplete";
+import { ROLE_OPTIONS, INDUSTRY_OPTIONS } from "@/lib/catalogue/roles";
 import { Modal } from "@/components/ui/modal";
 import type { ProfessionalProfile } from "@/lib/domain/professional-profile";
 
@@ -31,9 +34,14 @@ const EMPTY_FORM: FormState = {
 
 export function ProfessionalProfilesSection({
   initialProfiles,
+  roleSuggestions = [],
+  activeProfileId,
 }: {
   initialProfiles: ProfessionalProfile[];
+  roleSuggestions?: string[];
+  activeProfileId: string;
 }) {
+  const t = useI18n();
   const [profiles, setProfiles] = useState(initialProfiles);
   const [modalOpen, setModalOpen] = useState(false);
   const [form, setForm] = useState<FormState>(EMPTY_FORM);
@@ -54,6 +62,7 @@ export function ProfessionalProfilesSection({
     setFormError(null);
     setFieldErrors({});
 
+    try {
     const result = await addProfessionalProfile({
       name: form.name,
       targetRole: form.targetRole || undefined,
@@ -76,29 +85,30 @@ export function ProfessionalProfilesSection({
       return [...next, result.data];
     });
     setModalOpen(false);
+    } catch { setFormError(t("No se pudo guardar el cambio. Inténtalo de nuevo.")); } finally { setSaving(false); }
   }
 
   async function handleDelete(id: string) {
     setConfirmDeleteId(null);
-    const result = await removeProfessionalProfile(id);
+    try { const result = await removeProfessionalProfile(id);
     if (result.success) setProfiles((prev) => prev.filter((p) => p.id !== id));
+    else setFormError(result.error); } catch {setFormError(t("No se pudo guardar el cambio. Inténtalo de nuevo."));}
   }
 
   return (
     <div className="flex flex-col gap-4">
+      {formError && !modalOpen && <p role="alert" className="text-error">{t(formError)}</p>}
       <Button variant="primary" onClick={openCreate} className="self-start">
-        <Icon name="add" className="text-[18px]" aria-hidden />
-        New profile
-      </Button>
+        <Icon name="add" className="text-[18px]" aria-hidden />{t("New profile")}</Button>
 
       {profiles.length === 0 ? (
         <EmptyState
           icon="badge"
-          heading="No Professional Profiles yet"
-          body="A Professional Profile is a tailored view of your Master Career Profile — pick which experience, skills, education, certifications, and languages to feature for a specific role or industry."
+          heading={t("No Professional Profiles yet")}
+          body={t("A Professional Profile is a tailored view of your Master Career Profile — pick which experience, skills, education, certifications, and languages to feature for a specific role or industry.")}
           action={
             <Button variant="primary" onClick={openCreate}>
-              Create your first profile
+              {t("Create your first profile")}
             </Button>
           }
         />
@@ -118,18 +128,14 @@ export function ProfessionalProfilesSection({
                       </p>
                     )}
                   </div>
-                  {profile.isDefault && (
-                    <span className="rounded-full bg-secondary-container px-2 py-0.5 text-label-caps text-on-secondary-container">
-                      Active
-                    </span>
+                  {profile.id === activeProfileId && (
+                    <span className="rounded-full bg-secondary-container px-2 py-0.5 text-label-caps text-on-secondary-container">{t("Active")}</span>
                   )}
                 </div>
                 <div className="mt-4 flex items-center gap-2">
                   <Link href={`/profile/professional-profiles/${profile.id}`}>
                     <Button variant="secondary">
-                      <Icon name="edit" className="text-[16px]" aria-hidden />
-                      Edit
-                    </Button>
+                      <Icon name="edit" className="text-[16px]" aria-hidden />{t("Edit")}</Button>
                   </Link>
                   <Button
                     variant="ghost"
@@ -145,25 +151,28 @@ export function ProfessionalProfilesSection({
         </ul>
       )}
 
-      <Modal open={modalOpen} onClose={() => setModalOpen(false)} title="New Professional Profile">
+      <Modal open={modalOpen} onClose={() => setModalOpen(false)} title={t("New Professional Profile")}>
         <div className="flex flex-col gap-4">
-          <Input
-            label="Profile name"
+          <Autocomplete
+            options={[...ROLE_OPTIONS,...profiles.map(p=>p.name)]}
+            label={t("Profile name")}
             required
-            helperText='e.g. "Backend Engineer — DACH"'
+            helperText={t("e.g. \"Backend Engineer — DACH\"")}
             value={form.name}
-            onChange={(e) => setForm({ ...form, name: e.target.value })}
+            onValueChange={(value) => setForm({ ...form, name: value, targetRole: form.targetRole || (ROLE_OPTIONS.includes(value) ? value : "") })}
             errorText={fieldErrors.name?.[0]}
           />
-          <Input
-            label="Target role"
+          <Autocomplete
+            options={[...ROLE_OPTIONS,...roleSuggestions]}
+            label={t("Target role")}
             value={form.targetRole}
-            onChange={(e) => setForm({ ...form, targetRole: e.target.value })}
+            onValueChange={(value) => setForm({ ...form, targetRole: value })}
           />
-          <Input
-            label="Target industry"
+          <Autocomplete
+            options={INDUSTRY_OPTIONS}
+            label={t("Target industry")}
             value={form.targetIndustry}
-            onChange={(e) => setForm({ ...form, targetIndustry: e.target.value })}
+            onValueChange={(value) => setForm({ ...form, targetIndustry: value })}
           />
           <label className="flex items-center gap-2 text-body-sm text-on-surface">
             <input
@@ -171,23 +180,17 @@ export function ProfessionalProfilesSection({
               checked={form.isDefault}
               onChange={(e) => setForm({ ...form, isDefault: e.target.checked })}
               className="accent-secondary"
-            />
-            Make this my active profile
-          </label>
+            />{t("Make this my active profile")}</label>
 
           {formError && (
             <p role="alert" className="text-body-sm text-error">
-              {formError}
+              {t(formError)}
             </p>
           )}
 
           <div className="flex justify-end gap-2">
-            <Button variant="secondary" onClick={() => setModalOpen(false)}>
-              Cancel
-            </Button>
-            <Button variant="primary" loading={saving} onClick={handleSubmit}>
-              Create
-            </Button>
+            <Button variant="secondary" onClick={() => setModalOpen(false)}>{t("Cancel")}</Button>
+            <Button variant="primary" loading={saving} onClick={handleSubmit}>{t("Create")}</Button>
           </div>
         </div>
       </Modal>
@@ -195,22 +198,15 @@ export function ProfessionalProfilesSection({
       <Modal
         open={confirmDeleteId !== null}
         onClose={() => setConfirmDeleteId(null)}
-        title="Remove Professional Profile?"
+        title={t("Remove Professional Profile?")}
       >
-        <p className="text-body-md text-on-surface-variant">
-          This removes the profile and its selections — your Master Career
-          Profile data (work experience, skills, etc.) is not affected.
-        </p>
+        <p className="text-body-md text-on-surface-variant">{t("This removes the profile and its selections — your Master Career Profile data (work experience, skills, etc.) is not affected.")}</p>
         <div className="mt-4 flex justify-end gap-2">
-          <Button variant="secondary" onClick={() => setConfirmDeleteId(null)}>
-            Cancel
-          </Button>
+          <Button variant="secondary" onClick={() => setConfirmDeleteId(null)}>{t("Cancel")}</Button>
           <Button
             variant="destructive"
             onClick={() => confirmDeleteId && handleDelete(confirmDeleteId)}
-          >
-            Remove
-          </Button>
+          >{t("Remove")}</Button>
         </div>
       </Modal>
     </div>

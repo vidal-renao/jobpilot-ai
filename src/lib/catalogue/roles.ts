@@ -1,0 +1,20 @@
+export const ROLE_GROUPS = [
+  {id:"software", name:"Fullstack Developer", terms:["fullstack","full stack","full-stack","frontend","front-end","backend","back-end","software","web developer","webentwickler","desarrollador","entwickler","programador"]},
+  {id:"ai", name:"AI Engineer", terms:["artificial intelligence","machine learning","ai engineer","ingeniero ia","inteligencia artificial","data scientist","llm","rag engineer"]},
+  {id:"systems", name:"Systems Administrator", terms:["system engineer","systems engineer","system administrator","systems administrator","sistemas","systemadministrator","systemadministration","systemingenieur","infrastructure","infraestructura","infrastruktur","it support","ict support","helpdesk","help desk","service desk","servicedesk","desktop support","workplace","it systems","linux support","cloud support","technical support engineer","systems senior engineer","soporte ti"]},
+  {id:"cloud", name:"Cloud / DevOps Engineer", terms:["devops","cloud engineer","cloud architect","azure engineer","platform engineer","site reliability"]},
+  {id:"network", name:"Network Engineer", terms:["network engineer","network administrator","netzwerk","redes","network security"]},
+  {id:"security", name:"Cybersecurity Specialist", terms:["cybersecurity","cyber security","security engineer","security analyst","ciberseguridad","informationssicherheit"]},
+  {id:"data", name:"Data Analyst", terms:["data analyst","data engineer","datenanalyst","analista de datos","business intelligence"]},
+  {id:"management", name:"Project Manager", terms:["project manager","projektleiter","projektmanager","jefe de proyecto","product manager","product owner"]},
+  {id:"finance", name:"Accountant", terms:["accountant","accounting","buchhalter","contable","finance","finanz"]},
+  {id:"sales", name:"Sales Specialist", terms:["sales","vertrieb","ventas","account manager"]},
+  {id:"logistics", name:"Logistics Technician", terms:["logistics","logistik","logística","warehouse","lager","supply chain"]},
+];
+export const ROLE_OPTIONS = ["Fullstack Developer","Frontend Developer","Backend Developer","Software Engineer","AI Engineer","Systems Administrator","IT Support Specialist","Service Desk Engineer","Cloud / DevOps Engineer","Network Engineer","Cybersecurity Specialist","Data Analyst","Project Manager","Accountant","Sales Specialist","Logistics Technician"];
+export const INDUSTRY_OPTIONS = ["Information Technology","Software & SaaS","Healthcare","Pharmaceuticals","Banking & Finance","Manufacturing","Logistics","Education","Retail","Hospitality","Public sector","Telecommunications"];
+export const normalizeText=(value:string)=>value.normalize("NFKD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9+#]+/g," ").trim();
+export function roleGroup(value:string) {
+  const text=normalizeText(value);
+  return ROLE_GROUPS.find(group=>group.terms.some(term=>` ${text} `.includes(` ${normalizeText(term)} `)))?.id ?? null;
+}

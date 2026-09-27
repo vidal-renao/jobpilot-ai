@@ -1,4 +1,6 @@
 "use client";
+import { useI18n } from "@/lib/i18n/provider";
+
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -11,11 +13,12 @@ import { cn } from "@/lib/utils/cn";
  * vertical list on desktop. Single `lg:` structural breakpoint, consistent
  * with the rest of the shell (DESIGN_NORMALIZATION_PLAN.md §14). */
 export function ProfileNav() {
+  const t = useI18n();
   const pathname = usePathname();
 
   return (
     <nav
-      aria-label="Profile sections"
+      aria-label={t("Profile sections")}
       className="flex gap-1 overflow-x-auto pb-2 lg:w-56 lg:shrink-0 lg:flex-col lg:overflow-visible lg:pb-0"
     >
       {PROFILE_NAV.map((item) => {
@@ -33,7 +36,7 @@ export function ProfileNav() {
             )}
           >
             <Icon name={item.icon} filled={active} className="text-[18px]" aria-hidden />
-            {item.label}
+            {t(item.label)}
           </Link>
         );
       })}

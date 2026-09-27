@@ -1,0 +1,33 @@
+BEGIN;
+DO $$ BEGIN IF current_setting('application_name') <> 'jobpilot-local-reconciliation' THEN RAISE EXCEPTION 'Local runner required'; END IF; END $$;
+INSERT INTO auth.users VALUES ('a0000000-0000-4000-8000-00000000000a'),('b0000000-0000-4000-8000-00000000000b');
+INSERT INTO jobpilot.profiles(id) SELECT id FROM auth.users;
+INSERT INTO jobpilot.master_skills(user_id,display_name,normalized_name,slug) VALUES ('a0000000-0000-4000-8000-00000000000a','Linux','linux','linux'),('b0000000-0000-4000-8000-00000000000b','React','react','react');
+SET LOCAL ROLE authenticated;
+SELECT set_config('request.jwt.claims','{"sub":"a0000000-0000-4000-8000-00000000000a"}',true);
+DO $$ DECLARE first_id uuid; second_id uuid; BEGIN
+ BEGIN PERFORM jobpilot.claim_job_ingestion('greenhouse'); RAISE EXCEPTION 'User can trigger ingestion'; EXCEPTION WHEN insufficient_privilege THEN NULL; END;
+ BEGIN PERFORM jobpilot.ingest_job_batch('[]'); RAISE EXCEPTION 'User can forge verification'; EXCEPTION WHEN insufficient_privilege THEN NULL; END;
+ first_id:=(jobpilot.create_professional_profile('A','Systems Administrator',NULL,NULL,true)->>'id')::uuid;
+ second_id:=(jobpilot.create_professional_profile('A2','Software Engineer',NULL,NULL,false)->>'id')::uuid;
+ IF (SELECT count(*) FROM jobpilot.pp_skills WHERE professional_profile_id=first_id)<>1 THEN RAISE EXCEPTION 'Wrong skill selection'; END IF;
+ BEGIN PERFORM jobpilot.create_professional_profile(NULL,NULL,NULL,NULL,true); RAISE EXCEPTION 'Invalid profile accepted'; EXCEPTION WHEN raise_exception THEN IF SQLERRM='Invalid profile accepted' THEN RAISE; END IF; END;
+ IF NOT (SELECT is_default FROM jobpilot.professional_profiles WHERE id=first_id) THEN RAISE EXCEPTION 'Default lost after failure'; END IF;
+ PERFORM jobpilot.update_professional_profile(second_id,'A2',NULL,NULL,NULL,true);
+ IF (SELECT count(*) FROM jobpilot.professional_profiles WHERE is_default)<>1 THEN RAISE EXCEPTION 'Defaults not atomic'; END IF;
+ PERFORM set_config('request.jwt.claims','{"sub":"b0000000-0000-4000-8000-00000000000b"}',true);
+ BEGIN PERFORM jobpilot.update_professional_profile(first_id,'Forged',NULL,NULL,NULL,true); RAISE EXCEPTION 'Cross owner update allowed'; EXCEPTION WHEN raise_exception THEN IF SQLERRM='Cross owner update allowed' THEN RAISE; END IF; END;
+ IF (SELECT count(*) FROM jobpilot.pp_skills)<>0 THEN RAISE EXCEPTION 'Cross owner skills visible'; END IF;
+END $$;
+RESET ROLE;
+SET LOCAL ROLE service_role;
+DO $$ DECLARE payload jsonb:='[{"slug":"canonical:123","title":"Systems Administrator","company":"Canonical","location":"EMEA","url":"https://job-boards.greenhouse.io/canonical/jobs/123","skills":["Linux"],"summary":"Test"}]'; BEGIN
+ IF NOT jobpilot.claim_job_ingestion('greenhouse') THEN RAISE EXCEPTION 'Initial lease failed'; END IF;
+ IF jobpilot.claim_job_ingestion('greenhouse') THEN RAISE EXCEPTION 'Duplicate lease'; END IF;
+ PERFORM jobpilot.ingest_job_batch(payload);PERFORM jobpilot.ingest_job_batch(payload);
+ IF (SELECT count(*) FROM jobpilot.jobs WHERE source_key='greenhouse')<>1 THEN RAISE EXCEPTION 'Ingestion not idempotent'; END IF;
+ IF NOT EXISTS(SELECT 1 FROM jobpilot.ingestion_state WHERE status='success' AND job_count=1) THEN RAISE EXCEPTION 'Health not updated'; END IF;
+END $$;
+RESET ROLE;
+DO $$ BEGIN RAISE NOTICE 'PASS: ingestion service boundary, deduplication, profile owner isolation and atomic defaults'; END $$;
+ROLLBACK;

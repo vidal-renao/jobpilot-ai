@@ -69,28 +69,13 @@ export async function getProfessionalProfile(
 export async function createProfessionalProfile(
   input: ProfessionalProfileInput,
 ): Promise<ProfessionalProfile> {
-  const userId = await requireUserId();
+  await requireUserId();
   const supabase = await createClient();
 
-  if (input.isDefault) {
-    await supabase
-      .from("professional_profiles")
-      .update({ is_default: false })
-      .eq("user_id", userId);
-  }
-
-  const { data, error } = await supabase
-    .from("professional_profiles")
-    .insert({
-      user_id: userId,
-      name: input.name,
-      target_role: input.targetRole ?? null,
-      target_industry: input.targetIndustry ?? null,
-      summary: input.summary ?? null,
-      is_default: input.isDefault,
-    })
-    .select(SELECT_COLUMNS)
-    .single();
+  const { data, error } = await supabase.rpc("create_professional_profile", {
+    p_name: input.name, p_role: input.targetRole ?? null, p_industry: input.targetIndustry ?? null,
+    p_summary: input.summary ?? null, p_default: input.isDefault,
+  });
 
   if (error) throw new DomainError(`Could not create professional profile: ${error.message}`);
   return mapRow(data);
@@ -100,30 +85,12 @@ export async function updateProfessionalProfile(
   id: string,
   input: ProfessionalProfileInput,
 ): Promise<ProfessionalProfile> {
-  const userId = await requireUserId();
+  await requireUserId();
   const supabase = await createClient();
-
-  if (input.isDefault) {
-    await supabase
-      .from("professional_profiles")
-      .update({ is_default: false })
-      .eq("user_id", userId)
-      .neq("id", id);
-  }
-
-  const { data, error } = await supabase
-    .from("professional_profiles")
-    .update({
-      name: input.name,
-      target_role: input.targetRole ?? null,
-      target_industry: input.targetIndustry ?? null,
-      summary: input.summary ?? null,
-      is_default: input.isDefault,
-    })
-    .eq("id", id)
-    .eq("user_id", userId)
-    .select(SELECT_COLUMNS)
-    .single();
+  const { data, error } = await supabase.rpc("update_professional_profile", {
+    p_id:id,p_name:input.name,p_role:input.targetRole ?? null,p_industry:input.targetIndustry ?? null,
+    p_summary:input.summary ?? null,p_default:input.isDefault,
+  });
 
   if (error) throw new DomainError(`Could not update professional profile: ${error.message}`);
   if (!data) throw new DomainError("Professional profile not found.", "not_found");

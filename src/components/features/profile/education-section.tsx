@@ -1,4 +1,6 @@
 "use client";
+import { useI18n } from "@/lib/i18n/provider";
+
 
 import { useState } from "react";
 
@@ -34,6 +36,7 @@ const EMPTY_FORM: FormState = {
 };
 
 export function EducationSection({ initialEntries }: { initialEntries: Education[] }) {
+  const t = useI18n();
   const [entries, setEntries] = useState(initialEntries);
   const [modalOpen, setModalOpen] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
@@ -108,19 +111,15 @@ export function EducationSection({ initialEntries }: { initialEntries: Education
   return (
     <div className="flex flex-col gap-4">
       <Button variant="primary" onClick={openAdd} className="self-start">
-        <Icon name="add" className="text-[18px]" aria-hidden />
-        Add education
-      </Button>
+        <Icon name="add" className="text-[18px]" aria-hidden />{t("Add education")}</Button>
 
       {entries.length === 0 ? (
         <EmptyState
           icon="school"
-          heading="No education yet"
-          body="Add your education history so it can be selected into any Professional Profile."
+          heading={t("No education yet")}
+          body={t("Add your education history so it can be selected into any Professional Profile.")}
           action={
-            <Button variant="primary" onClick={openAdd}>
-              Add education
-            </Button>
+            <Button variant="primary" onClick={openAdd}>{t("Add education")}</Button>
           }
         />
       ) : (
@@ -131,7 +130,7 @@ export function EducationSection({ initialEntries }: { initialEntries: Education
                 <div className="flex items-start justify-between gap-3">
                   <div>
                     <p className="text-body-md font-semibold text-on-surface">
-                      {entry.institution || "Centro no indicado"}
+                      {entry.institution || t("Centro no indicado")}
                     </p>
                     <p className="text-body-sm text-on-surface-variant">
                       {[entry.degree, entry.fieldOfStudy].filter(Boolean).join(", ")}
@@ -139,7 +138,7 @@ export function EducationSection({ initialEntries }: { initialEntries: Education
                     {entry.description && <p className="mt-2 whitespace-pre-line text-body-sm text-on-surface-variant">{entry.description}</p>}
                     {(entry.startDate || entry.endDate) && (
                       <p className="text-body-sm text-on-surface-variant">
-                        {entry.startDate ?? "—"} – {entry.endDate ?? "Fecha no indicada"}
+                        {entry.startDate ?? "—"} – {entry.endDate ?? t("Fecha no indicada")}
                       </p>
                     )}
                   </div>
@@ -173,30 +172,30 @@ export function EducationSection({ initialEntries }: { initialEntries: Education
       >
         <div className="flex flex-col gap-4">
           <Input
-            label="Institution (si se conoce)"
+            label={t("Institution (si se conoce)")}
             value={form.institution}
             onChange={(e) => setForm({ ...form, institution: e.target.value })}
             errorText={fieldErrors.institution?.[0]}
           />
           <Input
-            label="Degree"
+            label={t("Degree")}
             value={form.degree}
             onChange={(e) => setForm({ ...form, degree: e.target.value })}
           />
           <Input
-            label="Field of study"
+            label={t("Field of study")}
             value={form.fieldOfStudy}
             onChange={(e) => setForm({ ...form, fieldOfStudy: e.target.value })}
           />
           <div className="grid grid-cols-2 gap-4">
             <Input
-              label="Start date"
+              label={t("Start date")}
               type="date"
               value={form.startDate}
               onChange={(e) => setForm({ ...form, startDate: e.target.value })}
             />
             <Input
-              label="End date"
+              label={t("End date")}
               type="date"
               value={form.endDate}
               onChange={(e) => setForm({ ...form, endDate: e.target.value })}
@@ -204,9 +203,7 @@ export function EducationSection({ initialEntries }: { initialEntries: Education
             />
           </div>
           <div className="flex flex-col gap-1">
-            <label htmlFor="edu-description" className="text-body-sm font-medium text-on-surface">
-              Description
-            </label>
+            <label htmlFor="edu-description" className="text-body-sm font-medium text-on-surface">{t("Description")}</label>
             <textarea
               id="edu-description"
               rows={3}
@@ -218,17 +215,13 @@ export function EducationSection({ initialEntries }: { initialEntries: Education
 
           {formError && (
             <p role="alert" className="text-body-sm text-error">
-              {formError}
+              {t(formError)}
             </p>
           )}
 
           <div className="flex justify-end gap-2">
-            <Button variant="secondary" onClick={() => setModalOpen(false)}>
-              Cancel
-            </Button>
-            <Button variant="primary" loading={saving} onClick={handleSubmit}>
-              Save
-            </Button>
+            <Button variant="secondary" onClick={() => setModalOpen(false)}>{t("Cancel")}</Button>
+            <Button variant="primary" loading={saving} onClick={handleSubmit}>{t("Save")}</Button>
           </div>
         </div>
       </Modal>
@@ -236,22 +229,15 @@ export function EducationSection({ initialEntries }: { initialEntries: Education
       <Modal
         open={confirmDeleteId !== null}
         onClose={() => setConfirmDeleteId(null)}
-        title="Remove education entry?"
+        title={t("Remove education entry?")}
       >
-        <p className="text-body-md text-on-surface-variant">
-          This removes it from your Master Career Profile and any Professional
-          Profiles referencing it.
-        </p>
+        <p className="text-body-md text-on-surface-variant">{t("This removes it from your Master Career Profile and any Professional Profiles referencing it.")}</p>
         <div className="mt-4 flex justify-end gap-2">
-          <Button variant="secondary" onClick={() => setConfirmDeleteId(null)}>
-            Cancel
-          </Button>
+          <Button variant="secondary" onClick={() => setConfirmDeleteId(null)}>{t("Cancel")}</Button>
           <Button
             variant="destructive"
             onClick={() => confirmDeleteId && handleDelete(confirmDeleteId)}
-          >
-            Remove
-          </Button>
+          >{t("Remove")}</Button>
         </div>
       </Modal>
     </div>

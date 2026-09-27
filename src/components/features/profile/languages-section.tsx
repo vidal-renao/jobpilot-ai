@@ -1,4 +1,6 @@
 "use client";
+import { useI18n } from "@/lib/i18n/provider";
+
 
 import { useState } from "react";
 
@@ -24,6 +26,7 @@ interface FormState {
 const EMPTY_FORM: FormState = { languageName: "", proficiency: "B2" };
 
 export function LanguagesSection({ initialEntries }: { initialEntries: Language[] }) {
+  const t = useI18n();
   const [entries, setEntries] = useState(initialEntries);
   const [modalOpen, setModalOpen] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
@@ -88,19 +91,15 @@ export function LanguagesSection({ initialEntries }: { initialEntries: Language[
   return (
     <div className="flex flex-col gap-4">
       <Button variant="primary" onClick={openAdd} className="self-start">
-        <Icon name="add" className="text-[18px]" aria-hidden />
-        Add language
-      </Button>
+        <Icon name="add" className="text-[18px]" aria-hidden />{t("Add language")}</Button>
 
       {entries.length === 0 ? (
         <EmptyState
           icon="translate"
-          heading="No languages yet"
-          body="Add languages so they can be selected into any Professional Profile."
+          heading={t("No languages yet")}
+          body={t("Add languages so they can be selected into any Professional Profile.")}
           action={
-            <Button variant="primary" onClick={openAdd}>
-              Add language
-            </Button>
+            <Button variant="primary" onClick={openAdd}>{t("Add language")}</Button>
           }
         />
       ) : (
@@ -140,16 +139,14 @@ export function LanguagesSection({ initialEntries }: { initialEntries: Language[
       >
         <div className="flex flex-col gap-4">
           <Input
-            label="Language"
+            label={t("Language")}
             required
             value={form.languageName}
             onChange={(e) => setForm({ ...form, languageName: e.target.value })}
             errorText={fieldErrors.languageName?.[0]}
           />
           <div className="flex flex-col gap-1">
-            <label htmlFor="lang-proficiency" className="text-body-sm font-medium text-on-surface">
-              Proficiency
-            </label>
+            <label htmlFor="lang-proficiency" className="text-body-sm font-medium text-on-surface">{t("Proficiency")}</label>
             <select
               id="lang-proficiency"
               value={form.proficiency}
@@ -158,7 +155,7 @@ export function LanguagesSection({ initialEntries }: { initialEntries: Language[
             >
               {PROFICIENCIES.map((p) => (
                 <option key={p} value={p}>
-                  {p === "native" ? "Native" : p}
+                  {p === "native" ? t("Native") : p}
                 </option>
               ))}
             </select>
@@ -166,17 +163,13 @@ export function LanguagesSection({ initialEntries }: { initialEntries: Language[
 
           {formError && (
             <p role="alert" className="text-body-sm text-error">
-              {formError}
+              {t(formError)}
             </p>
           )}
 
           <div className="flex justify-end gap-2">
-            <Button variant="secondary" onClick={() => setModalOpen(false)}>
-              Cancel
-            </Button>
-            <Button variant="primary" loading={saving} onClick={handleSubmit}>
-              Save
-            </Button>
+            <Button variant="secondary" onClick={() => setModalOpen(false)}>{t("Cancel")}</Button>
+            <Button variant="primary" loading={saving} onClick={handleSubmit}>{t("Save")}</Button>
           </div>
         </div>
       </Modal>
@@ -184,22 +177,15 @@ export function LanguagesSection({ initialEntries }: { initialEntries: Language[
       <Modal
         open={confirmDeleteId !== null}
         onClose={() => setConfirmDeleteId(null)}
-        title="Remove language?"
+        title={t("Remove language?")}
       >
-        <p className="text-body-md text-on-surface-variant">
-          This removes it from your Master Career Profile and any Professional
-          Profiles referencing it.
-        </p>
+        <p className="text-body-md text-on-surface-variant">{t("This removes it from your Master Career Profile and any Professional Profiles referencing it.")}</p>
         <div className="mt-4 flex justify-end gap-2">
-          <Button variant="secondary" onClick={() => setConfirmDeleteId(null)}>
-            Cancel
-          </Button>
+          <Button variant="secondary" onClick={() => setConfirmDeleteId(null)}>{t("Cancel")}</Button>
           <Button
             variant="destructive"
             onClick={() => confirmDeleteId && handleDelete(confirmDeleteId)}
-          >
-            Remove
-          </Button>
+          >{t("Remove")}</Button>
         </div>
       </Modal>
     </div>

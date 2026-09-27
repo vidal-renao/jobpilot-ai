@@ -1,4 +1,6 @@
 "use client";
+import { useI18n } from "@/lib/i18n/provider";
+
 
 import { useState } from "react";
 
@@ -69,6 +71,7 @@ export function WorkExperienceSection({
 }: {
   initialEntries: WorkExperience[];
 }) {
+  const t = useI18n();
   const [entries, setEntries] = useState(initialEntries);
   const [modalOpen, setModalOpen] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
@@ -147,20 +150,16 @@ export function WorkExperienceSection({
     <div className="flex flex-col gap-4">
       <div className="flex items-center justify-between">
         <Button variant="primary" onClick={openAdd}>
-          <Icon name="add" className="text-[18px]" aria-hidden />
-          Add work experience
-        </Button>
+          <Icon name="add" className="text-[18px]" aria-hidden />{t("Add work experience")}</Button>
       </div>
 
       {entries.length === 0 ? (
         <EmptyState
           icon="work"
-          heading="No work experience yet"
-          body="Add your work history so it can be selected into any Professional Profile."
+          heading={t("No work experience yet")}
+          body={t("Add your work history so it can be selected into any Professional Profile.")}
           action={
-            <Button variant="primary" onClick={openAdd}>
-              Add your first role
-            </Button>
+            <Button variant="primary" onClick={openAdd}>{t("Add your first role")}</Button>
           }
         />
       ) : (
@@ -223,53 +222,51 @@ export function WorkExperienceSection({
       >
         <div className="flex flex-col gap-4">
           <Input
-            label="Job title"
+            label={t("Job title")}
             required
             value={form.title}
             onChange={(e) => setForm({ ...form, title: e.target.value })}
             errorText={fieldErrors.title?.[0]}
           />
           <Input
-            label="Company"
+            label={t("Company")}
             required
             value={form.company}
             onChange={(e) => setForm({ ...form, company: e.target.value })}
             errorText={fieldErrors.company?.[0]}
           />
           <Input
-            label="Location"
+            label={t("Location")}
             value={form.location}
             onChange={(e) => setForm({ ...form, location: e.target.value })}
           />
           <div className="flex flex-col gap-1">
-            <label htmlFor="employmentType" className="text-body-sm font-medium text-on-surface">
-              Employment type
-            </label>
+            <label htmlFor="employmentType" className="text-body-sm font-medium text-on-surface">{t("Employment type")}</label>
             <select
               id="employmentType"
               value={form.employmentType}
               onChange={(e) => setForm({ ...form, employmentType: e.target.value })}
               className="h-12 rounded-md border border-outline-variant bg-surface-container-lowest px-4 text-body-md text-on-surface focus:border-secondary focus:outline-none focus:ring-2 focus:ring-secondary/50"
             >
-              <option value="">Not specified</option>
-              {EMPLOYMENT_TYPES.map((t) => (
-                <option key={t.value} value={t.value}>
-                  {t.label}
+              <option value="">{t("Not specified")}</option>
+              {EMPLOYMENT_TYPES.map((item) => (
+                <option key={item.value} value={item.value}>
+                  {t(item.label)}
                 </option>
               ))}
             </select>
           </div>
-          <Input label="Período conocido (si no conoces las fechas exactas)" placeholder="Ej.: 2021 – julio de 2023" value={form.periodLabel} onChange={(e) => setForm({ ...form, periodLabel: e.target.value })} errorText={fieldErrors.periodLabel?.[0]} />
+          <Input label={t("Período conocido (si no conoces las fechas exactas)")} placeholder={t("Ej.: 2021 – julio de 2023")} value={form.periodLabel} onChange={(e) => setForm({ ...form, periodLabel: e.target.value })} errorText={fieldErrors.periodLabel?.[0]} />
           <div className="grid grid-cols-2 gap-4">
             <Input
-              label="Start date"
+              label={t("Start date")}
               type="date"
               value={form.startDate}
               onChange={(e) => setForm({ ...form, startDate: e.target.value })}
               errorText={fieldErrors.startDate?.[0]}
             />
             <Input
-              label="End date"
+              label={t("End date")}
               type="date"
               disabled={form.currentlyWorkHere}
               value={form.endDate}
@@ -285,13 +282,9 @@ export function WorkExperienceSection({
                 setForm({ ...form, currentlyWorkHere: e.target.checked, endDate: "" })
               }
               className="accent-secondary"
-            />
-            I currently work here
-          </label>
+            />{t("I currently work here")}</label>
           <div className="flex flex-col gap-1">
-            <label htmlFor="description" className="text-body-sm font-medium text-on-surface">
-              Description
-            </label>
+            <label htmlFor="description" className="text-body-sm font-medium text-on-surface">{t("Description")}</label>
             <textarea
               id="description"
               rows={3}
@@ -301,9 +294,7 @@ export function WorkExperienceSection({
             />
           </div>
           <div className="flex flex-col gap-1">
-            <label htmlFor="achievements" className="text-body-sm font-medium text-on-surface">
-              Key achievements (one per line)
-            </label>
+            <label htmlFor="achievements" className="text-body-sm font-medium text-on-surface">{t("Key achievements (one per line)")}</label>
             <textarea
               id="achievements"
               rows={3}
@@ -315,17 +306,13 @@ export function WorkExperienceSection({
 
           {formError && (
             <p role="alert" className="text-body-sm text-error">
-              {formError}
+              {t(formError)}
             </p>
           )}
 
           <div className="flex justify-end gap-2">
-            <Button variant="secondary" onClick={() => setModalOpen(false)}>
-              Cancel
-            </Button>
-            <Button variant="primary" loading={saving} onClick={handleSubmit}>
-              Save changes
-            </Button>
+            <Button variant="secondary" onClick={() => setModalOpen(false)}>{t("Cancel")}</Button>
+            <Button variant="primary" loading={saving} onClick={handleSubmit}>{t("Save changes")}</Button>
           </div>
         </div>
       </Modal>
@@ -333,22 +320,15 @@ export function WorkExperienceSection({
       <Modal
         open={confirmDeleteId !== null}
         onClose={() => setConfirmDeleteId(null)}
-        title="Remove work experience?"
+        title={t("Remove work experience?")}
       >
-        <p className="text-body-md text-on-surface-variant">
-          This removes it from your Master Career Profile and any Professional
-          Profiles referencing it. This can be recovered by support if needed.
-        </p>
+        <p className="text-body-md text-on-surface-variant">{t("This removes it from your Master Career Profile and any Professional Profiles referencing it. This can be recovered by support if needed.")}</p>
         <div className="mt-4 flex justify-end gap-2">
-          <Button variant="secondary" onClick={() => setConfirmDeleteId(null)}>
-            Cancel
-          </Button>
+          <Button variant="secondary" onClick={() => setConfirmDeleteId(null)}>{t("Cancel")}</Button>
           <Button
             variant="destructive"
             onClick={() => confirmDeleteId && handleDelete(confirmDeleteId)}
-          >
-            Remove
-          </Button>
+          >{t("Remove")}</Button>
         </div>
       </Modal>
     </div>

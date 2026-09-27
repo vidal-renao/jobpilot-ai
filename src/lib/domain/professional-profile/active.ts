@@ -11,10 +11,10 @@ export const getActiveProfile = cache(async () => {
   const userId = await requireUserId();
   const client = await createClient();
   const { data, error } = await client.from("professional_profiles")
-    .select("id,name,is_default").eq("user_id", userId).is("deleted_at", null)
+    .select("id,name,is_default,target_role,target_industry").eq("user_id", userId).is("deleted_at", null)
     .order("is_default", { ascending: false }).order("created_at");
   if (error) throw new DomainError("Could not load owned profiles");
-  const profiles: { id: string; name: string; is_default: boolean }[] = data ?? [];
+  const profiles: { id: string; name: string; target_role: string | null; target_industry: string | null; is_default: boolean }[] = data ?? [];
   const requested = (await cookies()).get(ACTIVE_PROFILE_COOKIE)?.value;
   const active = profiles.find((profile) => profile.id === requested) ?? profiles[0] ?? null;
   return { userId, profiles, active };

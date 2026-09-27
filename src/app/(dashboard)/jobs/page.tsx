@@ -1,6 +1,6 @@
 import { getSettings } from "@/lib/domain/settings";
-import { getActiveSkills } from "@/lib/domain/professional-profile/active";
-import { skillCoverage } from "@/lib/domain/matching/score";
+import { getActiveSkills, getActiveProfile } from "@/lib/domain/professional-profile/active";
+import { profileMatch } from "@/lib/domain/matching/profile-match";
 import { JobIntelligenceDashboard } from "@/components/features/jobs/job-intelligence-dashboard";
 import { withTransientSupabaseRetry } from "@/lib/supabase/query-retry";
 import { createClient } from "@/lib/supabase/server";
@@ -24,6 +24,9 @@ export default async function JobsPage({ searchParams }: { searchParams: Promise
     data: { user },
   } = await supabase.auth.getUser();
 
+  // Dynamic server request: use a single freshness cutoff.
+  // eslint-disable-next-line react-hooks/purity
+  const freshSince=new Date(Date.now()-48*60*60*1000).toISOString();
   const [
     { data: jobsData, error: jobsError },
     { data: companies, error: companiesError },
@@ -31,12 +34,15 @@ export default async function JobsPage({ searchParams }: { searchParams: Promise
     { data: favorites, error: favoritesError },
     { data: applications, error: applicationsError },
     { data: runs, error: runsError },
+    { data: health, error: healthError },
   ] = await Promise.all([
     withTransientSupabaseRetry(() =>
       supabase
       .from("jobs")
-      .select("id,company_id,position,location,canton,contract_type,workload,work_model,required_languages,key_skills,date_posted,first_seen_at,salary,source_name,direct_job_url,description_summary")
+      .select("id,company_id,position,location,canton,contract_type,workload,work_model,required_languages,key_skills,date_posted,first_seen_at,salary,source_name,direct_job_url,description_summary,last_verified,verified_url,verification_method,source_key")
       .eq("status", "active")
+      .not("verified_url", "is", null)
+      .gte("last_verified", freshSince)
       .order("date_posted", { ascending: false, nullsFirst: false })
       .order("first_seen_at", { ascending: false }),
     ),
@@ -45,19 +51,20 @@ export default async function JobsPage({ searchParams }: { searchParams: Promise
     user ? supabase.from("favorites").select("job_id").eq("user_id", user.id) : Promise.resolve({ data: [], error: null }),
     user ? supabase.from("applications").select("job_id,status,application_date").eq("user_id", user.id) : Promise.resolve({ data: [], error: null }),
     supabase.from("search_runs").select("started_at,completed_at,jobs_discovered,jobs_validated,jobs_active").order("started_at", { ascending: false }).limit(1),
+    supabase.from("ingestion_state").select("status").eq("source_key","greenhouse").maybeSingle(),
   ]);
 
   if (jobsError) {
     throw new Error(`Unable to load jobs: ${jobsError.message}`);
   }
 
-  if ([companiesError, sourcesError, runsError, favoritesError, applicationsError].some(Boolean)) {
+  if ([companiesError, sourcesError, runsError, healthError, favoritesError, applicationsError].some(Boolean)) {
     throw new Error("No se pudieron cargar los datos. Intenta de nuevo.");
   }
 
-  const [skills, settings] = await Promise.all([getActiveSkills(), getSettings()]);
+  const [skills, settings, {active}] = await Promise.all([getActiveSkills(), getSettings(), getActiveProfile()]);
   const matches = (jobsData ?? []).flatMap((job) => {
-    const match = skillCoverage(job.key_skills ?? [], skills);
+    const match = profileMatch({position:job.position,key_skills:job.key_skills ?? []},active,skills);
     return match ? [{ job_id: job.id, ...match }] : [];
   }).sort((a, b) => b.match_score - a.match_score);
   const companyMap = new Map((companies as CompanyRow[] | null)?.map((company) => [company.id, company.name]) ?? []);
@@ -65,7 +72,7 @@ export default async function JobsPage({ searchParams }: { searchParams: Promise
   const favoriteSet = new Set((favorites ?? []).map((favorite) => favorite.job_id));
   const applicationMap = new Map((applications as ApplicationRow[] | null)?.map((application) => [application.job_id, application]) ?? []);
 
-  const jobs = (jobsData ?? []).map((job) => {
+  const jobs = (jobsData ?? []).filter(job=>matchMap.has(job.id)).map((job) => {
     const match = matchMap.get(job.id);
     const application = applicationMap.get(job.id);
     return {
@@ -83,7 +90,8 @@ export default async function JobsPage({ searchParams }: { searchParams: Promise
       firstSeenAt: job.first_seen_at,
       salary: job.salary,
       sourceName: job.source_name,
-      directJobUrl: job.direct_job_url,
+      directJobUrl: job.verified_url,
+      verifiedAt: job.last_verified,
       summary: job.description_summary,
       score: match?.match_score ?? null,
       recommendation: match?.recommendation ?? null,
@@ -98,5 +106,5 @@ export default async function JobsPage({ searchParams }: { searchParams: Promise
   // Dynamic Server Component: capture one request timestamp for stable hydration.
   // eslint-disable-next-line react-hooks/purity
   const requestTime = Date.now();
-  return <JobIntelligenceDashboard timezone={settings.timezone} jobSort={settings.job_sort} now={requestTime} key={q ?? ""} initialQuery={q ?? ""} jobs={jobs} sources={sources ?? []} lastRun={runs?.[0] ?? null} />;
+  return <JobIntelligenceDashboard ingestionStatus={health?.status ?? null} profileName={active?.name ?? ""} timezone={settings.timezone} jobSort={settings.job_sort} now={requestTime} key={`${active?.id ?? "none"}:${q ?? ""}`} initialQuery={q ?? ""} jobs={jobs} sources={sources ?? []} lastRun={runs?.[0] ?? null} />;
 }
