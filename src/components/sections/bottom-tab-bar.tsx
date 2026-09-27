@@ -25,7 +25,7 @@ export function BottomTabBar() {
             href={item.href}
             aria-current={active ? "page" : undefined}
             className={cn(
-              "flex min-w-[40px] flex-1 flex-col items-center justify-center gap-0.5 text-label-caps",
+              "flex min-w-[40px] flex-1 flex-col items-center justify-center gap-0.5 text-[10px] font-medium sm:text-label-caps",
               active ? "text-secondary" : "text-on-surface-variant",
             )}
           >

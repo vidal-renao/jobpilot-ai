@@ -91,4 +91,6 @@ export async function setApplicationStatus(jobId: string, status: string) {
 
   revalidatePath("/jobs");
   revalidatePath("/applications");
+  revalidatePath("/");
+  revalidatePath("/alerts");
 }

@@ -2,181 +2,99 @@
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { useState, useTransition } from "react";
-
+import { useEffect, useRef, useState, useTransition } from "react";
 import { Icon } from "@/components/ui/icon";
 import { ProfessionalProfileSelector } from "@/components/sections/professional-profile-selector";
 import { createClient } from "@/lib/supabase/client";
 import { selectActiveProfile } from "@/app/(dashboard)/profile-selection";
-import {
-  DESKTOP_NAV_FOOTER,
-  DESKTOP_NAV_PRIMARY,
-  MOBILE_MORE_ITEMS,
-  isNavItemActive,
-} from "@/lib/navigation/nav-config";
+import { DESKTOP_NAV_PRIMARY, isNavItemActive } from "@/lib/navigation/nav-config";
 import { cn } from "@/lib/utils/cn";
 
 export interface AppTopBarProps {
-  /** Overrides the auto-derived title (from the current route's nav item).
-   * Shown on mobile, where the sidebar (and its search) is hidden. */
   pageTitle?: string;
   profiles: { id: string; name: string }[];
   activeProfileId: string;
   initials: string;
+  email: string;
 }
 
-const ALL_NAV_ITEMS = [
-  ...DESKTOP_NAV_PRIMARY,
-  ...DESKTOP_NAV_FOOTER,
-  ...MOBILE_MORE_ITEMS,
-];
-
-/** Canonical top bar — DESIGN_NORMALIZATION_PLAN.md §4. */
-export function AppTopBar({ pageTitle, profiles, activeProfileId, initials }: AppTopBarProps) {
+/** Two-level candidate portal: account utilities above the main navigation. */
+export function AppTopBar({ profiles, activeProfileId, initials, email }: AppTopBarProps) {
   const pathname = usePathname();
   const router = useRouter();
   const [pending, startTransition] = useTransition();
   const [error, setError] = useState<string | null>(null);
   const [menuOpen, setMenuOpen] = useState(false);
+  const account = useRef<HTMLDivElement>(null);
+  const accountButton = useRef<HTMLButtonElement>(null);
 
-  const derivedTitle =
-    pageTitle ??
-    ALL_NAV_ITEMS.find((item) => isNavItemActive(pathname, item.href))
-      ?.label ??
-    "JobPilot AI";
-
-  const profileSelector = profiles.length ? (
-    <ProfessionalProfileSelector
-      profiles={profiles}
-      activeProfileId={activeProfileId}
-      onChange={(id) => startTransition(async () => {
-        try { const result = await selectActiveProfile(id); setError(result.error); }
-        catch { setError("No se pudo cambiar de perfil."); }
-      })}
-    />
-  ) : <Link href="/profile/professional-profiles" className="text-sm text-blue-700">Crear perfil profesional</Link>;
+  useEffect(() => {
+    if (!menuOpen) return;
+    const outside = (event: PointerEvent) => {
+      if (!account.current?.contains(event.target as Node)) setMenuOpen(false);
+    };
+    const escape = (event: KeyboardEvent) => {
+      if (event.key === "Escape") { setMenuOpen(false); accountButton.current?.focus(); }
+    };
+    document.addEventListener("pointerdown", outside);
+    document.addEventListener("keydown", escape);
+    return () => { document.removeEventListener("pointerdown", outside); document.removeEventListener("keydown", escape); };
+  }, [menuOpen]);
 
   return (
-    <div className="sticky top-0 z-10 border-b border-outline-variant bg-surface">
-      <header className="flex h-16 items-center justify-between px-4 lg:px-6">
-        <div className="flex items-center gap-4">
-          <h1 className="text-headline-md font-semibold text-on-surface lg:hidden">
-            {derivedTitle}
-          </h1>
-          <div className="hidden lg:flex">
-            <form action="/jobs" className="relative">
-              <Icon
-                name="search"
-                className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-[20px] text-on-surface-variant"
-                aria-hidden
-              />
-              <input
-                type="search"
-                name="q"
-                aria-label="Buscar ofertas"
-                placeholder="Search jobs..."
-                className="h-10 w-72 rounded-md border border-outline-variant bg-surface-container-lowest pl-10 pr-3 text-body-sm text-on-surface placeholder:text-on-surface-variant focus:border-secondary focus:outline-none focus:ring-2 focus:ring-secondary/50"
-              />
-            </form>
-          </div>
-        </div>
-
-        <div className="flex items-center gap-3">
-          {/* Desktop only — on mobile this moves to its own full-width row
-              below (src/components/sections/app-topbar.tsx), because at
-              ~390px this row plus the icon cluster doesn't fit alongside it
-              (found during Phase 2B mobile verification — real overflow,
-              not the pre-existing icon-placeholder). Matches the actual
-              Stitch mobile top bar, which doesn't show this selector inline
-              either (docs/STITCH_DESIGN_INVENTORY.md §1 mobile Dashboard). */}
-          <div className="hidden lg:block">{profileSelector}</div>
-
-          {/* Settings shortcut — desktop only; reachable via the mobile
-              "More" tab instead, preserving functional parity without
-              crowding the mobile header row. */}
-          <Link
-            href="/settings"
-            aria-label="Settings"
-            className="hidden h-10 w-10 items-center justify-center rounded-full text-on-surface-variant hover:bg-surface-container-high lg:flex"
-          >
-            <Icon name="settings" className="text-[22px]" aria-hidden />
+    <header className="border-b border-slate-200 bg-white text-slate-900">
+      <a href="#main-content" className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-2 focus:z-50 focus:rounded-md focus:bg-white focus:p-3 focus:ring-2 focus:ring-blue-700">Saltar al contenido</a>
+      <div className="mx-auto max-w-[1520px] px-4 sm:px-6 lg:px-10">
+        <div className="flex min-h-20 items-center justify-between gap-3 py-4 lg:min-h-24">
+          <Link href="/" aria-label="JobPilot AI · Inicio" className="flex shrink-0 items-center gap-3 rounded-md focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-blue-700">
+            <span aria-hidden="true" className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#0058be] font-headline text-xl font-bold text-white sm:h-12 sm:w-12">JP</span>
+            <span className="font-headline text-xl font-bold tracking-tight sm:text-3xl">JobPilot<span className="text-[#0058be]"> AI</span></span>
+            <span className="ml-3 hidden border-l border-slate-200 pl-5 text-sm text-slate-500 xl:block">Tu espacio profesional</span>
           </Link>
-
-          <div
-            className="hidden h-8 w-px bg-outline-variant lg:block"
-            aria-hidden="true"
-          />
-
-          {/* Avatar / user menu. Profile/Settings are placeholders; Logout is
-              wired to the real Supabase session now that /login exists
-              (Phase 2C). */}
-          <div className="relative">
-            <button
-              type="button"
-              onClick={() => setMenuOpen((prev) => !prev)}
-              aria-haspopup="menu"
-              aria-expanded={menuOpen}
-              aria-label="User menu"
-              className={cn(
-                "flex h-8 w-8 items-center justify-center rounded-full border border-outline-variant bg-primary text-body-sm font-semibold text-on-primary hover:ring-2 hover:ring-secondary-container",
-              )}
-            >
-              {initials}
-            </button>
-            {menuOpen && (
-              <ul
-                role="menu"
-                className="absolute right-0 z-20 mt-1 w-48 rounded-lg border border-outline-variant bg-surface-container-lowest py-1 shadow-[0_4px_6px_-1px_rgb(0_0_0_/_0.05),0_2px_4px_-2px_rgb(0_0_0_/_0.05)]"
-              >
-                <li role="none">
-                  <Link
-                    role="menuitem"
-                    href="/profile"
-                    className="block px-3 py-2 text-body-sm text-on-surface hover:bg-surface-container-high"
-                    onClick={() => setMenuOpen(false)}
-                  >
-                    Profile
-                  </Link>
-                </li>
-                <li role="none">
-                  <Link
-                    role="menuitem"
-                    href="/settings"
-                    className="block px-3 py-2 text-body-sm text-on-surface hover:bg-surface-container-high"
-                    onClick={() => setMenuOpen(false)}
-                  >
-                    Settings
-                  </Link>
-                </li>
-                <li role="none">
-                  <button
-                    role="menuitem"
-                    type="button"
-                    onClick={async () => {
-                      setMenuOpen(false);
-                      const supabase = createClient();
-                      await supabase.auth.signOut();
-                      router.push("/login");
-                      router.refresh();
-                    }}
-                    className="block w-full px-3 py-2 text-left text-body-sm text-on-surface hover:bg-surface-container-high"
-                  >
-                    Logout
-                  </button>
-                </li>
-              </ul>
-            )}
+          <div className="flex items-center gap-1 sm:gap-4">
+            <Link href="/help" className="hidden items-center gap-1.5 rounded-md p-2 text-sm hover:text-blue-700 sm:flex"><Icon name="help" className="text-[19px]" aria-hidden />Ayuda</Link>
+            <Link href="/settings" aria-label="Ajustes" className="flex items-center gap-1.5 rounded-md p-2 text-sm hover:text-blue-700"><Icon name="settings" className="text-[20px]" aria-hidden /><span className="hidden sm:inline">Ajustes</span></Link>
+            <div ref={account} className="relative sm:border-l sm:border-slate-200 sm:pl-4" onBlur={(event) => { if (!event.currentTarget.contains(event.relatedTarget)) setMenuOpen(false); }}>
+              <button ref={accountButton} type="button" aria-expanded={menuOpen} aria-controls="account-options" aria-label={`Mi cuenta: ${email}`} onClick={() => setMenuOpen(!menuOpen)} className="flex min-h-10 items-center gap-2 rounded-md p-1 text-sm font-medium hover:bg-slate-50">
+                <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-blue-50 text-xs font-bold text-blue-800">{initials}</span>
+                <span className="hidden max-w-64 truncate lg:inline">{email}</span>
+                <span className="hidden sm:block"><Icon name="expand_more" className="text-[18px]" aria-hidden /></span>
+              </button>
+              {menuOpen && <div id="account-options" className="absolute right-0 z-30 mt-3 w-64 max-w-[calc(100vw-2rem)] rounded-xl border border-slate-200 bg-white p-2 shadow-lg">
+                <p className="break-all border-b border-slate-100 px-3 py-3 text-xs text-slate-500">{email}</p>
+                <Link href="/profile" onClick={() => setMenuOpen(false)} className="block rounded-md px-3 py-2.5 text-sm hover:bg-slate-50">Mi perfil</Link>
+                <Link href="/settings" onClick={() => setMenuOpen(false)} className="block rounded-md px-3 py-2.5 text-sm hover:bg-slate-50">Ajustes de la cuenta</Link>
+                <button type="button" onClick={async () => {
+                  try {
+                    const result = await createClient().auth.signOut({ scope: "local" });
+                    if (result.error) throw result.error;
+                    setMenuOpen(false); router.push("/login"); router.refresh();
+                  } catch { setError("No se pudo cerrar la sesión. Inténtalo de nuevo."); }
+                }} className="w-full rounded-md px-3 py-2.5 text-left text-sm hover:bg-slate-50">Cerrar sesión</button>
+              </div>}
+            </div>
           </div>
         </div>
-      </header>
-      {pending && <p role="status" className="px-4 text-sm">Cambiando perfil…</p>}
-      {error && <p role="alert" className="px-4 text-sm text-error">{error}</p>}
-
-      {/* Mobile-only row: the Professional Profile selector, full width and
-          easily tappable, instead of crammed into the header's icon cluster. */}
-      <div className="border-t border-outline-variant px-4 py-2 lg:hidden">
-        {profileSelector}
+        <div className="flex flex-wrap items-center justify-between gap-x-5 border-t border-slate-100">
+          <nav aria-label="Navegación principal" className="hidden lg:block">
+            <ul className="flex flex-wrap gap-5 xl:gap-7">
+              {DESKTOP_NAV_PRIMARY.map((item) => {
+                const active = isNavItemActive(pathname, item.href);
+                return <li key={item.href}><Link href={item.href} aria-current={active ? "page" : undefined} className={cn("block border-b-[3px] py-5 text-sm font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-blue-700", active ? "border-[#0058be] text-[#0058be]" : "border-transparent text-slate-600 hover:border-slate-300 hover:text-slate-950")}>{item.label}</Link></li>;
+              })}
+            </ul>
+          </nav>
+          <div className="flex min-w-0 flex-wrap items-center gap-3 py-3" aria-busy={pending}>
+            <span className="text-xs font-medium text-slate-500">Perfil activo</span>
+            {profiles.length ? <ProfessionalProfileSelector profiles={profiles} activeProfileId={activeProfileId} onChange={(id) => startTransition(async () => {
+              try { const result = await selectActiveProfile(id); setError(result.error); }
+              catch { setError("No se pudo cambiar de perfil."); }
+            })} /> : <Link href="/profile/professional-profiles" className="text-sm font-semibold text-blue-700">Crear perfil profesional</Link>}
+          </div>
+        </div>
+        {pending && <p role="status" className="pb-3 text-sm text-slate-600">Cambiando perfil…</p>}
+        {error && <p role="alert" className="pb-3 text-sm text-error">{error}</p>}
       </div>
-    </div>
+    </header>
   );
 }

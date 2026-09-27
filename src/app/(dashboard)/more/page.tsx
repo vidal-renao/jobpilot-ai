@@ -14,7 +14,7 @@ import { MOBILE_MORE_ITEMS } from "@/lib/navigation/nav-config";
 export default function MorePage() {
   return (
     <div className="flex flex-col gap-6">
-      <SectionHeader title="More" />
+      <SectionHeader title="Más opciones" />
       <ul className="flex flex-col divide-y divide-outline-variant overflow-hidden rounded-lg border border-outline-variant">
         {MOBILE_MORE_ITEMS.map((item) => (
           <li key={item.href}>

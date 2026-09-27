@@ -3,7 +3,7 @@ import { revalidatePath } from "next/cache";
 import { updateApplicationDates,addApplicationNote,deleteApplicationNote } from "@/lib/domain/applications";
 import { actionOk,actionErrorFromUnknown } from "@/lib/domain/shared/action-result";
 export async function saveDates(id:string,applicationDate:string,followUpDate:string) {
-  try { await updateApplicationDates(id,{applicationDate:applicationDate||null,followUpDate:followUpDate||null}); revalidatePath("/applications"); revalidatePath("/jobs"); return actionOk(null); }
+  try { await updateApplicationDates(id,{applicationDate:applicationDate||null,followUpDate:followUpDate||null}); revalidatePath("/applications"); revalidatePath("/jobs"); revalidatePath("/"); revalidatePath("/alerts"); return actionOk(null); }
   catch(error) {return actionErrorFromUnknown(error,"Revisa las fechas e inténtalo de nuevo.");}
 }
 export async function saveNote(jobId:string,body:string) {

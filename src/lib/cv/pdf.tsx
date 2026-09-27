@@ -9,7 +9,7 @@ export async function renderCvPdf(snapshot:CvSnapshot) {
       <Text style={styles.contact}>{snapshot.person.contact.join(" · ")}</Text>
       {snapshot.person.summary && <Text>{snapshot.person.summary}</Text>}
       {snapshot.sections.map((section)=><View key={section.title}><Text style={styles.section} minPresenceAhead={35}>{section.title}</Text>
-        {["Habilidades", "Idiomas"].includes(section.title) ? <Text>{section.items.map(item => section.title === "Idiomas" ? `${item.label}: ${item.detail}` : item.label).join(" · ")}</Text> : section.items.map((item)=><View key={item.sourceId} style={styles.item}>
+        {["Habilidades", "Idiomas"].includes(section.title) ? <Text>{section.items.map(item => section.title === "Idiomas" ? `${item.label}: ${item.detail}` : item.label).join(" · ")}</Text> : section.items.map((item)=><View key={item.sourceId} style={styles.item} wrap={item.label.length + item.detail.length + item.body.length + item.bullets.join("").length >= 1800}>
           <Text style={styles.label} minPresenceAhead={48}>{item.label}</Text>
           {(item.detail || item.period) && <Text>{[item.detail,item.period].filter(Boolean).join(" · ")}</Text>}
           {item.body && <Text>{item.body}</Text>}{item.bullets.map((bullet,i)=><Text key={i}>• {bullet}</Text>)}

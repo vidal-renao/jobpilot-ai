@@ -1,3 +1,6 @@
+import { getPersonalInfo } from "@/lib/domain/career-profile/personal-info";
+import { calendarDate, followUpReminders } from "@/lib/domain/applications/reminders";
+import { Icon } from "@/components/ui/icon";
 import { getSettings } from "@/lib/domain/settings";
 import { getActiveSkills } from "@/lib/domain/professional-profile/active";
 import { skillCoverage } from "@/lib/domain/matching/score";
@@ -28,7 +31,7 @@ export default async function DashboardPage() {
     supabase.from("companies").select("id,name"),
     supabase.from("source_registry").select("slug,name,status,last_ingested_at"),
     supabase.from("search_runs").select("started_at,completed_at,jobs_discovered,jobs_validated,jobs_active").order("started_at", { ascending: false }).limit(1),
-    user ? supabase.from("applications").select("status").eq("user_id", user.id) : Promise.resolve({ data: [], error: null }),
+    user ? supabase.from("applications").select("id,job_id,status,follow_up_date").eq("user_id", user.id) : Promise.resolve({ data: [], error: null }),
   ]);
 
   const applications = applicationsResult.data ?? [];
@@ -36,7 +39,9 @@ export default async function DashboardPage() {
     throw new Error("No se pudieron cargar los datos. Intenta de nuevo.");
   }
 
-  const [skills, settings] = await Promise.all([getActiveSkills(), getSettings()]);
+  const [skills, settings, personal] = await Promise.all([getActiveSkills(), getSettings(), getPersonalInfo()]);
+  const reminders = followUpReminders(applications, calendarDate(new Date(), settings.timezone));
+  const due = reminders.filter(item => item.timing !== "upcoming");
   const matches = (jobs ?? []).flatMap((job) => {
     const match = skillCoverage(job.key_skills ?? [], skills);
     return match ? [{ job_id: job.id, ...match }] : [];
@@ -57,34 +62,33 @@ export default async function DashboardPage() {
 
   return (
     <div className="flex flex-col gap-6">
-      <section className="overflow-hidden rounded-3xl bg-gradient-to-br from-slate-950 via-slate-900 to-blue-950 p-6 text-white sm:p-8">
-        <p className="text-xs font-semibold uppercase tracking-[0.22em] text-blue-300">JobPilot Command Center</p>
-        <div className="mt-3 flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
-          <div>
-            <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">Tu búsqueda de empleo, en movimiento</h1>
-            <p className="mt-3 max-w-2xl text-sm leading-6 text-slate-300">Compara las habilidades de las ofertas con las de tu perfil profesional seleccionado. Tú controlas cada candidatura.</p>
-          </div>
-          <div className="flex gap-2">
-            <Link href="/jobs" className="rounded-xl bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-blue-500">Ver oportunidades</Link>
-            <Link href="/applications" className="rounded-xl border border-white/15 bg-white/5 px-4 py-2.5 text-sm font-semibold text-white hover:bg-white/10">Candidaturas</Link>
-          </div>
+      <section className="flex flex-wrap items-end justify-between gap-5">
+        <div><p className="mb-2 text-sm font-medium text-blue-700">Mi espacio</p><h1 className="font-headline text-3xl font-semibold tracking-tight text-slate-950 sm:text-4xl">{personal?.fullName ? `Hola, ${personal.fullName}` : "Bienvenido a JobPilot"}</h1><p className="mt-3 text-sm leading-6 text-slate-600">Tu perfil, tus oportunidades y el siguiente paso de cada candidatura.</p></div>
+        <Link href="/jobs" className="inline-flex items-center gap-2 rounded-md bg-blue-700 px-5 py-3 text-sm font-semibold text-white hover:bg-blue-800"><Icon name="search" className="text-[20px]" aria-hidden />Buscar ofertas</Link>
+      </section>
+
+      <section className="rounded-xl border border-slate-200 bg-white p-5 sm:p-8">
+        <div className="flex flex-wrap items-center justify-between gap-3"><h2 className="text-xl font-semibold">Mis tareas</h2><Link href="/alerts" className="text-sm font-semibold text-blue-700 hover:underline">Todos mis avisos →</Link></div>
+        {due.length ? <ul className="mt-5 divide-y divide-slate-100">{due.slice(0, 5).map(item => <li key={item.id} className="flex flex-wrap items-center justify-between gap-3 py-4"><div><p className="font-medium">Revisar seguimiento: {jobMap.get(item.job_id)?.position ?? "Candidatura"}</p><p className="mt-1 text-sm text-slate-500">{item.timing === "today" ? "Programado para hoy" : "Fecha de seguimiento pasada"}</p></div><Link href="/applications" className="text-sm font-semibold text-blue-700 hover:underline">Revisar →</Link></li>)}</ul> : <div className="flex flex-col items-center gap-3 py-10 text-center"><span className="flex h-16 w-16 items-center justify-center rounded-full bg-blue-50 text-blue-700"><Icon name="assignment" className="text-[32px]" aria-hidden /></span><h3 className="font-semibold">No tienes seguimientos pendientes para hoy</h3><p className="max-w-lg text-sm leading-6 text-slate-500">{reminders.length ? `Tienes ${reminders.length} seguimiento(s) para próximas fechas. Puedes consultarlos en Avisos.` : "Cuando programes una fecha en Candidaturas, te mostraremos aquí los próximos pasos."}</p></div>}
+        <div className="grid gap-3 border-t border-slate-100 pt-5 sm:grid-cols-3">
+          {[{href:"/profile/professional-profiles",label:"Mis perfiles",text:"Elige cómo presentarte a cada oferta",icon:"badge"},{href:"/profile/resumes",label:"Mis CVs",text:"Prepara y descarga tus versiones",icon:"description"},{href:"/applications",label:"Mis candidaturas",text:"Actualiza estados, fechas y notas",icon:"assignment"}].map(item => <Link key={item.href} href={item.href} className="group flex items-start gap-3 rounded-lg p-3 hover:bg-slate-50"><Icon name={item.icon} className="mt-1 text-[23px] text-blue-700" aria-hidden /><span><span className="block text-sm font-semibold group-hover:text-blue-700">{item.label} →</span><span className="mt-1 block text-xs leading-5 text-slate-500">{item.text}</span></span></Link>)}
         </div>
       </section>
 
       <section className="grid gap-3 sm:grid-cols-2 xl:grid-cols-5">
         <Metric value={jobs?.length ?? 0} label="Ofertas activas" />
         <Metric value={matches.length ? `${bestMatch}%` : "—"} label="Coincidencia de habilidades" />
-        <Metric value={activeSources} label="Fuentes activas" />
+        <Metric value={activeSources} label="Fuentes habilitadas" />
         <Metric value={appliedCount} label="En proceso" />
         <Metric value={interviewCount} label="Entrevistas" />
       </section>
 
       <div className="grid gap-6 xl:grid-cols-[1.45fr_.85fr]">
-        <section className="rounded-3xl border border-slate-200 bg-white p-5 shadow-sm">
+        <section className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
           <div className="flex items-center justify-between gap-3">
             <div>
-              <p className="text-xs font-semibold uppercase tracking-[0.16em] text-blue-700">Priority Queue</p>
-              <h2 className="mt-1 text-xl font-semibold text-slate-950">Mejores oportunidades ahora</h2>
+              <p className="text-xs font-semibold uppercase tracking-[0.16em] text-blue-700">Según tu perfil activo</p>
+              <h2 className="mt-1 text-xl font-semibold text-slate-950">Ofertas para explorar</h2>
             </div>
             <Link href="/jobs" className="text-sm font-semibold text-blue-700 hover:underline">Ver todas →</Link>
           </div>
@@ -103,9 +107,9 @@ export default async function DashboardPage() {
           </div>
         </section>
 
-        <section className="rounded-3xl border border-slate-200 bg-white p-5 shadow-sm">
-          <p className="text-xs font-semibold uppercase tracking-[0.16em] text-emerald-700">Ingestion Health</p>
-          <h2 className="mt-1 text-xl font-semibold text-slate-950">Estado del sistema</h2>
+        <section className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+          <p className="text-xs font-semibold uppercase tracking-[0.16em] text-emerald-700">Actualización de ofertas</p>
+          <h2 className="mt-1 text-xl font-semibold text-slate-950">Fuentes del catálogo</h2>
           <div className="mt-5 space-y-3">
             {(sources ?? []).map((source) => (
               <div key={source.slug} className="flex items-center justify-between gap-3 rounded-2xl bg-slate-50 p-3">
@@ -113,7 +117,7 @@ export default async function DashboardPage() {
                   <p className="text-sm font-semibold text-slate-900">{source.name}</p>
                   <p className="mt-0.5 text-xs text-slate-500">{source.last_ingested_at ? formatDateTime(source.last_ingested_at, settings.timezone) : "Sin ingesta todavía"}</p>
                 </div>
-                <span className={`rounded-full px-2.5 py-1 text-[11px] font-semibold ${source.status === "active" ? "bg-emerald-100 text-emerald-800" : "bg-amber-100 text-amber-800"}`}>{source.status === "active" ? "Activo" : "Pendiente"}</span>
+                <span className={`rounded-full px-2.5 py-1 text-[11px] font-semibold ${source.status === "active" ? "bg-emerald-100 text-emerald-800" : "bg-amber-100 text-amber-800"}`}>{source.status === "active" ? "Habilitada" : "Pendiente"}</span>
               </div>
             ))}
           </div>
