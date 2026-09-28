@@ -112,6 +112,7 @@ export default function ResetPasswordPage() {
   return (
     <div className="flex min-h-full items-center justify-center bg-background px-4 py-16">
       <div className="w-full max-w-sm rounded-xl border border-outline-variant bg-surface-container-lowest p-6 shadow-sm">
+        <div className="mb-4 flex justify-end"><LanguageSwitcher /></div>
         <h1 className="text-headline-md font-semibold text-on-surface">{t("Set a new password")}</h1>
         <p className="mt-1 text-body-sm text-on-surface-variant">{t("Choose a strong password for your JobPilot AI account.")}</p>
         <p className="mt-4 text-body-sm">{t("Esta contraseña pertenece a una cuenta compartida. Cambiarla también afecta a otras aplicaciones que usan la misma cuenta.")}</p>
