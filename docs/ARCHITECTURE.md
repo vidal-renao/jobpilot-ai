@@ -2,6 +2,10 @@
 
 # JobPilot AI — Architecture
 
+> Email-link access (2026-09-28): `lib/supabase/email-link.ts` requests a
+> passwordless login for an existing shared Auth account; `/auth/confirm`
+> establishes the normal cookie session. See [Shared authentication](SHARED_AUTH.md).
+
 > Current evidence (2026-09-26): see [Database reconciliation](DATABASE_RECONCILIATION.md).
 > Earlier phase-status statements below are historical, not a certification of
 > current production behavior. Matching, documents, AI integrity and dependencies

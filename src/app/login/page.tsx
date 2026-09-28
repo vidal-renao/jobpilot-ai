@@ -10,6 +10,7 @@ import { useState, type FormEvent } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { createClient } from "@/lib/supabase/client";
+import { requestEmailSignIn } from "@/lib/supabase/email-link";
 
 export default function LoginPage() {
   const t = useI18n();
@@ -20,6 +21,7 @@ export default function LoginPage() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [info, setInfo] = useState<string | null>(null);
+  const [emailLink, setEmailLink] = useState(true);
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -27,13 +29,24 @@ export default function LoginPage() {
     setError(null);
     setInfo(null);
     try {
+      if (mode === "sign-in" && emailLink) {
+        const { error: linkError } = await requestEmailSignIn(email, window.location.origin);
+        if (linkError) {
+          setError(linkError.status === 429
+            ? "Has solicitado demasiados enlaces. Espera unos minutos antes de volver a intentarlo."
+            : "No se pudo enviar el enlace. Comprueba el correo o utiliza el acceso con contraseña.");
+          return;
+        }
+        setInfo("Si tu cuenta admite este acceso, recibirás un enlace de un solo uso. Abre el mensaje más reciente. Tu contraseña no cambia.");
+        return;
+      }
       const supabase = createClient();
 
       if (mode === "sign-in") {
         const { error: signInError } = await supabase.auth.signInWithPassword({ email: email.trim(), password });
         if (signInError) {
           setError(signInError.code === "invalid_credentials"
-            ? "El correo electrónico o la contraseña no coinciden. Usa el correo con el que creaste tu cuenta, no tu nombre de usuario. Revisa ambos datos o pulsa «¿Olvidaste tu contraseña?» para recuperarla."
+            ? "El correo o la contraseña no coinciden. Si cambiaste la contraseña en otra aplicación que comparte esta cuenta, usa la más reciente o entra con un enlace por correo."
             : "No se pudo iniciar sesión. Inténtalo de nuevo en unos minutos. Si aún no has confirmado tu cuenta, revisa tu correo.");
           return;
         }
@@ -71,9 +84,10 @@ export default function LoginPage() {
 
         <form onSubmit={handleSubmit} className="mt-6 flex flex-col gap-4">
           <Input id="email" type="email" label={t("Correo electrónico")} placeholder={t("nombre@ejemplo.com")} helperText={t("Usa tu correo electrónico, no tu nombre de usuario.")} required autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} />
-          <Input id="password" type="password" label={t("Contraseña")} required minLength={mode === "sign-up" ? 6 : undefined} autoComplete={mode === "sign-in" ? "current-password" : "new-password"} value={password} onChange={(e) => setPassword(e.target.value)} helperText={mode === "sign-up" ? t("Al menos 6 caracteres.") : t("Distingue entre mayúsculas y minúsculas.")} />
+          {(mode === "sign-up" || !emailLink) && <Input id="password" type="password" label={t("Contraseña")} required minLength={mode === "sign-up" ? 6 : undefined} autoComplete={mode === "sign-in" ? "current-password" : "new-password"} value={password} onChange={(e) => setPassword(e.target.value)} helperText={mode === "sign-up" ? t("Al menos 6 caracteres.") : t("Distingue entre mayúsculas y minúsculas.")} />}
+          {mode === "sign-in" && emailLink && <p className="text-body-sm text-on-surface-variant">{t("Entra con un enlace enviado a tu correo, sin cambiar tu contraseña ni la de tus otras aplicaciones.")}</p>}
 
-          {mode === "sign-in" && (
+          {mode === "sign-in" && !emailLink && (
             <div className="-mt-1 text-right">
               <Link href="/forgot-password" className="text-body-sm font-medium text-secondary hover:underline">{t("¿Olvidaste tu contraseña?")}</Link>
             </div>
@@ -83,12 +97,14 @@ export default function LoginPage() {
           {info && <p role="status" className="text-body-sm text-on-tertiary-container">{t(info)}</p>}
 
           <Button type="submit" loading={loading} className="w-full justify-center">
-            {mode === "sign-in" ? t("Iniciar sesión") : t("Crear cuenta")}
+            {mode === "sign-in" ? t(emailLink ? "Enviar enlace de acceso" : "Iniciar sesión") : t("Crear cuenta")}
           </Button>
         </form>
+        {mode === "sign-in" && <button type="button" disabled={loading} onClick={() => { setEmailLink(!emailLink); setError(null); setInfo(null); }} className="mt-4 w-full text-center text-body-sm text-secondary hover:underline">{t(emailLink ? "Entrar con contraseña" : "Entrar con enlace por correo")}</button>}
 
         <button
           type="button"
+          disabled={loading}
           onClick={() => {
             setMode((m) => (m === "sign-in" ? "sign-up" : "sign-in"));
             setError(null);

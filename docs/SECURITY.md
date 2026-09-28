@@ -2,6 +2,11 @@
 
 # JobPilot AI — Security
 
+> Shared Auth clarification (2026-09-28): application schemas do not create
+> separate identity providers. Password changes affect the shared Auth identity.
+> JobPilot offers existing-account email-link login without credential changes;
+> see [Shared authentication](SHARED_AUTH.md) for callback and delivery boundaries.
+
 > Current evidence (2026-09-26): see [Database reconciliation](DATABASE_RECONCILIATION.md).
 > Earlier phase-status statements below are historical, not a certification of
 > current production behavior. Matching, documents, AI integrity and dependencies

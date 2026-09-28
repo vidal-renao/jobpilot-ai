@@ -2128,5 +2128,70 @@
     "en": "Case-sensitive.",
     "de": "Groß- und Kleinschreibung beachten.",
     "es": "Distingue entre mayúsculas y minúsculas."
+  },
+  "El enlace no es válido o ha caducado. Solicita uno nuevo y abre el mensaje más reciente.": {
+    "es": "El enlace no es válido o ha caducado. Solicita uno nuevo y abre el mensaje más reciente.",
+    "en": "This link is invalid or has expired. Request a new one and open the latest email.",
+    "de": "Dieser Link ist ungültig oder abgelaufen. Fordere einen neuen an und öffne die neueste E-Mail."
+  },
+  "Volver al acceso": {
+    "es": "Volver al acceso",
+    "en": "Back to sign in",
+    "de": "Zurück zur Anmeldung"
+  },
+  "Verificando tu enlace de acceso…": {
+    "es": "Verificando tu enlace de acceso…",
+    "en": "Verifying your sign-in link…",
+    "de": "Dein Anmeldelink wird geprüft…"
+  },
+  "Has solicitado demasiados enlaces. Espera unos minutos antes de volver a intentarlo.": {
+    "es": "Has solicitado demasiados enlaces. Espera unos minutos antes de volver a intentarlo.",
+    "en": "Too many links requested. Wait a few minutes before trying again.",
+    "de": "Zu viele Links angefordert. Warte einige Minuten und versuche es erneut."
+  },
+  "No se pudo enviar el enlace. Comprueba el correo o utiliza el acceso con contraseña.": {
+    "es": "No se pudo enviar el enlace. Comprueba el correo o utiliza el acceso con contraseña.",
+    "en": "The link could not be sent. Check your email address or sign in with your password.",
+    "de": "Der Link konnte nicht gesendet werden. Prüfe deine E-Mail-Adresse oder melde dich mit deinem Passwort an."
+  },
+  "Si tu cuenta admite este acceso, recibirás un enlace de un solo uso. Abre el mensaje más reciente. Tu contraseña no cambia.": {
+    "es": "Si tu cuenta admite este acceso, recibirás un enlace de un solo uso. Abre el mensaje más reciente. Tu contraseña no cambia.",
+    "en": "If your account supports this sign-in method, you will receive a one-time link. Open the latest email. Your password stays unchanged.",
+    "de": "Wenn dein Konto diese Anmeldung unterstützt, erhältst du einen einmaligen Link. Öffne die neueste E-Mail. Dein Passwort bleibt unverändert."
+  },
+  "El correo o la contraseña no coinciden. Si cambiaste la contraseña en otra aplicación que comparte esta cuenta, usa la más reciente o entra con un enlace por correo.": {
+    "es": "El correo o la contraseña no coinciden. Si cambiaste la contraseña en otra aplicación que comparte esta cuenta, usa la más reciente o entra con un enlace por correo.",
+    "en": "The email or password does not match. If you changed your password in another app sharing this account, use the latest password or sign in with an email link.",
+    "de": "E-Mail oder Passwort stimmen nicht überein. Falls du das Passwort in einer anderen App mit diesem Konto geändert hast, verwende das neueste Passwort oder einen E-Mail-Link."
+  },
+  "Entra con un enlace enviado a tu correo, sin cambiar tu contraseña ni la de tus otras aplicaciones.": {
+    "es": "Entra con un enlace enviado a tu correo, sin cambiar tu contraseña ni la de tus otras aplicaciones.",
+    "en": "Sign in with an email link without changing your password in this or other apps.",
+    "de": "Melde dich per E-Mail-Link an, ohne dein Passwort in dieser oder anderen Apps zu ändern."
+  },
+  "Enviar enlace de acceso": {
+    "es": "Enviar enlace de acceso",
+    "en": "Send sign-in link",
+    "de": "Anmeldelink senden"
+  },
+  "Entrar con contraseña": {
+    "es": "Entrar con contraseña",
+    "en": "Sign in with password",
+    "de": "Mit Passwort anmelden"
+  },
+  "Entrar con enlace por correo": {
+    "es": "Entrar con enlace por correo",
+    "en": "Sign in with email link",
+    "de": "Mit E-Mail-Link anmelden"
+  },
+  "Esta contraseña pertenece a una cuenta compartida. Cambiarla también afecta a otras aplicaciones que usan la misma cuenta.": {
+    "es": "Esta contraseña pertenece a una cuenta compartida. Cambiarla también afecta a otras aplicaciones que usan la misma cuenta.",
+    "en": "This password belongs to a shared account. Changing it also affects other apps that use the same account.",
+    "de": "Dieses Passwort gehört zu einem gemeinsam genutzten Konto. Eine Änderung betrifft auch andere Apps, die dasselbe Konto verwenden."
+  },
+  "Entrar con enlace por correo sin cambiar la contraseña": {
+    "es": "Entrar con enlace por correo sin cambiar la contraseña",
+    "en": "Sign in with an email link without changing your password",
+    "de": "Mit E-Mail-Link anmelden, ohne das Passwort zu ändern"
   }
 }
