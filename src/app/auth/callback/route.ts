@@ -17,7 +17,9 @@ export async function GET(request: Request) {
   }
 
   // Fixed, same-origin target: ignore next and forwarded host parameters.
-  const response = NextResponse.redirect(new URL(destination, url.origin), 303);
+  // A relative Location also avoids Next's localhost normalization crossing
+  // between independent apps on IPv4/IPv6 during local development.
+  const response = new NextResponse(null, { status: 303, headers: { Location: destination } });
   response.headers.set("Cache-Control", "private, no-store");
   response.headers.set("Referrer-Policy", "no-referrer");
   return response;
