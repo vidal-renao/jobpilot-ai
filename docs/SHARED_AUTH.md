@@ -39,3 +39,50 @@ Unit coverage checks no implicit registration, callback validation, failed Auth
 verification, password fallback and email rate-limit feedback. Proxy tests cover
 the anonymous callback route. Live delivery and authenticated data access must be
 confirmed by opening the actual email; mocked tests alone do not certify delivery.
+
+## Resend Free optimization (2026-10-04)
+
+Owner reports using Resend Free. The current official allowance is 3,000
+transactional emails/month and 100/day, with three custom domains. Actual account
+usage and verified domains have not yet been inspected; dashboard sign-in is
+required. No paid subscription or overage setting is authorized by this work.
+
+Implemented in the pending login change:
+
+- A 60-second resend cooldown after a successful request or HTTP 429.
+- An in-flight guard against duplicate form submission. No automatic resend when
+  the countdown expires; the user must explicitly request another link.
+- Password fallback remains usable during the cooldown.
+- This is UI protection against accidental waste, not an abuse-control boundary:
+  reloads, other tabs and direct API calls still require Supabase's server limits.
+
+Proposed configuration, pending account/domain verification:
+
+1. Use the existing Resend account as Supabase custom SMTP, avoiding a second
+   application-level sender for the same Auth email. No Resend SDK is needed in
+   JobPilot for this SMTP-only design.
+2. Use a verified owned domain and an appropriately scoped sending credential.
+   Store it only in Supabase SMTP settings, never in client code, this document or
+   chat. Resend documents host `smtp.resend.com`, port `465`, username `resend`.
+3. Review the shared project's sender, templates and rate limits before saving.
+   SMTP settings affect every application using that project's Auth, not just
+   tables prefixed with JobPilot. Do not change another app's branding silently.
+4. Disable link tracking for authentication mail to preserve the actual sign-in
+   URL. Do not send an extra welcome email on each sign-in.
+5. Reuse valid sessions without a new email on each visit; do not extend session
+   lifetime merely to save quota. Password fallback uses no outbound email.
+6. Count all applications' Auth traffic against the account budget before adding
+   digests. Proposed initial reserve: at least 30 of the 100 daily sends for Auth
+   and recovery; adjust only from measured usage. This reserve is NOT enforced by
+   the current implementation. In-app notifications can avoid unnecessary sends.
+7. Verify actual delivery and valid/expired/reused links before release. Monitor
+   usage, bounces and rejections; do not claim that a successful request proves
+   inbox delivery. A future digest should be opt-in, grouped and idempotent.
+
+Sources checked 2026-10-04:
+- [Resend pricing](https://resend.com/pricing)
+- [Resend SMTP with Supabase](https://resend.com/docs/send-with-supabase-smtp)
+- [Supabase SMTP constraints](https://supabase.com/docs/guides/auth/auth-smtp)
+
+Release gate remains open: domain, SMTP configuration and real delivery have not
+been verified. The Free plan does not by itself verify a sender domain.

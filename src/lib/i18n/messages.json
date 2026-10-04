@@ -2174,6 +2174,11 @@
     "en": "Send sign-in link",
     "de": "Anmeldelink senden"
   },
+  "Volver a enviar en": {
+    "es": "Volver a enviar en",
+    "en": "Resend in",
+    "de": "Erneut senden in"
+  },
   "Entrar con contraseña": {
     "es": "Entrar con contraseña",
     "en": "Sign in with password",

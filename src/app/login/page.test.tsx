@@ -1,5 +1,5 @@
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
-import { beforeEach, expect, it, vi } from "vitest";
+import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { afterEach, beforeEach, expect, it, vi } from "vitest";
 const { requestLink, signIn } = vi.hoisted(() => ({ requestLink: vi.fn(), signIn: vi.fn() }));
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn(), refresh: vi.fn() }) }));
 vi.mock("@/components/sections/language-switcher", () => ({ LanguageSwitcher: () => null }));
@@ -7,6 +7,7 @@ vi.mock("@/lib/supabase/email-link", () => ({ requestEmailSignIn: requestLink })
 vi.mock("@/lib/supabase/client", () => ({ createClient: () => ({ auth: { signInWithPassword: signIn } }) }));
 import LoginPage from "./page";
 beforeEach(() => { vi.clearAllMocks(); requestLink.mockResolvedValue({ error: null }); });
+afterEach(() => vi.useRealTimers());
 it("offers email-link access without requiring or changing a password", async () => {
   render(<LoginPage />);
   expect(screen.queryByLabelText(/^Contraseña/)).toBeNull();
@@ -15,6 +16,7 @@ it("offers email-link access without requiring or changing a password", async ()
   await waitFor(() => expect(screen.getByRole("status")).toHaveTextContent("Tu contraseña no cambia"));
   expect(requestLink).toHaveBeenCalledWith("owner@example.test", window.location.origin);
   expect(signIn).not.toHaveBeenCalled();
+  expect(screen.getByRole("button", { name: "Volver a enviar en 60s" })).toBeDisabled();
 });
 it("shows rate limiting and retains password access as an alternative", async () => {
   requestLink.mockResolvedValue({ error: { status: 429 } });
@@ -24,4 +26,22 @@ it("shows rate limiting and retains password access as an alternative", async ()
   await waitFor(() => expect(screen.getByRole("alert")).toHaveTextContent("Espera unos minutos"));
   fireEvent.click(screen.getByRole("button", { name: "Entrar con contraseña" }));
   expect(screen.getByLabelText(/^Contraseña/)).toHaveAttribute("autocomplete", "current-password");
+  expect(screen.getByRole("button", { name: "Iniciar sesión" })).toBeEnabled();
+});
+it("blocks duplicate submissions and allows an explicit resend after 60 seconds", async () => {
+  vi.useFakeTimers();
+  render(<LoginPage />);
+  fireEvent.change(screen.getByLabelText(/^Correo electrónico/), { target: { value: "owner@example.test" } });
+  const form = screen.getByRole("button", { name: "Enviar enlace de acceso" }).closest("form")!;
+  await act(async () => { fireEvent.submit(form); fireEvent.submit(form); });
+  expect(requestLink).toHaveBeenCalledTimes(1);
+  await act(async () => { fireEvent.submit(form); });
+  expect(requestLink).toHaveBeenCalledTimes(1);
+  await act(async () => { vi.advanceTimersByTime(59_000); });
+  expect(screen.getByRole("button", { name: "Volver a enviar en 1s" })).toBeDisabled();
+  await act(async () => { vi.advanceTimersByTime(1000); });
+  expect(screen.getByRole("button", { name: "Enviar enlace de acceso" })).toBeEnabled();
+  expect(requestLink).toHaveBeenCalledTimes(1);
+  await act(async () => { fireEvent.submit(form); });
+  expect(requestLink).toHaveBeenCalledTimes(2);
 });
