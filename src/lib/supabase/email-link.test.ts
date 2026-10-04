@@ -9,8 +9,8 @@ import { completeEmailSignIn, requestEmailSignIn } from "./email-link";
 
 beforeEach(() => {
   vi.clearAllMocks();
-  plainClient.mockReturnValue({ auth: { signInWithOtp } });
-  browserClient.mockReturnValue({ auth: { setSession, getUser } });
+  plainClient.mockReturnValue({ auth: { signInWithOtp, getUser } });
+  browserClient.mockReturnValue({ auth: { setSession } });
   signInWithOtp.mockResolvedValue({ error: null });
   setSession.mockResolvedValue({ error: null });
   getUser.mockResolvedValue({ data: { user: { id: "owner" } }, error: null });
@@ -29,18 +29,29 @@ describe("passwordless access on shared Auth", () => {
     expect(await completeEmailSignIn(fragment)).toBe(false);
     expect(browserClient).not.toHaveBeenCalled();
   });
-  it("establishes the cookie session and validates the user with Auth", async () => {
+  it("validates the user with Auth before creating the cookie session", async () => {
     expect(await completeEmailSignIn("#type=magiclink&access_token=fixture-access&refresh_token=fixture-refresh")).toBe(true);
     expect(setSession).toHaveBeenCalledWith({ access_token: "fixture-access", refresh_token: "fixture-refresh" });
     expect(getUser).toHaveBeenCalledOnce();
+    expect(getUser).toHaveBeenCalledWith("fixture-access");
+    expect(getUser.mock.invocationCallOrder[0]).toBeLessThan(browserClient.mock.invocationCallOrder[0]);
+    expect(plainClient.mock.calls[0][2].auth.persistSession).toBe(false);
   });
   it("does not accept a rejected session", async () => {
     setSession.mockResolvedValue({ error: { code: "invalid_token" } });
     expect(await completeEmailSignIn("#type=magiclink&access_token=a&refresh_token=b")).toBe(false);
-    expect(getUser).not.toHaveBeenCalled();
+    expect(getUser).toHaveBeenCalledOnce();
   });
   it("does not accept a session whose user cannot be validated", async () => {
     getUser.mockResolvedValue({ data: { user: null }, error: { code: "session_not_found" } });
     expect(await completeEmailSignIn("#type=magiclink&access_token=a&refresh_token=b")).toBe(false);
+    expect(browserClient).not.toHaveBeenCalled();
+    expect(setSession).not.toHaveBeenCalled();
+  });
+  it("does not alter cookies when user verification throws", async () => {
+    getUser.mockRejectedValue(new Error("network unavailable"));
+    expect(await completeEmailSignIn("#type=magiclink&access_token=a&refresh_token=b")).toBe(false);
+    expect(browserClient).not.toHaveBeenCalled();
+    expect(setSession).not.toHaveBeenCalled();
   });
 });

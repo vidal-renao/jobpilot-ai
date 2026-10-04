@@ -5,12 +5,16 @@ import { createClient } from "./client";
  * Implicit links also work when email opens in a different browser than the request.
  * Only the normal SSR browser client persists the verified callback session.
  */
-export async function requestEmailSignIn(email: string, origin: string) {
-  const client = createSupabaseClient(
+function createEphemeralAuthClient() {
+  return createSupabaseClient(
     process.env.NEXT_PUBLIC_SUPABASE_URL!,
     process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!,
     { auth: { flowType: "implicit", persistSession: false, autoRefreshToken: false, detectSessionInUrl: false } },
   );
+}
+
+export async function requestEmailSignIn(email: string, origin: string) {
+  const client = createEphemeralAuthClient();
   return client.auth.signInWithOtp({
     email: email.trim(),
     options: { shouldCreateUser: false, emailRedirectTo: new URL("/auth/confirm", origin).href },
@@ -24,9 +28,16 @@ export async function completeEmailSignIn(fragment: string) {
   if (params.has("error") || params.has("error_code") || params.get("type") !== "magiclink" || !access_token || !refresh_token) {
     return false;
   }
+  // Validate with Auth before initializing a client that writes session cookies.
+  // Failed links must not overwrite an existing session or persist an unverified one.
+  try {
+    const verifier = createEphemeralAuthClient();
+    const { data, error } = await verifier.auth.getUser(access_token);
+    if (error || !data.user) return false;
+  } catch {
+    return false;
+  }
   const client = createClient();
   const { error } = await client.auth.setSession({ access_token, refresh_token });
-  if (error) return false;
-  const { data, error: userError } = await client.auth.getUser();
-  return !userError && Boolean(data.user);
+  return !error;
 }

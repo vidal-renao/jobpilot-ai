@@ -15,8 +15,10 @@ independent identities or application-scoped JWTs.
 - `requestEmailSignIn` uses the publishable key, implicit flow, no persisted session
   and `shouldCreateUser: false`. It never calls recovery or updates credentials.
 - `/auth/confirm` clears URL credentials before initializing the cookie client,
-  accepts only magic-link callbacks, sets the regular SSR cookie session and calls
-  `getUser` before navigating to the fixed dashboard destination.
+  accepts only magic-link callbacks and validates the access token with `getUser`
+  through a non-persisting client before creating the regular SSR cookie session.
+  Invalid links or validation network failures do not overwrite existing cookies.
+  Navigation goes to the fixed dashboard destination.
 - The same user UUID owns the same existing profile/CV records. RLS, storage,
   service-role boundaries and database schema are unchanged.
 - Recovery explains that changing the shared password affects other applications.
