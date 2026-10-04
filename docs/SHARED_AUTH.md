@@ -1,4 +1,8 @@
-# Shared authentication and email-link access
+> Current decision (2026-10-04): use GitHub OAuth for JobPilot access that does
+> not depend on changes to the shared Supabase password. Owner has no purchased
+> or verified sending domain; email links are not the production default.
+
+# Shared authentication and independent sign-in methods
 
 ## Decision (2026-09-27)
 
@@ -11,7 +15,7 @@ independent identities or application-scoped JWTs.
 
 ## Flow and boundaries
 
-- Login defaults to a one-time email link; password login and registration remain.
+- Password login and registration remain. Email-link access is hidden by default until SMTP delivery is ready; GitHub access is separately gated by provider setup.
 - `requestEmailSignIn` uses the publishable key, implicit flow, no persisted session
   and `shouldCreateUser: false`. It never calls recovery or updates credentials.
 - `/auth/confirm` clears URL credentials before initializing the cookie client,
@@ -86,3 +90,34 @@ Sources checked 2026-10-04:
 
 Release gate remains open: domain, SMTP configuration and real delivery have not
 been verified. The Free plan does not by itself verify a sender domain.
+
+## GitHub sign-in (implementation prepared, activation pending)
+
+- Verified in GitHub Settings: the owner's primary email is the same verified
+  address as the existing Supabase identity. Supabase automatic linking is used;
+  no user is manually merged, recreated, or granted an admin role.
+- Verified public Auth settings: GitHub and other social providers are disabled.
+  A Supabase dashboard login through GitHub does not enable GitHub for app users.
+- `NEXT_PUBLIC_AUTH_GITHUB_ENABLED=true` shows the button only after configuration.
+  `NEXT_PUBLIC_AUTH_EMAIL_LINK_ENABLED` stays false without verified SMTP.
+- Browser starts PKCE via the existing SSR client, requesting `user:email` only.
+  `/auth/callback` exchanges the one-use code, then redirects to the fixed home
+  page. Missing, cancelled, expired and failed codes go to a static error page.
+  The callback ignores `next` and forwarded host values and disables caching.
+- Supabase keeps managing identities and RLS. Application data ownership remains
+  the existing user UUID. No migration, service-role login, custom password store,
+  credential reset or data migration is part of this implementation.
+- This separates JobPilot's sign-in method from the shared password, not the Auth
+  user pool. Other apps must adopt OAuth too to stop relying on that password.
+  Truly independent passwords for the same email require separate identity
+  stores (separate Supabase projects or a planned external identity system).
+- OAuth callback registered at GitHub: the exact shared Supabase Auth callback,
+  not a wildcard. Supabase's allowed JobPilot production origin is already present.
+- Provider configuration is project-global. Activating it makes GitHub available
+  to other apps sharing the Auth project, but does not alter their UI or passwords.
+- Before release: configure OAuth app/client secret securely, enable provider,
+  enable the public feature flag, and verify login -> original profiles -> local
+  logout -> login with the same user UUID. Never count mock tests as that proof.
+
+References: https://supabase.com/docs/guides/auth/social-login/auth-github and
+https://supabase.com/docs/guides/auth/auth-identity-linking

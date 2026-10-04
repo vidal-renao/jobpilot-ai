@@ -11,6 +11,8 @@ const PUBLIC_PATHS = [
   "/reset-password",
   "/api/auth/recover",
   "/auth/confirm",
+  "/auth/callback",
+  "/auth/error",
 ];
 
 export async function updateSession(request: NextRequest) {

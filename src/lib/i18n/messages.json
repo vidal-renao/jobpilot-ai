@@ -2198,5 +2198,40 @@
     "es": "Entrar con enlace por correo sin cambiar la contraseña",
     "en": "Sign in with an email link without changing your password",
     "de": "Mit E-Mail-Link anmelden, ohne das Passwort zu ändern"
+  },
+  "Continuar con GitHub": {
+    "en": "Continue with GitHub",
+    "de": "Mit GitHub fortfahren",
+    "es": "Continuar con GitHub"
+  },
+  "Usa la cuenta de GitHub con el mismo correo verificado que tu cuenta actual para conservar tus perfiles.": {
+    "en": "Use the GitHub account with the same verified email as your current account to keep your profiles.",
+    "de": "Verwende das GitHub-Konto mit derselben bestätigten E-Mail-Adresse wie dein bisheriges Konto, um deine Profile zu behalten.",
+    "es": "Usa la cuenta de GitHub con el mismo correo verificado que tu cuenta actual para conservar tus perfiles."
+  },
+  "No se pudo conectar con GitHub. Inténtalo de nuevo o utiliza tu contraseña compartida más reciente.": {
+    "en": "Could not connect to GitHub. Try again or use your latest shared password.",
+    "de": "Die Verbindung mit GitHub ist fehlgeschlagen. Versuche es erneut oder verwende dein aktuelles gemeinsames Passwort.",
+    "es": "No se pudo conectar con GitHub. Inténtalo de nuevo o utiliza tu contraseña compartida más reciente."
+  },
+  "El correo o la contraseña no coinciden. Esta cuenta comparte contraseña con otras aplicaciones. Usa la última contraseña que hayas establecido en cualquiera de ellas.": {
+    "en": "The email or password does not match. This account shares a password with other applications. Use the latest password you set in any of them.",
+    "de": "E-Mail-Adresse oder Passwort stimmen nicht überein. Dieses Konto verwendet dasselbe Passwort in mehreren Anwendungen. Verwende das zuletzt in einer dieser Anwendungen festgelegte Passwort.",
+    "es": "El correo o la contraseña no coinciden. Esta cuenta comparte contraseña con otras aplicaciones. Usa la última contraseña que hayas establecido en cualquiera de ellas."
+  },
+  "No se pudo completar el acceso": {
+    "en": "Sign-in could not be completed",
+    "de": "Die Anmeldung konnte nicht abgeschlossen werden",
+    "es": "No se pudo completar el acceso"
+  },
+  "El acceso se canceló o caducó. Vuelve a intentarlo desde el mismo navegador. Tu contraseña no ha cambiado.": {
+    "en": "Sign-in was cancelled or expired. Try again in the same browser. Your password has not changed.",
+    "de": "Die Anmeldung wurde abgebrochen oder ist abgelaufen. Versuche es im selben Browser erneut. Dein Passwort wurde nicht geändert.",
+    "es": "El acceso se canceló o caducó. Vuelve a intentarlo desde el mismo navegador. Tu contraseña no ha cambiado."
+  },
+  "Volver al inicio de sesión": {
+    "en": "Back to sign in",
+    "de": "Zurück zur Anmeldung",
+    "es": "Volver al inicio de sesión"
   }
 }

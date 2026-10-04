@@ -11,6 +11,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { createClient } from "@/lib/supabase/client";
 import { requestEmailSignIn } from "@/lib/supabase/email-link";
+import { signInWithGitHub } from "@/lib/supabase/social-login";
 
 export default function LoginPage() {
   const t = useI18n();
@@ -21,7 +22,9 @@ export default function LoginPage() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [info, setInfo] = useState<string | null>(null);
-  const [emailLink, setEmailLink] = useState(true);
+  const emailLinkEnabled = process.env.NEXT_PUBLIC_AUTH_EMAIL_LINK_ENABLED === "true";
+  const githubEnabled = process.env.NEXT_PUBLIC_AUTH_GITHUB_ENABLED === "true";
+  const [emailLink, setEmailLink] = useState(false);
   const submitting = useRef(false);
   const [cooldownUntil, setCooldownUntil] = useState(0);
   const [clock, setClock] = useState(0);
@@ -42,6 +45,23 @@ export default function LoginPage() {
     const now = Date.now();
     setClock(now);
     setCooldownUntil(now + 60_000);
+  }
+
+  async function handleGitHub() {
+    if (submitting.current) return;
+    submitting.current = true;
+    setLoading(true);
+    setError(null);
+    setInfo(null);
+    try {
+      const { error: oauthError } = await signInWithGitHub(window.location.origin);
+      if (!oauthError) return; // Keep disabled while the browser leaves for GitHub.
+    } catch {
+      // Display a stable message, never a raw provider response.
+    }
+    setError("No se pudo conectar con GitHub. Inténtalo de nuevo o utiliza tu contraseña compartida más reciente.");
+    submitting.current = false;
+    setLoading(false);
   }
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
@@ -71,7 +91,7 @@ export default function LoginPage() {
         const { error: signInError } = await supabase.auth.signInWithPassword({ email: email.trim(), password });
         if (signInError) {
           setError(signInError.code === "invalid_credentials"
-            ? "El correo o la contraseña no coinciden. Si cambiaste la contraseña en otra aplicación que comparte esta cuenta, usa la más reciente o entra con un enlace por correo."
+            ? "El correo o la contraseña no coinciden. Esta cuenta comparte contraseña con otras aplicaciones. Usa la última contraseña que hayas establecido en cualquiera de ellas."
             : "No se pudo iniciar sesión. Inténtalo de nuevo en unos minutos. Si aún no has confirmado tu cuenta, revisa tu correo.");
           return;
         }
@@ -108,6 +128,11 @@ export default function LoginPage() {
           {mode === "sign-in" ? t("Inicia sesión en tu cuenta") : t("Crea tu cuenta")}
         </p>
 
+        {mode === "sign-in" && githubEnabled && <div className="mt-6">
+          <Button type="button" disabled={loading} onClick={handleGitHub} className="w-full justify-center">{t("Continuar con GitHub")}</Button>
+          <p className="mt-2 text-body-sm text-on-surface-variant">{t("Usa la cuenta de GitHub con el mismo correo verificado que tu cuenta actual para conservar tus perfiles.")}</p>
+        </div>}
+
         <form onSubmit={handleSubmit} className="mt-6 flex flex-col gap-4">
           <Input id="email" type="email" label={t("Correo electrónico")} placeholder={t("nombre@ejemplo.com")} helperText={t("Usa tu correo electrónico, no tu nombre de usuario.")} required autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} />
           {(mode === "sign-up" || !emailLink) && <Input id="password" type="password" label={t("Contraseña")} required minLength={mode === "sign-up" ? 6 : undefined} autoComplete={mode === "sign-in" ? "current-password" : "new-password"} value={password} onChange={(e) => setPassword(e.target.value)} helperText={mode === "sign-up" ? t("Al menos 6 caracteres.") : t("Distingue entre mayúsculas y minúsculas.")} />}
@@ -126,7 +151,7 @@ export default function LoginPage() {
             {waitingForResend ? `${t("Volver a enviar en")} ${cooldownSeconds}s` : mode === "sign-in" ? t(emailLink ? "Enviar enlace de acceso" : "Iniciar sesión") : t("Crear cuenta")}
           </Button>
         </form>
-        {mode === "sign-in" && <button type="button" disabled={loading} onClick={() => { setEmailLink(!emailLink); setError(null); setInfo(null); }} className="mt-4 w-full text-center text-body-sm text-secondary hover:underline">{t(emailLink ? "Entrar con contraseña" : "Entrar con enlace por correo")}</button>}
+        {mode === "sign-in" && emailLinkEnabled && <button type="button" disabled={loading} onClick={() => { setEmailLink(!emailLink); setError(null); setInfo(null); }} className="mt-4 w-full text-center text-body-sm text-secondary hover:underline">{t(emailLink ? "Entrar con contraseña" : "Entrar con enlace por correo")}</button>}
 
         <button
           type="button"
