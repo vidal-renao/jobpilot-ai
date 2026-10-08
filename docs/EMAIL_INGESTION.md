@@ -25,9 +25,9 @@ flowchart LR
 1. **Vercel**: add env var `INBOUND_EMAIL_SECRET` (e.g. `openssl rand -hex 32`) to Production, redeploy.
 2. **Supabase**: apply migration `20261008210000_email_alert_ingestion`.
 3. **Outlook.com and Hotmail** (each account): Settings → Mail → Rules → *Add new rule*
-   - Condition *From* contains: `jobs.ch`, `jobup.ch`, `indeed`, `linkedin.com`, `job-room.ch`, `ostjob.ch`
+   - Condition *Sender address includes*: `jobs.ch`, `jobup.ch`, `indeed.com`, `indeedemail.com`, `indeedmail.com`, `jobalerts-noreply@linkedin.com`, `jobs-listings@linkedin.com`, `job-room.ch`, `arbeit.swiss`, `ostjob.ch`
    - Action: **Redirect to** your Gmail address (redirect keeps the original sender).
-4. **Gmail**: create a filter `from:(jobs.ch OR jobup.ch OR indeed OR linkedin.com OR job-room.ch OR ostjob.ch)` → *Apply label* `jobpilot-alerts`.
+4. **Gmail**: create a filter `from:(jobs.ch OR jobup.ch OR indeed.com OR indeedemail.com OR indeedmail.com OR jobalerts-noreply@linkedin.com OR jobs-listings@linkedin.com OR job-room.ch OR arbeit.swiss OR ostjob.ch)` → *Apply label* `jobpilot-alerts`.
 5. **Apps Script** (script.google.com → New project): paste `scripts/gmail/jobpilot-alerts.gs`,
    Project settings → Script properties → `INBOUND_EMAIL_SECRET`, then run `installTrigger` once and accept the Gmail permissions.
 

@@ -14,6 +14,7 @@ describe("job alert email parsing", () => {
   it("identifies the original sender, including forwarded alerts", () => {
     expect(detectSource("jobs.ch <alerts@mail.jobs.ch>", "")).toBe("jobs-ch");
     expect(detectSource("Vidal <vidal@outlook.com>", "---------- Forwarded ----------\nVon: Indeed <alert@indeed.com>\nBetreff: Jobs")).toBe("indeed");
+    expect(detectSource("Indeed <donotreply@indeedmail.com>", "")).toBe("indeed");
     expect(detectSource("someone@evil.test", "")).toBeNull();
     expect(detectSource("x@jobs.ch.evil.test", "")).toBeNull();
   });

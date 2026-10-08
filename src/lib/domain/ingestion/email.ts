@@ -16,7 +16,7 @@ export interface EmailJob {
 const SENDER_DOMAINS: ReadonlyArray<[RegExp, EmailSource]> = [
   [/(^|\.)jobs\.ch$/, "jobs-ch"],
   [/(^|\.)jobup\.ch$/, "jobup"],
-  [/(^|\.)indeed(email)?\.com$/, "indeed"],
+  [/(^|\.)indeed(e?mail)?\.com$/, "indeed"],
   [/(^|\.)linkedin\.com$/, "linkedin"],
   [/(^|\.)(job-room\.ch|arbeit\.swiss)$/, "job-room"],
   [/(^|\.)ostjob\.ch$/, "ostjobs"],
