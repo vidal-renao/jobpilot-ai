@@ -30,6 +30,7 @@ Multi-user SaaS for managing a **Master Career Profile**, generating tailored **
 | [`docs/AI_ARCHITECTURE.md`](docs/AI_ARCHITECTURE.md) | AI pipeline design, review-gate, explainable matching |
 | [`docs/TESTING.md`](docs/TESTING.md) | Test strategy across unit/integration/RLS/AI/E2E |
 | [`docs/ROADMAP.md`](docs/ROADMAP.md) | Delivery phases |
+| [`docs/EMAIL_INGESTION.md`](docs/EMAIL_INGESTION.md) | Job alerts by email: Gmail Apps Script → `/api/inbound/email` |
 | [`AGENTS.md`](AGENTS.md) | Conduct rules for AI coding agents working in this repo |
 | [`CLAUDE.md`](CLAUDE.md) | Claude Code project instructions (extends the VIDAL ECOSYSTEM master standard) |
 

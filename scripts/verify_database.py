@@ -107,7 +107,7 @@ def main():
                 print('FIXTURE: reproduce legacy match privilege drift in disposable database.')
             sql('BEGIN;\n' + (ROOT / 'supabase' / 'migrations' / filename).read_text(encoding='utf-8') + '\nCOMMIT;')
             print(f'FORWARD {filename}')
-        for test in ('phase2c_rls_isolation.test.sql', 'multiuser.test.sql', 'workspace.test.sql', 'radar.test.sql', 'legacy_matches.test.sql'):
+        for test in ('phase2c_rls_isolation.test.sql', 'multiuser.test.sql', 'workspace.test.sql', 'radar.test.sql', 'legacy_matches.test.sql', 'email_ingestion.test.sql'):
             stdout, stderr = sql((ROOT / 'supabase' / 'tests' / test).read_text(encoding='utf-8'))
             print(stdout.strip())
             print(stderr.strip())
