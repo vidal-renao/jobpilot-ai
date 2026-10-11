@@ -1,3 +1,4 @@
+import { fetchAllRows } from "@/lib/supabase/fetch-all";
 import { freshJobsFilter } from "@/lib/domain/jobs/freshness";
 
 import { getTranslator, getLocale } from "@/lib/i18n/server";
@@ -34,7 +35,7 @@ export default async function DashboardPage() {
     { data: runs, error: runsError },
     applicationsResult,
   ] = await Promise.all([
-    supabase.from("jobs").select("id,position,location,company_id,source_name,date_posted,first_seen_at,key_skills,verified_url").eq("status", "active").not("verified_url", "is", null).or(freshJobsFilter()),
+    fetchAllRows((from, to) => supabase.from("jobs").select("id,position,location,company_id,source_name,date_posted,first_seen_at,key_skills,verified_url").eq("status", "active").not("verified_url", "is", null).or(freshJobsFilter()).order("id").range(from, to)),
     supabase.from("companies").select("id,name"),
     supabase.from("source_registry").select("slug,name,status,last_ingested_at"),
     supabase.from("search_runs").select("started_at,completed_at,jobs_discovered,jobs_validated,jobs_active").order("started_at", { ascending: false }).limit(1),
