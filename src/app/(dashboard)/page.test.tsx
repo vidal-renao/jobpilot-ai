@@ -51,7 +51,7 @@ describe("DashboardPage", () => {
   it("renders the live command center safely with an empty dataset", async () => {
     createClientMock.mockResolvedValue({
       auth: {
-        getUser: vi.fn().mockResolvedValue({ data: { user: null } }),
+        getClaims: vi.fn().mockResolvedValue({ data: null, error: null }),
       },
       from: vi.fn(() => queryResult([])),
     });

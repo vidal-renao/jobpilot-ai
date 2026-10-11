@@ -6,6 +6,7 @@ import { profileMatch } from "@/lib/domain/matching/profile-match";
 import { JobIntelligenceDashboard } from "@/components/features/jobs/job-intelligence-dashboard";
 import { withTransientSupabaseRetry } from "@/lib/supabase/query-retry";
 import { createClient } from "@/lib/supabase/server";
+import { getSessionUser } from "@/lib/domain/shared/auth-context";
 import { placeOf, workModeOf, workloadMax } from "@/lib/catalogue/places";
 import { ROLE_AREA_LABELS, roleGroup } from "@/lib/catalogue/roles";
 import { getPersonalInfo } from "@/lib/domain/career-profile/personal-info";
@@ -18,19 +19,19 @@ type MatchRow = {
   why_match: string;
   gaps: string[];
 };
-type ApplicationRow = { job_id: string; status: string; application_date: string | null };
+type ApplicationRow = { job_id: string; status: string };
+
+const preview = (text: string | null) => (text && text.length > 240 ? `${text.slice(0, 240).replace(/\s+\S*$/, "")} …` : text);
 
 export const dynamic = "force-dynamic";
 
 export default async function JobsPage({ searchParams }: { searchParams: Promise<{ q?: string }> }) {
   const { q } = await searchParams;
   const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  const user = await getSessionUser();
 
   // Dynamic server request: use a single freshness cutoff.
-  // eslint-disable-next-line react-hooks/purity
+   
   const [
     { data: jobsData, error: jobsError },
     { data: companies, error: companiesError },
@@ -40,11 +41,12 @@ export default async function JobsPage({ searchParams }: { searchParams: Promise
     { data: runs, error: runsError },
     { data: health, error: healthError },
     { data: packages, error: packagesError },
+    skills, settings, { active }, person,
   ] = await Promise.all([
     withTransientSupabaseRetry(() => fetchAllRows((from, to) =>
       supabase
       .from("jobs")
-      .select("id,company_id,position,location,canton,contract_type,workload,work_model,required_languages,key_skills,date_posted,first_seen_at,salary,source_name,direct_job_url,description_summary,last_verified,verified_url,verification_method,source_key")
+      .select("id,company_id,position,location,contract_type,workload,work_model,key_skills,date_posted,first_seen_at,salary,source_name,description_summary,last_verified,verified_url")
       .eq("status", "active")
       .not("verified_url", "is", null)
       .or(freshJobsFilter())
@@ -56,10 +58,11 @@ export default async function JobsPage({ searchParams }: { searchParams: Promise
     supabase.from("companies").select("id,name"),
     supabase.from("source_registry").select("slug,name,ingestion_mode,status,last_ingested_at").order("name"),
     user ? supabase.from("favorites").select("job_id").eq("user_id", user.id) : Promise.resolve({ data: [], error: null }),
-    user ? supabase.from("applications").select("job_id,status,application_date").eq("user_id", user.id) : Promise.resolve({ data: [], error: null }),
+    user ? supabase.from("applications").select("job_id,status").eq("user_id", user.id) : Promise.resolve({ data: [], error: null }),
     supabase.from("search_runs").select("started_at,completed_at,jobs_discovered,jobs_validated,jobs_active").order("started_at", { ascending: false }).limit(1),
     supabase.from("ingestion_state").select("status").eq("source_key","greenhouse").maybeSingle(),
     user ? supabase.from("application_packages").select("id,job_id,status").eq("user_id", user.id) : Promise.resolve({ data: [], error: null }),
+    getActiveSkills(), getSettings(), getActiveProfile(), getPersonalInfo(),
   ]);
 
   if (jobsError) {
@@ -70,7 +73,6 @@ export default async function JobsPage({ searchParams }: { searchParams: Promise
     throw new Error("No se pudieron cargar los datos. Intenta de nuevo.");
   }
 
-  const [skills, settings, {active}, person] = await Promise.all([getActiveSkills(), getSettings(), getActiveProfile(), getPersonalInfo()]);
   const matches = (jobsData ?? []).flatMap((job) => {
     const match = profileMatch({position:job.position,key_skills:job.key_skills ?? [],location:job.location},active,skills);
     return match ? [{ job_id: job.id, ...match }] : [];
@@ -90,11 +92,8 @@ export default async function JobsPage({ searchParams }: { searchParams: Promise
       position: job.position,
       company: companyMap.get(job.company_id) ?? "Empresa no indicada",
       location: job.location,
-      canton: job.canton,
       contractType: job.contract_type,
       workload: job.workload,
-      workModel: job.work_model,
-      languages: job.required_languages ?? [],
       skills: job.key_skills ?? [],
       datePosted: job.date_posted,
       firstSeenAt: job.first_seen_at,
@@ -102,14 +101,13 @@ export default async function JobsPage({ searchParams }: { searchParams: Promise
       sourceName: job.source_name,
       directJobUrl: job.verified_url,
       verifiedAt: job.last_verified,
-      summary: job.description_summary,
+      // Card preview only: the first ~240 characters keep the page light on phones.
+      summary: preview(job.description_summary),
       score: match?.match_score ?? null,
       recommendation: match?.recommendation ?? null,
       whyMatch: match?.why_match ?? null,
-      gaps: match?.gaps ?? [],
       isFavorite: favoriteSet.has(job.id),
       applicationStatus: application?.status ?? "not_applied",
-      applicationDate: application?.application_date ?? null,
       packageId: packageMap.get(job.id)?.id ?? null,
       area: ROLE_AREA_LABELS[roleGroup(job.position) ?? ""] ?? null,
       coords: (() => { const place = placeOf(job.location); return place ? { lat: place.lat, lon: place.lon } : null; })(),

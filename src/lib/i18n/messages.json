@@ -3018,5 +3018,55 @@
     "en": "Filters",
     "de": "Filter",
     "es": "Filtros"
+  },
+  "Sin conexión": {
+    "en": "Offline",
+    "de": "Keine Verbindung",
+    "es": "Sin conexión"
+  },
+  "JobPilot necesita internet para mostrar tus ofertas y candidaturas. Comprueba la conexión e inténtalo de nuevo.": {
+    "en": "JobPilot needs an internet connection to show your jobs and applications. Check your connection and try again.",
+    "de": "JobPilot braucht eine Internetverbindung, um Ihre Stellen und Bewerbungen anzuzeigen. Prüfen Sie die Verbindung und versuchen Sie es erneut.",
+    "es": "JobPilot necesita internet para mostrar tus ofertas y candidaturas. Comprueba la conexión e inténtalo de nuevo."
+  },
+  "En Safari, pulsa Compartir y luego «Añadir a pantalla de inicio».": {
+    "en": "In Safari, tap Share and then “Add to Home Screen”.",
+    "de": "Tippen Sie in Safari auf Teilen und dann auf «Zum Home-Bildschirm».",
+    "es": "En Safari, pulsa Compartir y luego «Añadir a pantalla de inicio»."
+  },
+  "En Safari, abre el menú Archivo y elige «Añadir al Dock».": {
+    "en": "In Safari, open the File menu and choose “Add to Dock”.",
+    "de": "Öffnen Sie in Safari das Menü Ablage und wählen Sie «Zum Dock hinzufügen».",
+    "es": "En Safari, abre el menú Archivo y elige «Añadir al Dock»."
+  },
+  "Instalar la app": {
+    "en": "Install the app",
+    "de": "App installieren",
+    "es": "Instalar la app"
+  },
+  "Instala JobPilot en este dispositivo": {
+    "en": "Install JobPilot on this device",
+    "de": "JobPilot auf diesem Gerät installieren",
+    "es": "Instala JobPilot en este dispositivo"
+  },
+  "Se abre como una app, a pantalla completa y desde tu pantalla de inicio o el Dock.": {
+    "en": "It opens like an app, full screen, from your home screen or Dock.",
+    "de": "Öffnet sich wie eine App im Vollbild – direkt vom Home-Bildschirm oder aus dem Dock.",
+    "es": "Se abre como una app, a pantalla completa y desde tu pantalla de inicio o el Dock."
+  },
+  "Instalar": {
+    "en": "Install",
+    "de": "Installieren",
+    "es": "Instalar"
+  },
+  "Entendido": {
+    "en": "Got it",
+    "de": "Verstanden",
+    "es": "Entendido"
+  },
+  "Cómo instalar": {
+    "en": "How to install",
+    "de": "So installieren",
+    "es": "Cómo instalar"
   }
 }

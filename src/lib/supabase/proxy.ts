@@ -10,6 +10,7 @@ const PUBLIC_PATHS = [
   "/forgot-password",
   "/reset-password",
   "/api/auth/recover",
+  "/offline",
 ];
 
 export async function updateSession(request: NextRequest) {
@@ -35,8 +36,10 @@ export async function updateSession(request: NextRequest) {
     },
   );
 
-  const { data } = await supabase.auth.getUser();
-  const isAuthenticated = Boolean(data?.user);
+  // getClaims refreshes an expired session (writing the new cookies) and verifies the
+  // ES256 JWT locally — no Auth-server round trip on every navigation.
+  const { data } = await supabase.auth.getClaims();
+  const isAuthenticated = Boolean(data?.claims?.sub);
   const pathname = request.nextUrl.pathname;
   const isPublicPath = PUBLIC_PATHS.some(
     (path) => pathname === path || pathname.startsWith(`${path}/`),

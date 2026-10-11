@@ -1,5 +1,6 @@
 import { createServerClient } from "@supabase/ssr";
 import { cookies } from "next/headers";
+import { cache } from "react";
 
 import { APP_SCHEMA } from "./schema";
 import { resilientSupabaseFetch } from "./resilient-fetch";
@@ -7,10 +8,11 @@ import { resilientSupabaseFetch } from "./resilient-fetch";
 /**
  * Server-side Supabase client for Server Components, Server Actions, and
  * Route Handlers. Uses the publishable (anon) key and the caller's session
- * cookies — always subject to RLS. Create a new instance per request; do not
- * cache/reuse across requests (see docs/ARCHITECTURE.md §3).
+ * cookies — always subject to RLS. One instance per request: React `cache`
+ * memoizes it within a single server render (never across requests), so the
+ * layout, page and domain functions share it (see docs/ARCHITECTURE.md §3).
  */
-export async function createClient() {
+export const createClient = cache(async () => {
   const cookieStore = await cookies();
 
   return createServerClient(
@@ -37,4 +39,4 @@ export async function createClient() {
       },
     },
   );
-}
+});

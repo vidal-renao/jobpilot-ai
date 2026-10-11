@@ -17,11 +17,8 @@ type Job = {
   position: string;
   company: string;
   location: string;
-  canton: string | null;
   contractType: string | null;
   workload: string | null;
-  workModel: string | null;
-  languages: string[];
   skills: string[];
   datePosted: string | null;
   firstSeenAt: string;
@@ -33,10 +30,8 @@ type Job = {
   score: number | null;
   recommendation: string | null;
   whyMatch: string | null;
-  gaps: string[];
   isFavorite: boolean;
   applicationStatus: string;
-  applicationDate: string | null;
   packageId: string | null;
   area: string | null;
   coords: { lat: number; lon: number } | null;

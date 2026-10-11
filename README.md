@@ -65,7 +65,8 @@ Multi-user SaaS for managing a **Master Career Profile**, generating tailored **
 | Vector search | pgvector — planned, not yet provisioned |
 | i18n | next-intl (ES/DE/EN) — not yet added |
 | Animation | Framer Motion — not yet added |
-| Deployment | Vercel — **live in production**: https://jobpilot-ai-lake.vercel.app |
+| Deployment | Vercel (`fra1`, next to Supabase `eu-central-2`) — **live in production**: https://jobpilot-ai-lake.vercel.app |
+| PWA | Installable on Android, iOS/iPadOS, Windows, macOS and ChromeOS: `src/app/manifest.ts`, icons and iOS launch screens in `public/icons/`, service worker `public/sw.js` (hashed assets cache-first, fonts stale-while-revalidate, navigations network-first with an offline page; authenticated pages, RSC and API responses are never cached). Install button in Settings and in the mobile menu. |
 
 Full detail: [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md).
 

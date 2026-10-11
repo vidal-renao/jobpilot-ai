@@ -11,6 +11,7 @@ import { profileMatch } from "@/lib/domain/matching/profile-match";
 import Link from "next/link";
 
 import { createClient } from "@/lib/supabase/server";
+import { getSessionUser } from "@/lib/domain/shared/auth-context";
 
 type Match = { job_id: string; match_score: number; recommendation: string; why_match: string };
 type Job = { id: string; position: string; location: string; company_id: string; source_name: string; date_posted: string | null; first_seen_at: string; verified_url: string };
@@ -22,24 +23,24 @@ export default async function DashboardPage() {
   const t = await getTranslator();
   const locale=await getLocale();
   const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  const user = await getSessionUser();
 
   // Dynamic server request: use a single freshness cutoff.
-  // eslint-disable-next-line react-hooks/purity
+   
   const [
     { data: jobs, error: jobsError },
     { data: companies, error: companiesError },
     { data: sources, error: sourcesError },
     { data: runs, error: runsError },
     applicationsResult,
+    skills, settings, personal, { active },
   ] = await Promise.all([
     fetchAllRows((from, to) => supabase.from("jobs").select("id,position,location,company_id,source_name,date_posted,first_seen_at,key_skills,verified_url").eq("status", "active").not("verified_url", "is", null).or(freshJobsFilter()).order("id").range(from, to)),
     supabase.from("companies").select("id,name"),
     supabase.from("source_registry").select("slug,name,status,last_ingested_at"),
     supabase.from("search_runs").select("started_at,completed_at,jobs_discovered,jobs_validated,jobs_active").order("started_at", { ascending: false }).limit(1),
     user ? supabase.from("applications").select("id,job_id,status,follow_up_date").eq("user_id", user.id) : Promise.resolve({ data: [], error: null }),
+    getActiveSkills(), getSettings(), getPersonalInfo(), getActiveProfile(),
   ]);
 
   const applications = applicationsResult.data ?? [];
@@ -47,7 +48,6 @@ export default async function DashboardPage() {
     throw new Error("No se pudieron cargar los datos. Intenta de nuevo.");
   }
 
-  const [skills, settings, personal, {active}] = await Promise.all([getActiveSkills(), getSettings(), getPersonalInfo(), getActiveProfile()]);
   const reminders = followUpReminders(applications, calendarDate(new Date(), settings.timezone));
   const due = reminders.filter(item => item.timing !== "upcoming");
   const matches = (jobs ?? []).flatMap((job) => {
