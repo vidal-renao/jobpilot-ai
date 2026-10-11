@@ -23,9 +23,18 @@ begin
   if n <> 1 then raise exception 'expected 1 job, got %', n; end if;
   n := jobpilot.ingest_email_jobs('test-msg-1','jobs-ch',now(),'[]'::jsonb);
   if n <> 0 then raise exception 'redelivery must be idempotent'; end if;
-  if (select count(*) from jobpilot.jobs where fingerprint='email:jobs-ch:1b2c3d4e-0000-4a4a-8b8b-123456789abc' and verification_method='email_alert') <> 1 then
-    raise exception 'job not stored';
+  if (select count(*) from jobpilot.jobs where fingerprint='email:jobs-ch:1b2c3d4e-0000-4a4a-8b8b-123456789abc' and verification_method='email_alert' and verified_url is not null) <> 1 then
+    raise exception 'job not stored or not visible';
   end if;
+  n := jobpilot.ingest_email_jobs('test-msg-4','indeed',now(),
+    '[{"externalId":"0123456789abcdef","title":"IT Supporter","company":"Rapp AG","location":"Basel","skills":["Intune","Microsoft 365"],"summary":"Support","url":"https://ch.indeed.com/viewjob?jk=0123456789abcdef"}]'::jsonb);
+  if (select key_skills from jobpilot.jobs where fingerprint='email:indeed:0123456789abcdef') <> array['Intune','Microsoft 365'] then raise exception 'skills not stored'; end if;
+  begin
+    perform jobpilot.ingest_email_jobs('test-msg-5','indeed',now(),'[{"externalId":"0123456789abcdee","title":"X job","skills":[1],"url":"https://ch.indeed.com/viewjob?jk=0123456789abcdee"}]'::jsonb);
+    raise exception 'non-string skill accepted';
+  exception when raise_exception then
+    if sqlerrm = 'non-string skill accepted' then raise; end if;
+  end;
   begin
     perform jobpilot.ingest_email_jobs('test-msg-2','jobs-ch',now(),'[{"externalId":"x","title":"Evil","url":"https://evil.test/jobs/1"}]'::jsonb);
     raise exception 'foreign URL accepted';
