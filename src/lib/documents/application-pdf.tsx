@@ -85,12 +85,16 @@ const l = StyleSheet.create({
   paragraph: { marginBottom: 10 },
 });
 
-export async function renderLetterPdf(letter: Letter, cv: ApplicationCv, job: { company: string | null; location: string | null }) {
+export async function renderLetterPdf(letter: Letter, cv: ApplicationCv, job: { company: string | null; location: string | null }, photo: Photo | null = null) {
   const place = cv.person.contact[0] ?? "";
   return renderToBuffer(
     <Document title={letter.subject} author={cv.person.name} language={cv.locale}>
       <Page size="A4" style={l.page}>
-        <View style={l.sender}><Text style={l.senderName}>{cv.person.name}</Text><Text>{cv.person.contact.join("  ·  ")}</Text></View>
+        <View style={[l.sender, { flexDirection: "row", justifyContent: "space-between", alignItems: "flex-start" }]}>
+          <View style={{ flexShrink: 1, paddingRight: 12 }}><Text style={l.senderName}>{cv.person.name}</Text>{cv.person.title ? <Text>{cv.person.title}</Text> : null}<Text>{cv.person.contact.join("  ·  ")}</Text></View>
+          {/* eslint-disable-next-line jsx-a11y/alt-text -- react-pdf Image has no alt prop */}
+          {photo && <Image style={{ width: 62, height: 66, objectFit: "cover" }} src={{ data: photo.data, format: photo.type }} />}
+        </View>
         {(job.company || job.location) && <View style={l.recipient}>{job.company && <Text>{job.company}</Text>}{job.location && <Text>{job.location}</Text>}</View>}
         <Text style={l.date}>{letterDate(cv.locale, place)}</Text>
         <Text style={l.subject}>{letter.subject}</Text>

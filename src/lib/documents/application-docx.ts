@@ -73,14 +73,27 @@ export async function renderApplicationCvDocx(cv: ApplicationCv, photo: Photo | 
   return Packer.toBuffer(doc);
 }
 
-export async function renderLetterDocx(letter: Letter, cv: ApplicationCv, job: { company: string | null; location: string | null }) {
+export async function renderLetterDocx(letter: Letter, cv: ApplicationCv, job: { company: string | null; location: string | null }, photo: Photo | null = null) {
   const p = (text: string, options: Parameters<typeof run>[1] = {}, after = 200) =>
     new Paragraph({ spacing: { after }, children: text.split("\n").flatMap((part, i) => (i === 0 ? [run(part, { size: 21, ...options })] : [new TextRun({ break: 1 }), run(part, { size: 21, ...options })])) });
   const doc = new Document({
     creator: cv.person.name, title: letter.subject,
     sections: [{ properties: { page: { ...A4, margin: { top: 960, bottom: 960, left: 1160, right: 1160 } } }, children: [
-      p(cv.person.name, { bold: true, size: 26, color: NAVY_DARK }, 40),
-      p(cv.person.contact.join("  ·  "), { size: 18, color: MUTED }, 480),
+      // Sender block with the profile photo on the right, as on the CV.
+      new Table({
+        width: { size: 100, type: WidthType.PERCENTAGE },
+        rows: [new TableRow({ children: [
+          new TableCell({ borders, width: { size: 82, type: WidthType.PERCENTAGE }, children: [
+            p(cv.person.name, { bold: true, size: 26, color: NAVY_DARK }, 40),
+            ...(cv.person.title ? [p(cv.person.title, { size: 19, color: MUTED }, 20)] : []),
+            p(cv.person.contact.join("  ·  "), { size: 18, color: MUTED }, 0),
+          ] }),
+          new TableCell({ borders, width: { size: 18, type: WidthType.PERCENTAGE }, children: [
+            new Paragraph({ alignment: AlignmentType.RIGHT, children: photo ? [new ImageRun({ type: photo.type, data: photo.data, transformation: { width: 80, height: 85 } })] : [] }),
+          ] }),
+        ] })],
+      }),
+      new Paragraph({ spacing: { after: 360 }, children: [] }),
       ...(job.company ? [p(job.company, {}, 0)] : []),
       ...(job.location ? [p(job.location, {}, 0)] : []),
       new Paragraph({ alignment: AlignmentType.RIGHT, spacing: { before: 400, after: 400 }, children: [run(letterDate(cv.locale, cv.person.contact[0] ?? ""), { size: 21 })] }),

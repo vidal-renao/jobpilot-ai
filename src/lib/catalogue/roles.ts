@@ -18,3 +18,10 @@ export function roleGroup(value:string) {
   const text=normalizeText(value);
   return ROLE_GROUPS.find(group=>group.terms.some(term=>` ${text} `.includes(` ${normalizeText(term)} `)))?.id ?? null;
 }
+
+/** Spanish source labels (translated in the UI) for the professional areas used as a search filter. */
+export const ROLE_AREA_LABELS: Record<string, string> = {
+  software: "Desarrollo de software", ai: "Inteligencia artificial", systems: "Sistemas y soporte IT", cloud: "Cloud y DevOps",
+  network: "Redes", security: "Ciberseguridad", data: "Datos y análisis", management: "Gestión de proyectos",
+  finance: "Finanzas", sales: "Ventas", logistics: "Logística",
+};

@@ -13,6 +13,7 @@ import { getProfessionalProfile, listSelections } from "@/lib/domain/professiona
 import { profileMatch } from "@/lib/domain/matching/profile-match";
 import { applicationCvSchema, buildApplicationCv, type ApplicationCv } from "./cv-builder";
 import { buildLetter, contactFromAd, contactSchema, letterSchema, salutationFor, type Contact, type Letter } from "./letter";
+import { focusCv, jobFocus } from "./relevance";
 import { detectJobLanguage, documentLocaleFor, type DocumentLocale, type DetectedLocale } from "./language";
 
 const localeSchema = z.enum(["de", "en", "es"]);
@@ -65,7 +66,7 @@ async function buildDocuments(userId: string, job: PackageJob, profileId: string
   ]);
   if (!person?.fullName) throw new DomainError("Añade tu nombre en Datos personales antes de preparar candidaturas.", "validation_failed");
   if (translations.error) throw new DomainError("No se pudieron leer las traducciones.");
-  const { cv, gaps } = buildApplicationCv({
+  const { cv: fullCv, gaps } = buildApplicationCv({
     locale,
     person: { ...person, fullName: person.fullName, photoUrl: photo.data?.photo_url ?? null },
     profile: { id: profile.id, targetRole: profile.targetRole, summary: profile.summary },
@@ -78,6 +79,9 @@ async function buildDocuments(userId: string, job: PackageJob, profileId: string
   const match = profileMatch({ position: job.position, key_skills: job.key_skills, location: job.location }, { name: profile.name, target_role: profile.targetRole }, profileSkills);
   const matched = (match?.evidence ?? []).map((item) => job.key_skills.find((skill) => skill.toLowerCase() === item.requirement.toLowerCase()) ?? item.requirement);
   if (!job.key_skills.length) gaps.push("El anuncio no lista habilidades: la carta no menciona habilidades concretas");
+  // The CV keeps only what supports this job; what was left out is listed for the user to check.
+  const { cv, omitted } = focusCv(fullCv, jobFocus(job.position, job.key_skills, fullCv.person.title));
+  if (omitted.length) gaps.push(`Omitido por no ser relevante para esta oferta: ${omitted.slice(0, 10).join(" · ")}${omitted.length > 10 ? " …" : ""}`);
   const letter = buildLetter(cv, { id: job.id, position: job.position, company: job.company, location: job.location, summary: job.summary }, matched, locale, contact);
   return { cv, letter, gaps };
 }

@@ -2803,5 +2803,195 @@
     "en": "Check the contact person's name.",
     "de": "Prüfe den Namen der Kontaktperson.",
     "es": "Revisa el nombre de la persona de contacto."
+  },
+  "80 % o más": {
+    "en": "80 % or more",
+    "de": "80 % oder mehr",
+    "es": "80 % o más"
+  },
+  "Ciberseguridad": {
+    "en": "Cybersecurity",
+    "de": "Cybersecurity",
+    "es": "Ciberseguridad"
+  },
+  "Cloud y DevOps": {
+    "en": "Cloud & DevOps",
+    "de": "Cloud & DevOps",
+    "es": "Cloud y DevOps"
+  },
+  "Compatibilidad": {
+    "en": "Match",
+    "de": "Übereinstimmung",
+    "es": "Compatibilidad"
+  },
+  "Cualquiera": {
+    "en": "Any",
+    "de": "Beliebig",
+    "es": "Cualquiera"
+  },
+  "Datos y análisis": {
+    "en": "Data & analytics",
+    "de": "Daten & Analyse",
+    "es": "Datos y análisis"
+  },
+  "Desarrollo de software": {
+    "en": "Software development",
+    "de": "Softwareentwicklung",
+    "es": "Desarrollo de software"
+  },
+  "Distancia desde": {
+    "en": "Distance from",
+    "de": "Entfernung ab",
+    "es": "Distancia desde"
+  },
+  "Encaje alto (≥ 75 %)": {
+    "en": "High match (≥ 75 %)",
+    "de": "Hohe Übereinstimmung (≥ 75 %)",
+    "es": "Encaje alto (≥ 75 %)"
+  },
+  "Encaje medio o alto (≥ 55 %)": {
+    "en": "Medium or high match (≥ 55 %)",
+    "de": "Mittlere oder hohe Übereinstimmung (≥ 55 %)",
+    "es": "Encaje medio o alto (≥ 55 %)"
+  },
+  "Finanzas": {
+    "en": "Finance",
+    "de": "Finanzen",
+    "es": "Finanzas"
+  },
+  "Gestión de proyectos": {
+    "en": "Project management",
+    "de": "Projektmanagement",
+    "es": "Gestión de proyectos"
+  },
+  "Híbrido": {
+    "en": "Hybrid",
+    "de": "Hybrid",
+    "es": "Híbrido"
+  },
+  "Inteligencia artificial": {
+    "en": "Artificial intelligence",
+    "de": "Künstliche Intelligenz",
+    "es": "Inteligencia artificial"
+  },
+  "Limpiar filtros": {
+    "en": "Clear filters",
+    "de": "Filter zurücksetzen",
+    "es": "Limpiar filtros"
+  },
+  "Logística": {
+    "en": "Logistics",
+    "de": "Logistik",
+    "es": "Logística"
+  },
+  "Mayor compatibilidad": {
+    "en": "Best match",
+    "de": "Beste Übereinstimmung",
+    "es": "Mayor compatibilidad"
+  },
+  "Modalidad": {
+    "en": "Work mode",
+    "de": "Arbeitsmodell",
+    "es": "Modalidad"
+  },
+  "Mostrar más": {
+    "en": "Show more",
+    "de": "Mehr anzeigen",
+    "es": "Mostrar más"
+  },
+  "Más cerca": {
+    "en": "Nearest",
+    "de": "Am nächsten",
+    "es": "Más cerca"
+  },
+  "Más recientes": {
+    "en": "Most recent",
+    "de": "Neueste",
+    "es": "Más recientes"
+  },
+  "Ordenar por": {
+    "en": "Sort by",
+    "de": "Sortieren nach",
+    "es": "Ordenar por"
+  },
+  "Parcial (≤ 60 %)": {
+    "en": "Part-time (≤ 60 %)",
+    "de": "Teilzeit (≤ 60 %)",
+    "es": "Parcial (≤ 60 %)"
+  },
+  "Pensum": {
+    "en": "Workload",
+    "de": "Pensum",
+    "es": "Pensum"
+  },
+  "Presencial": {
+    "en": "On-site",
+    "de": "Vor Ort",
+    "es": "Presencial"
+  },
+  "Radio": {
+    "en": "Radius",
+    "de": "Umkreis",
+    "es": "Radio"
+  },
+  "Redes": {
+    "en": "Networking",
+    "de": "Netzwerk",
+    "es": "Redes"
+  },
+  "Remoto": {
+    "en": "Remote",
+    "de": "Remote",
+    "es": "Remoto"
+  },
+  "Sin límite": {
+    "en": "No limit",
+    "de": "Unbegrenzt",
+    "es": "Sin límite"
+  },
+  "Sistemas y soporte IT": {
+    "en": "Systems & IT support",
+    "de": "Systeme & IT-Support",
+    "es": "Sistemas y soporte IT"
+  },
+  "Solo compatibles": {
+    "en": "Matches only",
+    "de": "Nur passende",
+    "es": "Solo compatibles"
+  },
+  "Todas": {
+    "en": "All",
+    "de": "Alle",
+    "es": "Todas"
+  },
+  "Todas las ofertas": {
+    "en": "All jobs",
+    "de": "Alle Stellen",
+    "es": "Todas las ofertas"
+  },
+  "Todas las áreas": {
+    "en": "All areas",
+    "de": "Alle Bereiche",
+    "es": "Todas las áreas"
+  },
+  "Ventas": {
+    "en": "Sales",
+    "de": "Verkauf",
+    "es": "Ventas"
+  },
+  "distancia aproximada en línea recta desde": {
+    "en": "approximate straight-line distance from",
+    "de": "ungefähre Luftlinie ab",
+    "es": "distancia aproximada en línea recta desde"
+  },
+  "ofertas encontradas": {
+    "en": "jobs found",
+    "de": "Stellen gefunden",
+    "es": "ofertas encontradas"
+  },
+  "Área profesional": {
+    "en": "Professional area",
+    "de": "Berufsfeld",
+    "es": "Área profesional"
   }
 }

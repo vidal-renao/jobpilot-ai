@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { roleGroup } from "@/lib/catalogue/roles";
+import { FAMILY_WORDS, jobFocus, type Family } from "./relevance";
 import type { ApplicationCv } from "./cv-builder";
 import type { DocumentLocale } from "./language";
 
@@ -73,23 +73,12 @@ export function mostRelevantExperience(cv: ApplicationCv, matchedSkills: string[
   return scored[0] ? { ...scored[0].item, latest: scored[0].index === 0 } : null;
 }
 
-type Family = "software" | "systems" | "general";
-/** Words that make an achievement relevant for the kind of role (any of the three document languages). */
-const FAMILY_WORDS: Record<Family, RegExp> = {
-  software: /\b(app|apps|web|saas|software|plattform\w*|platform\w*|plataforma\w*|entwickl\w*|develop\w*|desarroll\w*|frontend|backend|api\w*|automati\w*)\b/i,
-  systems: /\b(support|soporte|benutzer\w*|users?|usuarios?|ticket\w*|active directory|microsoft 365|netzwerk\w*|network\w*|redes?|server\w*|servidor\w*|backup\w*|sla|itil|servicenow|jira)\b/i,
-  general: /$^/,
-};
 /** Two achievements of the chosen experience: literal skill mentions first, then words of the role family; ties keep the user's order. */
 function pickProof(bullets: string[], skills: string[], family: Family) {
   return bullets
     .map((text, index) => ({ text, index, score: skills.filter((s) => text.toLowerCase().includes(s.toLowerCase())).length * 2 + (FAMILY_WORDS[family].test(text) ? 1 : 0) }))
     .sort((a, b) => b.score - a.score || a.index - b.index)
     .slice(0, 2).sort((a, b) => a.index - b.index).map((b) => b.text);
-}
-function familyOf(position: string, role: string): Family {
-  const group = roleGroup(position) ?? roleGroup(role);
-  return group === "software" || group === "ai" ? "software" : group && ["systems", "network", "cloud", "security"].includes(group) ? "systems" : "general";
 }
 
 const levelOf = (level: string) => level.match(/\b([ABC][12])\b/)?.[1] ?? level.split(/\s+[—–(]/)[0];
@@ -204,7 +193,7 @@ export function buildLetter(cv: ApplicationCv, job: LetterJob, matchedSkills: st
   const relevant = mostRelevantExperience(cv, matchedSkills);
   const skillsLower = matchedSkills.map((s) => s.toLowerCase());
   const productsBullet = cv.experience.flatMap((e) => e.bullets).map((b) => b.match(PORTFOLIO_BULLET)?.[2]?.trim()).find(Boolean) ?? null;
-  const family = familyOf(job.position, cv.person.title);
+  const family = jobFocus(job.position, matchedSkills, cv.person.title).family;
   const facts: Facts = {
     position: cleanPosition(job.position),
     at: companyKnown(job.company) ? job.company : null,
