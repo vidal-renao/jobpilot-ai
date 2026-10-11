@@ -1,0 +1,36 @@
+# Prepare application & daily approval inbox
+
+From any matching job: **«Preparar candidatura»** builds a CV and a cover letter in the job's language,
+from the user's own Master Career Profile and its portfolio translations. The **Bandeja** (`/applications/inbox`)
+lists new matches and drafts awaiting a decision. **Nothing is ever sent automatically**: the user downloads the
+documents, applies on the employer's site and confirms «Ya la he enviado».
+
+```mermaid
+flowchart LR
+  J["Job (RLS-visible)"] --> L["detectJobLanguage<br/>(m/w/d), function words → de/en/fr"]
+  L --> P["Best owned profile<br/>(explainable match)"]
+  P --> CV["buildApplicationCv<br/>master rows + master_translations"]
+  CV --> LE["buildLetter<br/>fixed DE/EN/ES templates"]
+  CV --> S[("cvs (application-v2, immutable)")]
+  LE --> AP[("application_packages<br/>draft → sent | discarded")]
+  AP --> D["PDF / DOCX<br/>/api/packages/:id/:doc"]
+  AP -->|"user confirms"| A[("applications: applied + follow-up 7 d")]
+```
+
+## Truthfulness rules
+
+- No AI, no translation at generation time. DE/EN text comes from `master_translations` (portfolio sync or manual); a missing translation falls back to the master text **and is listed under «Revisa antes de enviar»**.
+- The letter only states: the job title (gender markers and workload removed), the profile's role, the most relevant experience (by literal skill mentions; "most recently" only if it is the latest role; freelance phrased as such) with two of its own bullet points, the skills that literally match the ad, languages and availability.
+- French ads get English documents (the portfolio has no French version).
+
+## Automation
+
+- Opening the inbox auto-prepares drafts for up to 3 fresh matches per visit (score ≥ 75, first seen ≤ 48 h) using the session user (no service role). «Preparar las 5 mejores» does the same on demand.
+- Regenerating keeps a manually edited letter unless language or profile changes.
+
+## Data & security
+
+- `application_packages` (one per user and job): RLS owner-only; inserts/updates must reference a job the user can see (jobs RLS inside the policy), and the user's own CV and profile; `decided_at` is set iff status ≠ draft.
+- `cvs.template_id = 'application-v2'` snapshots (version 2 schema); the CV studio keeps listing only `standard-v1`.
+- Photo: `master_personal_info.photo_url` (filled by the portfolio sync), fetched server-side over https only, no redirects, 5 s, 2 MB, JPEG/PNG.
+- Tests: `src/lib/domain/applications/builders.test.ts`, `supabase/tests/application_packages.test.sql`.

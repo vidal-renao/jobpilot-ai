@@ -36,6 +36,7 @@ export default async function JobsPage({ searchParams }: { searchParams: Promise
     { data: applications, error: applicationsError },
     { data: runs, error: runsError },
     { data: health, error: healthError },
+    { data: packages, error: packagesError },
   ] = await Promise.all([
     withTransientSupabaseRetry(() => fetchAllRows((from, to) =>
       supabase
@@ -55,13 +56,14 @@ export default async function JobsPage({ searchParams }: { searchParams: Promise
     user ? supabase.from("applications").select("job_id,status,application_date").eq("user_id", user.id) : Promise.resolve({ data: [], error: null }),
     supabase.from("search_runs").select("started_at,completed_at,jobs_discovered,jobs_validated,jobs_active").order("started_at", { ascending: false }).limit(1),
     supabase.from("ingestion_state").select("status").eq("source_key","greenhouse").maybeSingle(),
+    user ? supabase.from("application_packages").select("id,job_id,status").eq("user_id", user.id) : Promise.resolve({ data: [], error: null }),
   ]);
 
   if (jobsError) {
     throw new Error(`Unable to load jobs: ${jobsError.message}`);
   }
 
-  if ([companiesError, sourcesError, runsError, healthError, favoritesError, applicationsError].some(Boolean)) {
+  if ([companiesError, sourcesError, runsError, healthError, favoritesError, applicationsError, packagesError].some(Boolean)) {
     throw new Error("No se pudieron cargar los datos. Intenta de nuevo.");
   }
 
@@ -73,6 +75,7 @@ export default async function JobsPage({ searchParams }: { searchParams: Promise
   const companyMap = new Map((companies as CompanyRow[] | null)?.map((company) => [company.id, company.name]) ?? []);
   const matchMap = new Map((matches as MatchRow[] | null)?.map((match) => [match.job_id, match]) ?? []);
   const favoriteSet = new Set((favorites ?? []).map((favorite) => favorite.job_id));
+  const packageMap = new Map((packages ?? []).map((pkg) => [pkg.job_id as string, { id: pkg.id as string, status: pkg.status as string }]));
   const applicationMap = new Map((applications as ApplicationRow[] | null)?.map((application) => [application.job_id, application]) ?? []);
 
   const jobs = (jobsData ?? []).filter(job=>matchMap.has(job.id)).map((job) => {
@@ -103,6 +106,7 @@ export default async function JobsPage({ searchParams }: { searchParams: Promise
       isFavorite: favoriteSet.has(job.id),
       applicationStatus: application?.status ?? "not_applied",
       applicationDate: application?.application_date ?? null,
+      packageId: packageMap.get(job.id)?.id ?? null,
     };
   });
 

@@ -1,0 +1,187 @@
+import "server-only";
+import { z } from "zod";
+import { createClient } from "@/lib/supabase/server";
+import { requireUserId } from "@/lib/domain/shared/auth-context";
+import { DomainError } from "@/lib/domain/shared/errors";
+import { getPersonalInfo } from "@/lib/domain/career-profile/personal-info";
+import { listWorkExperiences } from "@/lib/domain/career-profile/work-experience";
+import { listEducation } from "@/lib/domain/career-profile/education";
+import { listCertifications } from "@/lib/domain/career-profile/certifications";
+import { listSkills } from "@/lib/domain/career-profile/skills";
+import { listLanguages } from "@/lib/domain/career-profile/languages";
+import { getProfessionalProfile, listSelections } from "@/lib/domain/professional-profile";
+import { profileMatch } from "@/lib/domain/matching/profile-match";
+import { applicationCvSchema, buildApplicationCv, type ApplicationCv } from "./cv-builder";
+import { buildLetter, letterSchema, type Letter } from "./letter";
+import { detectJobLanguage, documentLocaleFor, type DocumentLocale, type DetectedLocale } from "./language";
+
+const localeSchema = z.enum(["de", "en", "es"]);
+const ordered = (rows: { masterId: string; included: boolean; displayOrder: number }[]) =>
+  rows.filter((row) => row.included).sort((a, b) => a.displayOrder - b.displayOrder).map((row) => row.masterId);
+
+export interface PackageJob { id: string; position: string; company: string | null; location: string | null; key_skills: string[]; summary: string | null; url: string | null }
+
+async function loadJob(jobId: string): Promise<PackageJob> {
+  const client = await createClient();
+  const { data, error } = await client.from("jobs").select("id,position,location,key_skills,description_summary,verified_url,direct_job_url,company_id").eq("id", jobId).maybeSingle();
+  if (error) throw new DomainError("No se pudo leer la oferta.");
+  if (!data) throw new DomainError("Oferta no disponible.", "not_found");
+  const company = data.company_id ? (await client.from("companies").select("name").eq("id", data.company_id).maybeSingle()).data?.name ?? null : null;
+  return { id: data.id, position: data.position, company, location: data.location, key_skills: data.key_skills ?? [], summary: data.description_summary, url: data.verified_url ?? data.direct_job_url };
+}
+
+/** Best owned profile for the job: the highest explainable match, else the active/default one. */
+async function chooseProfile(userId: string, job: PackageJob, requested?: string) {
+  const client = await createClient();
+  const { data: profiles, error } = await client.from("professional_profiles").select("id,name,target_role,is_default").eq("user_id", userId).is("deleted_at", null).order("is_default", { ascending: false }).order("created_at");
+  if (error || !profiles?.length) throw new DomainError("Crea un perfil profesional antes de preparar candidaturas.", "validation_failed");
+  if (requested) {
+    const chosen = profiles.find((profile) => profile.id === requested);
+    if (!chosen) throw new DomainError("Perfil no disponible.", "not_found");
+    return chosen;
+  }
+  let best: { profile: (typeof profiles)[number]; score: number } | null = null;
+  for (const profile of profiles) {
+    const links = await client.from("pp_skills").select("master_skill_id").eq("professional_profile_id", profile.id).eq("include", true);
+    const ids = (links.data ?? []).map((link) => link.master_skill_id);
+    const skills = ids.length ? (await client.from("master_skills").select("id,display_name").eq("user_id", userId).is("deleted_at", null).in("id", ids)).data ?? [] : [];
+    const match = profileMatch({ position: job.position, key_skills: job.key_skills, location: job.location }, profile, skills);
+    if (match && (!best || match.match_score > best.score)) best = { profile, score: match.match_score };
+  }
+  return best?.profile ?? profiles[0];
+}
+
+async function buildDocuments(userId: string, job: PackageJob, profileId: string, locale: DocumentLocale) {
+  const client = await createClient();
+  const profile = await getProfessionalProfile(profileId);
+  if (!profile) throw new DomainError("Perfil no disponible.", "not_found");
+  const [person, photo, work, education, certifications, skills, languages, sw, se, sc, ss, sl, translations, profileEs] = await Promise.all([
+    getPersonalInfo(),
+    client.from("master_personal_info").select("photo_url").eq("user_id", userId).maybeSingle(),
+    listWorkExperiences(), listEducation(), listCertifications(), listSkills(), listLanguages(),
+    listSelections(profileId, "work_experiences"), listSelections(profileId, "education"), listSelections(profileId, "certifications"), listSelections(profileId, "skills"), listSelections(profileId, "languages"),
+    client.from("master_translations").select("record_id,fields").eq("user_id", userId).eq("locale", locale),
+    client.from("master_translations").select("fields").eq("user_id", userId).eq("record_table", "professional_profiles").eq("record_id", profileId).eq("locale", "es").maybeSingle(),
+  ]);
+  if (!person?.fullName) throw new DomainError("Añade tu nombre en Datos personales antes de preparar candidaturas.", "validation_failed");
+  if (translations.error) throw new DomainError("No se pudieron leer las traducciones.");
+  const { cv, gaps } = buildApplicationCv({
+    locale,
+    person: { ...person, fullName: person.fullName, photoUrl: photo.data?.photo_url ?? null },
+    profile: { id: profile.id, targetRole: profile.targetRole, summary: profile.summary },
+    work, education, certifications, skills, languages,
+    selected: { work: ordered(sw), education: ordered(se), certifications: ordered(sc), skills: ordered(ss), languages: ordered(sl) },
+    translations: new Map((translations.data ?? []).map((row) => [row.record_id as string, row.fields as Record<string, unknown>])),
+    profileBase: (profileEs.data?.fields as Record<string, unknown> | undefined) ?? null,
+  });
+  const profileSkills = skills.filter((skill) => ordered(ss).includes(skill.id)).map((skill) => ({ id: skill.id, display_name: skill.displayName }));
+  const match = profileMatch({ position: job.position, key_skills: job.key_skills, location: job.location }, { name: profile.name, target_role: profile.targetRole }, profileSkills);
+  const matched = (match?.evidence ?? []).map((item) => job.key_skills.find((skill) => skill.toLowerCase() === item.requirement.toLowerCase()) ?? item.requirement);
+  if (!job.key_skills.length) gaps.push("El anuncio no lista habilidades: la carta no menciona habilidades concretas");
+  const letter = buildLetter(cv, { position: job.position, company: job.company, location: job.location }, matched, locale);
+  return { cv, letter, gaps };
+}
+
+async function saveCv(userId: string, profileId: string, cv: ApplicationCv, title: string) {
+  const client = await createClient();
+  const { data, error } = await client.from("cvs").insert({ user_id: userId, professional_profile_id: profileId, title: title.slice(0, 200), template_id: "application-v2", snapshot: cv }).select("id").single();
+  if (error || !data) throw new DomainError("No se pudo guardar el CV.");
+  return data.id as string;
+}
+
+/** Create (or rebuild) the job's package. A rebuild keeps a manually edited letter unless asked otherwise. */
+export async function preparePackage(jobId: string, options: { locale?: string; profileId?: string; resetLetter?: boolean } = {}) {
+  z.uuid().parse(jobId);
+  if (options.profileId) z.uuid().parse(options.profileId);
+  const userId = await requireUserId();
+  const client = await createClient();
+  const job = await loadJob(jobId);
+  const { data: existing } = await client.from("application_packages").select("id,cv_id,locale,professional_profile_id,letter,letter_edited,status").eq("user_id", userId).eq("job_id", jobId).maybeSingle();
+  const detected: DetectedLocale = detectJobLanguage({ position: job.position, summary: job.summary }).locale;
+  const locale = options.locale ? localeSchema.parse(options.locale) : (existing?.locale as DocumentLocale | undefined) ?? documentLocaleFor(detected);
+  const profile = await chooseProfile(userId, job, options.profileId ?? existing?.professional_profile_id);
+  const { cv, letter, gaps } = await buildDocuments(userId, job, profile.id, locale);
+  const cvId = await saveCv(userId, profile.id, cv, `${job.position} · ${job.company ?? ""}`);
+  const keepLetter = existing?.letter_edited && !options.resetLetter && existing.locale === locale;
+  const values = {
+    user_id: userId, job_id: jobId, professional_profile_id: profile.id, cv_id: cvId, locale, detected_locale: detected,
+    letter: keepLetter ? existing!.letter : letter, letter_edited: Boolean(keepLetter), gaps,
+  };
+  const result = existing
+    ? await client.from("application_packages").update(values).eq("id", existing.id).eq("user_id", userId).select("id").single()
+    : await client.from("application_packages").insert(values).select("id").single();
+  if (result.error || !result.data) throw new DomainError("No se pudo guardar la candidatura.");
+  if (existing) await client.from("cvs").update({ deleted_at: new Date().toISOString() }).eq("id", existing.cv_id).eq("user_id", userId);
+  // Mark the pipeline as "preparing" without overriding a later status (applied, interview…).
+  const { data: application } = await client.from("applications").select("status").eq("user_id", userId).eq("job_id", jobId).maybeSingle();
+  if (!application || application.status === "not_applied") {
+    await client.from("applications").upsert({ user_id: userId, job_id: jobId, status: "preparing", updated_at: new Date().toISOString() }, { onConflict: "user_id,job_id" });
+  }
+  return result.data.id as string;
+}
+
+export interface ApplicationPackage {
+  id: string; jobId: string; profileId: string; profileName: string; locale: DocumentLocale; detectedLocale: DetectedLocale | null;
+  status: "draft" | "sent" | "discarded"; letter: Letter; letterEdited: boolean; gaps: string[]; cv: ApplicationCv; job: PackageJob; updatedAt: string;
+}
+
+export async function getPackage(id: string): Promise<ApplicationPackage | null> {
+  z.uuid().parse(id);
+  const userId = await requireUserId();
+  const client = await createClient();
+  const { data, error } = await client.from("application_packages").select("id,job_id,professional_profile_id,cv_id,locale,detected_locale,status,letter,letter_edited,gaps,updated_at").eq("id", id).eq("user_id", userId).maybeSingle();
+  if (error) throw new DomainError("No se pudo leer la candidatura.");
+  if (!data) return null;
+  const [cv, profile, job] = await Promise.all([
+    client.from("cvs").select("snapshot").eq("id", data.cv_id).eq("user_id", userId).single(),
+    client.from("professional_profiles").select("name").eq("id", data.professional_profile_id).single(),
+    loadJob(data.job_id),
+  ]);
+  if (cv.error || !cv.data) throw new DomainError("CV de la candidatura no disponible.");
+  return {
+    id: data.id, jobId: data.job_id, profileId: data.professional_profile_id, profileName: profile.data?.name ?? "", locale: data.locale, detectedLocale: data.detected_locale,
+    status: data.status, letter: letterSchema.parse(data.letter), letterEdited: data.letter_edited, gaps: z.array(z.string()).parse(data.gaps),
+    cv: applicationCvSchema.parse(cv.data.snapshot), job, updatedAt: data.updated_at,
+  };
+}
+
+export async function getPackageIdForJob(jobId: string) {
+  z.uuid().parse(jobId);
+  const userId = await requireUserId();
+  const client = await createClient();
+  const { data } = await client.from("application_packages").select("id").eq("user_id", userId).eq("job_id", jobId).maybeSingle();
+  return (data?.id as string | undefined) ?? null;
+}
+
+export async function saveLetter(id: string, input: unknown) {
+  z.uuid().parse(id);
+  const letter = letterSchema.parse(input);
+  const userId = await requireUserId();
+  const client = await createClient();
+  const { data, error } = await client.from("application_packages").update({ letter, letter_edited: true }).eq("id", id).eq("user_id", userId).eq("status", "draft").select("id").maybeSingle();
+  if (error || !data) throw new DomainError("No se pudo guardar la carta (¿ya está enviada o descartada?).");
+}
+
+/**
+ * The only way a package becomes "sent": an explicit confirmation by the user after applying on
+ * the employer's site. Nothing is ever sent automatically.
+ */
+export async function decidePackage(id: string, decision: "sent" | "discarded" | "draft") {
+  z.uuid().parse(id);
+  const userId = await requireUserId();
+  const client = await createClient();
+  const { data, error } = await client.from("application_packages")
+    .update({ status: decision, decided_at: decision === "draft" ? null : new Date().toISOString() })
+    .eq("id", id).eq("user_id", userId).select("job_id").maybeSingle();
+  if (error || !data) throw new DomainError("No se pudo actualizar la candidatura.");
+  if (decision === "sent") {
+    const today = new Date();
+    const followUp = new Date(today.getTime() + 7 * 86_400_000);
+    const iso = (date: Date) => date.toISOString().slice(0, 10);
+    const { error: appError } = await client.from("applications").upsert(
+      { user_id: userId, job_id: data.job_id, status: "applied", application_date: iso(today), follow_up_date: iso(followUp), updated_at: today.toISOString() },
+      { onConflict: "user_id,job_id" });
+    if (appError) throw new DomainError("La candidatura se marcó como enviada, pero no se pudo actualizar el seguimiento.");
+  }
+  return data.job_id as string;
+}
