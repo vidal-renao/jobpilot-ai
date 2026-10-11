@@ -6,6 +6,7 @@ import { fetchAllRows } from "@/lib/supabase/fetch-all";
 import { freshJobsFilter } from "@/lib/domain/jobs/freshness";
 import { getActiveProfile, getActiveSkills } from "@/lib/domain/professional-profile/active";
 import { profileMatch } from "@/lib/domain/matching/profile-match";
+import { normalizeText } from "@/lib/catalogue/roles";
 
 /** Matches that get a draft package automatically when the inbox is opened (never sent). */
 export const AUTO_PREPARE = { minScore: 75, maxAgeHours: 48, perVisit: 3 } as const;
@@ -30,22 +31,26 @@ export async function loadInbox(now = Date.now()) {
   const inPipeline = new Set((applicationsResult.data ?? []).filter((a) => a.status !== "not_applied").map((a) => a.job_id as string));
   const jobs = jobsData.data ?? [];
 
-  const scored = jobs.flatMap((job) => {
-    if (withPackage.has(job.id) || inPipeline.has(job.id)) return [];
-    const match = profileMatch({ position: job.position, key_skills: job.key_skills ?? [], location: job.location }, active, skills);
-    return match && match.match_score >= MIN_SCORE ? [{ job, match }] : [];
-  }).sort((a, b) => b.match.match_score - a.match.match_score || b.job.first_seen_at.localeCompare(a.job.first_seen_at)).slice(0, 25);
-
   // Job rows for packages may be older than the freshness window: load them by id.
   const packageJobIds = [...withPackage].filter((id) => !jobs.some((job) => job.id === id));
   const extraJobs = packageJobIds.length ? (await client.from("jobs").select("id,company_id,position,location,key_skills,first_seen_at,verified_url").in("id", packageJobIds)).data ?? [] : [];
   const jobById = new Map([...jobs, ...extraJobs].map((job) => [job.id as string, job]));
+  const scored = jobs.flatMap((job) => {
+    if (withPackage.has(job.id) || inPipeline.has(job.id)) return [];
+    const match = profileMatch({ position: job.position, key_skills: job.key_skills ?? [], location: job.location }, active, skills);
+    return match && match.match_score >= MIN_SCORE ? [{ job, match }] : [];
+  }).sort((a, b) => b.match.match_score - a.match.match_score || b.job.first_seen_at.localeCompare(a.job.first_seen_at)).slice(0, 200);
+
   const companyIds = [...new Set([...scored.map((s) => s.job.company_id), ...packages.map((p) => jobById.get(p.job_id)?.company_id)].filter(Boolean))] as string[];
   const companies = companyIds.length ? (await client.from("companies").select("id,name").in("id", companyIds)).data ?? [] : [];
   const companyName = (id: string | null | undefined) => companies.find((c) => c.id === id)?.name ?? "Empresa no indicada";
+  // The same vacancy often arrives from several sources (each with its own company row): one per title + company name.
+  const sameVacancy = (job: { position: string; company_id: string | null }) => `${normalizeText(job.position)}|${normalizeText(companyName(job.company_id))}`;
+  const seen = new Set(packages.flatMap((p) => { const job = jobById.get(p.job_id); return job ? [sameVacancy(job)] : []; }));
+  const unique = scored.filter(({ job }) => { const key = sameVacancy(job); if (seen.has(key)) return false; seen.add(key); return true; }).slice(0, 25);
 
   let autoLeft: number = AUTO_PREPARE.perVisit;
-  const candidates: InboxCandidate[] = scored.map(({ job, match }) => {
+  const candidates: InboxCandidate[] = unique.map(({ job, match }) => {
     const fresh = now - new Date(job.first_seen_at).getTime() <= AUTO_PREPARE.maxAgeHours * 3_600_000;
     const auto = fresh && match.match_score >= AUTO_PREPARE.minScore && autoLeft > 0;
     if (auto) autoLeft--;

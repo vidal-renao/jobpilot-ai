@@ -2728,5 +2728,80 @@
     "en": "French (documents in English)",
     "de": "Französisch (Unterlagen auf Englisch)",
     "es": "francés (documentos en inglés)"
+  },
+  "Persona de contacto": {
+    "en": "Contact person",
+    "de": "Kontaktperson",
+    "es": "Persona de contacto"
+  },
+  "detectada en el anuncio": {
+    "en": "found in the ad",
+    "de": "im Inserat gefunden",
+    "es": "detectada en el anuncio"
+  },
+  "Si sabes quién publicó la oferta, el saludo se dirige a esa persona. Si no, se usa el saludo genérico.": {
+    "en": "If you know who published the ad, the letter addresses that person. Otherwise the generic salutation is used.",
+    "de": "Wenn du weisst, wer die Stelle ausgeschrieben hat, wird diese Person angesprochen. Sonst wird die allgemeine Anrede verwendet.",
+    "es": "Si sabes quién publicó la oferta, el saludo se dirige a esa persona. Si no, se usa el saludo genérico."
+  },
+  "Tratamiento": {
+    "en": "Form of address",
+    "de": "Anrede",
+    "es": "Tratamiento"
+  },
+  "Sra. / Frau / Ms": {
+    "en": "Ms / Frau / Sra.",
+    "de": "Frau / Ms / Sra.",
+    "es": "Sra. / Frau / Ms"
+  },
+  "Sr. / Herr / Mr": {
+    "en": "Mr / Herr / Sr.",
+    "de": "Herr / Mr / Sr.",
+    "es": "Sr. / Herr / Mr"
+  },
+  "Sin tratamiento": {
+    "en": "No title",
+    "de": "Ohne Anrede",
+    "es": "Sin tratamiento"
+  },
+  "Nombre y apellido": {
+    "en": "First and last name",
+    "de": "Vor- und Nachname",
+    "es": "Nombre y apellido"
+  },
+  "Aplicar al saludo": {
+    "en": "Use in salutation",
+    "de": "Für Anrede verwenden",
+    "es": "Aplicar al saludo"
+  },
+  "Saludo actualizado.": {
+    "en": "Salutation updated.",
+    "de": "Anrede aktualisiert.",
+    "es": "Saludo actualizado."
+  },
+  "Quitar": {
+    "en": "Remove",
+    "de": "Entfernen",
+    "es": "Quitar"
+  },
+  "Saludo genérico restaurado.": {
+    "en": "Generic salutation restored.",
+    "de": "Allgemeine Anrede wiederhergestellt.",
+    "es": "Saludo genérico restaurado."
+  },
+  "Comprensión pasiva": {
+    "en": "Passive understanding",
+    "de": "Passives Verständnis",
+    "es": "Comprensión pasiva"
+  },
+  "italiano (documentos en inglés)": {
+    "en": "Italian (documents in English)",
+    "de": "Italienisch (Unterlagen auf Englisch)",
+    "es": "italiano (documentos en inglés)"
+  },
+  "Revisa el nombre de la persona de contacto.": {
+    "en": "Check the contact person's name.",
+    "de": "Prüfe den Namen der Kontaktperson.",
+    "es": "Revisa el nombre de la persona de contacto."
   }
 }

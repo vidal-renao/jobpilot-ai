@@ -16,7 +16,8 @@ import { Input } from "@/components/ui/input";
 import { Modal } from "@/components/ui/modal";
 import type { Language } from "@/lib/domain/career-profile/languages";
 
-const PROFICIENCIES = ["A1", "A2", "B1", "B2", "C1", "C2", "native"] as const;
+const PROFICIENCIES = ["A1", "A2", "B1", "B2", "C1", "C2", "native", "passive"] as const;
+const proficiencyLabel = (p: string, t: (s: string) => string) => (p === "native" ? t("Native") : p === "passive" ? t("Comprensión pasiva") : p);
 
 interface FormState {
   languageName: string;
@@ -108,7 +109,7 @@ export function LanguagesSection({ initialEntries }: { initialEntries: Language[
             <li key={entry.id}>
               <div className="flex items-center gap-2 rounded-full border border-outline-variant bg-surface-container-lowest py-1.5 pl-3 pr-2">
                 <span className="text-body-sm text-on-surface">
-                  {entry.languageName} · {entry.proficiency}
+                  {entry.languageName} · {proficiencyLabel(entry.proficiency, t)}
                 </span>
                 <button
                   type="button"
@@ -155,7 +156,7 @@ export function LanguagesSection({ initialEntries }: { initialEntries: Language[
             >
               {PROFICIENCIES.map((p) => (
                 <option key={p} value={p}>
-                  {p === "native" ? t("Native") : p}
+                  {proficiencyLabel(p, t)}
                 </option>
               ))}
             </select>

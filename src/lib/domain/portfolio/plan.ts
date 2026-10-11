@@ -69,6 +69,7 @@ export function splitCertificationDetail(detail: string) {
 export function proficiencyOf(level: string) {
   const cefr = level.match(/\b([ABC][12])\b/)?.[1];
   if (cefr) return cefr;
+  if (/pasiv|passive|passiv|verständnis|comprensi/i.test(level)) return "passive";
   return /materna|mother tongue|muttersprache|native|nativ/i.test(level) ? "native" : null;
 }
 

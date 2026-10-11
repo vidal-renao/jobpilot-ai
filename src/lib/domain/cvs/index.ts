@@ -30,7 +30,7 @@ export async function buildSnapshot(profileId: string): Promise<CvSnapshot> {
       { title: "Formación", items: selectedRows(education,se).map((e) => ({ sourceId:e.id, label:e.degree ?? e.fieldOfStudy ?? "Formación", detail:e.institution, period:[e.startDate,e.endDate].filter(Boolean).join(" — "), body:e.description ?? "", bullets:[] })) },
       { title: "Certificaciones y cursos", items: selectedRows(certs,sc).map((c) => ({ sourceId:c.id, label:c.name, detail:c.issuingOrganization ?? "", period:c.issueDate ?? c.issueDateLabel ?? "", body:"", bullets:[] })) },
       { title: "Habilidades", items: selectedRows(skills,ss).map((s) => ({ sourceId:s.id, label:s.displayName, detail:s.category ?? "", period:"", body:"", bullets:[] })) },
-      { title: "Idiomas", items: selectedRows(languages,sl).map((l) => ({ sourceId:l.id, label:l.languageName, detail:l.proficiency === "native" ? "Lengua materna" : l.proficiency, period:"", body:"", bullets:[] })) },
+      { title: "Idiomas", items: selectedRows(languages,sl).map((l) => ({ sourceId:l.id, label:l.languageName, detail:l.proficiency === "native" ? "Lengua materna" : l.proficiency === "passive" ? "Comprensión pasiva" : l.proficiency, period:"", body:"", bullets:[] })) },
     ].filter((section) => section.items.length),
   };
   if (!snapshot.sections.length) throw new DomainError("Selecciona los datos que quieres incluir en este perfil antes de generar el CV.","validation_failed");

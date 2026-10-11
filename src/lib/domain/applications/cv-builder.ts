@@ -8,6 +8,7 @@ export const CV_LABELS: Record<DocumentLocale, { profile: string; competencies: 
   es: { profile: "Perfil profesional", competencies: "Competencias clave", experience: "Experiencia profesional", knowledge: "Conocimientos técnicos", certifications: "Certificaciones y cursos", education: "Formación", languages: "Idiomas", other: "Otros conocimientos", present: "Actualidad" },
 };
 const NATIVE: Record<DocumentLocale, string> = { de: "Muttersprache", en: "Native", es: "Lengua materna" };
+const PASSIVE: Record<DocumentLocale, string> = { de: "Passives Verständnis", en: "Passive understanding", es: "Comprensión pasiva" };
 const LOCALE_NAME: Record<DocumentLocale, string> = { de: "alemán", en: "inglés", es: "español" };
 
 export const applicationCvSchema = z.object({
@@ -93,7 +94,7 @@ export function buildApplicationCv(src: CvSource): { cv: ApplicationCv; gaps: st
   const languages = pick(src.languages, src.selected.languages).map((l) => {
     const t = src.translations.get(l.id) ?? null;
     if (!t && locale !== "es") gaps.push(`Sin versión en ${LOCALE_NAME[locale]}: idioma «${l.languageName}»`);
-    return { sourceId: l.id, name: str(t?.language_name) ?? l.languageName, level: str(t?.level) ?? (l.proficiency === "native" ? NATIVE[locale] : l.proficiency) };
+    return { sourceId: l.id, name: str(t?.language_name) ?? l.languageName, level: str(t?.level) ?? (l.proficiency === "native" ? NATIVE[locale] : l.proficiency === "passive" ? PASSIVE[locale] : l.proficiency) };
   });
   const cv: ApplicationCv = {
     version: 2, profileId: src.profile.id, locale,

@@ -40,6 +40,17 @@ DO $$ BEGIN
     UPDATE jobpilot.application_packages SET status='sent' WHERE id='c4000000-0000-4000-8000-000000000001';
     RAISE EXCEPTION 'sent without decided_at';
   EXCEPTION WHEN check_violation THEN NULL; END;
+  UPDATE jobpilot.application_packages SET contact='{"gender":"f","name":"Anna Muster","source":"user"}' WHERE id='c4000000-0000-4000-8000-000000000001';
+  BEGIN
+    UPDATE jobpilot.application_packages SET contact='"Frau Muster"' WHERE id='c4000000-0000-4000-8000-000000000001';
+    RAISE EXCEPTION 'non-object contact accepted';
+  EXCEPTION WHEN check_violation THEN NULL; END;
+  UPDATE jobpilot.application_packages SET detected_locale='it' WHERE id='c4000000-0000-4000-8000-000000000001';
+  INSERT INTO jobpilot.master_languages(user_id,language_name,proficiency) VALUES ('a0000000-0000-4000-8000-0000000000c1','Italiano','passive');
+  BEGIN
+    INSERT INTO jobpilot.master_languages(user_id,language_name,proficiency) VALUES ('a0000000-0000-4000-8000-0000000000c1','Klingon','fluent');
+    RAISE EXCEPTION 'invalid proficiency accepted';
+  EXCEPTION WHEN check_violation THEN NULL; END;
   UPDATE jobpilot.application_packages SET status='sent', decided_at=now() WHERE id='c4000000-0000-4000-8000-000000000001';
   BEGIN
     INSERT INTO jobpilot.application_packages(user_id,job_id,professional_profile_id,cv_id,locale,letter)
@@ -60,5 +71,5 @@ END $$;
 SET LOCAL ROLE anon;
 DO $$ BEGIN BEGIN PERFORM 1 FROM jobpilot.application_packages; RAISE EXCEPTION 'anon access'; EXCEPTION WHEN insufficient_privilege THEN NULL; END; END $$;
 RESET ROLE;
-SELECT 'PASS application_packages: owner-only, visible jobs only, owned CV/profile, one per job, decision consistency';
+SELECT 'PASS application_packages: owner-only, visible jobs only, owned CV/profile, one per job, decision consistency, contact shape, passive languages';
 ROLLBACK;

@@ -1,7 +1,7 @@
 import { describe, it, expect } from "vitest";
 import { detectJobLanguage, documentLocaleFor } from "./language";
 import { buildApplicationCv, type CvSource } from "./cv-builder";
-import { buildLetter, cleanPosition, mostRelevantExperience } from "./letter";
+import { buildLetter, cleanPosition, contactFromAd, mostRelevantExperience, salutationFor } from "./letter";
 
 const P = "11111111-1111-4111-8111-111111111111";
 const source = (locale: CvSource["locale"], translations: [string, Record<string, unknown>][] = []): CvSource => ({
@@ -35,6 +35,13 @@ describe("detectJobLanguage", () => {
     expect(detectJobLanguage({ position: "IT Support Engineer", summary: "You will join our team and support the users with Microsoft 365" })).toEqual({ locale: "en", confident: true });
     expect(detectJobLanguage({ position: "Service Desk Agent" })).toEqual({ locale: "de", confident: false });
     expect(documentLocaleFor("fr")).toBe("en");
+    expect(detectJobLanguage({ position: "Senior Frontend Engineer - React", location: "Lugano, TI" })).toEqual({ locale: "it", confident: false });
+    expect(detectJobLanguage({ position: "IT Support Engineer", location: "Lausanne" }).locale).toBe("fr");
+    expect(detectJobLanguage({ position: "ICT Supporter (m/w/d)", location: "Lugano, TI" }).locale).toBe("de");
+    expect(documentLocaleFor("it")).toBe("en");
+    // English-only title without any German marker (big-tech ads in Zurich are written in English).
+    expect(detectJobLanguage({ position: "HID Algorithms Software Engineer", location: "Zürich, ZH" })).toEqual({ locale: "en", confident: false });
+    expect(detectJobLanguage({ position: "Informatiker Systemtechnik", location: "Zürich" }).locale).toBe("de");
   });
   it("cleans gender markers and workload from the position", () => {
     expect(cleanPosition("ICT Supporter (m/w/d) 80-100%")).toBe("ICT Supporter");
@@ -64,27 +71,65 @@ describe("buildApplicationCv", () => {
 });
 
 describe("buildLetter", () => {
-  it("cites the most relevant experience truthfully (not 'most recently' for an older role) and only literal skills", () => {
-    const { cv } = buildApplicationCv(source("de", german));
+  const withLanguages = (locale: "de" | "en" | "es") => {
+    const src = source(locale, locale === "de" ? german : []);
+    src.languages.push({ id: "l3", languageName: "Italienisch", proficiency: "passive" });
+    src.selected.languages.push("l3");
+    if (locale === "de") src.translations.set("l3", { language_name: "Italienisch", level: "Passives Verständnis (über Spanisch)" });
+    return buildApplicationCv(src).cv;
+  };
+
+  it("opens with a role-specific hook, cites the relevant experience truthfully and only literal skills", () => {
+    const cv = withLanguages("de");
     expect(mostRelevantExperience(cv, ["Microsoft 365", "VLAN"])?.company).toBe("Lutelco");
-    const letter = buildLetter(cv, { position: "ICT Supporter (m/w/d)", company: "Muster AG", location: "Basel" }, ["Microsoft 365", "VLAN"], "de");
+    const letter = buildLetter(cv, { id: "job-1", position: "ICT Supporter (m/w/d) 80-100%", company: "Muster AG", location: "Basel" }, ["Microsoft 365", "VLAN"], "de");
     expect(letter.subject).toBe("Bewerbung als ICT Supporter");
-    expect(letter.paragraphs[0]).toContain("bei Muster AG");
-    expect(letter.paragraphs[1]).toMatch(/^Besonders relevant ist meine Erfahrung als IT-Support Spezialist bei Lutelco\. Einige Beispiele aus dieser Tätigkeit:\n– Betreute 500\+ Benutzer/);
+    expect(letter.salutation).toBe("Sehr geehrte Damen und Herren");
+    expect(letter.paragraphs[0]).toMatch(/^(eine IT, die einfach funktioniert|zuverlässiger Support)/);
+    expect(letter.paragraphs[0]).toContain("ICT Supporter bei Muster AG");
+    expect(letter.paragraphs[0]).toContain("Microsoft 365 und VLAN – die Schwerpunkte aus Ihrem Inserat – setze ich bereits in der Praxis ein.");
+    expect(letter.paragraphs[1]).toMatch(/^Besonders relevant für diese Stelle ist meine Erfahrung als IT-Support Spezialist bei Lutelco\. Zwei Beispiele, die zeigen, wie ich arbeite:\n– Betreute 500\+ Benutzer/);
     expect(letter.paragraphs.join(" ")).not.toContain("Zuletzt");
-    expect(letter.paragraphs[2]).toBe("Für diese Aufgabe bringe ich insbesondere Erfahrung mit Microsoft 365 und VLAN mit.");
-    expect(letter.paragraphs.at(-1)).toMatch(/^Sofort verfügbar\. /);
+    // Further competencies fit the role family and never repeat the skills already named in the opening.
+    expect(letter.paragraphs).toContain("Was ich darüber hinaus mitbringe: ITIL.");
+    expect(letter.paragraphs.find((p) => p.startsWith("Sprachlich"))).toBe("Sprachlich bin ich breit aufgestellt: Deutsch (B2) und Español (Muttersprache); Italienisch verstehe ich dank meiner Muttersprache gut.");
     expect(letter.closing).toBe("Freundliche Grüsse");
   });
 
-  it("phrases the latest freelance role as such and omits company and skills when unknown", () => {
-    const { cv } = buildApplicationCv(source("de", german));
-    const letter = buildLetter(cv, { position: "Supporter", company: "Company not specified", location: null }, [], "de");
+  it("is stable per job but varies between jobs", () => {
+    const cv = withLanguages("de");
+    const a = (id: string) => buildLetter(cv, { id, position: "ICT Supporter", company: "X AG", location: null }, [], "de").paragraphs[0];
+    expect(a("same")).toBe(a("same"));
+    const openings = new Set(["a", "b", "c", "d", "e", "f"].map(a));
+    expect(openings.size).toBeGreaterThan(1);
+  });
+
+  it("addresses the contact person when known, from the ad or entered by the user", () => {
+    expect(contactFromAd("Ihre Ansprechperson: Frau Anna Muster, HR")).toEqual({ gender: "f", name: "Anna Muster", source: "ad" });
+    expect(contactFromAd("Contact: Mr John Smith")).toEqual({ gender: "m", name: "John Smith", source: "ad" });
+    expect(contactFromAd("Wir freuen uns auf Sie")).toBeNull();
+    expect(salutationFor("de", { gender: "f", name: "Anna Muster", source: "user" })).toBe("Sehr geehrte Frau Muster");
+    expect(salutationFor("de", { gender: "m", name: "Peter Meier", source: "user" })).toBe("Sehr geehrter Herr Meier");
+    expect(salutationFor("de", { gender: "x", name: "Alex Keller", source: "user" })).toBe("Guten Tag Alex Keller");
+    expect(salutationFor("en", { gender: "f", name: "Jane Doe", source: "user" })).toBe("Dear Ms Doe,");
+    expect(salutationFor("es", null)).toBe("Estimado equipo de selección:");
+    const letter = buildLetter(withLanguages("de"), { position: "Supporter", company: "X", location: null }, [], "de", { gender: "f", name: "Anna Muster", source: "ad" });
+    expect(letter.salutation).toBe("Sehr geehrte Frau Muster");
+  });
+
+  it("phrases the latest freelance role as such, mentions own products in production, omits unknown company and skills", () => {
+    const src = source("de", german);
+    src.translations.set("w1", { title: "IT & KI Solutions Engineer", company: "Selbstständig · Freelance", location: "Schweiz", period: "2025 – Heute", achievements: ["Betreibe Plattformen", "Aktives Produktionsportfolio: Ticket System, MatchPoint AI"] });
+    const cv = buildApplicationCv(src).cv;
+    const letter = buildLetter(cv, { id: "j", position: "Supporter", company: "Company not specified", location: null }, [], "de");
     expect(letter.paragraphs[0]).not.toContain("Company not specified");
-    expect(letter.paragraphs[1]).toMatch(/^Derzeit arbeite ich selbstständig als IT & KI Solutions Engineer\./);
-    expect(letter.paragraphs.some((p) => p.startsWith("Für diese Aufgabe"))).toBe(false);
-    const en = buildLetter(buildApplicationCv(source("en")).cv, { position: "IT Support", company: "Acme", location: null }, ["VLAN"], "en");
+    expect(letter.paragraphs[1]).toMatch(/^Derzeit arbeite ich selbstständig als IT & KI Solutions Engineer\. Zwei Beispiele/);
+    expect(letter.paragraphs[1]).not.toContain("Produktionsportfolio");
+    expect(letter.paragraphs.find((p) => p.startsWith("Parallel dazu"))).toContain("darunter Ticket System, MatchPoint AI.");
+    expect(letter.paragraphs.some((p) => p.includes("Schwerpunkte aus Ihrem Inserat"))).toBe(false);
+    const en = buildLetter(withLanguages("en"), { id: "k", position: "Frontend Engineer - React", company: "Acme", location: null }, ["VLAN"], "en");
     expect(en.salutation).toBe("Dear Hiring Team,");
-    expect(en.paragraphs[2]).toBe("For this role I bring hands-on experience with VLAN.");
+    expect(en.paragraphs[0]).toMatch(/^(Good software|Reading your)/);
+    expect(en.paragraphs[0]).toContain("VLAN – a focus area of your ad – is part of my hands-on work.");
   });
 });

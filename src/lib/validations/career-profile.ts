@@ -119,6 +119,7 @@ export const languageProficiencySchema = z.enum([
   "C1",
   "C2",
   "native",
+  "passive",
 ]);
 
 export const languageSchema = z.object({
