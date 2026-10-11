@@ -14,19 +14,27 @@ export default async function ApplicationsPage() {
 
   if (!user) return <ApplicationsTracker items={[]} />;
 
-  const [{ data: applications, error: applicationError }, { data: jobs, error: jobError }, { data: companies, error: companyError }, {data:notes,error:notesError}] = await Promise.all([
+  const [{ data: applications, error: applicationError }, { data: notes, error: notesError }] = await Promise.all([
     supabase
       .from("applications")
       .select("id,job_id,status,application_date,follow_up_date,created_at")
       .eq("user_id", user.id)
       .neq("status", "not_applied")
       .order("updated_at", { ascending: false }),
-    supabase.from("jobs").select("id,company_id,position,location,direct_job_url"),
-    supabase.from("companies").select("id,name"),
-    supabase.from("notes").select("id,job_id,body").eq("user_id",user.id).order("created_at",{ascending:false}),
+    supabase.from("notes").select("id,job_id,body").eq("user_id", user.id).order("created_at", { ascending: false }),
   ]);
+  if (applicationError || notesError) throw new Error("No se pudieron cargar las candidaturas.");
 
-  if ([applicationError,jobError,companyError,notesError].some(Boolean)) throw new Error("No se pudieron cargar las candidaturas.");
+  // Only the jobs/companies referenced by this user's applications: never an unbounded catalogue scan (PostgREST caps at 1000 rows).
+  const jobIds = [...new Set((applications ?? []).map((application) => application.job_id))];
+  const { data: jobs, error: jobError } = jobIds.length
+    ? await supabase.from("jobs").select("id,company_id,position,location,direct_job_url").in("id", jobIds)
+    : { data: [] as Job[], error: null };
+  const companyIds = [...new Set(((jobs as Job[] | null) ?? []).map((job) => job.company_id))];
+  const { data: companies, error: companyError } = companyIds.length
+    ? await supabase.from("companies").select("id,name").in("id", companyIds)
+    : { data: [] as Company[], error: null };
+  if (jobError || companyError) throw new Error("No se pudieron cargar las candidaturas.");
   const jobMap = new Map((jobs as Job[] | null)?.map((job) => [job.id, job]) ?? []);
   const companyMap = new Map((companies as Company[] | null)?.map((company) => [company.id, company.name]) ?? []);
 

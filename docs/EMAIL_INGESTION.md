@@ -38,8 +38,11 @@ flowchart LR
 
 - Endpoint requires `Authorization: Bearer $INBOUND_EMAIL_SECRET` (≥ 32 chars, constant-time compare). Fails closed if unset.
 - Payload: zod-validated, ≤ 2 MB. Unknown senders → `202 ignored`, nothing written.
-- Only the public vacancy listing is stored. Email bodies, recipients and subjects are **never** persisted.
-- `jobpilot.inbound_messages` keeps only `message_id`, source and counts for idempotency (forced RLS, no client grants, 90-day retention).
+- **Email-derived jobs are private to their owner** (`jobs.owner_user_id`, RLS): they reveal a personal job search, so anon and other users never see them. Graph sync uses the connection's `user_id`; the forwarding endpoint uses `INBOUND_EMAIL_OWNER_ID` (503 if unset). Fingerprint = `email:<owner>:<source>:<externalId>`.
+- Malformed items inside an alert are skipped (counted in `search_runs.metadata.skipped`), never fatal for the whole alert.
+- Each mailbox sync takes a 5-minute lease (`mail_connections.sync_lease_until`): cron and «Leer ahora» never run concurrently on the same mailbox.
+- Only the vacancy listing is stored. Email bodies, recipients and subjects are **never** persisted.
+- `jobpilot.inbound_messages` keeps only owner, `message_id`, source and counts for idempotency (PK per owner) (forced RLS, no client grants, 90-day retention).
 - `ingest_email_jobs` is executable by `service_role` only and enforces a per-source canonical URL pattern.
 - Email-only jobs not seen again for 21 days become `unverified`. LinkedIn pages are never fetched.
 

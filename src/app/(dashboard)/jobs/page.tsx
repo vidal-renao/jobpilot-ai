@@ -1,3 +1,4 @@
+import { fetchAllRows } from "@/lib/supabase/fetch-all";
 import { freshJobsFilter } from "@/lib/domain/jobs/freshness";
 import { getSettings } from "@/lib/domain/settings";
 import { getActiveSkills, getActiveProfile } from "@/lib/domain/professional-profile/active";
@@ -36,7 +37,7 @@ export default async function JobsPage({ searchParams }: { searchParams: Promise
     { data: runs, error: runsError },
     { data: health, error: healthError },
   ] = await Promise.all([
-    withTransientSupabaseRetry(() =>
+    withTransientSupabaseRetry(() => fetchAllRows((from, to) =>
       supabase
       .from("jobs")
       .select("id,company_id,position,location,canton,contract_type,workload,work_model,required_languages,key_skills,date_posted,first_seen_at,salary,source_name,direct_job_url,description_summary,last_verified,verified_url,verification_method,source_key")
@@ -44,8 +45,10 @@ export default async function JobsPage({ searchParams }: { searchParams: Promise
       .not("verified_url", "is", null)
       .or(freshJobsFilter())
       .order("date_posted", { ascending: false, nullsFirst: false })
-      .order("first_seen_at", { ascending: false }),
-    ),
+      .order("first_seen_at", { ascending: false })
+      .order("id")
+      .range(from, to),
+    )),
     supabase.from("companies").select("id,name"),
     supabase.from("source_registry").select("slug,name,ingestion_mode,status,last_ingested_at").order("name"),
     user ? supabase.from("favorites").select("job_id").eq("user_id", user.id) : Promise.resolve({ data: [], error: null }),

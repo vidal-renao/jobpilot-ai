@@ -26,12 +26,14 @@ function queryResult<T>(data: T[]) {
     eq: ReturnType<typeof vi.fn>;
     order: ReturnType<typeof vi.fn>;
     limit: ReturnType<typeof vi.fn>;
+    range: ReturnType<typeof vi.fn>;
     then: PromiseLike<{ data: T[]; error: null }>["then"];
   } = {
     select: vi.fn(),
     eq: vi.fn(), not:vi.fn(),gte:vi.fn(),or:vi.fn(),
     order: vi.fn(),
     limit: vi.fn(),
+    range: vi.fn(),
     then: (onFulfilled, onRejected) =>
       Promise.resolve({ data, error: null }).then(onFulfilled, onRejected),
   };
@@ -41,6 +43,7 @@ function queryResult<T>(data: T[]) {
   query.not.mockReturnValue(query);query.gte.mockReturnValue(query);query.or.mockReturnValue(query);
   query.order.mockReturnValue(query);
   query.limit.mockReturnValue(query);
+  query.range.mockReturnValue(query);
   return query;
 }
 

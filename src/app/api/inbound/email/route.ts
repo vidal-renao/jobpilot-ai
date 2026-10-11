@@ -28,8 +28,11 @@ export async function POST(request: Request) {
   }
   const parsed = inboundEmail.safeParse(body);
   if (!parsed.success) return Response.json({ error: "Invalid payload" }, { status: 400 });
+  // Forwarded alerts have no session: they belong to the single configured owner (private via RLS).
+  const owner = process.env.INBOUND_EMAIL_OWNER_ID ?? "";
+  if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(owner)) return Response.json({ error: "Inbound channel not configured" }, { status: 503 });
   try {
-    const result = await ingestAlertEmail(parsed.data);
+    const result = await ingestAlertEmail(parsed.data, owner);
     return Response.json(result, { status: result.ignored ? 202 : 200, headers: { "Cache-Control": "no-store" } });
   } catch {
     return Response.json({ error: "Ingestion failed" }, { status: 503 });
