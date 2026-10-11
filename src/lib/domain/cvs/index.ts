@@ -46,13 +46,13 @@ export async function createCv(profileId: string) {
 }
 export async function listCvs() {
   const userId = await requireUserId(); const client = await createClient();
-  const {data,error}=await client.from("cvs").select("id,title,created_at,professional_profile_id").eq("user_id",userId).is("deleted_at",null).order("created_at",{ascending:false});
+  const {data,error}=await client.from("cvs").select("id,title,created_at,professional_profile_id").eq("user_id",userId).eq("template_id","standard-v1").is("deleted_at",null).order("created_at",{ascending:false});
   if(error) throw new DomainError("Could not list CVs");
   return (data ?? []) as {id:string;title:string;created_at:string;professional_profile_id:string}[];
 }
 export async function getCv(id:string) {
   z.uuid().parse(id); const userId=await requireUserId(); const client=await createClient();
-  const {data,error}=await client.from("cvs").select("id,title,snapshot,created_at").eq("user_id",userId).eq("id",id).is("deleted_at",null).maybeSingle();
+  const {data,error}=await client.from("cvs").select("id,title,snapshot,created_at").eq("user_id",userId).eq("id",id).eq("template_id","standard-v1").is("deleted_at",null).maybeSingle();
   if(error) throw new DomainError("Could not load CV");
   return data ? {...data,snapshot:cvSnapshotSchema.parse(data.snapshot)} : null;
 }

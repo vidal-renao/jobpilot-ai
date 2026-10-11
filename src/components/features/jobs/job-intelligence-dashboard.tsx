@@ -7,6 +7,7 @@ import { useEffect, useMemo, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { setApplicationStatus, toggleFavorite } from "@/app/(dashboard)/jobs/actions";
+import { prepareApplication } from "@/app/(dashboard)/applications/package-actions";
 
 type Job = {
   id: string;
@@ -33,6 +34,7 @@ type Job = {
   isFavorite: boolean;
   applicationStatus: string;
   applicationDate: string | null;
+  packageId: string | null;
 };
 
 type Source = {
@@ -97,6 +99,14 @@ export function JobIntelligenceDashboard({ jobs, sources, lastRun, ingestionStat
   const [favoriteOnly, setFavoriteOnly] = useState(false);
   const [pending, startTransition] = useTransition();
 
+  const [preparing, setPreparing] = useState<string | null>(null);
+  const prepare = (jobId: string) => startTransition(async () => {
+    setError(""); setPreparing(jobId);
+    const result = await prepareApplication(jobId);
+    setPreparing(null);
+    if (!result.success) { setError(result.error); return; }
+    router.push(`/applications/package/${result.data}`);
+  });
   const run = (action: () => Promise<void>) => startTransition(async () => { setError(""); try { await action(); } catch { setError(t("No se pudo guardar el cambio. Inténtalo de nuevo.")); } });
 
   const areas = useMemo(() => Array.from(new Set(jobs.map(areaFor))).sort(), [jobs]);
@@ -220,7 +230,12 @@ export function JobIntelligenceDashboard({ jobs, sources, lastRun, ingestionStat
                   {Object.entries(STATUS_LABELS).map(([value, label]) => <option key={value} value={value}>{t(label)}</option>)}
                 </select>
               </div>
-              <a href={job.directJobUrl} target="_blank" rel="noreferrer" className="rounded-xl bg-blue-600 px-4 py-2.5 text-center text-sm font-semibold text-white transition hover:bg-blue-700">{t("Ver puesto verificado ↗")}</a>
+              <div className="flex flex-wrap gap-2">
+                {job.packageId
+                  ? <Link href={`/applications/package/${job.packageId}`} className="rounded-xl bg-slate-950 px-4 py-2.5 text-center text-sm font-semibold text-white transition hover:bg-slate-800">{t("Ver candidatura")}</Link>
+                  : <button type="button" disabled={pending} onClick={() => prepare(job.id)} className="rounded-xl bg-slate-950 px-4 py-2.5 text-center text-sm font-semibold text-white transition hover:bg-slate-800 disabled:opacity-50">{preparing === job.id ? t("Preparando CV y carta…") : t("Preparar candidatura")}</button>}
+                <a href={job.directJobUrl} target="_blank" rel="noreferrer" className="rounded-xl bg-blue-600 px-4 py-2.5 text-center text-sm font-semibold text-white transition hover:bg-blue-700">{t("Ver puesto verificado ↗")}</a>
+              </div>
             </div>
           </article>
         ))}
