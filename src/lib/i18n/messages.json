@@ -3029,16 +3029,6 @@
     "de": "JobPilot braucht eine Internetverbindung, um Ihre Stellen und Bewerbungen anzuzeigen. Prüfen Sie die Verbindung und versuchen Sie es erneut.",
     "es": "JobPilot necesita internet para mostrar tus ofertas y candidaturas. Comprueba la conexión e inténtalo de nuevo."
   },
-  "En Safari, pulsa Compartir y luego «Añadir a pantalla de inicio».": {
-    "en": "In Safari, tap Share and then “Add to Home Screen”.",
-    "de": "Tippen Sie in Safari auf Teilen und dann auf «Zum Home-Bildschirm».",
-    "es": "En Safari, pulsa Compartir y luego «Añadir a pantalla de inicio»."
-  },
-  "En Safari, abre el menú Archivo y elige «Añadir al Dock».": {
-    "en": "In Safari, open the File menu and choose “Add to Dock”.",
-    "de": "Öffnen Sie in Safari das Menü Ablage und wählen Sie «Zum Dock hinzufügen».",
-    "es": "En Safari, abre el menú Archivo y elige «Añadir al Dock»."
-  },
   "Instalar la app": {
     "en": "Install the app",
     "de": "App installieren",
@@ -3064,49 +3054,299 @@
     "de": "So installieren",
     "es": "Cómo instalar"
   },
-  "En Samsung Internet, pulsa el icono de descarga de la barra de direcciones o abre el menú ≡ → «Añadir página a» → «Pantalla de inicio».": {
-    "en": "In Samsung Internet, tap the download icon in the address bar or open the ≡ menu → “Add page to” → “Home screen”.",
-    "de": "Tippen Sie in Samsung Internet auf das Download-Symbol in der Adressleiste oder öffnen Sie das Menü ≡ → «Seite hinzufügen zu» → «Startbildschirm».",
-    "es": "En Samsung Internet, pulsa el icono de descarga de la barra de direcciones o abre el menú ≡ → «Añadir página a» → «Pantalla de inicio»."
-  },
-  "En Chrome, abre el menú ⋮ y pulsa «Instalar aplicación» o «Añadir a pantalla de inicio».": {
-    "en": "In Chrome, open the ⋮ menu and tap “Install app” or “Add to Home screen”.",
-    "de": "Öffnen Sie in Chrome das Menü ⋮ und tippen Sie auf «App installieren» oder «Zum Startbildschirm hinzufügen».",
-    "es": "En Chrome, abre el menú ⋮ y pulsa «Instalar aplicación» o «Añadir a pantalla de inicio»."
-  },
-  "Abre el menú del navegador y elige «Instalar» o «Añadir a pantalla de inicio».": {
-    "en": "Open the browser menu and choose “Install” or “Add to Home screen”.",
-    "de": "Öffnen Sie das Browsermenü und wählen Sie «Installieren» oder «Zum Startbildschirm hinzufügen».",
-    "es": "Abre el menú del navegador y elige «Instalar» o «Añadir a pantalla de inicio»."
-  },
-  "Estás en el navegador interno de otra app. Ábrela en Chrome, Samsung Internet o Safari para instalarla.": {
-    "en": "You are in another app's built-in browser. Open it in Chrome, Samsung Internet or Safari to install it.",
-    "de": "Sie sind im integrierten Browser einer anderen App. Öffnen Sie die Seite in Chrome, Samsung Internet oder Safari, um sie zu installieren.",
-    "es": "Estás en el navegador interno de otra app. Ábrela en Chrome, Samsung Internet o Safari para instalarla."
-  },
-  "Ahora no": {
-    "en": "Not now",
-    "de": "Nicht jetzt",
-    "es": "Ahora no"
-  },
   "Se abre como una app, a pantalla completa y con su propio icono.": {
     "en": "It opens like an app, full screen, with its own icon.",
     "de": "Öffnet sich wie eine App – im Vollbild und mit eigenem Symbol.",
     "es": "Se abre como una app, a pantalla completa y con su propio icono."
   },
-  "En Edge, abre el menú ··· de la barra inferior y pulsa «Añadir al teléfono» (o «Añadir a pantalla de inicio»).": {
-    "en": "In Edge, open the ··· menu in the bottom bar and tap “Add to phone” (or “Add to Home screen”).",
-    "de": "Öffnen Sie in Edge das Menü ··· in der unteren Leiste und tippen Sie auf «Zum Telefon hinzufügen» (oder «Zum Startbildschirm hinzufügen»).",
-    "es": "En Edge, abre el menú ··· de la barra inferior y pulsa «Añadir al teléfono» (o «Añadir a pantalla de inicio»)."
+  "Abre JobPilot en Chrome, Edge o Safari, o escanea el código QR con tu móvil.": {
+    "en": "Open JobPilot in Chrome, Edge or Safari, or scan the QR code with your phone.",
+    "de": "Öffnen Sie JobPilot in Chrome, Edge oder Safari oder scannen Sie den QR-Code mit dem Handy.",
+    "es": "Abre JobPilot en Chrome, Edge o Safari, o escanea el código QR con tu móvil."
   },
-  "En Edge, pulsa el icono de instalar en la barra de direcciones o abre el menú ··· → Aplicaciones → «Instalar este sitio como una aplicación».": {
-    "en": "In Edge, click the install icon in the address bar or open the ··· menu → Apps → “Install this site as an app”.",
-    "de": "Klicken Sie in Edge auf das Installationssymbol in der Adressleiste oder öffnen Sie das Menü ··· → Apps → «Diese Website als App installieren».",
-    "es": "En Edge, pulsa el icono de instalar en la barra de direcciones o abre el menú ··· → Aplicaciones → «Instalar este sitio como una aplicación»."
+  "Abre el menú Archivo de Safari.": {
+    "en": "Open Safari's File menu.",
+    "de": "Öffnen Sie in Safari das Menü Ablage.",
+    "es": "Abre el menú Archivo de Safari."
   },
-  "En Chrome, pulsa el icono de instalar en la barra de direcciones o abre el menú ⋮ → «Enviar, guardar y compartir» → «Instalar página como aplicación».": {
-    "en": "In Chrome, click the install icon in the address bar or open the ⋮ menu → “Cast, save and share” → “Install page as app”.",
-    "de": "Klicken Sie in Chrome auf das Installationssymbol in der Adressleiste oder öffnen Sie das Menü ⋮ → «Streamen, speichern und teilen» → «Seite als App installieren».",
-    "es": "En Chrome, pulsa el icono de instalar en la barra de direcciones o abre el menú ⋮ → «Enviar, guardar y compartir» → «Instalar página como aplicación»."
+  "Abre el menú del navegador.": {
+    "en": "Open the browser menu.",
+    "de": "Öffnen Sie das Browsermenü.",
+    "es": "Abre el menú del navegador."
+  },
+  "Abre el menú ··· de la barra inferior.": {
+    "en": "Open the ··· menu in the bottom bar.",
+    "de": "Öffnen Sie das Menü ··· in der unteren Leiste.",
+    "es": "Abre el menú ··· de la barra inferior."
+  },
+  "Abre el menú ⋮ arriba a la derecha.": {
+    "en": "Open the ⋮ menu at the top right.",
+    "de": "Öffnen Sie das Menü ⋮ oben rechts.",
+    "es": "Abre el menú ⋮ arriba a la derecha."
+  },
+  "Abre el menú ⋯ o ⋮ y elige «Abrir en el navegador».": {
+    "en": "Open the ⋯ or ⋮ menu and choose “Open in browser”.",
+    "de": "Öffnen Sie das Menü ⋯ oder ⋮ und wählen Sie «Im Browser öffnen».",
+    "es": "Abre el menú ⋯ o ⋮ y elige «Abrir en el navegador»."
+  },
+  "Android": {
+    "en": "Android",
+    "de": "Android",
+    "es": "Android"
+  },
+  "Android · Chrome": {
+    "en": "Android · Chrome",
+    "de": "Android · Chrome",
+    "es": "Android · Chrome"
+  },
+  "Android · Edge": {
+    "en": "Android · Edge",
+    "de": "Android · Edge",
+    "es": "Android · Edge"
+  },
+  "App JobPilot AI": {
+    "en": "JobPilot AI app",
+    "de": "JobPilot-AI-App",
+    "es": "App JobPilot AI"
+  },
+  "App instalada": {
+    "en": "App installed",
+    "de": "App installiert",
+    "es": "App instalada"
+  },
+  "Cerrar": {
+    "en": "Close",
+    "de": "Schliessen",
+    "es": "Cerrar"
+  },
+  "Confirma con «Añadir»: JobPilot aparece en el Dock.": {
+    "en": "Confirm with “Add”: JobPilot appears in the Dock.",
+    "de": "Mit «Hinzufügen» bestätigen: JobPilot erscheint im Dock.",
+    "es": "Confirma con «Añadir»: JobPilot aparece en el Dock."
+  },
+  "Confirma con «Añadir»: el icono JP aparece en tu pantalla de inicio.": {
+    "en": "Confirm with “Add”: the JP icon appears on your home screen.",
+    "de": "Mit «Hinzufügen» bestätigen: Das JP-Symbol erscheint auf dem Startbildschirm.",
+    "es": "Confirma con «Añadir»: el icono JP aparece en tu pantalla de inicio."
+  },
+  "Confirma con «Instalar»: JobPilot se abre en su propia ventana.": {
+    "en": "Confirm with “Install”: JobPilot opens in its own window.",
+    "de": "Mit «Installieren» bestätigen: JobPilot öffnet sich in einem eigenen Fenster.",
+    "es": "Confirma con «Instalar»: JobPilot se abre en su propia ventana."
+  },
+  "Confirma con «Instalar»: el icono JP aparece en tu pantalla de inicio.": {
+    "en": "Confirm with “Install”: the JP icon appears on your home screen.",
+    "de": "Mit «Installieren» bestätigen: Das JP-Symbol erscheint auf dem Startbildschirm.",
+    "es": "Confirma con «Instalar»: el icono JP aparece en tu pantalla de inicio."
+  },
+  "Confirma: el icono JP aparece en tu pantalla de inicio.": {
+    "en": "Confirm: the JP icon appears on your home screen.",
+    "de": "Bestätigen: Das JP-Symbol erscheint auf dem Startbildschirm.",
+    "es": "Confirma: el icono JP aparece en tu pantalla de inicio."
+  },
+  "Código QR para instalar JobPilot": {
+    "en": "QR code to install JobPilot",
+    "de": "QR-Code zum Installieren von JobPilot",
+    "es": "Código QR para instalar JobPilot"
+  },
+  "Descargar app": {
+    "en": "Download app",
+    "de": "App herunterladen",
+    "es": "Descargar app"
+  },
+  "Desliza y elige «Añadir a pantalla de inicio».": {
+    "en": "Scroll and choose “Add to Home Screen”.",
+    "de": "Scrollen und «Zum Home-Bildschirm» wählen.",
+    "es": "Desliza y elige «Añadir a pantalla de inicio»."
+  },
+  "Elige Aplicaciones → «Instalar este sitio como una aplicación».": {
+    "en": "Choose Apps → “Install this site as an app”.",
+    "de": "Wählen Sie Apps → «Diese Website als App installieren».",
+    "es": "Elige Aplicaciones → «Instalar este sitio como una aplicación»."
+  },
+  "Elige «Añadir al Dock».": {
+    "en": "Choose “Add to Dock”.",
+    "de": "Wählen Sie «Zum Dock hinzufügen».",
+    "es": "Elige «Añadir al Dock»."
+  },
+  "Elige «Añadir página a» → «Pantalla de inicio».": {
+    "en": "Choose “Add page to” → “Home screen”.",
+    "de": "Wählen Sie «Seite hinzufügen zu» → «Startbildschirm».",
+    "es": "Elige «Añadir página a» → «Pantalla de inicio»."
+  },
+  "Elige «Enviar, guardar y compartir» → «Instalar página como aplicación».": {
+    "en": "Choose “Cast, save and share” → “Install page as app”.",
+    "de": "Wählen Sie «Streamen, speichern und teilen» → «Seite als App installieren».",
+    "es": "Elige «Enviar, guardar y compartir» → «Instalar página como aplicación»."
+  },
+  "Elige «Instalar» o «Añadir a pantalla de inicio».": {
+    "en": "Choose “Install” or “Add to Home screen”.",
+    "de": "Wählen Sie «Installieren» oder «Zum Startbildschirm hinzufügen».",
+    "es": "Elige «Instalar» o «Añadir a pantalla de inicio»."
+  },
+  "En Chrome, Edge, Samsung Internet o Safari, pulsa de nuevo «Descargar app».": {
+    "en": "In Chrome, Edge, Samsung Internet or Safari, tap “Download app” again.",
+    "de": "Tippen Sie in Chrome, Edge, Samsung Internet oder Safari erneut auf «App herunterladen».",
+    "es": "En Chrome, Edge, Samsung Internet o Safari, pulsa de nuevo «Descargar app»."
+  },
+  "Escanea para instalar en tu móvil": {
+    "en": "Scan to install on your phone",
+    "de": "Scannen und aufs Handy installieren",
+    "es": "Escanea para instalar en tu móvil"
+  },
+  "Escanéalo con la cámara del móvil para instalarla allí.": {
+    "en": "Scan it with your phone camera to install it there.",
+    "de": "Mit der Handykamera scannen, um sie dort zu installieren.",
+    "es": "Escanéalo con la cámara del móvil para instalarla allí."
+  },
+  "Este navegador": {
+    "en": "This browser",
+    "de": "Dieser Browser",
+    "es": "Este navegador"
+  },
+  "Este navegador no permite instalar apps web.": {
+    "en": "This browser cannot install web apps.",
+    "de": "Dieser Browser kann keine Web-Apps installieren.",
+    "es": "Este navegador no permite instalar apps web."
+  },
+  "Estás en el navegador interno de otra app (Outlook, Gmail, WhatsApp…).": {
+    "en": "You are in another app's built-in browser (Outlook, Gmail, WhatsApp…).",
+    "de": "Sie sind im integrierten Browser einer anderen App (Outlook, Gmail, WhatsApp…).",
+    "es": "Estás en el navegador interno de otra app (Outlook, Gmail, WhatsApp…)."
+  },
+  "Gratis · sin tienda de apps · se actualiza sola": {
+    "en": "Free · no app store · updates itself",
+    "de": "Kostenlos · ohne App Store · aktualisiert sich selbst",
+    "es": "Gratis · sin tienda de apps · se actualiza sola"
+  },
+  "Instalar JobPilot": {
+    "en": "Install JobPilot",
+    "de": "JobPilot installieren",
+    "es": "Instalar JobPilot"
+  },
+  "JobPilot ya está instalada en este dispositivo.": {
+    "en": "JobPilot is already installed on this device.",
+    "de": "JobPilot ist auf diesem Gerät bereits installiert.",
+    "es": "JobPilot ya está instalada en este dispositivo."
+  },
+  "Llévate JobPilot en el bolsillo": {
+    "en": "Take JobPilot with you",
+    "de": "JobPilot immer dabei",
+    "es": "Llévate JobPilot en el bolsillo"
+  },
+  "Logo de JobPilot AI": {
+    "en": "JobPilot AI logo",
+    "de": "JobPilot-AI-Logo",
+    "es": "Logo de JobPilot AI"
+  },
+  "Mac · Safari": {
+    "en": "Mac · Safari",
+    "de": "Mac · Safari",
+    "es": "Mac · Safari"
+  },
+  "Navegador de otra app": {
+    "en": "Another app's browser",
+    "de": "Browser einer anderen App",
+    "es": "Navegador de otra app"
+  },
+  "Ofertas compatibles, CV y carta en el idioma de cada oferta, y tus candidaturas al día.": {
+    "en": "Matching jobs, CV and cover letter in each job's language, and your applications up to date.",
+    "de": "Passende Stellen, Lebenslauf und Motivationsschreiben in der Sprache jeder Stelle – und Ihre Bewerbungen immer aktuell.",
+    "es": "Ofertas compatibles, CV y carta en el idioma de cada oferta, y tus candidaturas al día."
+  },
+  "Otro dispositivo": {
+    "en": "Another device",
+    "de": "Anderes Gerät",
+    "es": "Otro dispositivo"
+  },
+  "Pulsa Compartir (el cuadrado con la flecha hacia arriba).": {
+    "en": "Tap Share (the square with the up arrow).",
+    "de": "Tippen Sie auf Teilen (das Quadrat mit dem Pfeil nach oben).",
+    "es": "Pulsa Compartir (el cuadrado con la flecha hacia arriba)."
+  },
+  "Pulsa el icono de descarga de la barra de direcciones o abre el menú ≡.": {
+    "en": "Tap the download icon in the address bar or open the ≡ menu.",
+    "de": "Tippen Sie auf das Download-Symbol in der Adressleiste oder öffnen Sie das Menü ≡.",
+    "es": "Pulsa el icono de descarga de la barra de direcciones o abre el menú ≡."
+  },
+  "Pulsa el icono de instalar en la barra de direcciones o abre el menú ···.": {
+    "en": "Click the install icon in the address bar or open the ··· menu.",
+    "de": "Klicken Sie auf das Installationssymbol in der Adressleiste oder öffnen Sie das Menü ···.",
+    "es": "Pulsa el icono de instalar en la barra de direcciones o abre el menú ···."
+  },
+  "Pulsa el icono de instalar en la barra de direcciones o abre el menú ⋮.": {
+    "en": "Click the install icon in the address bar or open the ⋮ menu.",
+    "de": "Klicken Sie auf das Installationssymbol in der Adressleiste oder öffnen Sie das Menü ⋮.",
+    "es": "Pulsa el icono de instalar en la barra de direcciones o abre el menú ⋮."
+  },
+  "Pulsa «Añadir al teléfono» o «Añadir a pantalla de inicio».": {
+    "en": "Tap “Add to phone” or “Add to Home screen”.",
+    "de": "Tippen Sie auf «Zum Telefon hinzufügen» oder «Zum Startbildschirm hinzufügen».",
+    "es": "Pulsa «Añadir al teléfono» o «Añadir a pantalla de inicio»."
+  },
+  "Pulsa «Instalar aplicación» o «Añadir a pantalla de inicio».": {
+    "en": "Tap “Install app” or “Add to Home screen”.",
+    "de": "Tippen Sie auf «App installieren» oder «Zum Startbildschirm hinzufügen».",
+    "es": "Pulsa «Instalar aplicación» o «Añadir a pantalla de inicio»."
+  },
+  "Samsung Internet": {
+    "en": "Samsung Internet",
+    "de": "Samsung Internet",
+    "es": "Samsung Internet"
+  },
+  "Se abre al instante, a pantalla completa y con su propio icono. Sin tienda de apps y siempre actualizada.": {
+    "en": "Opens instantly, full screen, with its own icon. No app store and always up to date.",
+    "de": "Startet sofort, im Vollbild und mit eigenem Symbol. Ohne App Store und immer aktuell.",
+    "es": "Se abre al instante, a pantalla completa y con su propio icono. Sin tienda de apps y siempre actualizada."
+  },
+  "Tu dispositivo": {
+    "en": "Your device",
+    "de": "Ihr Gerät",
+    "es": "Tu dispositivo"
+  },
+  "Volver a mi dispositivo": {
+    "en": "Back to my device",
+    "de": "Zurück zu meinem Gerät",
+    "es": "Volver a mi dispositivo"
+  },
+  "Windows / Mac · Chrome": {
+    "en": "Windows / Mac · Chrome",
+    "de": "Windows / Mac · Chrome",
+    "es": "Windows / Mac · Chrome"
+  },
+  "Windows / Mac · Edge": {
+    "en": "Windows / Mac · Edge",
+    "de": "Windows / Mac · Edge",
+    "es": "Windows / Mac · Edge"
+  },
+  "Ya la tengo · Abrir JobPilot →": {
+    "en": "I have it · Open JobPilot →",
+    "de": "Schon installiert · JobPilot öffnen →",
+    "es": "Ya la tengo · Abrir JobPilot →"
+  },
+  "iPhone / iPad": {
+    "en": "iPhone / iPad",
+    "de": "iPhone / iPad",
+    "es": "iPhone / iPad"
+  },
+  "¿La quieres en el móvil? Escanea este código con la cámara.": {
+    "en": "Want it on your phone? Scan this code with the camera.",
+    "de": "Auf dem Handy? Scannen Sie diesen Code mit der Kamera.",
+    "es": "¿La quieres en el móvil? Escanea este código con la cámara."
+  },
+  "¿Otro dispositivo o navegador?": {
+    "en": "Another device or browser?",
+    "de": "Anderes Gerät oder anderer Browser?",
+    "es": "¿Otro dispositivo o navegador?"
+  },
+  "Windows": {
+    "en": "Windows",
+    "de": "Windows",
+    "es": "Windows"
+  },
+  "Mac": {
+    "en": "Mac",
+    "de": "Mac",
+    "es": "Mac"
   }
 }

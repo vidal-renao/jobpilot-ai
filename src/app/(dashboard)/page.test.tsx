@@ -14,6 +14,7 @@ vi.mock("@/lib/domain/professional-profile/active", () => ({ getActiveSkills: vi
 vi.mock("@/lib/domain/settings", () => ({ getSettings: vi.fn().mockResolvedValue({timezone:"Europe/Zurich",job_sort:"recent"}) }));
 
 vi.mock("@/lib/domain/career-profile/personal-info", () => ({ getPersonalInfo: vi.fn().mockResolvedValue(null) }));
+vi.mock("@/lib/pwa/qr", () => ({ installQr: vi.fn().mockResolvedValue({ url: "https://jobpilot.example/install", svg: "<svg></svg>" }) }));
 
 import DashboardPage from "@/app/(dashboard)/page";
 

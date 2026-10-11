@@ -11,6 +11,7 @@ const PUBLIC_PATHS = [
   "/reset-password",
   "/api/auth/recover",
   "/offline",
+  "/install",
 ];
 
 export async function updateSession(request: NextRequest) {
