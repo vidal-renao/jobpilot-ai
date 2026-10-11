@@ -16,10 +16,12 @@ export interface WorkExperience {
   endDate: string | null;
   description: string | null;
   achievements: string[];
+  /** Imported (and kept in sync) from the user's portfolio. */
+  fromPortfolio: boolean;
 }
 
 const SELECT_COLUMNS =
-  "id, company, title, location, employment_type, start_date, period_label, end_date, description, achievements";
+  "id, company, title, location, employment_type, start_date, period_label, end_date, description, achievements, source";
 
 function mapRow(row: {
   id: string;
@@ -32,6 +34,7 @@ function mapRow(row: {
   end_date: string | null;
   description: string | null;
   achievements: unknown;
+  source?: string | null;
 }): WorkExperience {
   return {
     id: row.id,
@@ -46,7 +49,13 @@ function mapRow(row: {
     achievements: Array.isArray(row.achievements)
       ? (row.achievements as string[])
       : [],
+    fromPortfolio: row.source === "portfolio_sync",
   };
+}
+
+/** Most recent first by the first year in the start date or the period label ("Desde julio de 2023"). */
+export function chronologicalYear(entry: { startDate: string | null; periodLabel: string | null }) {
+  return Number((entry.startDate ?? entry.periodLabel ?? "").match(/\b(19|20)\d{2}\b/)?.[0] ?? 0);
 }
 
 export async function listWorkExperiences(): Promise<WorkExperience[]> {
@@ -61,7 +70,7 @@ export async function listWorkExperiences(): Promise<WorkExperience[]> {
     .order("period_label", { ascending: false, nullsFirst: false });
 
   if (error) throw new DomainError(`Could not load work experience: ${error.message}`);
-  return (data ?? []).map(mapRow);
+  return (data ?? []).map(mapRow).sort((a, b) => chronologicalYear(b) - chronologicalYear(a));
 }
 
 export async function createWorkExperience(

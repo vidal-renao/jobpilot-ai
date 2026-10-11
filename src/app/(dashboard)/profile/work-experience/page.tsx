@@ -4,6 +4,7 @@ import { loadWorkExperiences } from "@/app/(dashboard)/profile/work-experience/a
 import { WorkExperienceSection } from "@/components/features/profile/work-experience-section";
 import { ErrorState } from "@/components/ui/error-state";
 import { SectionHeader } from "@/components/sections/section-header";
+import { PortfolioSyncButton } from "@/components/features/portfolio/portfolio-sync-button";
 
 export default async function WorkExperiencePage() {
   const t = await getTranslator();
@@ -14,9 +15,10 @@ export default async function WorkExperiencePage() {
       <SectionHeader
         title={t("Work Experience")}
         description={t("Every role you add here can be selected into any Professional Profile.")}
+        action={<PortfolioSyncButton />}
       />
       {result.success ? (
-        <WorkExperienceSection initialEntries={result.data} />
+        <WorkExperienceSection key={JSON.stringify(result.data)} initialEntries={result.data} />
       ) : (
         <ErrorState message={result.error} />
       )}

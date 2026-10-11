@@ -2253,5 +2253,145 @@
     "en": "Reading…",
     "de": "Wird gelesen…",
     "es": "Leyendo…"
+  },
+  "Añadidos": {
+    "en": "Added",
+    "de": "Hinzugefügt",
+    "es": "Añadidos"
+  },
+  "Actualizados": {
+    "en": "Updated",
+    "de": "Aktualisiert",
+    "es": "Actualizados"
+  },
+  "Sin cambios": {
+    "en": "Unchanged",
+    "de": "Unverändert",
+    "es": "Sin cambios"
+  },
+  "Habilidades nuevas": {
+    "en": "New skills",
+    "de": "Neue Kenntnisse",
+    "es": "Habilidades nuevas"
+  },
+  "Traducciones": {
+    "en": "Translations",
+    "de": "Übersetzungen",
+    "es": "Traducciones"
+  },
+  "Editado por ti en la app — no se ha sobrescrito:": {
+    "en": "Edited by you in the app — not overwritten:",
+    "de": "Von dir in der App bearbeitet — nicht überschrieben:",
+    "es": "Editado por ti en la app — no se ha sobrescrito:"
+  },
+  "Ya no está en el portfolio — revisa si quieres eliminarlo:": {
+    "en": "No longer in the portfolio — check whether to delete it:",
+    "de": "Nicht mehr im Portfolio — prüfe, ob du es löschen möchtest:",
+    "es": "Ya no está en el portfolio — revisa si quieres eliminarlo:"
+  },
+  "Elementos que eliminaste en la app y no se vuelven a añadir:": {
+    "en": "Items you deleted in the app and that are not re-added:",
+    "de": "Von dir in der App gelöschte Einträge, die nicht erneut hinzugefügt werden:",
+    "es": "Elementos que eliminaste en la app y no se vuelven a añadir:"
+  },
+  "Variantes del portfolio sin perfil profesional asociado:": {
+    "en": "Portfolio variants without a linked professional profile:",
+    "de": "Portfolio-Varianten ohne zugeordnetes Berufsprofil:",
+    "es": "Variantes del portfolio sin perfil profesional asociado:"
+  },
+  "Sincronizando…": {
+    "en": "Syncing…",
+    "de": "Synchronisiere…",
+    "es": "Sincronizando…"
+  },
+  "Sincronizar con portfolio": {
+    "en": "Sync from portfolio",
+    "de": "Mit Portfolio synchronisieren",
+    "es": "Sincronizar con portfolio"
+  },
+  "Conecta tu portfolio en": {
+    "en": "Connect your portfolio in",
+    "de": "Verbinde dein Portfolio unter",
+    "es": "Conecta tu portfolio en"
+  },
+  "El portfolio no ha cambiado desde la última sincronización.": {
+    "en": "The portfolio has not changed since the last sync.",
+    "de": "Das Portfolio hat sich seit der letzten Synchronisierung nicht geändert.",
+    "es": "El portfolio no ha cambiado desde la última sincronización."
+  },
+  "Sincronización automática con tu portfolio": {
+    "en": "Automatic sync with your portfolio",
+    "de": "Automatische Synchronisierung mit deinem Portfolio",
+    "es": "Sincronización automática con tu portfolio"
+  },
+  "Cada vez que actualices el portfolio, la app importa tu experiencia, formación, certificaciones, idiomas, habilidades y perfiles, con sus versiones en alemán e inglés. Lo que edites a mano en la app nunca se sobrescribe.": {
+    "en": "Whenever you update your portfolio, the app imports your experience, education, certifications, languages, skills and profiles, including their German and English versions. Anything you edit by hand in the app is never overwritten.",
+    "de": "Sobald du dein Portfolio aktualisierst, übernimmt die App Erfahrung, Ausbildung, Zertifizierungen, Sprachen, Kenntnisse und Profile samt deutscher und englischer Fassung. Was du in der App von Hand bearbeitest, wird nie überschrieben.",
+    "es": "Cada vez que actualices el portfolio, la app importa tu experiencia, formación, certificaciones, idiomas, habilidades y perfiles, con sus versiones en alemán e inglés. Lo que edites a mano en la app nunca se sobrescribe."
+  },
+  "URL del perfil del portfolio": {
+    "en": "Portfolio profile URL",
+    "de": "URL des Portfolio-Profils",
+    "es": "URL del perfil del portfolio"
+  },
+  "Guardar y sincronizar": {
+    "en": "Save and sync",
+    "de": "Speichern und synchronisieren",
+    "es": "Guardar y sincronizar"
+  },
+  "Conectar portfolio": {
+    "en": "Connect portfolio",
+    "de": "Portfolio verbinden",
+    "es": "Conectar portfolio"
+  },
+  "Sincronizar ahora": {
+    "en": "Sync now",
+    "de": "Jetzt synchronisieren",
+    "es": "Sincronizar ahora"
+  },
+  "Última sincronización:": {
+    "en": "Last sync:",
+    "de": "Letzte Synchronisierung:",
+    "es": "Última sincronización:"
+  },
+  "Última comprobación:": {
+    "en": "Last check:",
+    "de": "Letzte Prüfung:",
+    "es": "Última comprobación:"
+  },
+  "Portfolio": {
+    "en": "Portfolio",
+    "de": "Portfolio",
+    "es": "Portfolio"
+  },
+  "Certificación": {
+    "en": "Certification",
+    "de": "Zertifizierung",
+    "es": "Certificación"
+  },
+  "No se pudo conectar con el portfolio.": {
+    "en": "Could not reach the portfolio.",
+    "de": "Das Portfolio ist nicht erreichbar.",
+    "es": "No se pudo conectar con el portfolio."
+  },
+  "La URL no devuelve un perfil JSON.": {
+    "en": "The URL does not return a JSON profile.",
+    "de": "Die URL liefert kein JSON-Profil.",
+    "es": "La URL no devuelve un perfil JSON."
+  },
+  "El formato del perfil del portfolio no es compatible (schema v1).": {
+    "en": "The portfolio profile format is not supported (schema v1).",
+    "de": "Das Format des Portfolio-Profils wird nicht unterstützt (Schema v1).",
+    "es": "El formato del perfil del portfolio no es compatible (schema v1)."
+  },
+  "No se pudo conectar el portfolio.": {
+    "en": "Could not connect the portfolio.",
+    "de": "Portfolio konnte nicht verbunden werden.",
+    "es": "No se pudo conectar el portfolio."
+  },
+  "No se pudo sincronizar con el portfolio.": {
+    "en": "Could not sync with the portfolio.",
+    "de": "Synchronisierung mit dem Portfolio fehlgeschlagen.",
+    "es": "No se pudo sincronizar con el portfolio."
   }
 }
