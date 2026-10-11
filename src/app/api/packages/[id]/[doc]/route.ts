@@ -20,7 +20,7 @@ export async function GET(_request: Request, { params }: { params: Promise<{ id:
   try {
     const pkg = await getPackage(id);
     if (!pkg) return Response.json({ error: "Documento no disponible" }, { status: 404 });
-    const job = { company: pkg.job.company, location: pkg.job.location };
+    const job = { company: pkg.job.company, location: pkg.job.location, contact: pkg.contact };
     const photo = await loadPhoto(pkg.cv.person.photoUrl);
     const body = kind === "CV"
       ? ext === "pdf" ? await renderApplicationCvPdf(pkg.cv, photo) : await renderApplicationCvDocx(pkg.cv, photo)

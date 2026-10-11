@@ -19,7 +19,7 @@ export const contactSchema = z.object({
 });
 export type Contact = z.infer<typeof contactSchema>;
 
-export interface LetterJob { id?: string; position: string; company: string | null; location: string | null; summary?: string | null }
+export interface LetterJob { id?: string; position: string; company: string | null; location: string | null; summary?: string | null; skills?: string[] }
 
 const joinList = (items: string[], and: string) => (items.length <= 1 ? items.join("") : `${items.slice(0, -1).join(", ")} ${and} ${items.at(-1)}`);
 const companyKnown = (company: string | null) => Boolean(company && !/not specified|no indicada|nicht angegeben/i.test(company));
@@ -73,10 +73,14 @@ export function mostRelevantExperience(cv: ApplicationCv, matchedSkills: string[
   return scored[0] ? { ...scored[0].item, latest: scored[0].index === 0 } : null;
 }
 
+/** Number of distinct role-family terms in a line (a bullet about SaaS and automation beats one about a single platform). */
+const familyHits = (text: string, family: Family) =>
+  new Set((text.match(new RegExp(FAMILY_WORDS[family].source, "gi")) ?? []).map((word) => word.toLowerCase())).size;
+
 /** Two achievements of the chosen experience: literal skill mentions first, then words of the role family; ties keep the user's order. */
 function pickProof(bullets: string[], skills: string[], family: Family) {
   return bullets
-    .map((text, index) => ({ text, index, score: skills.filter((s) => text.toLowerCase().includes(s.toLowerCase())).length * 2 + (FAMILY_WORDS[family].test(text) ? 1 : 0) }))
+    .map((text, index) => ({ text, index, score: skills.filter((s) => text.toLowerCase().includes(s.toLowerCase())).length * 2 + familyHits(text, family) }))
     .sort((a, b) => b.score - a.score || a.index - b.index)
     .slice(0, 2).sort((a, b) => a.index - b.index).map((b) => b.text);
 }
@@ -99,15 +103,21 @@ const COPY: Record<DocumentLocale, {
   de: {
     subject: (f) => `Bewerbung als ${f.position}`, and: "und", closing: "Freundliche Grüsse",
     hook: {
+      ai: [
+        (f) => `KI schafft dann echten Mehrwert, wenn sie zuverlässig in realen Abläufen läuft – nicht nur im Prototyp. Genau dort setze ich an, und genau deshalb möchte ich als ${f.position}${f.at ? ` bei ${f.at}` : ""} mitwirken.`,
+        (f) => `Ihre Stelle als ${f.position}${f.at ? ` bei ${f.at}` : ""} verbindet zwei Dinge, die mich antreiben: KI-Modelle, die Arbeit spürbar vereinfachen, und saubere Software, die sie in den Alltag bringt.`,
+      ],
       software: [
-        (f) => `gute Software entsteht dort, wo saubere Technik auf echtes Verständnis für die Menschen trifft, die sie nutzen. Genau das reizt mich an Ihrer Stelle als ${f.position}${f.at ? ` bei ${f.at}` : ""}.`,
-        (f) => `beim Lesen Ihrer Ausschreibung als ${f.position}${f.at ? ` bei ${f.at}` : ""} war mir schnell klar: Hier kann ich nicht nur mitentwickeln, sondern Produkte spürbar besser machen.`,
+        (f) => f.products
+          ? `ich entwickle Anwendungen nicht nur – ich bringe sie auch in Produktion und halte sie dort stabil. Diese Verantwortung vom ersten Commit bis zum Live-Betrieb möchte ich als ${f.position}${f.at ? ` bei ${f.at}` : ""} einbringen.`
+          : `Produkte, die Menschen gerne nutzen, entstehen aus sauberem Code und klaren Entscheidungen. Mit diesem Anspruch bewerbe ich mich als ${f.position}${f.at ? ` bei ${f.at}` : ""}.`,
+        (f) => `Ihre Ausschreibung als ${f.position}${f.at ? ` bei ${f.at}` : ""} beschreibt genau die Arbeit, die mich motiviert: durchdachte Lösungen bauen, die im Alltag funktionieren.`,
       ],
       systems: [
-        (f) => `eine IT, die einfach funktioniert, fällt niemandem auf – und genau dafür sorge ich gerne. Deshalb hat mich Ihre Stelle als ${f.position}${f.at ? ` bei ${f.at}` : ""} sofort angesprochen.`,
-        (f) => `zuverlässiger Support und stabile Systeme sind für mich keine Nebensache, sondern die Grundlage, damit ein Team gut arbeiten kann. Mit diesem Anspruch bewerbe ich mich als ${f.position}${f.at ? ` bei ${f.at}` : ""}.`,
+        (f) => `wenn die IT reibungslos läuft, merkt es niemand – genau diesen Zustand herzustellen, ist meine Arbeit. Deshalb bewerbe ich mich als ${f.position}${f.at ? ` bei ${f.at}` : ""}.`,
+        (f) => `stabile Systeme und schneller, verlässlicher Support sind für mich die Grundlage jedes produktiven Teams. Diese Haltung möchte ich als ${f.position}${f.at ? ` bei ${f.at}` : ""} einbringen.`,
       ],
-      general: [(f) => `Ihre Ausschreibung als ${f.position}${f.at ? ` bei ${f.at}` : ""} hat mich angesprochen, weil sie genau dort ansetzt, wo meine Stärken liegen: ${f.role}.`],
+      general: [(f) => `Ihre Ausschreibung als ${f.position}${f.at ? ` bei ${f.at}` : ""} trifft genau meinen beruflichen Schwerpunkt: ${f.role}.`],
     },
     skills: (f) => (f.skills.length > 1 ? ` ${joinList(f.skills, "und")} – die Schwerpunkte aus Ihrem Inserat – setze ich bereits in der Praxis ein.` : ` ${f.skills[0]} – ein Schwerpunkt aus Ihrem Inserat – setze ich bereits in der Praxis ein.`),
     lead: {
@@ -117,7 +127,7 @@ const COPY: Record<DocumentLocale, {
       examples: "Zwei Beispiele, die zeigen, wie ich arbeite:",
     },
     extras: (f) => `Was ich darüber hinaus mitbringe: ${f.extras.join("; ")}.`,
-    products: (f) => `Parallel dazu entwickle und betreibe ich eigene Anwendungen, die heute in Produktion laufen – darunter ${f.products}. So verbinde ich Betriebserfahrung mit dem Blick für moderne Lösungen.`,
+    products: (f) => `Parallel dazu entwickle und betreibe ich eigene Anwendungen, die heute in Produktion laufen – darunter ${f.products}. ${f.family === "systems" ? "So verbinde ich Betriebserfahrung mit dem Blick für moderne Lösungen." : "Dabei verantworte ich den gesamten Weg – von der Architektur bis zum laufenden Betrieb."}`,
     languages: (f) => `Sprachlich bin ich breit aufgestellt: ${joinList(f.active, "und")}${f.passive.length ? `; ${joinList(f.passive, "und")} verstehe ich dank meiner Muttersprache gut` : ""}.`,
     finale: [
       (f) => `${f.availability ? `${f.availability}. ` : ""}Ich freue mich darauf, Ihnen in einem persönlichen Gespräch zu zeigen, was ich zu Ihrem Team beitragen kann.`,
@@ -127,15 +137,21 @@ const COPY: Record<DocumentLocale, {
   en: {
     subject: (f) => `Application for ${f.position}`, and: "and", closing: "Kind regards",
     hook: {
+      ai: [
+        (f) => `AI creates real value once it runs reliably inside real workflows – not just in a prototype. That is where I focus, and it is why I would like to join you as ${f.position}${f.at ? ` at ${f.at}` : ""}.`,
+        (f) => `Your ${f.position} role${f.at ? ` at ${f.at}` : ""} combines two things that drive me: AI models that make work noticeably easier, and well-built software that brings them into everyday use.`,
+      ],
       software: [
-        (f) => `Good software happens where clean engineering meets a real understanding of the people who use it. That is exactly what draws me to your ${f.position} role${f.at ? ` at ${f.at}` : ""}.`,
-        (f) => `Reading your ${f.position} vacancy${f.at ? ` at ${f.at}` : ""}, it was clear to me that this is a role where I can do more than ship features: I can make the product noticeably better.`,
+        (f) => f.products
+          ? `I do not just build applications – I take them to production and keep them running. That end-to-end ownership, from the first commit to live operation, is what I would bring to your ${f.position} role${f.at ? ` at ${f.at}` : ""}.`
+          : `Products people enjoy using come from clean code and clear decisions. That is the standard I bring to your ${f.position} role${f.at ? ` at ${f.at}` : ""}.`,
+        (f) => `Your ${f.position} vacancy${f.at ? ` at ${f.at}` : ""} describes exactly the work that motivates me: building well-considered solutions that hold up in daily use.`,
       ],
       systems: [
-        (f) => `IT that simply works goes unnoticed – and that is exactly what I like to deliver. This is why your ${f.position} role${f.at ? ` at ${f.at}` : ""} caught my attention straight away.`,
-        (f) => `For me, reliable support and stable systems are not a side task but the foundation that lets a team do its best work. That is the standard I bring to your ${f.position} role${f.at ? ` at ${f.at}` : ""}.`,
+        (f) => `When IT runs smoothly, nobody notices – creating exactly that state is my job. That is why I am applying for your ${f.position} role${f.at ? ` at ${f.at}` : ""}.`,
+        (f) => `Stable systems and fast, dependable support are the foundation of every productive team. That is the attitude I would bring to your ${f.position} role${f.at ? ` at ${f.at}` : ""}.`,
       ],
-      general: [(f) => `Your ${f.position} vacancy${f.at ? ` at ${f.at}` : ""} caught my attention because it builds on exactly where my strengths lie: ${f.role}.`],
+      general: [(f) => `Your ${f.position} vacancy${f.at ? ` at ${f.at}` : ""} matches my professional focus: ${f.role}.`],
     },
     skills: (f) => (f.skills.length > 1 ? ` ${joinList(f.skills, "and")} – the focus areas of your ad – are part of my hands-on work.` : ` ${f.skills[0]} – a focus area of your ad – is part of my hands-on work.`),
     lead: {
@@ -145,7 +161,7 @@ const COPY: Record<DocumentLocale, {
       examples: "Two examples of how I work:",
     },
     extras: (f) => `What I bring on top: ${f.extras.join("; ")}.`,
-    products: (f) => `Alongside this I build and run my own applications in production, including ${f.products}, which keeps operational experience and modern solutions in one hand.`,
+    products: (f) => `Alongside this I build and run my own applications in production, including ${f.products}${f.family === "systems" ? ", which keeps operational experience and modern solutions in one hand" : ", owning the whole path from architecture to live operation"}.`,
     languages: (f) => `I work across languages: ${joinList(f.active, "and")}${f.passive.length ? `; thanks to my native Spanish I also understand ${joinList(f.passive, "and")} well` : ""}.`,
     finale: [
       (f) => `${f.availability ? `${f.availability}. ` : ""}I would welcome the chance to show you in person what I can contribute to your team.`,
@@ -155,15 +171,21 @@ const COPY: Record<DocumentLocale, {
   es: {
     subject: (f) => `Candidatura: ${f.position}`, and: "y", closing: "Un cordial saludo",
     hook: {
+      ai: [
+        (f) => `La IA aporta valor real cuando funciona de forma fiable dentro de procesos reales, no solo en un prototipo. Ahí es donde pongo el foco, y por eso me gustaría incorporarme como ${f.position}${f.at ? ` en ${f.at}` : ""}.`,
+        (f) => `Su puesto de ${f.position}${f.at ? ` en ${f.at}` : ""} une dos cosas que me motivan: modelos de IA que simplifican el trabajo de verdad y software bien construido que los lleva al día a día.`,
+      ],
       software: [
-        (f) => `El buen software nace donde la técnica limpia se encuentra con una comprensión real de las personas que lo usan. Eso es justo lo que me atrae de su puesto de ${f.position}${f.at ? ` en ${f.at}` : ""}.`,
-        (f) => `Al leer su oferta de ${f.position}${f.at ? ` en ${f.at}` : ""} tuve claro que es un puesto donde no solo puedo desarrollar, sino mejorar el producto de forma visible.`,
+        (f) => f.products
+          ? `No solo desarrollo aplicaciones: las llevo a producción y las mantengo estables. Esa responsabilidad de principio a fin, del primer commit al servicio en vivo, es lo que aportaría como ${f.position}${f.at ? ` en ${f.at}` : ""}.`
+          : `Los productos que la gente usa con gusto nacen de un código limpio y de decisiones claras. Con esa exigencia me presento al puesto de ${f.position}${f.at ? ` en ${f.at}` : ""}.`,
+        (f) => `Su oferta de ${f.position}${f.at ? ` en ${f.at}` : ""} describe justo el trabajo que me motiva: construir soluciones bien pensadas que funcionan en el día a día.`,
       ],
       systems: [
-        (f) => `Una IT que simplemente funciona no se nota, y precisamente de eso me gusta encargarme. Por eso su puesto de ${f.position}${f.at ? ` en ${f.at}` : ""} me interesó desde el primer momento.`,
-        (f) => `Para mí, un soporte fiable y unos sistemas estables no son un detalle, sino la base para que un equipo trabaje bien. Con esa exigencia me presento al puesto de ${f.position}${f.at ? ` en ${f.at}` : ""}.`,
+        (f) => `Cuando la IT funciona sin fricciones, nadie lo nota, y conseguir precisamente eso es mi trabajo. Por eso me presento al puesto de ${f.position}${f.at ? ` en ${f.at}` : ""}.`,
+        (f) => `Unos sistemas estables y un soporte rápido y fiable son la base de cualquier equipo productivo. Esa es la actitud que aportaría como ${f.position}${f.at ? ` en ${f.at}` : ""}.`,
       ],
-      general: [(f) => `Su oferta de ${f.position}${f.at ? ` en ${f.at}` : ""} me interesó porque parte justo de mis puntos fuertes: ${f.role}.`],
+      general: [(f) => `Su oferta de ${f.position}${f.at ? ` en ${f.at}` : ""} encaja con mi especialidad profesional: ${f.role}.`],
     },
     skills: (f) => (f.skills.length > 1 ? ` ${joinList(f.skills, "y")}, los ejes de su anuncio, forman parte de mi trabajo práctico.` : ` ${f.skills[0]}, uno de los ejes de su anuncio, forma parte de mi trabajo práctico.`),
     lead: {
@@ -173,7 +195,7 @@ const COPY: Record<DocumentLocale, {
       examples: "Dos ejemplos de cómo trabajo:",
     },
     extras: (f) => `Además aporto: ${f.extras.join("; ")}.`,
-    products: (f) => `En paralelo desarrollo y mantengo aplicaciones propias en producción, entre ellas ${f.products}, lo que me permite unir experiencia operativa y soluciones modernas.`,
+    products: (f) => `En paralelo desarrollo y mantengo aplicaciones propias en producción, entre ellas ${f.products}${f.family === "systems" ? ", lo que me permite unir experiencia operativa y soluciones modernas" : ", y me encargo de todo el recorrido, de la arquitectura a la operación en vivo"}.`,
     languages: (f) => `Trabajo en varios idiomas: ${joinList(f.active, "y")}${f.passive.length ? `; gracias al español también entiendo bien ${joinList(f.passive, "y")}` : ""}.`,
     finale: [
       (f) => `${f.availability ? `${f.availability}. ` : ""}Me encantaría mostrarles en una entrevista lo que puedo aportar a su equipo.`,
@@ -193,7 +215,8 @@ export function buildLetter(cv: ApplicationCv, job: LetterJob, matchedSkills: st
   const relevant = mostRelevantExperience(cv, matchedSkills);
   const skillsLower = matchedSkills.map((s) => s.toLowerCase());
   const productsBullet = cv.experience.flatMap((e) => e.bullets).map((b) => b.match(PORTFOLIO_BULLET)?.[2]?.trim()).find(Boolean) ?? null;
-  const family = jobFocus(job.position, matchedSkills, cv.person.title).family;
+  // Same role family as the focused CV: title plus the ad's own skills.
+  const family = jobFocus(job.position, job.skills ?? matchedSkills, cv.person.title).family;
   const facts: Facts = {
     position: cleanPosition(job.position),
     at: companyKnown(job.company) ? job.company : null,

@@ -82,7 +82,7 @@ async function buildDocuments(userId: string, job: PackageJob, profileId: string
   // The CV keeps only what supports this job; what was left out is listed for the user to check.
   const { cv, omitted } = focusCv(fullCv, jobFocus(job.position, job.key_skills, fullCv.person.title));
   if (omitted.length) gaps.push(`Omitido por no ser relevante para esta oferta: ${omitted.slice(0, 10).join(" · ")}${omitted.length > 10 ? " …" : ""}`);
-  const letter = buildLetter(cv, { id: job.id, position: job.position, company: job.company, location: job.location, summary: job.summary }, matched, locale, contact);
+  const letter = buildLetter(cv, { id: job.id, position: job.position, company: job.company, location: job.location, summary: job.summary, skills: job.key_skills }, matched, locale, contact);
   return { cv, letter, gaps };
 }
 
