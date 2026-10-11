@@ -23,9 +23,9 @@ describe("BottomTabBar", () => {
     );
   });
 
-  it("is hidden at lg and above (mobile-only chrome, DESIGN_NORMALIZATION_PLAN.md §14)", () => {
+  it("is phone-only: hidden from md (tablets use the drawer, desktop the top navigation)", () => {
     render(<BottomTabBar />);
     const nav = screen.getByRole("navigation", { name: "Principal" });
-    expect(nav.className).toContain("lg:hidden");
+    expect(nav.className).toContain("md:hidden");
   });
 });

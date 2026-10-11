@@ -14,6 +14,11 @@ export const DESKTOP_NAV_PRIMARY: NavItem[] = [
   { label: "Mi perfil", href: "/profile", icon: "person" },
 ];
 
+/** Sub-destinations shown nested in the mobile/tablet drawer under their section. */
+export const NAV_CHILDREN: Record<string, NavItem[]> = {
+  "/applications": [{ label: "Bandeja de candidaturas", href: "/applications/inbox", icon: "inbox" }],
+};
+
 /** Account utilities in the header; retained export name for shared navigation. */
 export const DESKTOP_NAV_FOOTER: NavItem[] = [
   { label: "Ayuda", href: "/help", icon: "help" },

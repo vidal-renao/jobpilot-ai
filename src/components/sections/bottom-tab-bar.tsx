@@ -10,7 +10,7 @@ import { MOBILE_NAV_TABS, isNavItemActive } from "@/lib/navigation/nav-config";
 import { cn } from "@/lib/utils/cn";
 
 /** Canonical mobile bottom tab bar — approved Phase 2A product decision
- * (see src/lib/navigation/nav-config.ts). Hidden at `lg:` and above. */
+ * (see src/lib/navigation/nav-config.ts). Phones only (hidden from `md:`); tablets use the hamburger drawer, desktop the horizontal navigation. */
 export function BottomTabBar() {
   const t = useI18n();
   const pathname = usePathname();
@@ -18,7 +18,7 @@ export function BottomTabBar() {
   return (
     <nav
       aria-label={t("Primary")}
-      className="fixed bottom-0 left-0 right-0 z-10 flex h-16 items-stretch justify-around border-t border-outline-variant bg-surface-container-lowest pb-[env(safe-area-inset-bottom)] lg:hidden"
+      className="fixed bottom-0 left-0 right-0 z-10 flex h-16 items-stretch justify-around border-t border-outline-variant bg-surface-container-lowest pb-[env(safe-area-inset-bottom)] md:hidden"
     >
       {MOBILE_NAV_TABS.map((item) => {
         const active = isNavItemActive(pathname, item.href);

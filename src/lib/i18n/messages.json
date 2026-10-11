@@ -2993,5 +2993,25 @@
     "en": "Professional area",
     "de": "Berufsfeld",
     "es": "Área profesional"
+  },
+  "Abrir menú": {
+    "en": "Open menu",
+    "de": "Menü öffnen",
+    "es": "Abrir menú"
+  },
+  "Cerrar menú": {
+    "en": "Close menu",
+    "de": "Menü schliessen",
+    "es": "Cerrar menú"
+  },
+  "Menú": {
+    "en": "Menu",
+    "de": "Menü",
+    "es": "Menú"
+  },
+  "Secciones del perfil": {
+    "en": "Profile sections",
+    "de": "Profilbereiche",
+    "es": "Secciones del perfil"
   }
 }
