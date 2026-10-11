@@ -13,15 +13,17 @@ declare global {
   interface Window { __jobpilotInstallPrompt?: BeforeInstallPromptEvent | null }
 }
 
-export type Platform = "prompt" | "ios" | "mac-safari" | "samsung" | "android-chrome" | "android-other" | "in-app" | "other";
+export type Platform = "prompt" | "ios" | "mac-safari" | "samsung" | "android-edge" | "android-chrome" | "android-other" | "desktop-edge" | "desktop-chrome" | "in-app" | "other";
 const DISMISS_KEY = "jobpilot-install-dismissed";
 
 /** Browser and OS from the user agent; only decides which instructions to show. */
 export function detectPlatform(ua: string, touchPoints = 0): Platform {
   if (/; wv\)|FBAN|FBAV|Instagram|LinkedInApp|GSA\/|Line\//.test(ua)) return "in-app";
   if (/iPhone|iPad|iPod/.test(ua) || (ua.includes("Macintosh") && touchPoints > 1)) return "ios";
-  if (/Android/.test(ua)) return /SamsungBrowser/.test(ua) ? "samsung" : /Chrome\//.test(ua) && !/Edg|OPR|Firefox/.test(ua) ? "android-chrome" : "android-other";
-  if (ua.includes("Macintosh") && /Safari/.test(ua) && !/Chrome|Chromium|Edg|OPR|Firefox/.test(ua)) return "mac-safari";
+  if (/Android/.test(ua)) return /SamsungBrowser/.test(ua) ? "samsung" : /EdgA\//.test(ua) ? "android-edge" : /Chrome\//.test(ua) && !/OPR|Firefox/.test(ua) ? "android-chrome" : "android-other";
+  if (/Edg\//.test(ua)) return "desktop-edge";
+  if (/Chrome\//.test(ua) && !/OPR|Firefox/.test(ua)) return "desktop-chrome";
+  if (ua.includes("Macintosh") && /Safari/.test(ua) && !/Chrome|Chromium|OPR|Firefox/.test(ua)) return "mac-safari";
   return "other";
 }
 
@@ -77,6 +79,9 @@ export function InstallApp({ variant = "card", dismissible = false }: { variant?
     ios: t("En Safari, pulsa Compartir y luego «Añadir a pantalla de inicio»."),
     "mac-safari": t("En Safari, abre el menú Archivo y elige «Añadir al Dock»."),
     samsung: t("En Samsung Internet, pulsa el icono de descarga de la barra de direcciones o abre el menú ≡ → «Añadir página a» → «Pantalla de inicio»."),
+    "android-edge": t("En Edge, abre el menú ··· de la barra inferior y pulsa «Añadir al teléfono» (o «Añadir a pantalla de inicio»)."),
+    "desktop-edge": t("En Edge, pulsa el icono de instalar en la barra de direcciones o abre el menú ··· → Aplicaciones → «Instalar este sitio como una aplicación»."),
+    "desktop-chrome": t("En Chrome, pulsa el icono de instalar en la barra de direcciones o abre el menú ⋮ → «Enviar, guardar y compartir» → «Instalar página como aplicación»."),
     "android-chrome": t("En Chrome, abre el menú ⋮ y pulsa «Instalar aplicación» o «Añadir a pantalla de inicio»."),
     "android-other": t("Abre el menú del navegador y elige «Instalar» o «Añadir a pantalla de inicio»."),
     "in-app": t("Estás en el navegador interno de otra app. Ábrela en Chrome, Samsung Internet o Safari para instalarla."),

@@ -3093,5 +3093,20 @@
     "en": "It opens like an app, full screen, with its own icon.",
     "de": "Öffnet sich wie eine App – im Vollbild und mit eigenem Symbol.",
     "es": "Se abre como una app, a pantalla completa y con su propio icono."
+  },
+  "En Edge, abre el menú ··· de la barra inferior y pulsa «Añadir al teléfono» (o «Añadir a pantalla de inicio»).": {
+    "en": "In Edge, open the ··· menu in the bottom bar and tap “Add to phone” (or “Add to Home screen”).",
+    "de": "Öffnen Sie in Edge das Menü ··· in der unteren Leiste und tippen Sie auf «Zum Telefon hinzufügen» (oder «Zum Startbildschirm hinzufügen»).",
+    "es": "En Edge, abre el menú ··· de la barra inferior y pulsa «Añadir al teléfono» (o «Añadir a pantalla de inicio»)."
+  },
+  "En Edge, pulsa el icono de instalar en la barra de direcciones o abre el menú ··· → Aplicaciones → «Instalar este sitio como una aplicación».": {
+    "en": "In Edge, click the install icon in the address bar or open the ··· menu → Apps → “Install this site as an app”.",
+    "de": "Klicken Sie in Edge auf das Installationssymbol in der Adressleiste oder öffnen Sie das Menü ··· → Apps → «Diese Website als App installieren».",
+    "es": "En Edge, pulsa el icono de instalar en la barra de direcciones o abre el menú ··· → Aplicaciones → «Instalar este sitio como una aplicación»."
+  },
+  "En Chrome, pulsa el icono de instalar en la barra de direcciones o abre el menú ⋮ → «Enviar, guardar y compartir» → «Instalar página como aplicación».": {
+    "en": "In Chrome, click the install icon in the address bar or open the ⋮ menu → “Cast, save and share” → “Install page as app”.",
+    "de": "Klicken Sie in Chrome auf das Installationssymbol in der Adressleiste oder öffnen Sie das Menü ⋮ → «Streamen, speichern und teilen» → «Seite als App installieren».",
+    "es": "En Chrome, pulsa el icono de instalar en la barra de direcciones o abre el menú ⋮ → «Enviar, guardar y compartir» → «Instalar página como aplicación»."
   }
 }
