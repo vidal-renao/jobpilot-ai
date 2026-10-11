@@ -20,6 +20,7 @@ import { cn } from "@/lib/utils/cn";
  */
 const CODEPOINTS: Record<string, number> = {
   add: 0xe145,
+  sync: 0xe627,
   arrow_forward: 0xe5c8,
   assignment: 0xe85d,
   auto_awesome: 0xe65f,

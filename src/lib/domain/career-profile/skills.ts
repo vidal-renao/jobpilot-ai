@@ -19,24 +19,8 @@ export interface Skill {
 const SELECT_COLUMNS =
   "id, display_name, normalized_name, slug, category, proficiency, years_experience";
 
-/**
- * Free-text skill normalization per ADR-001 (docs/DATABASE.md §4) — no
- * global taxonomy in MVP. `normalizedName` powers dedup/matching;
- * `slug` is a stable, URL-safe key.
- */
-export function normalizeSkillName(raw: string): {
-  normalizedName: string;
-  slug: string;
-} {
-  const normalizedName = raw
-    .trim()
-    .toLowerCase()
-    .replace(/[^\p{L}\p{N}\s+#.-]/gu, "")
-    .replace(/\s+/g, " ")
-    .trim();
-  const slug = normalizedName.replace(/[^\p{L}\p{N}]+/gu, "-").replace(/^-+|-+$/g, "");
-  return { normalizedName, slug };
-}
+import { normalizeSkillName } from "./skill-name";
+export { normalizeSkillName };
 
 function mapRow(row: {
   id: string;

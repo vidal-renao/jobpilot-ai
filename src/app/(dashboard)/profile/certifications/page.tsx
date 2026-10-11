@@ -4,6 +4,7 @@ import { loadCertifications } from "@/app/(dashboard)/profile/certifications/act
 import { CertificationsSection } from "@/components/features/profile/certifications-section";
 import { ErrorState } from "@/components/ui/error-state";
 import { SectionHeader } from "@/components/sections/section-header";
+import { PortfolioSyncButton } from "@/components/features/portfolio/portfolio-sync-button";
 
 export default async function CertificationsPage() {
   const t = await getTranslator();
@@ -14,9 +15,10 @@ export default async function CertificationsPage() {
       <SectionHeader
         title={t("Certifications")}
         description={t("Your certifications, selectable into any Professional Profile.")}
+        action={<PortfolioSyncButton />}
       />
       {result.success ? (
-        <CertificationsSection initialEntries={result.data} />
+        <CertificationsSection key={JSON.stringify(result.data)} initialEntries={result.data} />
       ) : (
         <ErrorState message={result.error} />
       )}

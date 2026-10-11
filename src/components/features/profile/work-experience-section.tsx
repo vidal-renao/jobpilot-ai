@@ -171,6 +171,7 @@ export function WorkExperienceSection({
                   <div>
                     <p className="text-body-md font-semibold text-on-surface">
                       {entry.title}
+                      {entry.fromPortfolio && <span className="ml-2 rounded-full bg-secondary-container px-2 py-0.5 align-middle text-[11px] font-medium text-on-secondary-container">{t("Portfolio")}</span>}
                     </p>
                     <p className="text-body-sm text-on-surface-variant">
                       {entry.company}
