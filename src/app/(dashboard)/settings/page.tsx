@@ -6,7 +6,8 @@ import { MailConnectionsCard } from "@/components/features/settings/mail-connect
 export default async function SettingsPage({ searchParams }: { searchParams: Promise<{ mail?: string }> }) {
   const client = await createClient();
   const { data: { user } } = await client.auth.getUser();
-  const [settings, connections, params] = await Promise.all([getSettings(), listMailConnections(), searchParams]);
+  // Mail connections are optional: Settings must keep working if that table is unavailable.
+  const [settings, connections, params] = await Promise.all([getSettings(), listMailConnections().catch(() => []), searchParams]);
   return <div className="flex flex-col gap-6">
     <SettingsForm initial={settings} email={user?.email ?? ""} confirmed={Boolean(user?.email_confirmed_at)} />
     <MailConnectionsCard connections={connections} status={params.mail ?? null} timezone={settings.timezone} />
