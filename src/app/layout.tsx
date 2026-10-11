@@ -58,6 +58,8 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
         {/* Material Symbols Outlined — the icon vocabulary used throughout
             the Stitch screens (DESIGN_NORMALIZATION_PLAN.md §2 icon column).
             Not manageable via next/font (icon font, not a text typeface). */}
+        {/* Keep Chrome's install event even if it fires before React hydrates (components/pwa/install-app.tsx). */}
+        <script dangerouslySetInnerHTML={{ __html: "window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();window.__jobpilotInstallPrompt=e;});" }} />
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="" />
         <link

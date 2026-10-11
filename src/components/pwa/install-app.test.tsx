@@ -1,6 +1,6 @@
 import { describe, it, expect, afterEach, vi } from "vitest";
 import { act, fireEvent, render, screen } from "@testing-library/react";
-import { InstallApp } from "./install-app";
+import { InstallApp, detectPlatform } from "./install-app";
 
 vi.mock("@/lib/i18n/provider", () => ({ useI18n: () => (s: string) => s }));
 
@@ -32,5 +32,28 @@ describe("InstallApp", () => {
     render(<InstallApp />);
     expect(screen.queryByRole("button")).toBeNull();
     Object.defineProperty(navigator, "standalone", { value: undefined, configurable: true });
+  });
+
+  it("shows Samsung Internet steps on a Galaxy without a native prompt", () => {
+    setUa("Mozilla/5.0 (Linux; Android 14; SM-S921B) AppleWebKit/537.36 (KHTML, like Gecko) SamsungBrowser/26.0 Chrome/122.0.0.0 Mobile Safari/537.36");
+    render(<InstallApp />);
+    fireEvent.click(screen.getByRole("button", { name: "Cómo instalar" }));
+    expect(screen.getByText(/En Samsung Internet, pulsa el icono de descarga/)).toBeTruthy();
+  });
+
+  it("uses an install event captured before hydration", async () => {
+    const prompt = vi.fn().mockResolvedValue(undefined);
+    window.__jobpilotInstallPrompt = Object.assign(new Event("beforeinstallprompt"), { prompt, userChoice: Promise.resolve({ outcome: "accepted" as const }) });
+    render(<InstallApp variant="menu" />);
+    await act(async () => { fireEvent.click(screen.getByRole("button", { name: "Instalar la app" })); });
+    expect(prompt).toHaveBeenCalledOnce();
+    expect(window.__jobpilotInstallPrompt).toBeNull();
+  });
+
+  it("detects browsers", () => {
+    expect(detectPlatform("Mozilla/5.0 (Linux; Android 14; SM-S921B) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/129.0.0.0 Mobile Safari/537.36")).toBe("android-chrome");
+    expect(detectPlatform("Mozilla/5.0 (Linux; Android 14; SM-S921B; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/129.0 Mobile Safari/537.36")).toBe("in-app");
+    expect(detectPlatform("Mozilla/5.0 (Android 14; Mobile; rv:131.0) Gecko/131.0 Firefox/131.0")).toBe("android-other");
+    expect(detectPlatform("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/129.0 Safari/537.36")).toBe("other");
   });
 });

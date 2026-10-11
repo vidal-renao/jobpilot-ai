@@ -9,6 +9,7 @@ import { getSettings } from "@/lib/domain/settings";
 import { getActiveSkills, getActiveProfile } from "@/lib/domain/professional-profile/active";
 import { profileMatch } from "@/lib/domain/matching/profile-match";
 import Link from "next/link";
+import { InstallApp } from "@/components/pwa/install-app";
 
 import { createClient } from "@/lib/supabase/server";
 import { getSessionUser } from "@/lib/domain/shared/auth-context";
@@ -70,6 +71,7 @@ export default async function DashboardPage() {
 
   return (
     <div className="flex flex-col gap-6">
+      <InstallApp dismissible />
       <section className="flex flex-col gap-4 sm:flex-row sm:flex-wrap sm:items-end sm:justify-between sm:gap-5">
         <div><p className="mb-2 text-sm font-medium text-blue-700">{t("Mi espacio")}</p><h1 className="font-headline text-2xl font-semibold tracking-tight text-slate-950 sm:text-4xl">{personal?.fullName ? `${t("Hola")}, ${personal.fullName}` : t("Bienvenido a JobPilot")}</h1><p className="mt-3 text-sm leading-6 text-slate-600">{t("Tu perfil, tus oportunidades y el siguiente paso de cada candidatura.")}</p></div>
         <Link href="/jobs" className="inline-flex items-center justify-center gap-2 rounded-xl bg-blue-700 px-5 py-3 text-sm font-semibold text-white shadow-sm hover:bg-blue-800 sm:rounded-md"><Icon name="search" className="text-[20px]" aria-hidden />{t("Buscar ofertas")}</Link>

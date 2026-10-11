@@ -3049,11 +3049,6 @@
     "de": "JobPilot auf diesem Gerät installieren",
     "es": "Instala JobPilot en este dispositivo"
   },
-  "Se abre como una app, a pantalla completa y desde tu pantalla de inicio o el Dock.": {
-    "en": "It opens like an app, full screen, from your home screen or Dock.",
-    "de": "Öffnet sich wie eine App im Vollbild – direkt vom Home-Bildschirm oder aus dem Dock.",
-    "es": "Se abre como una app, a pantalla completa y desde tu pantalla de inicio o el Dock."
-  },
   "Instalar": {
     "en": "Install",
     "de": "Installieren",
@@ -3068,5 +3063,35 @@
     "en": "How to install",
     "de": "So installieren",
     "es": "Cómo instalar"
+  },
+  "En Samsung Internet, pulsa el icono de descarga de la barra de direcciones o abre el menú ≡ → «Añadir página a» → «Pantalla de inicio».": {
+    "en": "In Samsung Internet, tap the download icon in the address bar or open the ≡ menu → “Add page to” → “Home screen”.",
+    "de": "Tippen Sie in Samsung Internet auf das Download-Symbol in der Adressleiste oder öffnen Sie das Menü ≡ → «Seite hinzufügen zu» → «Startbildschirm».",
+    "es": "En Samsung Internet, pulsa el icono de descarga de la barra de direcciones o abre el menú ≡ → «Añadir página a» → «Pantalla de inicio»."
+  },
+  "En Chrome, abre el menú ⋮ y pulsa «Instalar aplicación» o «Añadir a pantalla de inicio».": {
+    "en": "In Chrome, open the ⋮ menu and tap “Install app” or “Add to Home screen”.",
+    "de": "Öffnen Sie in Chrome das Menü ⋮ und tippen Sie auf «App installieren» oder «Zum Startbildschirm hinzufügen».",
+    "es": "En Chrome, abre el menú ⋮ y pulsa «Instalar aplicación» o «Añadir a pantalla de inicio»."
+  },
+  "Abre el menú del navegador y elige «Instalar» o «Añadir a pantalla de inicio».": {
+    "en": "Open the browser menu and choose “Install” or “Add to Home screen”.",
+    "de": "Öffnen Sie das Browsermenü und wählen Sie «Installieren» oder «Zum Startbildschirm hinzufügen».",
+    "es": "Abre el menú del navegador y elige «Instalar» o «Añadir a pantalla de inicio»."
+  },
+  "Estás en el navegador interno de otra app. Ábrela en Chrome, Samsung Internet o Safari para instalarla.": {
+    "en": "You are in another app's built-in browser. Open it in Chrome, Samsung Internet or Safari to install it.",
+    "de": "Sie sind im integrierten Browser einer anderen App. Öffnen Sie die Seite in Chrome, Samsung Internet oder Safari, um sie zu installieren.",
+    "es": "Estás en el navegador interno de otra app. Ábrela en Chrome, Samsung Internet o Safari para instalarla."
+  },
+  "Ahora no": {
+    "en": "Not now",
+    "de": "Nicht jetzt",
+    "es": "Ahora no"
+  },
+  "Se abre como una app, a pantalla completa y con su propio icono.": {
+    "en": "It opens like an app, full screen, with its own icon.",
+    "de": "Öffnet sich wie eine App – im Vollbild und mit eigenem Symbol.",
+    "es": "Se abre como una app, a pantalla completa y con su propio icono."
   }
 }
