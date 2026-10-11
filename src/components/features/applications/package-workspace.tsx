@@ -7,10 +7,10 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import type { ApplicationPackage } from "@/lib/domain/applications/package";
 import type { Letter } from "@/lib/domain/applications/letter";
-import { confirmApplicationSent, discardApplication, rebuildApplication, restoreApplication, updateLetter } from "@/app/(dashboard)/applications/package-actions";
+import { confirmApplicationSent, discardApplication, rebuildApplication, restoreApplication, updateContact, updateLetter } from "@/app/(dashboard)/applications/package-actions";
 
 const LOCALES = [{ value: "de", label: "Deutsch" }, { value: "en", label: "English" }, { value: "es", label: "Español" }] as const;
-const DETECTED: Record<string, string> = { de: "alemán", en: "inglés", es: "español", fr: "francés (documentos en inglés)" };
+const DETECTED: Record<string, string> = { de: "alemán", en: "inglés", es: "español", fr: "francés (documentos en inglés)", it: "italiano (documentos en inglés)" };
 const STATUS: Record<ApplicationPackage["status"], string> = { draft: "Pendiente de tu aprobación", sent: "Enviada", discarded: "Descartada" };
 
 export function PackageWorkspace({ pkg, profiles }: { pkg: ApplicationPackage; profiles: { id: string; name: string }[] }) {
@@ -22,6 +22,8 @@ export function PackageWorkspace({ pkg, profiles }: { pkg: ApplicationPackage; p
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
   const [confirming, setConfirming] = useState(false);
+  const [contactGender, setContactGender] = useState<"f" | "m" | "x">(pkg.contact?.gender ?? "x");
+  const [contactName, setContactName] = useState(pkg.contact?.name ?? "");
   const [pending, start] = useTransition();
   const draft = pkg.status === "draft";
   const dirty = JSON.stringify(letter) !== JSON.stringify(pkg.letter);
@@ -92,6 +94,18 @@ export function PackageWorkspace({ pkg, profiles }: { pkg: ApplicationPackage; p
       <section className="grid gap-5 xl:grid-cols-2">
         <Card>
           <p className="font-semibold text-on-surface">{t("Carta de presentación")}</p>
+          <div className="mt-3 flex flex-col gap-2 rounded-lg border border-outline-variant p-3">
+            <p className="text-body-sm font-medium text-on-surface">{t("Persona de contacto")}{pkg.contact?.source === "ad" ? ` · ${t("detectada en el anuncio")}` : ""}</p>
+            <p className="text-xs text-on-surface-variant">{t("Si sabes quién publicó la oferta, el saludo se dirige a esa persona. Si no, se usa el saludo genérico.")}</p>
+            <div className="flex flex-col gap-2 sm:flex-row">
+              <select aria-label={t("Tratamiento")} value={contactGender} disabled={!draft} onChange={(e) => setContactGender(e.target.value as "f" | "m" | "x")} className="rounded-md border border-outline-variant px-3 py-2 text-body-sm">
+                <option value="f">{t("Sra. / Frau / Ms")}</option><option value="m">{t("Sr. / Herr / Mr")}</option><option value="x">{t("Sin tratamiento")}</option>
+              </select>
+              <input aria-label={t("Nombre y apellido")} placeholder={t("Nombre y apellido")} value={contactName} disabled={!draft} onChange={(e) => setContactName(e.target.value)} className="min-w-0 flex-1 rounded-md border border-outline-variant px-3 py-2 text-body-sm" />
+              {draft && <Button variant="secondary" disabled={pending || contactName.trim().length < 2} onClick={() => run(() => updateContact(pkg.id, { gender: contactGender, name: contactName.trim() }), t("Saludo actualizado."))}>{t("Aplicar al saludo")}</Button>}
+              {draft && pkg.contact && <Button variant="ghost" disabled={pending} onClick={() => { setContactName(""); run(() => updateContact(pkg.id, null), t("Saludo genérico restaurado.")); }}>{t("Quitar")}</Button>}
+            </div>
+          </div>
           <div className="mt-3 flex flex-col gap-3">
             <input aria-label={t("Asunto")} value={letter.subject} disabled={!draft} onChange={(e) => setLetter({ ...letter, subject: e.target.value })} className="rounded-md border border-outline-variant px-3 py-2 font-semibold" />
             <input aria-label={t("Saludo")} value={letter.salutation} disabled={!draft} onChange={(e) => setLetter({ ...letter, salutation: e.target.value })} className="rounded-md border border-outline-variant px-3 py-2" />

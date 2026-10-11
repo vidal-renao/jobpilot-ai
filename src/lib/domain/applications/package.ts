@@ -12,7 +12,7 @@ import { listLanguages } from "@/lib/domain/career-profile/languages";
 import { getProfessionalProfile, listSelections } from "@/lib/domain/professional-profile";
 import { profileMatch } from "@/lib/domain/matching/profile-match";
 import { applicationCvSchema, buildApplicationCv, type ApplicationCv } from "./cv-builder";
-import { buildLetter, letterSchema, type Letter } from "./letter";
+import { buildLetter, contactFromAd, contactSchema, letterSchema, salutationFor, type Contact, type Letter } from "./letter";
 import { detectJobLanguage, documentLocaleFor, type DocumentLocale, type DetectedLocale } from "./language";
 
 const localeSchema = z.enum(["de", "en", "es"]);
@@ -51,7 +51,7 @@ async function chooseProfile(userId: string, job: PackageJob, requested?: string
   return best?.profile ?? profiles[0];
 }
 
-async function buildDocuments(userId: string, job: PackageJob, profileId: string, locale: DocumentLocale) {
+async function buildDocuments(userId: string, job: PackageJob, profileId: string, locale: DocumentLocale, contact: Contact | null) {
   const client = await createClient();
   const profile = await getProfessionalProfile(profileId);
   if (!profile) throw new DomainError("Perfil no disponible.", "not_found");
@@ -78,7 +78,7 @@ async function buildDocuments(userId: string, job: PackageJob, profileId: string
   const match = profileMatch({ position: job.position, key_skills: job.key_skills, location: job.location }, { name: profile.name, target_role: profile.targetRole }, profileSkills);
   const matched = (match?.evidence ?? []).map((item) => job.key_skills.find((skill) => skill.toLowerCase() === item.requirement.toLowerCase()) ?? item.requirement);
   if (!job.key_skills.length) gaps.push("El anuncio no lista habilidades: la carta no menciona habilidades concretas");
-  const letter = buildLetter(cv, { position: job.position, company: job.company, location: job.location }, matched, locale);
+  const letter = buildLetter(cv, { id: job.id, position: job.position, company: job.company, location: job.location, summary: job.summary }, matched, locale, contact);
   return { cv, letter, gaps };
 }
 
@@ -96,16 +96,18 @@ export async function preparePackage(jobId: string, options: { locale?: string; 
   const userId = await requireUserId();
   const client = await createClient();
   const job = await loadJob(jobId);
-  const { data: existing } = await client.from("application_packages").select("id,cv_id,locale,professional_profile_id,letter,letter_edited,status").eq("user_id", userId).eq("job_id", jobId).maybeSingle();
-  const detected: DetectedLocale = detectJobLanguage({ position: job.position, summary: job.summary }).locale;
+  const { data: existing } = await client.from("application_packages").select("id,cv_id,locale,professional_profile_id,letter,letter_edited,status,contact").eq("user_id", userId).eq("job_id", jobId).maybeSingle();
+  const detected: DetectedLocale = detectJobLanguage({ position: job.position, summary: job.summary, location: job.location }).locale;
   const locale = options.locale ? localeSchema.parse(options.locale) : (existing?.locale as DocumentLocale | undefined) ?? documentLocaleFor(detected);
   const profile = await chooseProfile(userId, job, options.profileId ?? existing?.professional_profile_id);
-  const { cv, letter, gaps } = await buildDocuments(userId, job, profile.id, locale);
+  const savedContact = contactSchema.safeParse(existing?.contact);
+  const contact = savedContact.success ? savedContact.data : contactFromAd(job.summary);
+  const { cv, letter, gaps } = await buildDocuments(userId, job, profile.id, locale, contact);
   const cvId = await saveCv(userId, profile.id, cv, `${job.position} · ${job.company ?? ""}`);
   const keepLetter = existing?.letter_edited && !options.resetLetter && existing.locale === locale;
   const values = {
     user_id: userId, job_id: jobId, professional_profile_id: profile.id, cv_id: cvId, locale, detected_locale: detected,
-    letter: keepLetter ? existing!.letter : letter, letter_edited: Boolean(keepLetter), gaps,
+    letter: keepLetter ? existing!.letter : letter, letter_edited: Boolean(keepLetter), gaps, contact,
   };
   const result = existing
     ? await client.from("application_packages").update(values).eq("id", existing.id).eq("user_id", userId).select("id").single()
@@ -122,14 +124,14 @@ export async function preparePackage(jobId: string, options: { locale?: string; 
 
 export interface ApplicationPackage {
   id: string; jobId: string; profileId: string; profileName: string; locale: DocumentLocale; detectedLocale: DetectedLocale | null;
-  status: "draft" | "sent" | "discarded"; letter: Letter; letterEdited: boolean; gaps: string[]; cv: ApplicationCv; job: PackageJob; updatedAt: string;
+  status: "draft" | "sent" | "discarded"; letter: Letter; contact: Contact | null; letterEdited: boolean; gaps: string[]; cv: ApplicationCv; job: PackageJob; updatedAt: string;
 }
 
 export async function getPackage(id: string): Promise<ApplicationPackage | null> {
   z.uuid().parse(id);
   const userId = await requireUserId();
   const client = await createClient();
-  const { data, error } = await client.from("application_packages").select("id,job_id,professional_profile_id,cv_id,locale,detected_locale,status,letter,letter_edited,gaps,updated_at").eq("id", id).eq("user_id", userId).maybeSingle();
+  const { data, error } = await client.from("application_packages").select("id,job_id,professional_profile_id,cv_id,locale,detected_locale,status,letter,letter_edited,gaps,updated_at,contact").eq("id", id).eq("user_id", userId).maybeSingle();
   if (error) throw new DomainError("No se pudo leer la candidatura.");
   if (!data) return null;
   const [cv, profile, job] = await Promise.all([
@@ -140,7 +142,7 @@ export async function getPackage(id: string): Promise<ApplicationPackage | null>
   if (cv.error || !cv.data) throw new DomainError("CV de la candidatura no disponible.");
   return {
     id: data.id, jobId: data.job_id, profileId: data.professional_profile_id, profileName: profile.data?.name ?? "", locale: data.locale, detectedLocale: data.detected_locale,
-    status: data.status, letter: letterSchema.parse(data.letter), letterEdited: data.letter_edited, gaps: z.array(z.string()).parse(data.gaps),
+    status: data.status, letter: letterSchema.parse(data.letter), contact: contactSchema.safeParse(data.contact).success ? contactSchema.parse(data.contact) : null, letterEdited: data.letter_edited, gaps: z.array(z.string()).parse(data.gaps),
     cv: applicationCvSchema.parse(cv.data.snapshot), job, updatedAt: data.updated_at,
   };
 }
@@ -184,4 +186,17 @@ export async function decidePackage(id: string, decision: "sent" | "discarded" |
     if (appError) throw new DomainError("La candidatura se marcó como enviada, pero no se pudo actualizar el seguimiento.");
   }
   return data.job_id as string;
+}
+
+/** Set (or clear) the contact person; only the salutation of the letter changes. */
+export async function setPackageContact(id: string, input: unknown) {
+  z.uuid().parse(id);
+  const contact = input === null ? null : contactSchema.parse({ ...(input as object), source: "user" });
+  const userId = await requireUserId();
+  const client = await createClient();
+  const { data, error } = await client.from("application_packages").select("letter,locale").eq("id", id).eq("user_id", userId).eq("status", "draft").maybeSingle();
+  if (error || !data) throw new DomainError("Candidatura no disponible o ya decidida.");
+  const letter = { ...letterSchema.parse(data.letter), salutation: salutationFor(data.locale as DocumentLocale, contact) };
+  const result = await client.from("application_packages").update({ contact, letter }).eq("id", id).eq("user_id", userId).select("id").maybeSingle();
+  if (result.error || !result.data) throw new DomainError("No se pudo guardar la persona de contacto.");
 }

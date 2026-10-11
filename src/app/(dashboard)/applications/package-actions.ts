@@ -1,6 +1,6 @@
 "use server";
 import { revalidatePath } from "next/cache";
-import { decidePackage, preparePackage, saveLetter } from "@/lib/domain/applications/package";
+import { decidePackage, preparePackage, saveLetter, setPackageContact } from "@/lib/domain/applications/package";
 import { actionErrorFromUnknown, actionOk, type ActionResult } from "@/lib/domain/shared/action-result";
 
 const refresh = (id?: string) => {
@@ -47,4 +47,9 @@ export async function discardApplication(id: string): Promise<ActionResult<null>
 export async function restoreApplication(id: string): Promise<ActionResult<null>> {
   try { await decidePackage(id, "draft"); refresh(id); return actionOk(null); }
   catch (error) { return actionErrorFromUnknown(error, "No se pudo recuperar."); }
+}
+
+export async function updateContact(id: string, contact: { gender: "f" | "m" | "x"; name: string } | null): Promise<ActionResult<null>> {
+  try { await setPackageContact(id, contact); refresh(id); return actionOk(null); }
+  catch (error) { return actionErrorFromUnknown(error, "Revisa el nombre de la persona de contacto."); }
 }

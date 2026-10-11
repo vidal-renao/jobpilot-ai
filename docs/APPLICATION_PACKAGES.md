@@ -21,7 +21,9 @@ flowchart LR
 
 - No AI, no translation at generation time. DE/EN text comes from `master_translations` (portfolio sync or manual); a missing translation falls back to the master text **and is listed under «Revisa antes de enviar»**.
 - The letter only states: the job title (gender markers and workload removed), the profile's role, the most relevant experience (by literal skill mentions; "most recently" only if it is the latest role; freelance phrased as such) with two of its own bullet points, the skills that literally match the ad, languages and availability.
-- French ads get English documents (the portfolio has no French version).
+- French and Italian ads get English documents (the portfolio has no FR/IT version). Without text signals the language comes from the location (Ticino → IT, Romandie → FR) and then from English-only job titles.
+- Salutation: personal ("Sehr geehrte Frau Muster") when the contact person is known — explicitly named in the ad text or entered by the user on the package page — otherwise the generic formula.
+- Letter v2: role-specific opening (software / systems / general, stable per job), the ad's matched skills, two of the user's own achievements chosen by skill and role relevance, up to two further fitting competencies that do not repeat the skills, own products in production, languages (passive understanding stated as such, e.g. Italian/Portuguese via Spanish) and availability.
 
 ## Automation
 
