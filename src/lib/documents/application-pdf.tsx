@@ -1,9 +1,12 @@
 import "server-only";
-import { Document, Image, Page, StyleSheet, Text, View, renderToBuffer } from "@react-pdf/renderer";
+import { Document, Font, Image, Page, StyleSheet, Text, View, renderToBuffer } from "@react-pdf/renderer";
 import type { ApplicationCv } from "@/lib/domain/applications/cv-builder";
 import type { Letter } from "@/lib/domain/applications/letter";
 import type { Photo } from "./photo";
-import { COLORS, letterDate } from "./style";
+import { COLORS, letterDate, recipientLines, type LetterRecipient } from "./style";
+
+// Whole words only: automatic hyphenation splits German compounds mid-word ("zu-verlässig").
+Font.registerHyphenationCallback((word) => [word]);
 
 const s = StyleSheet.create({
   page: { paddingVertical: 28, paddingHorizontal: 32, fontSize: 9, fontFamily: "Helvetica", color: COLORS.text, lineHeight: 1.35 },
@@ -45,7 +48,7 @@ export async function renderApplicationCvPdf(cv: ApplicationCv, photo: Photo | n
             <Text style={s.name}>{person.name}</Text>
             {person.title && <Text style={s.role}>{person.title}</Text>}
             {person.subtitle && <Text style={s.specialties}>{person.subtitle}</Text>}
-            <Text style={s.contact}>{person.contact.join("  ·  ")}</Text>
+            <View style={{ flexDirection: "row", flexWrap: "wrap" }}>{person.contact.map((item) => <Text key={item} style={[s.contact, { marginRight: 12 }]}>{item}</Text>)}</View>
             {person.availability && <Text style={s.available}>{person.availability}</Text>}
           </View>
           {/* eslint-disable-next-line jsx-a11y/alt-text -- react-pdf Image has no alt prop */}
@@ -76,32 +79,62 @@ export async function renderApplicationCvPdf(cv: ApplicationCv, photo: Photo | n
 }
 
 const l = StyleSheet.create({
-  page: { paddingTop: 48, paddingBottom: 48, paddingHorizontal: 58, fontSize: 10.5, fontFamily: "Helvetica", color: COLORS.text, lineHeight: 1.45 },
-  sender: { fontSize: 9, color: COLORS.muted, marginBottom: 26 },
-  senderName: { fontSize: 13, fontFamily: "Helvetica-Bold", color: COLORS.navyDark, marginBottom: 2 },
-  recipient: { marginBottom: 24 },
-  date: { textAlign: "right", marginBottom: 20 },
-  subject: { fontFamily: "Helvetica-Bold", marginBottom: 16 },
-  paragraph: { marginBottom: 10 },
+  page: { paddingTop: 0, paddingBottom: 64, paddingHorizontal: 0, fontSize: 10.5, fontFamily: "Helvetica", color: COLORS.text, lineHeight: 1.5 },
+  head: { flexDirection: "row", alignItems: "center", backgroundColor: COLORS.navyDark, paddingVertical: 22, paddingHorizontal: 56 },
+  headText: { flexGrow: 1, flexShrink: 1, paddingRight: 16 },
+  name: { fontSize: 22, lineHeight: 1.1, fontFamily: "Helvetica-Bold", color: "#FFFFFF", letterSpacing: 0.3 },
+  role: { marginTop: 4, fontSize: 9.5, fontFamily: "Helvetica-Bold", color: "#CFE6F1", textTransform: "uppercase", letterSpacing: 1.2 },
+  rule: { width: 36, height: 2, backgroundColor: "#7FC3E0", marginTop: 9, marginBottom: 8 },
+  contactRow: { flexDirection: "row", flexWrap: "wrap" },
+  contact: { fontSize: 8.3, color: "#F2F8FB", marginRight: 14, marginBottom: 2 },
+  photo: { width: 74, height: 80, objectFit: "cover", borderWidth: 2, borderColor: "#FFFFFF" },
+  strip: { height: 4, backgroundColor: COLORS.pale },
+  body: { paddingHorizontal: 58, paddingTop: 30 },
+  meta: { flexDirection: "row", justifyContent: "space-between", alignItems: "flex-start", marginBottom: 26 },
+  recipient: { flexShrink: 1, paddingRight: 16, fontSize: 10 },
+  recipientFirst: { fontFamily: "Helvetica-Bold", color: "#0f172a" },
+  date: { fontSize: 9.5, color: COLORS.muted, textAlign: "right" },
+  subject: { fontSize: 12, fontFamily: "Helvetica-Bold", color: COLORS.navy, borderLeftWidth: 3, borderLeftColor: COLORS.navy, paddingLeft: 9, paddingVertical: 1, marginBottom: 18 },
+  paragraph: { marginBottom: 10, textAlign: "justify" },
+  closing: { marginTop: 8 },
+  signature: { marginTop: 26, fontFamily: "Helvetica-Bold", color: "#0f172a" },
+  signatureRole: { fontSize: 9, color: COLORS.muted },
+  footer: { position: "absolute", bottom: 24, left: 58, right: 58, borderTopWidth: 0.75, borderTopColor: "#d6e4f5", paddingTop: 6, fontSize: 7.5, color: COLORS.muted, textAlign: "center" },
 });
 
-export async function renderLetterPdf(letter: Letter, cv: ApplicationCv, job: { company: string | null; location: string | null }, photo: Photo | null = null) {
+/** Letterhead in the CV's corporate band (name, role, contact, photo), address block, accent subject and footer. */
+export async function renderLetterPdf(letter: Letter, cv: ApplicationCv, job: LetterRecipient, photo: Photo | null = null) {
   const place = cv.person.contact[0] ?? "";
+  const recipient = recipientLines(cv.locale, job);
   return renderToBuffer(
     <Document title={letter.subject} author={cv.person.name} language={cv.locale}>
       <Page size="A4" style={l.page}>
-        <View style={[l.sender, { flexDirection: "row", justifyContent: "space-between", alignItems: "flex-start" }]}>
-          <View style={{ flexShrink: 1, paddingRight: 12 }}><Text style={l.senderName}>{cv.person.name}</Text>{cv.person.title ? <Text>{cv.person.title}</Text> : null}<Text>{cv.person.contact.join("  ·  ")}</Text></View>
+        <View style={l.head}>
+          <View style={l.headText}>
+            <Text style={l.name}>{cv.person.name}</Text>
+            {cv.person.title ? <Text style={l.role}>{cv.person.title}</Text> : null}
+            <View style={l.rule} />
+            <View style={l.contactRow}>{cv.person.contact.map((item) => <Text key={item} style={l.contact}>{item}</Text>)}</View>
+          </View>
           {/* eslint-disable-next-line jsx-a11y/alt-text -- react-pdf Image has no alt prop */}
-          {photo && <Image style={{ width: 62, height: 66, objectFit: "cover" }} src={{ data: photo.data, format: photo.type }} />}
+          {photo && <Image style={l.photo} src={{ data: photo.data, format: photo.type }} />}
         </View>
-        {(job.company || job.location) && <View style={l.recipient}>{job.company && <Text>{job.company}</Text>}{job.location && <Text>{job.location}</Text>}</View>}
-        <Text style={l.date}>{letterDate(cv.locale, place)}</Text>
-        <Text style={l.subject}>{letter.subject}</Text>
-        <Text style={l.paragraph}>{letter.salutation}{cv.locale === "de" ? "," : ""}</Text>
-        {letter.paragraphs.map((p, i) => <Text key={i} style={l.paragraph}>{p}</Text>)}
-        <Text style={{ marginTop: 8 }}>{letter.closing}</Text>
-        <Text style={{ marginTop: 22, fontFamily: "Helvetica-Bold" }}>{letter.signature}</Text>
+        <View style={l.strip} />
+        <View style={l.body}>
+          <View style={l.meta}>
+            <View style={l.recipient}>{recipient.map((line, i) => <Text key={i} style={i === 0 ? l.recipientFirst : undefined}>{line}</Text>)}</View>
+            <Text style={l.date}>{letterDate(cv.locale, place)}</Text>
+          </View>
+          <Text style={l.subject}>{letter.subject}</Text>
+          <Text style={l.paragraph}>{letter.salutation}{cv.locale === "de" ? "," : ""}</Text>
+          {letter.paragraphs.map((p, i) => <Text key={i} style={l.paragraph}>{p}</Text>)}
+          <View wrap={false}>
+            <Text style={l.closing}>{letter.closing}</Text>
+            <Text style={l.signature}>{letter.signature}</Text>
+            {cv.person.title ? <Text style={l.signatureRole}>{cv.person.title}</Text> : null}
+          </View>
+        </View>
+        <Text fixed style={l.footer}>{[cv.person.name, ...cv.person.contact.slice(1)].join("  ·  ")}</Text>
       </Page>
     </Document>,
   );

@@ -1,9 +1,9 @@
 import "server-only";
-import { AlignmentType, BorderStyle, Document, ImageRun, Packer, Paragraph, ShadingType, Table, TableCell, TableRow, TextRun, WidthType } from "docx";
+import { AlignmentType, BorderStyle, Document, Footer, ImageRun, Packer, Paragraph, ShadingType, Table, TableCell, TableRow, TextRun, WidthType } from "docx";
 import type { ApplicationCv } from "@/lib/domain/applications/cv-builder";
 import type { Letter } from "@/lib/domain/applications/letter";
 import type { Photo } from "./photo";
-import { COLORS, letterDate } from "./style";
+import { COLORS, letterDate, recipientLines, type LetterRecipient } from "./style";
 
 const hex = (color: string) => color.replace("#", "");
 const NAVY = hex(COLORS.navy), NAVY_DARK = hex(COLORS.navyDark), PALE = hex(COLORS.pale), TEXT = hex(COLORS.text), MUTED = hex(COLORS.muted), ACCENT = hex(COLORS.accent);
@@ -73,36 +73,50 @@ export async function renderApplicationCvDocx(cv: ApplicationCv, photo: Photo | 
   return Packer.toBuffer(doc);
 }
 
-export async function renderLetterDocx(letter: Letter, cv: ApplicationCv, job: { company: string | null; location: string | null }, photo: Photo | null = null) {
-  const p = (text: string, options: Parameters<typeof run>[1] = {}, after = 200) =>
-    new Paragraph({ spacing: { after }, children: text.split("\n").flatMap((part, i) => (i === 0 ? [run(part, { size: 21, ...options })] : [new TextRun({ break: 1 }), run(part, { size: 21, ...options })])) });
+export async function renderLetterDocx(letter: Letter, cv: ApplicationCv, job: LetterRecipient, photo: Photo | null = null) {
+  const p = (text: string, options: Parameters<typeof run>[1] = {}, after = 200, alignment: (typeof AlignmentType)[keyof typeof AlignmentType] = AlignmentType.JUSTIFIED) =>
+    new Paragraph({ alignment, spacing: { after, line: 300 }, children: text.split("\n").flatMap((part, i) => (i === 0 ? [run(part, { size: 21, ...options })] : [new TextRun({ break: 1 }), run(part, { size: 21, ...options })])) });
+  const recipient = recipientLines(cv.locale, job);
+  const band = { type: ShadingType.CLEAR, color: "auto", fill: NAVY_DARK } as const;
+  // Letterhead: the CV's corporate band, edge to edge (negative indent cancels the page margin).
+  const head = new Table({
+    width: { size: 11906, type: WidthType.DXA }, indent: { size: -1160, type: WidthType.DXA }, columnWidths: [9306, 2600],
+    rows: [new TableRow({ children: [
+      new TableCell({ borders, width: { size: 9306, type: WidthType.DXA }, shading: band, margins: { top: 380, bottom: 340, left: 1160, right: 200 }, children: [
+        new Paragraph({ spacing: { after: 60 }, children: [run(cv.person.name, { bold: true, size: 44, color: "FFFFFF" })] }),
+        ...(cv.person.title ? [new Paragraph({ spacing: { after: 140 }, children: [run(cv.person.title.toUpperCase(), { bold: true, size: 18, color: "CFE6F1" })] })] : []),
+        new Paragraph({ border: { top: { style: BorderStyle.SINGLE, size: 12, color: "7FC3E0", space: 6 } }, spacing: { after: 0 }, children: [run(cv.person.contact.join("  ·  "), { size: 15, color: "F2F8FB" })] }),
+      ] }),
+      new TableCell({ borders, width: { size: 2600, type: WidthType.DXA }, shading: band, verticalAlign: "center", margins: { top: 240, bottom: 240, left: 100, right: 1160 }, children: [
+        new Paragraph({ alignment: AlignmentType.RIGHT, children: photo ? [new ImageRun({ type: photo.type, data: photo.data, transformation: { width: 92, height: 100 } })] : [] }),
+      ] }),
+    ] })],
+  });
+  const meta = new Table({
+    width: { size: 100, type: WidthType.PERCENTAGE },
+    rows: [new TableRow({ children: [
+      new TableCell({ borders, width: { size: 60, type: WidthType.PERCENTAGE }, margins: { left: 0, right: 0 }, children: recipient.length ? recipient.map((line, i) => new Paragraph({ children: [run(line, { size: 20, bold: i === 0, color: i === 0 ? "0f172a" : TEXT })] })) : [new Paragraph({ children: [] })] }),
+      new TableCell({ borders, width: { size: 40, type: WidthType.PERCENTAGE }, margins: { left: 0, right: 0 }, children: [new Paragraph({ alignment: AlignmentType.RIGHT, children: [run(letterDate(cv.locale, cv.person.contact[0] ?? ""), { size: 19, color: MUTED })] })] }),
+    ] })],
+  });
   const doc = new Document({
     creator: cv.person.name, title: letter.subject,
-    sections: [{ properties: { page: { ...A4, margin: { top: 960, bottom: 960, left: 1160, right: 1160 } } }, children: [
-      // Sender block with the profile photo on the right, as on the CV.
-      new Table({
-        width: { size: 100, type: WidthType.PERCENTAGE },
-        rows: [new TableRow({ children: [
-          new TableCell({ borders, width: { size: 82, type: WidthType.PERCENTAGE }, children: [
-            p(cv.person.name, { bold: true, size: 26, color: NAVY_DARK }, 40),
-            ...(cv.person.title ? [p(cv.person.title, { size: 19, color: MUTED }, 20)] : []),
-            p(cv.person.contact.join("  ·  "), { size: 18, color: MUTED }, 0),
-          ] }),
-          new TableCell({ borders, width: { size: 18, type: WidthType.PERCENTAGE }, children: [
-            new Paragraph({ alignment: AlignmentType.RIGHT, children: photo ? [new ImageRun({ type: photo.type, data: photo.data, transformation: { width: 80, height: 85 } })] : [] }),
-          ] }),
-        ] })],
-      }),
-      new Paragraph({ spacing: { after: 360 }, children: [] }),
-      ...(job.company ? [p(job.company, {}, 0)] : []),
-      ...(job.location ? [p(job.location, {}, 0)] : []),
-      new Paragraph({ alignment: AlignmentType.RIGHT, spacing: { before: 400, after: 400 }, children: [run(letterDate(cv.locale, cv.person.contact[0] ?? ""), { size: 21 })] }),
-      p(letter.subject, { bold: true }, 320),
-      p(`${letter.salutation}${cv.locale === "de" ? "," : ""}`),
-      ...letter.paragraphs.map((text) => p(text)),
-      p(letter.closing, {}, 480),
-      p(letter.signature, { bold: true }),
-    ] }],
+    sections: [{
+      properties: { page: { ...A4, margin: { top: 0, bottom: 1100, left: 1160, right: 1160, footer: 500 } } },
+      footers: { default: new Footer({ children: [new Paragraph({ alignment: AlignmentType.CENTER, border: { top: { style: BorderStyle.SINGLE, size: 4, color: "D6E4F5", space: 6 } }, children: [run([cv.person.name, ...cv.person.contact.slice(1)].join("  ·  "), { size: 15, color: MUTED })] })] }) },
+      children: [
+        head,
+        new Paragraph({ shading: { type: ShadingType.CLEAR, color: "auto", fill: PALE }, indent: { left: -1160, right: -1160 }, spacing: { after: 480 }, children: [run(" ", { size: 6 })] }),
+        meta,
+        new Paragraph({ spacing: { after: 360 }, children: [] }),
+        new Paragraph({ border: { left: { style: BorderStyle.SINGLE, size: 24, color: NAVY, space: 8 } }, spacing: { after: 320 }, children: [run(letter.subject, { bold: true, size: 24, color: NAVY })] }),
+        p(`${letter.salutation}${cv.locale === "de" ? "," : ""}`, {}, 200, AlignmentType.LEFT),
+        ...letter.paragraphs.map((text) => p(text, {}, 200, text.includes("\n") ? AlignmentType.LEFT : AlignmentType.JUSTIFIED)),
+        p(letter.closing, {}, 520, AlignmentType.LEFT),
+        p(letter.signature, { bold: true, color: "0f172a" }, 0, AlignmentType.LEFT),
+        ...(cv.person.title ? [p(cv.person.title, { size: 18, color: MUTED }, 0, AlignmentType.LEFT)] : []),
+      ],
+    }],
   });
   return Packer.toBuffer(doc);
 }

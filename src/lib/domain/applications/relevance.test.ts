@@ -41,6 +41,29 @@ describe("focusCv", () => {
     expect(out.certifications.map((c) => c.sourceId)).toEqual(["c1"]);
   });
 
+  it("AI job: AI family from title or ad skills; no network/Windows content, older IT roles left out", () => {
+    expect(jobFocus("AI Engineer", [], "").family).toBe("ai");
+    expect(jobFocus("Software Engineer", ["LLM", "Python"], "").family).toBe("ai");
+    expect(jobFocus("Software Engineer", ["React"], "").family).toBe("software");
+    const base = cv();
+    base.person.subtitle = "Webentwicklung · KI · Systemadministration";
+    base.person.summary = "Fullstack-Entwickler mit Sitz in Basel. Ich baue Apps und KI-Automatisierung für Unternehmen —Praxen und Läden— und kümmere mich um Windows Server, Active Directory und Netzwerke. Netzwerke und Windows-Administration sind mein Alltag. Dreisprachig.";
+    const { cv: out, omitted } = focusCv(base, jobFocus("AI Engineer", ["Python"], ""), new Date("2026-10-11"));
+    expect(out.person.subtitle).toBe("Webentwicklung · KI");
+    expect(out.person.summary).toBe("Fullstack-Entwickler mit Sitz in Basel. Ich baue Apps und KI-Automatisierung für Unternehmen — Praxen und Läden. Dreisprachig.");
+    expect(out.experience.map((e) => [e.sourceId, e.bullets.length])).toEqual([["free", 2], ["servo", 0], ["lut", 0]]);
+    expect(out.knowledge.map((k) => k.area)).toEqual(["Frontend"]);
+    expect(out.certifications.map((c) => c.sourceId)).toEqual(["c1"]);
+    expect(JSON.stringify(out)).not.toMatch(/VLAN|VPN|Netzwerk-Troubleshooting|CCNA|Windows/);
+    expect(omitted).toContain("Koch · Restaurant");
+  });
+
+  it("systems job keeps the summary intact (a dropped first clause would leave a fragment)", () => {
+    const base = cv();
+    base.person.summary = "Ich baue Apps —für Praxen— und kümmere mich um Windows Server und Netzwerke.";
+    expect(focusCv(base, jobFocus("ICT Supporter", [], ""), new Date("2026-10-11")).cv.person.summary).toBe(base.person.summary);
+  });
+
   it("non-IT or unknown role: nothing is removed", () => {
     expect(focusCv(cv(), jobFocus("Lagermitarbeiter", [], "Koch"), new Date("2026-10-11")).cv).toEqual(cv());
   });

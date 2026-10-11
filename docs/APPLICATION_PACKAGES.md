@@ -23,15 +23,16 @@ flowchart LR
 - The letter only states: the job title (gender markers and workload removed), the profile's role, the most relevant experience (by literal skill mentions; "most recently" only if it is the latest role; freelance phrased as such) with two of its own bullet points, the skills that literally match the ad, languages and availability.
 - French and Italian ads get English documents (the portfolio has no FR/IT version). Without text signals the language comes from the location (Ticino → IT, Romandie → FR) and then from English-only job titles.
 - Salutation: personal ("Sehr geehrte Frau Muster") when the contact person is known — explicitly named in the ad text or entered by the user on the package page — otherwise the generic formula.
-- Letter v2: role-specific opening (software / systems / general, stable per job), the ad's matched skills, two of the user's own achievements chosen by skill and role relevance, up to two further fitting competencies that do not repeat the skills, own products in production, languages (passive understanding stated as such, e.g. Italian/Portuguese via Spanish) and availability.
+- Letter v2: role-specific opening (ai / software / systems / general, stable per job; no stock formulas such as «mit grossem Interesse»; only facts: position, company, own products in production), the ad's matched skills, two of the user's own achievements chosen by skill and role relevance, up to two further fitting competencies that do not repeat the skills, own products in production, languages (passive understanding stated as such, e.g. Italian/Portuguese via Spanish) and availability.
 
 ## Job-focused CV (`relevance.ts`)
 
-The CV only carries what supports the application (role family from the job title: software / systems / general):
+The CV only carries what supports the application (role family from the job title and the ad's skills: ai / software / systems / general; the CV and the letter use the same family):
 - Experiences relevant to the job keep only their relevant achievements; other IT roles and non-IT work from the last 5 years stay as a single line (no unexplained gaps); older unrelated roles are left out.
 - Technical skills, competencies and certifications: only relevant lines. Education and languages always stay.
+- AI jobs (AI in the title or among the ad's skills): software work counts as relevant, network and Windows/server administration never does unless the ad names it; other IT roles appear only if recent (one line, no bullets). Subtitle items and summary clauses about systems/networks are dropped (a sentence whose first clause is off-topic goes entirely, so no fragments remain). Systems jobs keep the summary as written.
 - Nothing is rewritten, lines are only kept or dropped; what was left out is listed under «Revisa antes de enviar». Non-IT or unknown roles get the full CV.
-- The cover letter carries the profile photo (PDF and DOCX), like the CV.
+- Letterhead (PDF and DOCX): edge-to-edge corporate band like the CV (name, role, contact, photo), address block with «z. H.» / «Attn:» / «A la atención de» only when the contact person is known, date, accent subject line, signature with role and a footer with contact details.
 
 ## Job search filters
 

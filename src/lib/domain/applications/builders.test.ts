@@ -2,6 +2,7 @@ import { describe, it, expect } from "vitest";
 import { detectJobLanguage, documentLocaleFor } from "./language";
 import { buildApplicationCv, type CvSource } from "./cv-builder";
 import { buildLetter, cleanPosition, contactFromAd, mostRelevantExperience, salutationFor } from "./letter";
+import { focusCv, jobFocus } from "./relevance";
 
 const P = "11111111-1111-4111-8111-111111111111";
 const source = (locale: CvSource["locale"], translations: [string, Record<string, unknown>][] = []): CvSource => ({
@@ -85,7 +86,8 @@ describe("buildLetter", () => {
     const letter = buildLetter(cv, { id: "job-1", position: "ICT Supporter (m/w/d) 80-100%", company: "Muster AG", location: "Basel" }, ["Microsoft 365", "VLAN"], "de");
     expect(letter.subject).toBe("Bewerbung als ICT Supporter");
     expect(letter.salutation).toBe("Sehr geehrte Damen und Herren");
-    expect(letter.paragraphs[0]).toMatch(/^(eine IT, die einfach funktioniert|zuverlässiger Support)/);
+    expect(letter.paragraphs[0]).toMatch(/^(wenn die IT reibungslos läuft|stabile Systeme und schneller)/);
+    expect(letter.paragraphs[0]).not.toMatch(/grossem Interesse/i);
     expect(letter.paragraphs[0]).toContain("ICT Supporter bei Muster AG");
     expect(letter.paragraphs[0]).toContain("Microsoft 365 und VLAN – die Schwerpunkte aus Ihrem Inserat – setze ich bereits in der Praxis ein.");
     expect(letter.paragraphs[1]).toMatch(/^Besonders relevant für diese Stelle ist meine Erfahrung als IT-Support Spezialist bei Lutelco\. Zwei Beispiele, die zeigen, wie ich arbeite:\n– Betreute 500\+ Benutzer/);
@@ -129,7 +131,22 @@ describe("buildLetter", () => {
     expect(letter.paragraphs.some((p) => p.includes("Schwerpunkte aus Ihrem Inserat"))).toBe(false);
     const en = buildLetter(withLanguages("en"), { id: "k", position: "Frontend Engineer - React", company: "Acme", location: null }, ["VLAN"], "en");
     expect(en.salutation).toBe("Dear Hiring Team,");
-    expect(en.paragraphs[0]).toMatch(/^(Good software|Reading your)/);
+    expect(en.paragraphs[0]).toMatch(/^(I do not just build|Products people enjoy|Your Frontend Engineer - React vacancy at Acme describes)/);
     expect(en.paragraphs[0]).toContain("VLAN – a focus area of your ad – is part of my hands-on work.");
   });
+
+  it("AI roles get an AI opening, AI-related proof and no network or Windows content", () => {
+    const src = source("de", german);
+    src.translations.set("w1", { title: "IT & KI Solutions Engineer", company: "Selbstständig · Freelance", location: "Schweiz", period: "2025 – Heute", achievements: ["Betreue Windows-Clients im Netzwerk", "Baue KI-Automatisierung mit Claude und Supabase", "Aktives Produktionsportfolio: MatchPoint AI"] });
+    // As in preparePackage: the letter is built from the CV focused on the job.
+    const cv = focusCv(buildApplicationCv(src).cv, jobFocus("AI Engineer (m/w/d)", ["Python", "LLM"], ""), new Date("2026-10-11")).cv;
+    const letter = buildLetter(cv, { id: "ai-1", position: "AI Engineer (m/w/d)", company: "Helvetia", location: "Basel", skills: ["Python", "LLM"] }, [], "de");
+    expect(letter.paragraphs[0]).toMatch(/^(KI schafft dann echten Mehrwert|Ihre Stelle als AI Engineer bei Helvetia verbindet)/);
+    expect(letter.paragraphs[1]).toContain("Baue KI-Automatisierung mit Claude und Supabase");
+    expect(letter.paragraphs.join(" ")).not.toMatch(/Windows|Netzwerk|VLAN/);
+    expect(letter.paragraphs.find((p) => p.startsWith("Parallel dazu"))).toContain("von der Architektur bis zum laufenden Betrieb");
+    const en = buildLetter(cv, { id: "ai-2", position: "Software Engineer", company: "Acme", location: null, skills: ["Generative AI"] }, [], "en");
+    expect(en.paragraphs[0]).toMatch(/^(AI creates real value|Your Software Engineer role at Acme combines)/);
+  });
 });
+
