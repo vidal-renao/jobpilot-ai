@@ -18,15 +18,17 @@ interface ConnectionRow { id: string; user_id: string; account_email: string; re
  * Daily pull of job alerts from connected Outlook/Hotmail mailboxes (approved service-role use).
  * Only alert senders recognised by detectSource are processed; other mail is never stored.
  */
-export async function syncMailConnections() {
+export async function syncMailConnections(options: { userId?: string } = {}) {
   let config;
   try { config = microsoftConfig(); } catch { return { skipped: true as const, reason: "NOT_CONFIGURED" }; }
   const admin = createAdminClient();
-  const { data, error } = await admin
+  let query = admin
     .from("mail_connections")
     .select("id,user_id,account_email,refresh_token_enc,last_synced_at")
-    .eq("status", "active")
-    .limit(20);
+    .eq("status", "active");
+  // On-demand runs are scoped to the session user; the cron processes every active connection.
+  if (options.userId) query = query.eq("user_id", options.userId);
+  const { data, error } = await query.limit(20);
   if (error) throw new Error("MAIL_CONNECTIONS_UNAVAILABLE");
 
   const results = [];

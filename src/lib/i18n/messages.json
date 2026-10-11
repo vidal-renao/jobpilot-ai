@@ -2198,5 +2198,50 @@
     "en": "The account could not be disconnected.",
     "de": "Das Konto konnte nicht getrennt werden.",
     "es": "No se pudo desconectar la cuenta."
+  },
+  "Leer ahora": {
+    "en": "Read now",
+    "de": "Jetzt lesen",
+    "es": "Leer ahora"
+  },
+  "Lectura completada": {
+    "en": "Read completed",
+    "de": "Abfrage abgeschlossen",
+    "es": "Lectura completada"
+  },
+  "alertas": {
+    "en": "alerts",
+    "de": "Alerts",
+    "es": "alertas"
+  },
+  "ofertas guardadas": {
+    "en": "jobs saved",
+    "de": "Stellen gespeichert",
+    "es": "ofertas guardadas"
+  },
+  "cuentas con error": {
+    "en": "accounts with errors",
+    "de": "Konten mit Fehler",
+    "es": "cuentas con error"
+  },
+  "Espera un par de minutos antes de volver a leer.": {
+    "en": "Wait a couple of minutes before reading again.",
+    "de": "Warte ein paar Minuten, bevor du erneut liest.",
+    "es": "Espera un par de minutos antes de volver a leer."
+  },
+  "La integración con Microsoft no está configurada.": {
+    "en": "The Microsoft integration is not configured.",
+    "de": "Die Microsoft-Integration ist nicht konfiguriert.",
+    "es": "La integración con Microsoft no está configurada."
+  },
+  "No se pudo leer el correo. Inténtalo más tarde.": {
+    "en": "Mail could not be read. Try again later.",
+    "de": "E-Mails konnten nicht gelesen werden. Versuche es später erneut.",
+    "es": "No se pudo leer el correo. Inténtalo más tarde."
+  },
+  "No se pudo leer el correo.": {
+    "en": "Mail could not be read.",
+    "de": "E-Mails konnten nicht gelesen werden.",
+    "es": "No se pudo leer el correo."
   }
 }
