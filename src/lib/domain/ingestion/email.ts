@@ -106,8 +106,9 @@ function followingFields(html: string, from: number): string[] {
   return segment
     .replace(/<(br|\/p|\/div|\/td|\/tr|\/li|\/span|\/h\d)\b[^>]*>/gi, "\n")
     .split(/\n|·|\||•/)
-    .map((part) => plainText(part))
-    .filter((part) => part.length >= 2 && part.length <= 120);
+    // The 1.5 KB window can end inside a tag: drop any unterminated "<…" before stripping markup.
+    .map((part) => plainText(part.replace(/<[^>]*$/, "")))
+    .filter((part) => part.length >= 2 && part.length <= 120 && !/[<>]/.test(part));
 }
 
 /**
