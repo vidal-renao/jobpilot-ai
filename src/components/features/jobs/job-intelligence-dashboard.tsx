@@ -8,6 +8,9 @@ import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { setApplicationStatus, toggleFavorite } from "@/app/(dashboard)/jobs/actions";
 import { prepareApplication } from "@/app/(dashboard)/applications/package-actions";
+import { ORIGIN_PLACES, distanceKm, type WorkMode } from "@/lib/catalogue/places";
+
+const PAGE_SIZE = 40;
 
 type Job = {
   id: string;
@@ -35,6 +38,10 @@ type Job = {
   applicationStatus: string;
   applicationDate: string | null;
   packageId: string | null;
+  area: string | null;
+  coords: { lat: number; lon: number } | null;
+  workMode: WorkMode;
+  workloadMax: number | null;
 };
 
 type Source = {
@@ -54,6 +61,7 @@ type LastRun = {
 };
 
 type Props = {
+  homePlace: string | null;
   ingestionStatus: string | null; profileName: string; timezone: string; jobSort: "recent" | "skills"; now: number; initialQuery?: string; jobs: Job[]; sources: Source[]; lastRun: LastRun | null };
 
 const STATUS_LABELS: Record<string, string> = {
@@ -83,7 +91,7 @@ function areaFor(job: Job) {
   return job.location;
 }
 
-export function JobIntelligenceDashboard({ jobs, sources, lastRun, ingestionStatus, profileName, timezone, jobSort, now, initialQuery = "" }: Props) {
+export function JobIntelligenceDashboard({ homePlace, jobs, sources, lastRun, ingestionStatus, profileName, timezone, jobSort, now, initialQuery = "" }: Props) {
   const t = useI18n();
   const locale=useLocale();
   const router = useRouter();
@@ -97,6 +105,19 @@ export function JobIntelligenceDashboard({ jobs, sources, lastRun, ingestionStat
   const [freshness, setFreshness] = useState("all");
   const [workflow, setWorkflow] = useState("all");
   const [favoriteOnly, setFavoriteOnly] = useState(false);
+  const [minScore, setMinScore] = useState("match");
+  const [roleArea, setRoleArea] = useState("all");
+  const [origin, setOrigin] = useState(homePlace ?? "Basel");
+  const [radius, setRadius] = useState("all");
+  const [workMode, setWorkMode] = useState("all");
+  const [pensum, setPensum] = useState("all");
+  const [sort, setSort] = useState<"recent" | "skills" | "distance">(jobSort);
+  const filtersKey = [query, source, area, freshness, workflow, favoriteOnly, minScore, roleArea, origin, radius, workMode, pensum, sort].join("|");
+  const [page, setPage] = useState({ key: "", count: PAGE_SIZE });
+  const visible = page.key === filtersKey ? page.count : PAGE_SIZE;
+  const resetFilters = () => { setQuery(""); setSource("all"); setArea("all"); setFreshness("all"); setWorkflow("all"); setFavoriteOnly(false); setMinScore("match"); setRoleArea("all"); setRadius("all"); setWorkMode("all"); setPensum("all"); setSort(jobSort); };
+  const originPlace = ORIGIN_PLACES.find((place) => place.name === origin) ?? null;
+  const distanceOf = (job: Job) => (originPlace && job.coords ? distanceKm(originPlace, job.coords) : null);
   const [pending, startTransition] = useTransition();
 
   const [preparing, setPreparing] = useState<string | null>(null);
@@ -111,6 +132,7 @@ export function JobIntelligenceDashboard({ jobs, sources, lastRun, ingestionStat
 
   const areas = useMemo(() => Array.from(new Set(jobs.map(areaFor))).sort(), [jobs]);
   const sourceNames = useMemo(() => Array.from(new Set(jobs.map((j) => j.sourceName))).sort(), [jobs]);
+  const roleAreas = useMemo(() => Array.from(new Set(jobs.map((j) => j.area).filter((a): a is string => Boolean(a)))).sort(), [jobs]);
 
   const filtered = useMemo(() => {
     const snapshotTime = now;
@@ -122,6 +144,17 @@ export function JobIntelligenceDashboard({ jobs, sources, lastRun, ingestionStat
         if (area !== "all" && areaFor(job) !== area) return false;
         if (workflow !== "all" && job.applicationStatus !== workflow) return false;
         if (favoriteOnly && !job.isFavorite) return false;
+        if (minScore === "match" && job.score === null) return false;
+        if (minScore !== "match" && minScore !== "all" && (job.score ?? -1) < Number(minScore)) return false;
+        if (roleArea !== "all" && job.area !== roleArea) return false;
+        if (workMode !== "all" && job.workMode !== workMode) return false;
+        if (pensum === "100" && job.workloadMax !== 100) return false;
+        if (pensum === "80" && (job.workloadMax ?? 0) < 80) return false;
+        if (pensum === "part" && (job.workloadMax === null || job.workloadMax > 60)) return false;
+        if (radius !== "all") {
+          const km = distanceOf(job);
+          if (km === null || km > Number(radius)) return false;
+        }
         if (freshness !== "all") {
           const baseline = job.datePosted ? new Date(`${job.datePosted}T12:00:00`).getTime() : new Date(job.firstSeenAt).getTime();
           const ageDays = (snapshotTime - baseline) / 86_400_000;
@@ -135,9 +168,11 @@ export function JobIntelligenceDashboard({ jobs, sources, lastRun, ingestionStat
         const ad = a.datePosted ? new Date(`${a.datePosted}T12:00:00`).getTime() : new Date(a.firstSeenAt).getTime();
         const bd = b.datePosted ? new Date(`${b.datePosted}T12:00:00`).getTime() : new Date(b.firstSeenAt).getTime();
         const score = (b.score ?? -1) - (a.score ?? -1);
-        return jobSort === "skills" ? score || bd - ad : bd - ad || score;
+        if (sort === "distance") return (distanceOf(a) ?? 9999) - (distanceOf(b) ?? 9999) || score;
+        return sort === "skills" ? score || bd - ad : bd - ad || score;
       });
-  }, [jobs, query, source, area, freshness, workflow, favoriteOnly, now, jobSort]);
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- distanceOf derives from originPlace
+  }, [jobs, query, source, area, freshness, workflow, favoriteOnly, now, sort, minScore, roleArea, workMode, pensum, radius, originPlace]);
 
   const appliedCount = jobs.filter((j) => ["applied", "interview", "offer"].includes(j.applicationStatus)).length;
   const favoritesCount = jobs.filter((j) => j.isFavorite).length;
@@ -154,7 +189,7 @@ export function JobIntelligenceDashboard({ jobs, sources, lastRun, ingestionStat
             <p className="mt-3 max-w-2xl text-sm leading-6 text-slate-300">{t("Ofertas compatibles con tu puesto objetivo y tus habilidades seleccionadas. Solo se muestran anuncios comprobados en la fuente durante las últimas 48 horas.")}</p>
           </div>
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 lg:min-w-[430px]">
-            <Metric value={jobs.length} label={t("Compatibles verificadas")} />
+            <Metric value={jobs.filter((j) => j.score !== null).length} label={t("Compatibles verificadas")} />
             <Metric value={jobs.some((j) => j.score !== null) ? Math.max(...jobs.map((j) => j.score ?? 0), 0) + "%" : "—"} label={t("Coincidencia de habilidades")} />
             <Metric value={favoritesCount} label={t("Favoritas")} />
             <Metric value={appliedCount} label={t("En proceso")} />
@@ -190,9 +225,30 @@ export function JobIntelligenceDashboard({ jobs, sources, lastRun, ingestionStat
         <button type="button" onClick={() => setFavoriteOnly((v) => !v)} className={`rounded-xl border px-3 py-2.5 text-sm font-semibold transition ${favoriteOnly ? "border-amber-300 bg-amber-50 text-amber-800" : "border-slate-200 bg-white text-slate-700"}`}>{favoriteOnly ? t("★ Solo favoritas") : t("☆ Favoritas")}</button>
       </section>
 
+
+      <section className="grid min-w-0 grid-cols-1 gap-3 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm [&>label]:min-w-0 sm:grid-cols-2 lg:grid-cols-4 xl:grid-cols-7">
+        <label className="flex flex-col gap-1 text-xs font-medium text-slate-500">{t("Compatibilidad")}
+          <select value={minScore} onChange={(e) => setMinScore(e.target.value)} className="rounded-xl border border-slate-200 px-3 py-2.5 text-sm"><option value="match">{t("Solo compatibles")}</option><option value="75">{t("Encaje alto (≥ 75 %)")}</option><option value="55">{t("Encaje medio o alto (≥ 55 %)")}</option><option value="all">{t("Todas las ofertas")}</option></select></label>
+        <label className="flex flex-col gap-1 text-xs font-medium text-slate-500">{t("Área profesional")}
+          <select value={roleArea} onChange={(e) => setRoleArea(e.target.value)} className="rounded-xl border border-slate-200 px-3 py-2.5 text-sm"><option value="all">{t("Todas las áreas")}</option>{roleAreas.map((x) => <option key={x} value={x}>{t(x)}</option>)}</select></label>
+        <label className="flex flex-col gap-1 text-xs font-medium text-slate-500">{t("Distancia desde")}
+          <select value={origin} onChange={(e) => setOrigin(e.target.value)} className="rounded-xl border border-slate-200 px-3 py-2.5 text-sm">{ORIGIN_PLACES.map((place) => <option key={place.name} value={place.name}>{place.name}</option>)}</select></label>
+        <label className="flex flex-col gap-1 text-xs font-medium text-slate-500">{t("Radio")}
+          <select value={radius} onChange={(e) => setRadius(e.target.value)} className="rounded-xl border border-slate-200 px-3 py-2.5 text-sm"><option value="all">{t("Sin límite")}</option>{["10", "25", "50", "75", "100", "150"].map((km) => <option key={km} value={km}>{`≤ ${km} km`}</option>)}</select></label>
+        <label className="flex flex-col gap-1 text-xs font-medium text-slate-500">{t("Modalidad")}
+          <select value={workMode} onChange={(e) => setWorkMode(e.target.value)} className="rounded-xl border border-slate-200 px-3 py-2.5 text-sm"><option value="all">{t("Todas")}</option><option value="onsite">{t("Presencial")}</option><option value="hybrid">{t("Híbrido")}</option><option value="remote">{t("Remoto")}</option></select></label>
+        <label className="flex flex-col gap-1 text-xs font-medium text-slate-500">{t("Pensum")}
+          <select value={pensum} onChange={(e) => setPensum(e.target.value)} className="rounded-xl border border-slate-200 px-3 py-2.5 text-sm"><option value="all">{t("Cualquiera")}</option><option value="100">100 %</option><option value="80">{t("80 % o más")}</option><option value="part">{t("Parcial (≤ 60 %)")}</option></select></label>
+        <label className="flex flex-col gap-1 text-xs font-medium text-slate-500">{t("Ordenar por")}
+          <select value={sort} onChange={(e) => setSort(e.target.value as typeof sort)} className="rounded-xl border border-slate-200 px-3 py-2.5 text-sm"><option value="recent">{t("Más recientes")}</option><option value="skills">{t("Mayor compatibilidad")}</option><option value="distance">{t("Más cerca")}</option></select></label>
+      </section>
+      <div className="flex flex-wrap items-center justify-between gap-2 text-sm text-slate-600">
+        <span>{filtered.length} {t("ofertas encontradas")}{radius !== "all" || sort === "distance" ? ` · ${t("distancia aproximada en línea recta desde")} ${origin}` : ""}</span>
+        <button type="button" onClick={resetFilters} className="font-medium text-blue-700 underline">{t("Limpiar filtros")}</button>
+      </div>
       <p className="text-sm text-slate-600">{t("La coincidencia compara el puesto objetivo y las habilidades; no estima la probabilidad de contratación. Consulta los idiomas, la experiencia y la ubicación en el anuncio original.")}{" "}<Link href="/profile/professional-profiles" className="font-medium text-blue-700 underline">{t("Revisar mi perfil")}</Link></p>
       <div className="grid gap-4 xl:grid-cols-2">
-        {filtered.map((job) => (
+        {filtered.slice(0, visible).map((job) => (
           <article key={job.id} className="rounded-3xl border border-slate-200 bg-white p-5 shadow-sm transition hover:-translate-y-0.5 hover:shadow-md">
             <div className="flex items-start justify-between gap-4">
               <div>
@@ -209,7 +265,10 @@ export function JobIntelligenceDashboard({ jobs, sources, lastRun, ingestionStat
             <div className="mt-4 flex flex-wrap gap-2 text-xs">
               <span className="rounded-full bg-blue-50 px-2.5 py-1 font-medium text-blue-700">{t("Publicada:")}{" "}{t(relativeDate(job.datePosted, locale))}</span>
               <span className="rounded-full bg-slate-100 px-2.5 py-1 text-slate-700">{t("Detectada:")}{" "}{detectedDate(job.firstSeenAt, locale)}</span>
-              <span className="rounded-full bg-slate-100 px-2.5 py-1 text-slate-700">{areaFor(job)}</span>
+              <span className="rounded-full bg-slate-100 px-2.5 py-1 text-slate-700">{areaFor(job)}{distanceOf(job) !== null ? ` · ≈ ${distanceOf(job)} km` : ""}</span>
+              {job.workMode === "remote" && <span className="rounded-full bg-indigo-50 px-2.5 py-1 font-medium text-indigo-700">{t("Remoto")}</span>}
+              {job.workMode === "hybrid" && <span className="rounded-full bg-indigo-50 px-2.5 py-1 font-medium text-indigo-700">{t("Híbrido")}</span>}
+              {job.area && <span className="rounded-full bg-slate-100 px-2.5 py-1 text-slate-700">{t(job.area)}</span>}
               <span className="rounded-full bg-slate-100 px-2.5 py-1 text-slate-700">{job.sourceName}</span>
               <span className="rounded-full bg-emerald-50 px-2.5 py-1 text-emerald-800">{t("Enlace comprobado:")}{" "}{dateTime(job.verifiedAt, timezone, locale)}</span>
               <span className="rounded-full bg-violet-50 px-2.5 py-1 font-medium text-violet-700">{t(STATUS_LABELS[job.applicationStatus] ?? job.applicationStatus)}</span>
@@ -241,6 +300,7 @@ export function JobIntelligenceDashboard({ jobs, sources, lastRun, ingestionStat
         ))}
       </div>
 
+      {filtered.length > visible && <button type="button" onClick={() => setPage({ key: filtersKey, count: visible + PAGE_SIZE })} className="mx-auto rounded-xl border border-slate-200 bg-white px-5 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-50">{t("Mostrar más")} ({filtered.length - visible})</button>}
       {!filtered.length && <div className="rounded-2xl border border-dashed border-slate-300 bg-white p-8 text-center text-sm text-slate-500">{t("No hay ofertas verificadas compatibles con este perfil y estos filtros.")}</div>}
       <p className="text-xs text-slate-500">{t("Fuente:")}{" "}<a href="https://www.greenhouse.com" target="_blank" rel="noreferrer" className="underline">{t("Greenhouse")}</a>{" "}{t("· Recopilación diaria. La disponibilidad puede cambiar después de la comprobación.")}</p>
     </div>

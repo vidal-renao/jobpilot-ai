@@ -6,6 +6,9 @@ import { profileMatch } from "@/lib/domain/matching/profile-match";
 import { JobIntelligenceDashboard } from "@/components/features/jobs/job-intelligence-dashboard";
 import { withTransientSupabaseRetry } from "@/lib/supabase/query-retry";
 import { createClient } from "@/lib/supabase/server";
+import { placeOf, workModeOf, workloadMax } from "@/lib/catalogue/places";
+import { ROLE_AREA_LABELS, roleGroup } from "@/lib/catalogue/roles";
+import { getPersonalInfo } from "@/lib/domain/career-profile/personal-info";
 
 type CompanyRow = { id: string; name: string };
 type MatchRow = {
@@ -67,7 +70,7 @@ export default async function JobsPage({ searchParams }: { searchParams: Promise
     throw new Error("No se pudieron cargar los datos. Intenta de nuevo.");
   }
 
-  const [skills, settings, {active}] = await Promise.all([getActiveSkills(), getSettings(), getActiveProfile()]);
+  const [skills, settings, {active}, person] = await Promise.all([getActiveSkills(), getSettings(), getActiveProfile(), getPersonalInfo()]);
   const matches = (jobsData ?? []).flatMap((job) => {
     const match = profileMatch({position:job.position,key_skills:job.key_skills ?? [],location:job.location},active,skills);
     return match ? [{ job_id: job.id, ...match }] : [];
@@ -78,7 +81,8 @@ export default async function JobsPage({ searchParams }: { searchParams: Promise
   const packageMap = new Map((packages ?? []).map((pkg) => [pkg.job_id as string, { id: pkg.id as string, status: pkg.status as string }]));
   const applicationMap = new Map((applications as ApplicationRow[] | null)?.map((application) => [application.job_id, application]) ?? []);
 
-  const jobs = (jobsData ?? []).filter(job=>matchMap.has(job.id)).map((job) => {
+  // All verified jobs go to the client; compatibility is a filter there (default: compatible only).
+  const jobs = (jobsData ?? []).map((job) => {
     const match = matchMap.get(job.id);
     const application = applicationMap.get(job.id);
     return {
@@ -107,11 +111,15 @@ export default async function JobsPage({ searchParams }: { searchParams: Promise
       applicationStatus: application?.status ?? "not_applied",
       applicationDate: application?.application_date ?? null,
       packageId: packageMap.get(job.id)?.id ?? null,
+      area: ROLE_AREA_LABELS[roleGroup(job.position) ?? ""] ?? null,
+      coords: (() => { const place = placeOf(job.location); return place ? { lat: place.lat, lon: place.lon } : null; })(),
+      workMode: workModeOf(job.location, job.work_model),
+      workloadMax: workloadMax(job.workload ?? job.position),
     };
   });
 
   // Dynamic Server Component: capture one request timestamp for stable hydration.
   // eslint-disable-next-line react-hooks/purity
   const requestTime = Date.now();
-  return <JobIntelligenceDashboard ingestionStatus={health?.status ?? null} profileName={active?.name ?? ""} timezone={settings.timezone} jobSort={settings.job_sort} now={requestTime} key={`${active?.id ?? "none"}:${q ?? ""}`} initialQuery={q ?? ""} jobs={jobs} sources={sources ?? []} lastRun={runs?.[0] ?? null} />;
+  return <JobIntelligenceDashboard homePlace={placeOf(person?.location)?.name ?? null} ingestionStatus={health?.status ?? null} profileName={active?.name ?? ""} timezone={settings.timezone} jobSort={settings.job_sort} now={requestTime} key={`${active?.id ?? "none"}:${q ?? ""}`} initialQuery={q ?? ""} jobs={jobs} sources={sources ?? []} lastRun={runs?.[0] ?? null} />;
 }

@@ -25,6 +25,18 @@ flowchart LR
 - Salutation: personal ("Sehr geehrte Frau Muster") when the contact person is known — explicitly named in the ad text or entered by the user on the package page — otherwise the generic formula.
 - Letter v2: role-specific opening (software / systems / general, stable per job), the ad's matched skills, two of the user's own achievements chosen by skill and role relevance, up to two further fitting competencies that do not repeat the skills, own products in production, languages (passive understanding stated as such, e.g. Italian/Portuguese via Spanish) and availability.
 
+## Job-focused CV (`relevance.ts`)
+
+The CV only carries what supports the application (role family from the job title: software / systems / general):
+- Experiences relevant to the job keep only their relevant achievements; other IT roles and non-IT work from the last 5 years stay as a single line (no unexplained gaps); older unrelated roles are left out.
+- Technical skills, competencies and certifications: only relevant lines. Education and languages always stay.
+- Nothing is rewritten, lines are only kept or dropped; what was left out is listed under «Revisa antes de enviar». Non-IT or unknown roles get the full CV.
+- The cover letter carries the profile photo (PDF and DOCX), like the CV.
+
+## Job search filters
+
+Jobs page: compatibility (matches only / ≥ 75 / ≥ 55 / all jobs), professional area (from the title), distance from a chosen town (approximate straight line, Swiss/FL gazetteer with canton-capital fallback, `places.ts`), radius, work mode (on-site / hybrid / remote), workload, sort by recency / match / distance; paginated.
+
 ## Automation
 
 - Opening the inbox auto-prepares drafts for up to 3 fresh matches per visit (score ≥ 75, first seen ≤ 48 h) using the session user (no service role). «Preparar las 5 mejores» does the same on demand.

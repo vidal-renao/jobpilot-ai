@@ -21,10 +21,10 @@ export async function GET(_request: Request, { params }: { params: Promise<{ id:
     const pkg = await getPackage(id);
     if (!pkg) return Response.json({ error: "Documento no disponible" }, { status: 404 });
     const job = { company: pkg.job.company, location: pkg.job.location };
-    const photo = kind === "CV" ? await loadPhoto(pkg.cv.person.photoUrl) : null;
+    const photo = await loadPhoto(pkg.cv.person.photoUrl);
     const body = kind === "CV"
       ? ext === "pdf" ? await renderApplicationCvPdf(pkg.cv, photo) : await renderApplicationCvDocx(pkg.cv, photo)
-      : ext === "pdf" ? await renderLetterPdf(pkg.letter, pkg.cv, job) : await renderLetterDocx(pkg.letter, pkg.cv, job);
+      : ext === "pdf" ? await renderLetterPdf(pkg.letter, pkg.cv, job, photo) : await renderLetterDocx(pkg.letter, pkg.cv, job, photo);
     return new Response(new Uint8Array(body), { headers: {
       "Content-Type": TYPES[ext], "Content-Disposition": `attachment; filename="${fileName(kind, pkg.cv.person.name, pkg.locale, ext)}"`,
       "Cache-Control": "private, no-store", "X-Content-Type-Options": "nosniff",
