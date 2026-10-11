@@ -7,9 +7,11 @@ import { updateSession } from "@/lib/supabase/proxy";
  * middleware.ts convention — see docs/ARCHITECTURE.md §5/§9). Refreshes the
  * Supabase Auth session cookie on every non-static request.
  */
+const MACHINE_ENDPOINTS = new Set(["/api/cron/jobs", "/api/inbound/email"]);
+
 export async function proxy(request: NextRequest) {
-  // The scheduled endpoint authenticates its own CRON_SECRET; no browser session required.
-  if (request.nextUrl.pathname === "/api/cron/jobs") return NextResponse.next();
+  // Machine endpoints authenticate their own shared secret; no browser session required.
+  if (MACHINE_ENDPOINTS.has(request.nextUrl.pathname)) return NextResponse.next();
   return await updateSession(request);
 }
 

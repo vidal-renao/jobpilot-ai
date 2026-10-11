@@ -2128,5 +2128,75 @@
     "en": "Case-sensitive.",
     "de": "Groß- und Kleinschreibung beachten.",
     "es": "Distingue entre mayúsculas y minúsculas."
+  },
+  "Alertas de empleo por correo": {
+    "en": "Job alerts by email",
+    "de": "Job-Alerts per E-Mail",
+    "es": "Alertas de empleo por correo"
+  },
+  "Conecta tu Outlook o Hotmail. JobPilot lee una vez al día solo las alertas de jobs.ch, jobup.ch, Indeed, LinkedIn, Job-Room y Ostjob, y guarda únicamente las ofertas. Acceso de solo lectura, revocable en cualquier momento.": {
+    "en": "Connect your Outlook or Hotmail. Once a day JobPilot reads only alerts from jobs.ch, jobup.ch, Indeed, LinkedIn, Job-Room and Ostjob and stores only the vacancies. Read-only access, revocable at any time.",
+    "de": "Verbinde dein Outlook oder Hotmail. JobPilot liest einmal täglich nur Alerts von jobs.ch, jobup.ch, Indeed, LinkedIn, Job-Room und Ostjob und speichert nur die Stellen. Nur Lesezugriff, jederzeit widerrufbar.",
+    "es": "Conecta tu Outlook o Hotmail. JobPilot lee una vez al día solo las alertas de jobs.ch, jobup.ch, Indeed, LinkedIn, Job-Room y Ostjob, y guarda únicamente las ofertas. Acceso de solo lectura, revocable en cualquier momento."
+  },
+  "Cuenta conectada. Las alertas se leerán en la próxima recopilación diaria.": {
+    "en": "Account connected. Alerts will be read in the next daily collection.",
+    "de": "Konto verbunden. Alerts werden bei der nächsten täglichen Sammlung gelesen.",
+    "es": "Cuenta conectada. Las alertas se leerán en la próxima recopilación diaria."
+  },
+  "Has cancelado la autorización en Microsoft.": {
+    "en": "You cancelled the authorisation at Microsoft.",
+    "de": "Du hast die Autorisierung bei Microsoft abgebrochen.",
+    "es": "Has cancelado la autorización en Microsoft."
+  },
+  "La autorización caducó o no es válida. Inténtalo de nuevo.": {
+    "en": "The authorisation expired or is invalid. Please try again.",
+    "de": "Die Autorisierung ist abgelaufen oder ungültig. Bitte erneut versuchen.",
+    "es": "La autorización caducó o no es válida. Inténtalo de nuevo."
+  },
+  "Microsoft no completó la conexión. Inténtalo de nuevo en unos minutos.": {
+    "en": "Microsoft did not complete the connection. Try again in a few minutes.",
+    "de": "Microsoft hat die Verbindung nicht abgeschlossen. Versuche es in einigen Minuten erneut.",
+    "es": "Microsoft no completó la conexión. Inténtalo de nuevo en unos minutos."
+  },
+  "Autorización caducada: vuelve a conectar": {
+    "en": "Authorisation expired: reconnect",
+    "de": "Autorisierung abgelaufen: erneut verbinden",
+    "es": "Autorización caducada: vuelve a conectar"
+  },
+  "Última lectura": {
+    "en": "Last read",
+    "de": "Zuletzt gelesen",
+    "es": "Última lectura"
+  },
+  "Pendiente de la primera lectura": {
+    "en": "Waiting for the first read",
+    "de": "Erste Abfrage ausstehend",
+    "es": "Pendiente de la primera lectura"
+  },
+  "Desconectar": {
+    "en": "Disconnect",
+    "de": "Trennen",
+    "es": "Desconectar"
+  },
+  "Conectar otra cuenta": {
+    "en": "Connect another account",
+    "de": "Weiteres Konto verbinden",
+    "es": "Conectar otra cuenta"
+  },
+  "Conectar Outlook / Hotmail": {
+    "en": "Connect Outlook / Hotmail",
+    "de": "Outlook / Hotmail verbinden",
+    "es": "Conectar Outlook / Hotmail"
+  },
+  "Cuenta desconectada.": {
+    "en": "Account disconnected.",
+    "de": "Konto getrennt.",
+    "es": "Cuenta desconectada."
+  },
+  "No se pudo desconectar la cuenta.": {
+    "en": "The account could not be disconnected.",
+    "de": "Das Konto konnte nicht getrennt werden.",
+    "es": "No se pudo desconectar la cuenta."
   }
 }

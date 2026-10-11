@@ -1,5 +1,28 @@
 # Job alerts by email
 
+## Primary channel: direct Outlook/Hotmail connection (Microsoft Graph)
+
+Settings → *Conectar Outlook / Hotmail* → Microsoft consent (read-only `Mail.Read`) → done.
+The daily cron (`/api/cron/jobs`, 05:00 UTC) refreshes each connection's token, reads messages
+received since the last cursor, keeps only recognised alert senders and ingests them through the same
+deterministic parsers and `ingest_email_jobs` RPC below. Other mail is read in memory and discarded.
+
+```mermaid
+flowchart LR
+  U[User: Conectar Outlook] -->|OAuth code + PKCE| CB[/api/integrations/microsoft/callback/]
+  CB -->|AES-256-GCM refresh token| MC[(jobpilot.mail_connections)]
+  CRON[Vercel cron 05:00 UTC] --> SYNC[syncMailConnections]
+  MC --> SYNC -->|Graph /me/messages since cursor| P[detectSource + parseAlertEmail]
+  P --> RPC[(ingest_email_jobs)]
+```
+
+**One-time setup (Entra ID, free, no M365 licence):** portal.azure.com → Microsoft Entra ID → App registrations → New:
+account type *Personal Microsoft accounts only*; Redirect URI *Web* `https://jobpilot-ai-lake.vercel.app/api/integrations/microsoft/callback`;
+API permissions → Microsoft Graph → Delegated: `offline_access`, `openid`, `email`, `User.Read`, `Mail.Read`;
+Certificates & secrets → new client secret. Vercel env: `MS_GRAPH_CLIENT_ID`, `MS_GRAPH_CLIENT_SECRET`, `TOKEN_ENCRYPTION_KEY`, `NEXT_PUBLIC_APP_URL`.
+
+## Secondary channel: forwarded alerts (Gmail Apps Script)
+
 Job alerts (jobs.ch, jobup.ch, Indeed, LinkedIn, Job-Room, Ostjob) are the primary
 source of Swiss vacancies. Cost: 0. No custom domain, no third-party inbound service.
 
