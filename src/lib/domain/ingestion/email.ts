@@ -1,4 +1,4 @@
-import { plainText } from "./feed";
+import { catalogueSkills, plainText } from "./feed";
 
 /** Job-alert senders accepted by the inbound endpoint. Anything else is ignored. */
 export const EMAIL_SOURCES = ["jobs-ch", "jobup", "indeed", "linkedin", "job-room", "ostjobs"] as const;
@@ -11,6 +11,8 @@ export interface EmailJob {
   location: string | null;
   workload: string | null;
   url: string;
+  skills: string[];
+  summary: string | null;
 }
 
 const SENDER_DOMAINS: ReadonlyArray<[RegExp, EmailSource]> = [
@@ -83,6 +85,17 @@ export function canonicalJobUrl(href: string, source: EmailSource, depth = 0): C
   return null;
 }
 
+const ALERT_NOISE = /^(easily apply|just posted|new|neu|nouveau|nuevo|sponsored|gesponsert|\d+\+? (days?|tage?n?|jours?) ago|vor \d+ tagen?|il y a \d+ jours?|actively recruiting|be an early applicant)$/i;
+
+/** Literal catalogue skills found in the visible alert text (title + snippet). Never inferred. */
+export function skillsInText(text: string): string[] {
+  const haystack = ` ${text.toLowerCase()} `;
+  return catalogueSkills.filter((skill) => {
+    const escaped = skill.toLowerCase().replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    return new RegExp(`(?:^|[^a-z0-9])${escaped}(?:$|[^a-z0-9])`).test(haystack);
+  });
+}
+
 const GENERIC_LINK_TEXT = /^(apply|apply now|view job|see job|jetzt bewerben|bewerben|stelle ansehen|job ansehen|mehr erfahren|details|postuler|voir l'offre|ver oferta|more|mehr)$/i;
 const WORKLOAD = /\b(\d{2,3}\s*(?:-|–|bis)\s*\d{2,3}\s*%|\d{2,3}\s*%)/;
 
@@ -113,19 +126,22 @@ export function parseAlertEmail(html: string, source: EmailSource): EmailJob[] {
     const usableTitle = title.length >= 3 && title.length <= 300 && !GENERIC_LINK_TEXT.test(title);
     if (existing && (!usableTitle || existing.title.length >= title.length)) continue;
     if (!usableTitle && !existing) {
-      jobs.set(canonical.externalId, { ...canonical, title: "", company: null, location: null, workload: null });
+      jobs.set(canonical.externalId, { ...canonical, title: "", company: null, location: null, workload: null, skills: [], summary: null });
       continue;
     }
     if (!usableTitle) continue;
     const fields = followingFields(html, (match.index ?? 0) + match[0].length).filter((field) => field !== title);
     const workloadField = fields.find((field) => WORKLOAD.test(field));
-    const rest = fields.filter((field) => field !== workloadField && !GENERIC_LINK_TEXT.test(field));
+    const rest = fields.filter((field) => field !== workloadField && !GENERIC_LINK_TEXT.test(field) && !ALERT_NOISE.test(field));
+    const summary = rest.slice(2).join(" · ").slice(0, 600) || null;
     jobs.set(canonical.externalId, {
       ...canonical,
       title,
       company: rest[0] ?? null,
       location: rest[1] ?? null,
-      workload: workloadField?.match(WORKLOAD)?.[1].replace(/\s+/g, "") ?? null,
+      workload: (workloadField ?? title).match(WORKLOAD)?.[1].replace(/\s+/g, "") ?? null,
+      skills: skillsInText(`${title} ${summary ?? ""}`).slice(0, 40),
+      summary,
     });
   }
   return [...jobs.values()].filter((job) => job.title.length >= 3).slice(0, 200);

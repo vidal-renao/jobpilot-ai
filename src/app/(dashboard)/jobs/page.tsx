@@ -1,3 +1,4 @@
+import { freshJobsFilter } from "@/lib/domain/jobs/freshness";
 import { getSettings } from "@/lib/domain/settings";
 import { getActiveSkills, getActiveProfile } from "@/lib/domain/professional-profile/active";
 import { profileMatch } from "@/lib/domain/matching/profile-match";
@@ -26,7 +27,6 @@ export default async function JobsPage({ searchParams }: { searchParams: Promise
 
   // Dynamic server request: use a single freshness cutoff.
   // eslint-disable-next-line react-hooks/purity
-  const freshSince=new Date(Date.now()-48*60*60*1000).toISOString();
   const [
     { data: jobsData, error: jobsError },
     { data: companies, error: companiesError },
@@ -42,7 +42,7 @@ export default async function JobsPage({ searchParams }: { searchParams: Promise
       .select("id,company_id,position,location,canton,contract_type,workload,work_model,required_languages,key_skills,date_posted,first_seen_at,salary,source_name,direct_job_url,description_summary,last_verified,verified_url,verification_method,source_key")
       .eq("status", "active")
       .not("verified_url", "is", null)
-      .gte("last_verified", freshSince)
+      .or(freshJobsFilter())
       .order("date_posted", { ascending: false, nullsFirst: false })
       .order("first_seen_at", { ascending: false }),
     ),
@@ -64,7 +64,7 @@ export default async function JobsPage({ searchParams }: { searchParams: Promise
 
   const [skills, settings, {active}] = await Promise.all([getActiveSkills(), getSettings(), getActiveProfile()]);
   const matches = (jobsData ?? []).flatMap((job) => {
-    const match = profileMatch({position:job.position,key_skills:job.key_skills ?? []},active,skills);
+    const match = profileMatch({position:job.position,key_skills:job.key_skills ?? [],location:job.location},active,skills);
     return match ? [{ job_id: job.id, ...match }] : [];
   }).sort((a, b) => b.match_score - a.match_score);
   const companyMap = new Map((companies as CompanyRow[] | null)?.map((company) => [company.id, company.name]) ?? []);

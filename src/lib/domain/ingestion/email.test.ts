@@ -29,6 +29,8 @@ describe("job alert email parsing", () => {
       company: "Muster AG",
       location: "Basel",
       workload: "80–100%",
+      skills: [],
+      summary: null,
     });
     expect(jobs[1]).toMatchObject({ title: "System Administrator", company: "Beispiel GmbH", location: "Chur", workload: null });
   });
@@ -39,6 +41,14 @@ describe("job alert email parsing", () => {
     expect(canonicalJobUrl("https://linkedin.com.evil.test/jobs/view/4012345678/", "linkedin")).toBeNull();
     expect(canonicalJobUrl("javascript:alert(1)", "indeed")).toBeNull();
     expect(canonicalJobUrl("https://www.jobs.ch/de/stellenangebote/detail/1b2c3d4e-0000-4a4a-8b8b-123456789abc/", "indeed")).toBeNull();
+  });
+
+  it("keeps the visible snippet and only literal skills, dropping alert noise", () => {
+    const html = '<a href="https://ch.indeed.com/rc/clk?jk=0123456789abcdef">IT Supporter:in 80%</a><br>Rapp AG<br>Basel<br>Easily apply<br>Just posted<br>Support für Microsoft 365, Intune und Windows 11 Clients.';
+    const [job] = parseAlertEmail(html, "indeed");
+    expect(job).toMatchObject({ company: "Rapp AG", location: "Basel", workload: "80%", summary: "Support für Microsoft 365, Intune und Windows 11 Clients." });
+    expect(job.skills).toEqual(expect.arrayContaining(["Microsoft 365", "Intune", "Windows 11"]));
+    expect(job.skills).not.toContain("Teams");
   });
 
   it("never invents fields it cannot read", () => {

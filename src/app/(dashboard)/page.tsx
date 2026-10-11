@@ -1,3 +1,4 @@
+import { freshJobsFilter } from "@/lib/domain/jobs/freshness";
 
 import { getTranslator, getLocale } from "@/lib/i18n/server";
 import { getPersonalInfo } from "@/lib/domain/career-profile/personal-info";
@@ -26,7 +27,6 @@ export default async function DashboardPage() {
 
   // Dynamic server request: use a single freshness cutoff.
   // eslint-disable-next-line react-hooks/purity
-  const freshSince=new Date(Date.now()-48*60*60*1000).toISOString();
   const [
     { data: jobs, error: jobsError },
     { data: companies, error: companiesError },
@@ -34,7 +34,7 @@ export default async function DashboardPage() {
     { data: runs, error: runsError },
     applicationsResult,
   ] = await Promise.all([
-    supabase.from("jobs").select("id,position,location,company_id,source_name,date_posted,first_seen_at,key_skills,verified_url").eq("status", "active").not("verified_url", "is", null).gte("last_verified", freshSince),
+    supabase.from("jobs").select("id,position,location,company_id,source_name,date_posted,first_seen_at,key_skills,verified_url").eq("status", "active").not("verified_url", "is", null).or(freshJobsFilter()),
     supabase.from("companies").select("id,name"),
     supabase.from("source_registry").select("slug,name,status,last_ingested_at"),
     supabase.from("search_runs").select("started_at,completed_at,jobs_discovered,jobs_validated,jobs_active").order("started_at", { ascending: false }).limit(1),
@@ -50,7 +50,7 @@ export default async function DashboardPage() {
   const reminders = followUpReminders(applications, calendarDate(new Date(), settings.timezone));
   const due = reminders.filter(item => item.timing !== "upcoming");
   const matches = (jobs ?? []).flatMap((job) => {
-    const match = profileMatch({position:job.position,key_skills:job.key_skills ?? []},active,skills);
+    const match = profileMatch({position:job.position,key_skills:job.key_skills ?? [],location:job.location},active,skills);
     return match ? [{ job_id: job.id, ...match }] : [];
   }).sort((a, b) => b.match_score - a.match_score);
   const companyMap = new Map((companies as Company[] | null)?.map((company) => [company.id, company.name]) ?? []);
