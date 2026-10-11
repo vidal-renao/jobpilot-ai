@@ -3013,5 +3013,10 @@
     "en": "Profile sections",
     "de": "Profilbereiche",
     "es": "Secciones del perfil"
+  },
+  "Filtros": {
+    "en": "Filters",
+    "de": "Filter",
+    "es": "Filtros"
   }
 }
