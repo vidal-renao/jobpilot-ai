@@ -9,7 +9,8 @@ import { getSettings } from "@/lib/domain/settings";
 import { getActiveSkills, getActiveProfile } from "@/lib/domain/professional-profile/active";
 import { profileMatch } from "@/lib/domain/matching/profile-match";
 import Link from "next/link";
-import { InstallApp } from "@/components/pwa/install-app";
+import { DownloadAppCard } from "@/components/pwa/download-app";
+import { installQr } from "@/lib/pwa/qr";
 
 import { createClient } from "@/lib/supabase/server";
 import { getSessionUser } from "@/lib/domain/shared/auth-context";
@@ -34,14 +35,14 @@ export default async function DashboardPage() {
     { data: sources, error: sourcesError },
     { data: runs, error: runsError },
     applicationsResult,
-    skills, settings, personal, { active },
+    skills, settings, personal, { active }, qr,
   ] = await Promise.all([
     fetchAllRows((from, to) => supabase.from("jobs").select("id,position,location,company_id,source_name,date_posted,first_seen_at,key_skills,verified_url").eq("status", "active").not("verified_url", "is", null).or(freshJobsFilter()).order("id").range(from, to)),
     supabase.from("companies").select("id,name"),
     supabase.from("source_registry").select("slug,name,status,last_ingested_at"),
     supabase.from("search_runs").select("started_at,completed_at,jobs_discovered,jobs_validated,jobs_active").order("started_at", { ascending: false }).limit(1),
     user ? supabase.from("applications").select("id,job_id,status,follow_up_date").eq("user_id", user.id) : Promise.resolve({ data: [], error: null }),
-    getActiveSkills(), getSettings(), getPersonalInfo(), getActiveProfile(),
+    getActiveSkills(), getSettings(), getPersonalInfo(), getActiveProfile(), installQr(),
   ]);
 
   const applications = applicationsResult.data ?? [];
@@ -71,11 +72,12 @@ export default async function DashboardPage() {
 
   return (
     <div className="flex flex-col gap-6">
-      <InstallApp dismissible />
       <section className="flex flex-col gap-4 sm:flex-row sm:flex-wrap sm:items-end sm:justify-between sm:gap-5">
         <div><p className="mb-2 text-sm font-medium text-blue-700">{t("Mi espacio")}</p><h1 className="font-headline text-2xl font-semibold tracking-tight text-slate-950 sm:text-4xl">{personal?.fullName ? `${t("Hola")}, ${personal.fullName}` : t("Bienvenido a JobPilot")}</h1><p className="mt-3 text-sm leading-6 text-slate-600">{t("Tu perfil, tus oportunidades y el siguiente paso de cada candidatura.")}</p></div>
         <Link href="/jobs" className="inline-flex items-center justify-center gap-2 rounded-xl bg-blue-700 px-5 py-3 text-sm font-semibold text-white shadow-sm hover:bg-blue-800 sm:rounded-md"><Icon name="search" className="text-[20px]" aria-hidden />{t("Buscar ofertas")}</Link>
       </section>
+
+      <DownloadAppCard qrSvg={qr.svg} installUrl={qr.url} />
 
       <section className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-8">
         <div className="flex flex-wrap items-center justify-between gap-3"><h2 className="text-lg font-semibold sm:text-xl">{t("Mis tareas")}</h2><Link href="/alerts" className="text-sm font-semibold text-blue-700 hover:underline">{t("Todos mis avisos →")}</Link></div>
