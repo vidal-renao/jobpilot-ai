@@ -34,6 +34,7 @@ export function MailConnectionsCard({ connections, status, timezone }: { connect
     </ul>
     <div className="flex flex-wrap items-center gap-3">
     {connections.some((c) => c.status === "active") && <button type="button" disabled={pending} className="rounded border px-4 py-2" onClick={() => startTransition(async () => {
+      setMessage("Leyendo tus alertas… puede tardar hasta un minuto.");
       try {
         const response = await fetch("/api/integrations/microsoft/sync", { method: "POST" });
         const body = await response.json() as { alerts?: number; written?: number; errors?: number; error?: string };
@@ -41,7 +42,7 @@ export function MailConnectionsCard({ connections, status, timezone }: { connect
         else setMessage(`${t("Lectura completada")}: ${body.alerts ?? 0} ${t("alertas")}, ${body.written ?? 0} ${t("ofertas guardadas")}${body.errors ? ` · ${body.errors} ${t("cuentas con error")}` : ""}.`);
         router.refresh();
       } catch { setMessage("No se pudo leer el correo."); }
-    })}>{t("Leer ahora")}</button>}
+    })}>{pending ? t("Leyendo…") : t("Leer ahora")}</button>}
     <a href="/api/integrations/microsoft/connect" className="inline-block rounded bg-primary px-4 py-2 text-on-primary">{connections.length ? t("Conectar otra cuenta") : t("Conectar Outlook / Hotmail")}</a>
     </div>
   </Card>;

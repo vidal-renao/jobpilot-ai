@@ -2243,5 +2243,15 @@
     "en": "Mail could not be read.",
     "de": "E-Mails konnten nicht gelesen werden.",
     "es": "No se pudo leer el correo."
+  },
+  "Leyendo tus alertas… puede tardar hasta un minuto.": {
+    "en": "Reading your alerts… this can take up to a minute.",
+    "de": "Deine Alerts werden gelesen… das kann bis zu einer Minute dauern.",
+    "es": "Leyendo tus alertas… puede tardar hasta un minuto."
+  },
+  "Leyendo…": {
+    "en": "Reading…",
+    "de": "Wird gelesen…",
+    "es": "Leyendo…"
   }
 }

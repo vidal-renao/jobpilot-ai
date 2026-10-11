@@ -51,6 +51,13 @@ describe("job alert email parsing", () => {
     expect(job.skills).not.toContain("Teams");
   });
 
+  it("never leaks truncated markup into fields", () => {
+    const html = '<a href="https://ch.indeed.com/rc/clk?jk=0123456789abcdee">Magaziner:in</a><br>Coop<br>Oberwil, BL<br>Gerade geschaltet<td align="center" val';
+    const [job] = parseAlertEmail(html, "indeed");
+    expect(job).toMatchObject({ company: "Coop", location: "Oberwil, BL" });
+    expect(JSON.stringify(job)).not.toMatch(/<|>/);
+  });
+
   it("never invents fields it cannot read", () => {
     const [job] = parseAlertEmail('<a href="https://www.linkedin.com/jobs/view/4012345678/">Digital Workplace Specialist</a>', "linkedin");
     expect(job).toMatchObject({ company: null, location: null, workload: null });
