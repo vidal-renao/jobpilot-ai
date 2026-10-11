@@ -6,6 +6,7 @@ import { useI18n } from "@/lib/i18n/provider";
 import { Icon } from "@/components/ui/icon";
 import { ChevronGlyph, CloseGlyph } from "@/components/ui/nav-glyphs";
 import { LanguageSwitcher } from "./language-switcher";
+import { InstallApp } from "@/components/pwa/install-app";
 import { ProfessionalProfileSelector } from "./professional-profile-selector";
 import { DESKTOP_NAV_FOOTER, DESKTOP_NAV_PRIMARY, NAV_CHILDREN, PROFILE_NAV, isNavItemActive } from "@/lib/navigation/nav-config";
 import { cn } from "@/lib/utils/cn";
@@ -93,6 +94,7 @@ export function MobileNavDrawer({ open, onClose, email, profiles, activeProfileI
 
           <div className="mt-4 flex flex-col gap-0.5 border-t border-slate-100 pt-4">
             {DESKTOP_NAV_FOOTER.map((item) => link(item))}
+            <InstallApp variant="menu" />
           </div>
         </div>
 

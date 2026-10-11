@@ -1,5 +1,6 @@
 import { ApplicationsTracker } from "@/components/features/applications/applications-tracker";
 import { createClient } from "@/lib/supabase/server";
+import { getSessionUser } from "@/lib/domain/shared/auth-context";
 import Link from "next/link";
 import { getTranslator } from "@/lib/i18n/server";
 
@@ -10,9 +11,7 @@ export const revalidate = 60;
 
 export default async function ApplicationsPage() {
   const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  const user = await getSessionUser();
 
   if (!user) return <ApplicationsTracker items={[]} />;
 
