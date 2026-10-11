@@ -147,3 +147,18 @@ body {
     "GRAD" 0,
     "opsz" 24;
 }
+
+/* Responsive safety: grid tracks never grow past the viewport because of long, unbroken
+   content (job titles, locations, URLs); and no page can ever scroll sideways. */
+.grid > * {
+  min-width: 0;
+}
+html,
+body {
+  overflow-x: clip;
+}
+h1,
+h2,
+h3 {
+  overflow-wrap: anywhere;
+}
