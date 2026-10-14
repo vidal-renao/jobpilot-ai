@@ -46,7 +46,7 @@ export default async function JobsPage({ searchParams }: { searchParams: Promise
     withTransientSupabaseRetry(() => fetchAllRows((from, to) =>
       supabase
       .from("jobs")
-      .select("id,company_id,position,location,contract_type,workload,work_model,key_skills,date_posted,first_seen_at,salary,source_name,description_summary,last_verified,verified_url")
+      .select("id,company_id,position,location,contract_type,workload,work_model,key_skills,date_posted,first_seen_at,salary,source_name,description_summary,last_verified,verified_url,owner_user_id")
       .eq("status", "active")
       .not("verified_url", "is", null)
       .or(freshJobsFilter())
@@ -109,6 +109,8 @@ export default async function JobsPage({ searchParams }: { searchParams: Promise
       isFavorite: favoriteSet.has(job.id),
       applicationStatus: application?.status ?? "not_applied",
       packageId: packageMap.get(job.id)?.id ?? null,
+      // Private to this user (alert, link, manual) and not yet sent: the user may delete it.
+      deletable: Boolean(user && job.owner_user_id === user.id) && !["applied", "interview", "rejected", "offer"].includes(application?.status ?? ""),
       area: ROLE_AREA_LABELS[roleGroup(job.position) ?? ""] ?? null,
       coords: (() => { const place = placeOf(job.location); return place ? { lat: place.lat, lon: place.lon } : null; })(),
       workMode: workModeOf(job.location, job.work_model),

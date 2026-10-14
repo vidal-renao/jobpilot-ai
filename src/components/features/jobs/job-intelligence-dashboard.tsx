@@ -6,7 +6,7 @@ import { useEffect, useMemo, useState, useTransition } from "react";
 
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-import { setApplicationStatus, toggleFavorite } from "@/app/(dashboard)/jobs/actions";
+import { deleteJob, setApplicationStatus, toggleFavorite } from "@/app/(dashboard)/jobs/actions";
 import { prepareApplication } from "@/app/(dashboard)/applications/package-actions";
 import { ORIGIN_PLACES, distanceKm, type WorkMode } from "@/lib/catalogue/places";
 import { AddJobLink } from "./add-job-link";
@@ -34,6 +34,7 @@ type Job = {
   isFavorite: boolean;
   applicationStatus: string;
   packageId: string | null;
+  deletable: boolean;
   area: string | null;
   coords: { lat: number; lon: number } | null;
   workMode: WorkMode;
@@ -83,6 +84,13 @@ function dateTime(value: string | null, timezone: string, locale: string) {
   return new Intl.DateTimeFormat(locale, { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit", timeZone: timezone }).format(new Date(value));
 }
 
+/** Days since publication (or first sighting when the portal gives no date), as "hoy", "hace 4 días"… */
+function ageOf(job: Pick<Job, "datePosted" | "firstSeenAt">, now: number, locale: string) {
+  const posted = job.datePosted ? new Date(`${job.datePosted}T12:00:00`).getTime() : null;
+  const days = Math.max(0, Math.floor((now - (posted ?? new Date(job.firstSeenAt).getTime())) / 86_400_000));
+  return { posted: posted !== null, days, text: new Intl.RelativeTimeFormat(locale, { numeric: "auto" }).format(-days, "day") };
+}
+
 function areaFor(job: Job) {
   return job.location;
 }
@@ -119,6 +127,13 @@ export function JobIntelligenceDashboard({ homePlace, jobs, sources, lastRun, in
   const [pending, startTransition] = useTransition();
 
   const [preparing, setPreparing] = useState<string | null>(null);
+  const [confirmDelete, setConfirmDelete] = useState<string | null>(null);
+  const remove = (jobId: string) => startTransition(async () => {
+    setError(""); setConfirmDelete(null);
+    const result = await deleteJob(jobId);
+    if (!result.success) { setError(result.error); return; }
+    router.refresh();
+  });
   const prepare = (jobId: string) => startTransition(async () => {
     setError(""); setPreparing(jobId);
     const result = await prepareApplication(jobId);
@@ -142,7 +157,9 @@ export function JobIntelligenceDashboard({ homePlace, jobs, sources, lastRun, in
         if (area !== "all" && areaFor(job) !== area) return false;
         if (workflow !== "all" && job.applicationStatus !== workflow) return false;
         if (favoriteOnly && !job.isFavorite) return false;
-        if (minScore === "match" && job.score === null) return false;
+        // "Solo compatibles" is the default view; favourites and pipeline filters are explicit choices
+        // and must show the user's own jobs even when they do not match the active profile.
+        if (minScore === "match" && job.score === null && !favoriteOnly && workflow === "all") return false;
         if (minScore !== "match" && minScore !== "all" && (job.score ?? -1) < Number(minScore)) return false;
         if (roleArea !== "all" && job.area !== roleArea) return false;
         if (workMode !== "all" && job.workMode !== workMode) return false;
@@ -271,8 +288,10 @@ export function JobIntelligenceDashboard({ homePlace, jobs, sources, lastRun, in
             </div>
 
             <div className="mt-4 flex flex-wrap gap-2 text-xs">
-              <span className="rounded-full bg-blue-50 px-2.5 py-1 font-medium text-blue-700">{t("Publicada:")}{" "}{t(relativeDate(job.datePosted, locale))}</span>
-              <span className="rounded-full bg-slate-100 px-2.5 py-1 text-slate-700">{t("Detectada:")}{" "}{detectedDate(job.firstSeenAt, locale)}</span>
+              {(() => { const age = ageOf(job, now, locale); return (
+                <span title={`${t("Publicada:")} ${t(relativeDate(job.datePosted, locale))} · ${t("Detectada:")} ${detectedDate(job.firstSeenAt, locale)}`} className={`rounded-full px-2.5 py-1 font-semibold ${age.days > 30 ? "bg-amber-50 text-amber-800" : "bg-blue-50 text-blue-700"}`}>{age.posted ? t("Publicada") : t("Detectada")} {age.text}</span>
+              ); })()}
+              {job.datePosted && <span className="rounded-full bg-slate-100 px-2.5 py-1 text-slate-700">{t("Detectada:")}{" "}{detectedDate(job.firstSeenAt, locale)}</span>}
               <span className="rounded-full bg-slate-100 px-2.5 py-1 text-slate-700">{areaFor(job)}{distanceOf(job) !== null ? ` · ≈ ${distanceOf(job)} km` : ""}</span>
               {job.workMode === "remote" && <span className="rounded-full bg-indigo-50 px-2.5 py-1 font-medium text-indigo-700">{t("Remoto")}</span>}
               {job.workMode === "hybrid" && <span className="rounded-full bg-indigo-50 px-2.5 py-1 font-medium text-indigo-700">{t("Híbrido")}</span>}
@@ -293,6 +312,15 @@ export function JobIntelligenceDashboard({ homePlace, jobs, sources, lastRun, in
             <div className="mt-5 flex flex-col gap-3 border-t border-slate-100 pt-4 sm:flex-row sm:items-center sm:justify-between">
               <div className="flex flex-wrap gap-2">
                 <button disabled={pending} type="button" onClick={() => run(() => toggleFavorite(job.id, !job.isFavorite))} className="rounded-xl border border-slate-200 px-3 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-50">{job.isFavorite ? t("★ Guardada") : t("☆ Guardar")}</button>
+                {job.deletable && (confirmDelete === job.id ? (
+                  <span className="flex items-center gap-1 rounded-xl border border-red-200 bg-red-50 px-2 py-1 text-sm text-red-800">
+                    {t("¿Eliminar?")}
+                    <button type="button" disabled={pending} onClick={() => remove(job.id)} className="rounded-lg bg-red-600 px-2 py-1 font-semibold text-white hover:bg-red-700 disabled:opacity-50">{t("Sí")}</button>
+                    <button type="button" disabled={pending} onClick={() => setConfirmDelete(null)} className="rounded-lg px-2 py-1 font-medium hover:bg-red-100">{t("No")}</button>
+                  </span>
+                ) : (
+                  <button type="button" disabled={pending} onClick={() => setConfirmDelete(job.id)} aria-label={`${t("Eliminar oferta")}: ${job.position}`} className="rounded-xl border border-slate-200 px-3 py-2 text-sm font-semibold text-red-700 hover:bg-red-50 disabled:opacity-50">{t("Eliminar")}</button>
+                ))}
                 <select aria-label={`${t("Estado")}: ${job.position}`} disabled={pending} value={job.applicationStatus} onChange={(e) => run(() => setApplicationStatus(job.id, e.target.value))} className="rounded-xl border border-slate-200 px-3 py-2 text-sm font-medium text-slate-700 disabled:opacity-50">
                   {Object.entries(STATUS_LABELS).map(([value, label]) => <option key={value} value={value}>{t(label)}</option>)}
                 </select>

@@ -130,7 +130,14 @@ export async function preparePackage(jobId: string, options: { locale?: string; 
 export interface ApplicationPackage {
   id: string; jobId: string; profileId: string; profileName: string; locale: DocumentLocale; detectedLocale: DetectedLocale | null;
   status: "draft" | "sent" | "discarded"; letter: Letter; contact: Contact | null; letterEdited: boolean; gaps: string[]; cv: ApplicationCv; job: PackageJob; updatedAt: string;
+  /** Tracker state of the same job: an application can be sent outside the package (portal, mail, manual). */
+  application: { status: string; date: string | null } | null;
 }
+
+/** Statuses meaning the application has actually been sent to the employer. */
+export const SENT_APPLICATION_STATUSES = ["applied", "interview", "rejected", "offer"] as const;
+export const isSentApplication = (status: string | null | undefined) =>
+  SENT_APPLICATION_STATUSES.some((value) => value === status);
 
 export async function getPackage(id: string): Promise<ApplicationPackage | null> {
   z.uuid().parse(id);
@@ -139,16 +146,18 @@ export async function getPackage(id: string): Promise<ApplicationPackage | null>
   const { data, error } = await client.from("application_packages").select("id,job_id,professional_profile_id,cv_id,locale,detected_locale,status,letter,letter_edited,gaps,updated_at,contact").eq("id", id).eq("user_id", userId).maybeSingle();
   if (error) throw new DomainError("No se pudo leer la candidatura.");
   if (!data) return null;
-  const [cv, profile, job] = await Promise.all([
+  const [cv, profile, job, application] = await Promise.all([
     client.from("cvs").select("snapshot").eq("id", data.cv_id).eq("user_id", userId).single(),
     client.from("professional_profiles").select("name").eq("id", data.professional_profile_id).single(),
     loadJob(data.job_id),
+    client.from("applications").select("status,application_date").eq("user_id", userId).eq("job_id", data.job_id).maybeSingle(),
   ]);
   if (cv.error || !cv.data) throw new DomainError("CV de la candidatura no disponible.");
   return {
     id: data.id, jobId: data.job_id, profileId: data.professional_profile_id, profileName: profile.data?.name ?? "", locale: data.locale, detectedLocale: data.detected_locale,
     status: data.status, letter: letterSchema.parse(data.letter), contact: contactSchema.safeParse(data.contact).success ? contactSchema.parse(data.contact) : null, letterEdited: data.letter_edited, gaps: z.array(z.string()).parse(data.gaps),
     cv: applicationCvSchema.parse(cv.data.snapshot), job, updatedAt: data.updated_at,
+    application: application.data ? { status: application.data.status as string, date: (application.data.application_date as string | null) ?? null } : null,
   };
 }
 
@@ -177,11 +186,18 @@ export async function decidePackage(id: string, decision: "sent" | "discarded" |
   z.uuid().parse(id);
   const userId = await requireUserId();
   const client = await createClient();
+  const { data: pkg } = await client.from("application_packages").select("job_id").eq("id", id).eq("user_id", userId).maybeSingle();
+  if (!pkg) throw new DomainError("No se pudo actualizar la candidatura.");
+  const { data: current } = await client.from("applications").select("status").eq("user_id", userId).eq("job_id", pkg.job_id).maybeSingle();
+  const alreadySent = isSentApplication(current?.status as string | undefined);
+  // An application already sent (recorded by hand, from the mailbox or a portal) is never discarded.
+  if (decision === "discarded" && alreadySent) throw new DomainError("Esta oferta ya está aplicada: no se puede descartar.");
   const { data, error } = await client.from("application_packages")
     .update({ status: decision, decided_at: decision === "draft" ? null : new Date().toISOString() })
     .eq("id", id).eq("user_id", userId).select("job_id").maybeSingle();
   if (error || !data) throw new DomainError("No se pudo actualizar la candidatura.");
-  if (decision === "sent") {
+  // Already sent: keep its real status and date (never overwrite "interview" with "applied").
+  if (decision === "sent" && !alreadySent) {
     const today = new Date();
     const followUp = new Date(today.getTime() + 7 * 86_400_000);
     const iso = (date: Date) => date.toISOString().slice(0, 10);
