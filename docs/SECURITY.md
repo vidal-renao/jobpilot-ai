@@ -158,6 +158,8 @@ The Supabase service-role key bypasses RLS entirely. Treat it as a loaded gun.
 
 ---
 
+**Link import (2026-10-14):** `jobpilot.import_user_job` is a `SECURITY DEFINER` RPC callable by `authenticated` (no service role). It derives the owner from `auth.uid()`, validates every field and is rate-limited (60/day). The server-side page fetch guards against SSRF: https only, no IP literals/credentials/custom ports, DNS resolution checked against private, loopback, link-local and CGNAT ranges on every redirect hop (max 3), 8 s timeout, 2 MB cap, HTML only.
+
 ## 6. Validation
 
 - **Validate at the boundary, trust internally.** Every Server Action and Route Handler validates its input with a `lib/validations/*` Zod schema before touching domain logic — internal function calls between already-validated, already-typed domain code do not re-validate defensively.

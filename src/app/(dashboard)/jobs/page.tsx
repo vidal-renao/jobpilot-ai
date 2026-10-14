@@ -4,6 +4,7 @@ import { getSettings } from "@/lib/domain/settings";
 import { getActiveSkills, getActiveProfile } from "@/lib/domain/professional-profile/active";
 import { profileMatch } from "@/lib/domain/matching/profile-match";
 import { JobIntelligenceDashboard } from "@/components/features/jobs/job-intelligence-dashboard";
+import { AddJobLink } from "@/components/features/jobs/add-job-link";
 import { withTransientSupabaseRetry } from "@/lib/supabase/query-retry";
 import { createClient } from "@/lib/supabase/server";
 import { getSessionUser } from "@/lib/domain/shared/auth-context";
@@ -119,5 +120,5 @@ export default async function JobsPage({ searchParams }: { searchParams: Promise
   // Dynamic Server Component: capture one request timestamp for stable hydration.
   // eslint-disable-next-line react-hooks/purity
   const requestTime = Date.now();
-  return <JobIntelligenceDashboard homePlace={placeOf(person?.location)?.name ?? null} ingestionStatus={health?.status ?? null} profileName={active?.name ?? ""} timezone={settings.timezone} jobSort={settings.job_sort} now={requestTime} key={`${active?.id ?? "none"}:${q ?? ""}`} initialQuery={q ?? ""} jobs={jobs} sources={sources ?? []} lastRun={runs?.[0] ?? null} />;
+  return <div className="flex flex-col gap-4"><AddJobLink /><JobIntelligenceDashboard homePlace={placeOf(person?.location)?.name ?? null} ingestionStatus={health?.status ?? null} profileName={active?.name ?? ""} timezone={settings.timezone} jobSort={settings.job_sort} now={requestTime} key={`${active?.id ?? "none"}:${q ?? ""}`} initialQuery={q ?? ""} jobs={jobs} sources={sources ?? []} lastRun={runs?.[0] ?? null} /></div>;
 }
