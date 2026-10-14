@@ -9,6 +9,7 @@ import Link from "next/link";
 import { setApplicationStatus, toggleFavorite } from "@/app/(dashboard)/jobs/actions";
 import { prepareApplication } from "@/app/(dashboard)/applications/package-actions";
 import { ORIGIN_PLACES, distanceKm, type WorkMode } from "@/lib/catalogue/places";
+import { AddJobLink } from "./add-job-link";
 
 const PAGE_SIZE = 40;
 
@@ -136,7 +137,7 @@ export function JobIntelligenceDashboard({ homePlace, jobs, sources, lastRun, in
     return jobs
       .filter((job) => {
         const haystack = `${job.position} ${job.company} ${job.location} ${job.skills.join(" ")}`.toLowerCase();
-        if (query && !haystack.includes(query.toLowerCase())) return false;
+        if (query && !/^https?:\/\//i.test(query.trim()) && !haystack.includes(query.toLowerCase())) return false;
         if (source !== "all" && job.sourceName !== source) return false;
         if (area !== "all" && areaFor(job) !== area) return false;
         if (workflow !== "all" && job.applicationStatus !== workflow) return false;
@@ -214,15 +215,16 @@ export function JobIntelligenceDashboard({ homePlace, jobs, sources, lastRun, in
       </section>
 
       <div className="flex gap-2 lg:hidden">
-        <input aria-label={t("Buscar ofertas")} value={query} onChange={(e) => setQuery(e.target.value)} placeholder={t("Buscar puesto, empresa, skill…")} className="min-w-0 flex-1 rounded-xl border border-slate-200 bg-white px-3 py-3 text-sm shadow-sm outline-none ring-blue-500 focus:ring-2" />
+        <input aria-label={t("Buscar ofertas")} value={query} onChange={(e) => setQuery(e.target.value)} placeholder={t("Buscar puesto, empresa, skill… o pegar enlace")} className="min-w-0 flex-1 rounded-xl border border-slate-200 bg-white px-3 py-3 text-sm shadow-sm outline-none ring-blue-500 focus:ring-2" />
         <button type="button" onClick={() => setShowFilters((v) => !v)} aria-expanded={showFilters} aria-controls="job-filters" className={`flex shrink-0 items-center gap-2 rounded-xl border px-4 text-sm font-semibold shadow-sm ${showFilters || activeFilters ? "border-blue-200 bg-blue-50 text-blue-800" : "border-slate-200 bg-white text-slate-700"}`}>
           <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="M4 6h16M7 12h10M10 18h4" /></svg>
           {t("Filtros")}{activeFilters ? <span className="rounded-full bg-blue-700 px-1.5 text-[11px] text-white">{activeFilters}</span> : null}
         </button>
       </div>
+      {/^https?:\/\/\S+$/i.test(query.trim()) && <AddJobLink key={query.trim()} initialUrl={query.trim()} autoRead compact />}
       <div id="job-filters" className={`${showFilters ? "flex" : "hidden"} flex-col gap-3 lg:flex`}>
       <section className="grid min-w-0 grid-cols-1 gap-3 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm [&>input]:min-w-0 [&>input]:w-full [&>select]:min-w-0 [&>select]:w-full sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-6">
-        <input aria-label={t("Buscar ofertas")} value={query} onChange={(e) => setQuery(e.target.value)} placeholder={t("Buscar puesto, empresa, skill…")} className="hidden rounded-xl border border-slate-200 px-3 py-2.5 text-sm outline-none ring-blue-500 transition focus:ring-2 md:col-span-2 lg:block" />
+        <input aria-label={t("Buscar ofertas")} value={query} onChange={(e) => setQuery(e.target.value)} placeholder={t("Buscar puesto, empresa, skill… o pegar enlace")} className="hidden rounded-xl border border-slate-200 px-3 py-2.5 text-sm outline-none ring-blue-500 transition focus:ring-2 md:col-span-2 lg:block" />
         <select aria-label={t("Localidad")} value={area} onChange={(e) => setArea(e.target.value)} className="rounded-xl border border-slate-200 px-3 py-2.5 text-sm"><option value="all">{t("Todas las localidades")}</option>{areas.map((x) => <option key={x}>{x}</option>)}</select>
         <select aria-label={t("Fuente")} value={source} onChange={(e) => setSource(e.target.value)} className="rounded-xl border border-slate-200 px-3 py-2.5 text-sm"><option value="all">{t("Todas las fuentes")}</option>{sourceNames.map((x) => <option key={x}>{x}</option>)}</select>
         <select aria-label={t("Fecha")} value={freshness} onChange={(e) => setFreshness(e.target.value)} className="rounded-xl border border-slate-200 px-3 py-2.5 text-sm"><option value="all">{t("Todas las fechas")}</option><option value="24h">{t("Últimas 24 h")}</option><option value="3d">{t("Últimos 3 días")}</option><option value="7d">{t("Última semana")}</option></select>

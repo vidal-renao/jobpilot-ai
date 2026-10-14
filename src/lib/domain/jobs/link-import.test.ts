@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { emptyDraft, extractJobDraft, isPrivateAddress, jobDraftSchema, parseJobUrl } from "./link-import";
+import { canonicalPortalUrl, emptyDraft, extractJobDraft, isPortalSearchWithoutJob, isPrivateAddress, jobDraftSchema, parseJobUrl } from "./link-import";
 
 const page = (ld: unknown, extra = "") =>
   `<html><head><title>Ignored</title><script type="application/ld+json">${JSON.stringify(ld)}</script>${extra}</head><body></body></html>`;
@@ -70,5 +70,32 @@ describe("jobDraftSchema", () => {
     expect(jobDraftSchema.safeParse(base).success).toBe(true);
     expect(jobDraftSchema.safeParse({ ...base, url: "http://x.ch/1" }).success).toBe(false);
     expect(jobDraftSchema.safeParse({ ...base, title: "x" }).success).toBe(false);
+  });
+});
+
+describe("canonicalPortalUrl", () => {
+  it("reduces an Indeed search page to the selected job (vjk)", () => {
+    expect(canonicalPortalUrl("https://ch.indeed.com/jobs?q=&l=Schweiz&from=searchOnHP%2Cwhereautocomplete&vjk=254979cba65e27c8"))
+      .toEqual({ source: "indeed", externalId: "254979cba65e27c8", url: "https://ch.indeed.com/viewjob?jk=254979cba65e27c8" });
+  });
+  it("handles jobs.ch search pages (jobid) and LinkedIn searches (currentJobId)", () => {
+    expect(canonicalPortalUrl("https://www.jobs.ch/de/stellenangebote/?jobid=1b2c3d4e-0000-4a4a-8b8b-123456789abc&term=it")?.url)
+      .toBe("https://www.jobs.ch/de/stellenangebote/detail/1b2c3d4e-0000-4a4a-8b8b-123456789abc/");
+    expect(canonicalPortalUrl("https://www.linkedin.com/jobs/search/?currentJobId=4478381360&keywords=it")?.url).toBe("https://www.linkedin.com/jobs/view/4478381360/");
+    expect(canonicalPortalUrl("https://www.linkedin.com/jobs/view/it-support-at-muster-4478381360?trk=x")?.url).toBe("https://www.linkedin.com/jobs/view/4478381360/");
+  });
+  it("leaves company sites alone", () => {
+    expect(canonicalPortalUrl("https://www.gebr-egli.ch/jobs/system-engineer")).toBeNull();
+  });
+});
+
+describe("isPortalSearchWithoutJob", () => {
+  it("flags result lists without a selected job", () => {
+    expect(isPortalSearchWithoutJob("https://ch.indeed.com/jobs?q=it&l=Basel")).toBe(true);
+    expect(isPortalSearchWithoutJob("https://www.linkedin.com/jobs/search/?keywords=it")).toBe(true);
+  });
+  it("does not flag a list with a selected job or a company page", () => {
+    expect(isPortalSearchWithoutJob("https://ch.indeed.com/jobs?q=it&vjk=254979cba65e27c8")).toBe(false);
+    expect(isPortalSearchWithoutJob("https://www.gebr-egli.ch/jobs/")).toBe(false);
   });
 });

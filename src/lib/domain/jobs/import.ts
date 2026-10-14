@@ -4,7 +4,7 @@ import { createClient } from "@/lib/supabase/server";
 import { requireUserId } from "@/lib/domain/shared/auth-context";
 import { DomainError } from "@/lib/domain/shared/errors";
 import { boundedText } from "@/lib/domain/ingestion/feed";
-import { emptyDraft, extractJobDraft, isPrivateAddress, jobDraftSchema, parseJobUrl, type JobDraft } from "./link-import";
+import { canonicalPortalUrl, emptyDraft, extractJobDraft, isPortalSearchWithoutJob, isPrivateAddress, jobDraftSchema, parseJobUrl, type JobDraft } from "./link-import";
 
 const MAX_BYTES = 2_000_000;
 const TIMEOUT_MS = 8_000;
@@ -40,20 +40,43 @@ async function fetchPage(start: URL): Promise<{ html: string; finalUrl: string }
   throw new Error("TOO_MANY_REDIRECTS");
 }
 
+/** A vacancy already visible to the user (alerts, catalogue or a previous import) with the same canonical link. */
+async function findExistingJob(canonicalUrl: string, externalId: string | null): Promise<JobDraft | null> {
+  const client = await createClient();
+  let query = client.from("jobs").select("id,position,location,workload,key_skills,description_summary,date_posted,company_id,verified_url").eq("status", "active");
+  // Portal ids identify the vacancy whatever language or slug the stored link uses.
+  query = externalId ? query.ilike("verified_url", `%${externalId.replace(/[%_]/g, "")}%`) : query.eq("verified_url", canonicalUrl);
+  const { data } = await query.limit(1).maybeSingle();
+  if (!data) return null;
+  const { data: company } = await client.from("companies").select("name").eq("id", data.company_id).maybeSingle();
+  return {
+    url: (data.verified_url as string) ?? canonicalUrl, existingJobId: data.id as string,
+    title: data.position as string, company: (company?.name as string) ?? "", location: (data.location as string) ?? "",
+    workload: (data.workload as string | null) ?? null, datePosted: (data.date_posted as string | null) ?? null,
+    summary: (data.description_summary as string | null) ?? null, skills: (data.key_skills as string[] | null) ?? [], quality: "structured",
+  };
+}
+
 /**
- * Reads a job page from any portal and returns an editable draft. Never throws for unreadable pages
+ * Reads a job page from any portal and returns an editable draft. Search-result links are reduced to
+ * the selected vacancy; vacancies already in JobPilot are reused. Never throws for unreadable pages
  * (login walls, blocked bots): the user then completes the draft by hand.
  */
 export async function previewJobFromUrl(input: string): Promise<JobDraft> {
   await requireUserId();
   let url: URL;
   try { url = parseJobUrl(input); } catch { throw new DomainError("El enlace debe ser una dirección https pública."); }
+  if (isPortalSearchWithoutJob(url.toString())) throw new DomainError("Ese enlace es una lista de resultados. Abre la oferta que te interesa y copia ese enlace.");
+  const portal = canonicalPortalUrl(url.toString());
+  const target = portal ? parseJobUrl(portal.url) : url;
+  const existing = await findExistingJob(target.toString(), portal?.externalId ?? null).catch(() => null);
+  if (existing) return existing;
   try {
-    const { html, finalUrl } = await fetchPage(url);
-    const draft = extractJobDraft(html, finalUrl);
-    return draft.quality === "none" ? { ...emptyDraft(url.toString()) } : draft;
+    const { html, finalUrl } = await fetchPage(target);
+    const draft = extractJobDraft(html, portal ? target.toString() : finalUrl);
+    return draft.quality === "none" ? emptyDraft(target.toString()) : draft;
   } catch {
-    return emptyDraft(url.toString());
+    return emptyDraft(target.toString());
   }
 }
 
@@ -65,7 +88,14 @@ export async function saveUserJob(input: unknown): Promise<SavedJob> {
   if (!parsed.success) throw new DomainError("Revisa los datos: el puesto es obligatorio y el enlace debe ser https.");
   await requireUserId();
   const client = await createClient();
-  const { data, error } = await client.rpc("import_user_job", { p_job: parsed.data });
+  if (parsed.data.existingJobId) {
+    // Reuse the vacancy already in JobPilot; RLS guarantees it is visible to this user.
+    const { data: job } = await client.from("jobs").select("id").eq("id", parsed.data.existingJobId).maybeSingle();
+    if (job) return { jobId: job.id as string };
+  }
+  const { existingJobId: _ignored, ...payload } = parsed.data;
+  void _ignored;
+  const { data, error } = await client.rpc("import_user_job", { p_job: payload });
   if (error || !data) {
     if (error?.message.includes("Daily import limit")) throw new DomainError("Has alcanzado el límite diario de ofertas añadidas.");
     throw new DomainError("No se pudo guardar la oferta.");
