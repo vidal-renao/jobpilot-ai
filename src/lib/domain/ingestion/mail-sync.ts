@@ -2,22 +2,26 @@ import "server-only";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { decryptSecret, encryptSecret } from "@/lib/security/crypto";
 import { microsoftConfig, refreshTokens } from "@/lib/integrations/microsoft/oauth";
-import { messagesSince } from "@/lib/integrations/microsoft/graph";
+import { messageBody, messagesSince } from "@/lib/integrations/microsoft/graph";
+import { backfillMailEvents, loadTrackedApplications, processMailEvents } from "@/lib/domain/applications/mail-events";
 import { detectSource } from "./email";
 import { ingestAlertEmail } from "./inbound";
 
 const FIRST_SYNC_LOOKBACK_MS = 3 * 24 * 3600 * 1000;
+const STATUS_BACKFILL_MS = 120 * 24 * 3600 * 1000;
 const LEASE_MS = 5 * 60 * 1000;
 const KNOWN_ERRORS = new Set(["MS_CONSENT_REVOKED", "MS_TOKEN_REQUEST_FAILED", "MS_GRAPH_REQUEST_FAILED"]);
 
 /** Binds a ciphertext to its owner and mailbox: a token copied to another row will not decrypt. */
 export const tokenAad = (userId: string, account: string) => `mail:${userId}:${account}`;
 
-interface ConnectionRow { id: string; user_id: string; account_email: string; refresh_token_enc: string; last_synced_at: string | null }
+interface ConnectionRow { id: string; user_id: string; account_email: string; refresh_token_enc: string; last_synced_at: string | null; status_scan_since: string | null }
 
 /**
- * Daily pull of job alerts from connected Outlook/Hotmail mailboxes (approved service-role use).
- * Only alert senders recognised by detectSource are processed; other mail is never stored.
+ * Daily pull from connected Outlook/Hotmail mailboxes (approved service-role use):
+ * - job alerts from recognised senders → private job listings;
+ * - replies from companies the user applied to, and applications sent from the mailbox → status
+ *   events (authorised by the account owner 2026-10-14). Only metadata is stored, never mail content.
  */
 export async function syncMailConnections(options: { userId?: string } = {}) {
   let config;
@@ -25,7 +29,7 @@ export async function syncMailConnections(options: { userId?: string } = {}) {
   const admin = createAdminClient();
   let query = admin
     .from("mail_connections")
-    .select("id,user_id,account_email,refresh_token_enc,last_synced_at")
+    .select("id,user_id,account_email,refresh_token_enc,last_synced_at,status_scan_since")
     .eq("status", "active");
   // On-demand runs are scoped to the session user; the cron processes every active connection.
   if (options.userId) query = query.eq("user_id", options.userId);
@@ -57,8 +61,22 @@ export async function syncMailConnections(options: { userId?: string } = {}) {
         }
         if (message.receivedAt > cursor) cursor = message.receivedAt;
       }
-      await admin.from("mail_connections").update({ last_synced_at: cursor, last_error: failed ? "ALERT_PARSE_FAILED" : null, sync_lease_until: null }).eq("id", row.id);
-      results.push({ id: row.id, scanned: messages.length, alerts, written, failed });
+      // Application status events. A failure here must never block alerts or the cursor.
+      let events = 0, backfilled = 0, scanned = false;
+      const statusScan = row.status_scan_since ?? null;
+      try {
+        const tracked = await loadTrackedApplications(admin, row.user_id);
+        if (tracked.length) {
+          events = await processMailEvents(admin, row.user_id, row.account_email, messages, tracked);
+          if (!statusScan) {
+            const headers = await messagesSince(tokens.accessToken, new Date(Date.now() - STATUS_BACKFILL_MS).toISOString(), 3000, false);
+            backfilled = await backfillMailEvents(admin, row.user_id, row.account_email, headers, tracked, (id) => messageBody(tokens.accessToken, id));
+            scanned = true;
+          }
+        }
+      } catch { console.error(JSON.stringify({ event: "mail_status_failed", connection: row.id })); }
+      await admin.from("mail_connections").update({ last_synced_at: cursor, last_error: failed ? "ALERT_PARSE_FAILED" : null, sync_lease_until: null, ...(scanned ? { status_scan_since: new Date().toISOString() } : {}) }).eq("id", row.id);
+      results.push({ id: row.id, scanned: messages.length, alerts, written, failed, events, backfilled });
     } catch (cause) {
       const code = cause instanceof Error && KNOWN_ERRORS.has(cause.message) ? cause.message : "MAIL_SYNC_FAILED";
       console.error(JSON.stringify({ event: "mail_sync_failed", connection: row.id, code }));

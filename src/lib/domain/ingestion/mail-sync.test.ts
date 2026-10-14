@@ -19,10 +19,18 @@ vi.mock("@/lib/integrations/microsoft/graph", () => ({ messagesSince: vi.fn().mo
   { internetMessageId: "<b@x>", from: "friend@example.com", subject: "", html: "private", receivedAt: "2026-10-11T06:00:00Z" },
   { internetMessageId: "<c@x>", from: "jobmail@jobs.ch", subject: "", html: "<a/>", receivedAt: "2026-10-11T07:00:00Z" },
 ]) }));
+const tracked = vi.fn().mockResolvedValue([]);
+const processEvents = vi.fn().mockResolvedValue(0);
+const backfill = vi.fn().mockResolvedValue(0);
+vi.mock("@/lib/domain/applications/mail-events", () => ({
+  loadTrackedApplications: (...args: unknown[]) => tracked(...args),
+  processMailEvents: (...args: unknown[]) => processEvents(...args),
+  backfillMailEvents: (...args: unknown[]) => backfill(...args),
+}));
 const ingest = vi.fn();
 vi.mock("./inbound", () => ({ ingestAlertEmail: (...args: unknown[]) => ingest(...args) }));
 import { syncMailConnections } from "./mail-sync";
-beforeEach(() => { updates.length = 0; leaseFree = true; ingest.mockReset(); });
+beforeEach(() => { updates.length = 0; leaseFree = true; ingest.mockReset(); tracked.mockResolvedValue([]); processEvents.mockResolvedValue(0); backfill.mockResolvedValue(0); });
 describe("daily mailbox sync", () => {
   it("rotates the token, ingests only alert senders and advances the cursor past failures", async () => {
     ingest.mockResolvedValueOnce({ ignored: false, written: 3 }).mockRejectedValueOnce(new Error("bad alert"));
@@ -34,7 +42,27 @@ describe("daily mailbox sync", () => {
     // Jobs are written private to the mailbox owner.
     expect(ingest.mock.calls.every((c) => c[1] === "u1")).toBe(true);
     expect(updates.at(-1)).toEqual({ last_synced_at: "2026-10-11T07:00:00Z", last_error: "ALERT_PARSE_FAILED", sync_lease_until: null });
-    expect(result).toEqual({ skipped: false, connections: [{ id: "c1", scanned: 3, alerts: 2, written: 3, failed: 1 }] });
+    expect(result).toEqual({ skipped: false, connections: [{ id: "c1", scanned: 3, alerts: 2, written: 3, failed: 1, events: 0, backfilled: 0 }] });
+  });
+
+  it("detects application events and runs the one-time look-back only when applications exist", async () => {
+    ingest.mockResolvedValue({ ignored: false, written: 0 });
+    tracked.mockResolvedValue([{ jobId: "j1", status: "applied", company: "Muster AG", jobUrl: null }]);
+    processEvents.mockResolvedValue(1);
+    backfill.mockResolvedValue(2);
+    const result = await syncMailConnections();
+    expect(processEvents).toHaveBeenCalledWith(expect.anything(), "u1", "a@hotmail.com", expect.any(Array), expect.any(Array));
+    expect(backfill).toHaveBeenCalledTimes(1);
+    expect(updates.at(-1)).toHaveProperty("status_scan_since");
+    expect(result).toMatchObject({ connections: [{ events: 1, backfilled: 2 }] });
+  });
+
+  it("keeps syncing alerts when status detection fails", async () => {
+    ingest.mockResolvedValue({ ignored: false, written: 1 });
+    tracked.mockRejectedValue(new Error("db down"));
+    const result = await syncMailConnections();
+    expect(updates.at(-1)).toEqual({ last_synced_at: "2026-10-11T07:00:00Z", last_error: null, sync_lease_until: null });
+    expect(result).toMatchObject({ connections: [{ written: 2, events: 0, backfilled: 0 }] });
   });
 
   it("skips a mailbox whose lease is held by a concurrent run", async () => {

@@ -2134,11 +2134,6 @@
     "de": "Job-Alerts per E-Mail",
     "es": "Alertas de empleo por correo"
   },
-  "Conecta tu Outlook o Hotmail. JobPilot lee una vez al día solo las alertas de jobs.ch, jobup.ch, Indeed, LinkedIn, Job-Room y Ostjob, y guarda únicamente las ofertas. Acceso de solo lectura, revocable en cualquier momento.": {
-    "en": "Connect your Outlook or Hotmail. Once a day JobPilot reads only alerts from jobs.ch, jobup.ch, Indeed, LinkedIn, Job-Room and Ostjob and stores only the vacancies. Read-only access, revocable at any time.",
-    "de": "Verbinde dein Outlook oder Hotmail. JobPilot liest einmal täglich nur Alerts von jobs.ch, jobup.ch, Indeed, LinkedIn, Job-Room und Ostjob und speichert nur die Stellen. Nur Lesezugriff, jederzeit widerrufbar.",
-    "es": "Conecta tu Outlook o Hotmail. JobPilot lee una vez al día solo las alertas de jobs.ch, jobup.ch, Indeed, LinkedIn, Job-Room y Ostjob, y guarda únicamente las ofertas. Acceso de solo lectura, revocable en cualquier momento."
-  },
   "Cuenta conectada. Las alertas se leerán en la próxima recopilación diaria.": {
     "en": "Account connected. Alerts will be read in the next daily collection.",
     "de": "Konto verbunden. Alerts werden bei der nächsten täglichen Sammlung gelesen.",
@@ -3503,5 +3498,90 @@
     "en": "That link is a results list. Open the job you want and copy that link.",
     "de": "Dieser Link ist eine Ergebnisliste. Öffne die gewünschte Stelle und kopiere diesen Link.",
     "es": "Ese enlace es una lista de resultados. Abre la oferta que te interesa y copia ese enlace."
+  },
+  "Conecta tu Outlook o Hotmail. JobPilot lee una vez al día las alertas de jobs.ch, jobup.ch, Indeed, LinkedIn, Job-Room y Ostjob, y las respuestas de las empresas a las que has aplicado (también tus envíos de candidaturas) para actualizar el estado. Guarda solo las ofertas y el tipo de respuesta, nunca el contenido de tus correos. Acceso de solo lectura, revocable en cualquier momento.": {
+    "en": "Connect your Outlook or Hotmail. Once a day JobPilot reads the alerts from jobs.ch, jobup.ch, Indeed, LinkedIn, Job-Room and Ostjob, and replies from companies you applied to (also the applications you send) to update their status. It stores only the jobs and the type of reply, never the content of your emails. Read-only access, revocable at any time.",
+    "de": "Verbinde dein Outlook oder Hotmail. JobPilot liest einmal täglich die Alerts von jobs.ch, jobup.ch, Indeed, LinkedIn, Job-Room und Ostjob sowie Antworten von Firmen, bei denen du dich beworben hast (auch deine gesendeten Bewerbungen), um den Status zu aktualisieren. Gespeichert werden nur die Stellen und die Art der Antwort, nie der Inhalt deiner E-Mails. Nur Lesezugriff, jederzeit widerrufbar.",
+    "es": "Conecta tu Outlook o Hotmail. JobPilot lee una vez al día las alertas de jobs.ch, jobup.ch, Indeed, LinkedIn, Job-Room y Ostjob, y las respuestas de las empresas a las que has aplicado (también tus envíos de candidaturas) para actualizar el estado. Guarda solo las ofertas y el tipo de respuesta, nunca el contenido de tus correos. Acceso de solo lectura, revocable en cualquier momento."
+  },
+  "Avisos en el móvil": {
+    "en": "Phone notifications",
+    "de": "Benachrichtigungen aufs Handy",
+    "es": "Avisos en el móvil"
+  },
+  "Un aviso al día con las ofertas nuevas, las respuestas de empresas detectadas en tu correo y los seguimientos pendientes. Llega a través de la app gratuita ntfy y solo contiene números, nunca datos personales.": {
+    "en": "One notice a day with new jobs, company replies detected in your mailbox and pending follow-ups. Delivered through the free ntfy app; it contains counts only, never personal data.",
+    "de": "Eine Meldung pro Tag mit neuen Stellen, in deinem Postfach erkannten Firmenantworten und offenen Nachfassaktionen. Zustellung über die kostenlose App ntfy; nur Zahlen, nie persönliche Daten.",
+    "es": "Un aviso al día con las ofertas nuevas, las respuestas de empresas detectadas en tu correo y los seguimientos pendientes. Llega a través de la app gratuita ntfy y solo contiene números, nunca datos personales."
+  },
+  "Activar avisos": {
+    "en": "Enable notifications",
+    "de": "Benachrichtigungen aktivieren",
+    "es": "Activar avisos"
+  },
+  "Instala la app ntfy (Android: Google Play / F-Droid · iPhone: App Store).": {
+    "en": "Install the ntfy app (Android: Google Play / F-Droid · iPhone: App Store).",
+    "de": "Installiere die App ntfy (Android: Google Play / F-Droid · iPhone: App Store).",
+    "es": "Instala la app ntfy (Android: Google Play / F-Droid · iPhone: App Store)."
+  },
+  "Pulsa + (Suscribirse), servidor ntfy.sh, y pega este tema:": {
+    "en": "Tap + (Subscribe), server ntfy.sh, and paste this topic:",
+    "de": "Tippe auf + (Abonnieren), Server ntfy.sh, und füge dieses Thema ein:",
+    "es": "Pulsa + (Suscribirse), servidor ntfy.sh, y pega este tema:"
+  },
+  "Copiado": {
+    "en": "Copied",
+    "de": "Kopiert",
+    "es": "Copiado"
+  },
+  "Copiar": {
+    "en": "Copy",
+    "de": "Kopieren",
+    "es": "Copiar"
+  },
+  "Trátalo como una contraseña: quien conozca el tema puede ver los avisos.": {
+    "en": "Treat it like a password: anyone who knows the topic can see the notices.",
+    "de": "Behandle es wie ein Passwort: Wer das Thema kennt, sieht die Meldungen.",
+    "es": "Trátalo como una contraseña: quien conozca el tema puede ver los avisos."
+  },
+  "Enviar aviso de prueba": {
+    "en": "Send test notice",
+    "de": "Testmeldung senden",
+    "es": "Enviar aviso de prueba"
+  },
+  "Desactivar": {
+    "en": "Disable",
+    "de": "Deaktivieren",
+    "es": "Desactivar"
+  },
+  "Algo falló. Inténtalo de nuevo.": {
+    "en": "Something went wrong. Try again.",
+    "de": "Etwas ist schiefgelaufen. Bitte erneut versuchen.",
+    "es": "Algo falló. Inténtalo de nuevo."
+  },
+  "Aviso de prueba enviado. Revisa tu móvil.": {
+    "en": "Test notice sent. Check your phone.",
+    "de": "Testmeldung gesendet. Schau auf dein Handy.",
+    "es": "Aviso de prueba enviado. Revisa tu móvil."
+  },
+  "No se pudieron activar los avisos.": {
+    "en": "Notifications could not be enabled.",
+    "de": "Benachrichtigungen konnten nicht aktiviert werden.",
+    "es": "No se pudieron activar los avisos."
+  },
+  "No se pudieron desactivar los avisos.": {
+    "en": "Notifications could not be disabled.",
+    "de": "Benachrichtigungen konnten nicht deaktiviert werden.",
+    "es": "No se pudieron desactivar los avisos."
+  },
+  "No se pudo enviar el aviso de prueba.": {
+    "en": "The test notice could not be sent.",
+    "de": "Die Testmeldung konnte nicht gesendet werden.",
+    "es": "No se pudo enviar el aviso de prueba."
+  },
+  "Activa primero los avisos.": {
+    "en": "Enable notifications first.",
+    "de": "Aktiviere zuerst die Benachrichtigungen.",
+    "es": "Activa primero los avisos."
   }
 }

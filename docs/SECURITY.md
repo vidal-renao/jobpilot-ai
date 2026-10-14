@@ -160,6 +160,10 @@ The Supabase service-role key bypasses RLS entirely. Treat it as a loaded gun.
 
 **Link import (2026-10-14):** `jobpilot.import_user_job` is a `SECURITY DEFINER` RPC callable by `authenticated` (no service role). It derives the owner from `auth.uid()`, validates every field and is rate-limited (60/day). The server-side page fetch guards against SSRF: https only, no IP literals/credentials/custom ports, DNS resolution checked against private, loopback, link-local and CGNAT ranges on every redirect hop (max 3), 8 s timeout, 2 MB cap, HTML only.
 
+**Mail status detection (2026-10-14, authorised by the account owner):** the existing daily mail sync (approved service-role use) also recognises (a) replies from companies the user applied to — acknowledgement, interview invitation, rejection — and (b) applications sent from the connected mailbox. Matching is by company tokens in sender/recipient domain or subject; ambiguous matches are ignored. Only metadata is stored in `jobpilot.application_mail_events` (message id, kind, date, job) plus a fixed note text; mail content is never stored. A one-time 120-day look-back reads headers first and fetches at most 80 bodies of matching messages. Statuses only move forward and never override an offer or a rejection.
+
+**Phone notifications (2026-10-14, service-role use approved by the account owner):** the existing cron reads, for users who enabled notifications, only counts (new jobs, follow-ups due, company replies) and posts one daily message to the user's secret ntfy topic (`account_settings.ntfy_topic`, random, ≥ 20 URL-safe chars). The message contains counts and a link to JobPilot — no company names, no personal data.
+
 ## 6. Validation
 
 - **Validate at the boundary, trust internally.** Every Server Action and Route Handler validates its input with a `lib/validations/*` Zod schema before touching domain logic — internal function calls between already-validated, already-typed domain code do not re-validate defensively.
