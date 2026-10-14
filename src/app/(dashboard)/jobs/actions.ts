@@ -6,6 +6,8 @@ import { revalidatePath } from "next/cache";
 
 import { requireUserId } from "@/lib/domain/shared/auth-context";
 import { createClient } from "@/lib/supabase/server";
+import { DomainError } from "@/lib/domain/shared/errors";
+import { actionErrorFromUnknown, actionOk, type ActionResult } from "@/lib/domain/shared/action-result";
 
 const APPLICATION_STATUSES = new Set([
   "not_applied",
@@ -93,4 +95,26 @@ export async function setApplicationStatus(jobId: string, status: string) {
   revalidatePath("/applications");
   revalidatePath("/");
   revalidatePath("/alerts");
+}
+
+/**
+ * Deletes a job that belongs only to this user (email alert, pasted link, manual entry). The RPC
+ * refuses shared catalogue jobs and jobs whose application was already sent (history is kept).
+ */
+export async function deleteJob(jobId: string): Promise<ActionResult<null>> {
+  try {
+    z.uuid().parse(jobId);
+    await requireUserId();
+    const supabase = await createClient();
+    const { error } = await supabase.rpc("delete_user_job", { p_job: jobId });
+    if (error) {
+      if (error.message.includes("sent application")) throw new DomainError("Esta oferta tiene una candidatura enviada: se conserva en tu historial.");
+      if (error.message.includes("not found")) throw new DomainError("Solo puedes eliminar ofertas tuyas (alertas, enlaces o altas manuales).");
+      throw new DomainError("No se pudo eliminar la oferta.");
+    }
+    revalidatePath("/jobs");
+    revalidatePath("/applications");
+    revalidatePath("/");
+    return actionOk(null);
+  } catch (error) { return actionErrorFromUnknown(error, "No se pudo eliminar la oferta."); }
 }

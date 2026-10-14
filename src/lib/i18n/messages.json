@@ -3583,5 +3583,70 @@
     "en": "Enable notifications first.",
     "de": "Aktiviere zuerst die Benachrichtigungen.",
     "es": "Activa primero los avisos."
+  },
+  "Publicada": {
+    "en": "Posted",
+    "de": "Veröffentlicht",
+    "es": "Publicada"
+  },
+  "Detectada": {
+    "en": "Found",
+    "de": "Gefunden",
+    "es": "Detectada"
+  },
+  "¿Eliminar?": {
+    "en": "Delete?",
+    "de": "Löschen?",
+    "es": "¿Eliminar?"
+  },
+  "Sí": {
+    "en": "Yes",
+    "de": "Ja",
+    "es": "Sí"
+  },
+  "No": {
+    "en": "No",
+    "de": "Nein",
+    "es": "No"
+  },
+  "Eliminar oferta": {
+    "en": "Delete job",
+    "de": "Stelle löschen",
+    "es": "Eliminar oferta"
+  },
+  "Oferta aplicada": {
+    "en": "Application sent",
+    "de": "Beworben",
+    "es": "Oferta aplicada"
+  },
+  "Enviada el": {
+    "en": "Sent on",
+    "de": "Gesendet am",
+    "es": "Enviada el"
+  },
+  "Ya consta como enviada en tus candidaturas.": {
+    "en": "Already recorded as sent in your applications.",
+    "de": "Bereits als gesendet in deinen Bewerbungen erfasst.",
+    "es": "Ya consta como enviada en tus candidaturas."
+  },
+  "Esta oferta ya está aplicada: no se puede descartar.": {
+    "en": "This job has already been applied for: it cannot be discarded.",
+    "de": "Für diese Stelle hast du dich bereits beworben: sie kann nicht verworfen werden.",
+    "es": "Esta oferta ya está aplicada: no se puede descartar."
+  },
+  "Esta oferta tiene una candidatura enviada: se conserva en tu historial.": {
+    "en": "This job has a sent application: it is kept in your history.",
+    "de": "Für diese Stelle wurde eine Bewerbung gesendet: sie bleibt in deinem Verlauf.",
+    "es": "Esta oferta tiene una candidatura enviada: se conserva en tu historial."
+  },
+  "Solo puedes eliminar ofertas tuyas (alertas, enlaces o altas manuales).": {
+    "en": "You can only delete your own jobs (alerts, links or manual entries).",
+    "de": "Du kannst nur eigene Stellen löschen (Alerts, Links oder manuelle Einträge).",
+    "es": "Solo puedes eliminar ofertas tuyas (alertas, enlaces o altas manuales)."
+  },
+  "No se pudo eliminar la oferta.": {
+    "en": "The job could not be deleted.",
+    "de": "Die Stelle konnte nicht gelöscht werden.",
+    "es": "No se pudo eliminar la oferta."
   }
 }

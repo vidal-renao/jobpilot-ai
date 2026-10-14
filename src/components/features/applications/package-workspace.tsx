@@ -2,7 +2,7 @@
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-import { useI18n } from "@/lib/i18n/provider";
+import { useI18n, useLocale } from "@/lib/i18n/provider";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import type { ApplicationPackage } from "@/lib/domain/applications/package";
@@ -15,6 +15,7 @@ const STATUS: Record<ApplicationPackage["status"], string> = { draft: "Pendiente
 
 export function PackageWorkspace({ pkg, profiles }: { pkg: ApplicationPackage; profiles: { id: string; name: string }[] }) {
   const t = useI18n();
+  const uiLocale = useLocale();
   const router = useRouter();
   const [letter, setLetter] = useState<Letter>(pkg.letter);
   const [locale, setLocale] = useState(pkg.locale);
@@ -26,6 +27,8 @@ export function PackageWorkspace({ pkg, profiles }: { pkg: ApplicationPackage; p
   const [contactName, setContactName] = useState(pkg.contact?.name ?? "");
   const [pending, start] = useTransition();
   const draft = pkg.status === "draft";
+  // Sent outside this package (tracker, mailbox, portal): nothing left to confirm or discard.
+  const applied = ["applied", "interview", "rejected", "offer"].includes(pkg.application?.status ?? "");
   const dirty = JSON.stringify(letter) !== JSON.stringify(pkg.letter);
   const optionsChanged = locale !== pkg.locale || profileId !== pkg.profileId;
 
@@ -49,7 +52,7 @@ export function PackageWorkspace({ pkg, profiles }: { pkg: ApplicationPackage; p
           <p className="text-body-sm text-on-surface-variant">{pkg.job.location} · {t("Perfil")}: {pkg.profileName} · {t("Idioma detectado")}: {t(DETECTED[pkg.detectedLocale ?? "de"])}</p>
         </div>
         <div className="flex shrink-0 flex-col items-start gap-2 sm:items-end">
-          <span className={`rounded-full px-3 py-1 text-xs font-semibold ${draft ? "bg-amber-50 text-amber-800" : pkg.status === "sent" ? "bg-emerald-50 text-emerald-800" : "bg-slate-100 text-slate-600"}`}>{t(STATUS[pkg.status])}</span>
+          <span className={`rounded-full px-3 py-1 text-xs font-semibold ${draft && !applied ? "bg-amber-50 text-amber-800" : pkg.status === "sent" || applied ? "bg-emerald-50 text-emerald-800" : "bg-slate-100 text-slate-600"}`}>{t(applied ? "Oferta aplicada" : STATUS[pkg.status])}</span>
           {pkg.job.url && <a href={pkg.job.url} target="_blank" rel="noreferrer" className="text-body-sm font-semibold text-secondary underline">{t("Abrir oferta ↗")}</a>}
         </div>
       </header>
@@ -160,7 +163,12 @@ export function PackageWorkspace({ pkg, profiles }: { pkg: ApplicationPackage; p
         {draft ? (
           <div className="flex flex-col gap-3">
             <p className="text-body-sm text-on-surface-variant">{t("JobPilot nunca envía nada por ti. Descarga los documentos, aplica en la web del empleador y confirma aquí cuando lo hayas hecho.")}</p>
-            {!confirming ? (
+            {applied ? (
+              <div className="flex flex-wrap items-center gap-3">
+                <Button variant="primary" disabled aria-disabled="true">{t("Oferta aplicada")}</Button>
+                <p className="text-body-sm text-on-surface-variant">{pkg.application?.date ? `${t("Enviada el")} ${new Intl.DateTimeFormat(uiLocale, { day: "2-digit", month: "short", year: "numeric" }).format(new Date(`${pkg.application.date}T12:00:00`))}` : t("Ya consta como enviada en tus candidaturas.")}</p>
+              </div>
+            ) : !confirming ? (
               <div className="flex flex-wrap gap-2">
                 <Button variant="primary" disabled={pending || dirty} onClick={() => setConfirming(true)}>{t("Ya la he enviado")}</Button>
                 <Button variant="ghost" disabled={pending} onClick={() => run(() => discardApplication(pkg.id), t("Candidatura descartada."))}>{t("Descartar")}</Button>
