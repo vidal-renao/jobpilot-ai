@@ -3488,5 +3488,20 @@
     "en": "Invalid date.",
     "de": "Ungültiges Datum.",
     "es": "Fecha no válida."
+  },
+  "Buscar puesto, empresa, skill… o pegar enlace": {
+    "en": "Search position, company, skill… or paste a link",
+    "de": "Stelle, Firma, Skill suchen… oder Link einfügen",
+    "es": "Buscar puesto, empresa, skill… o pegar enlace"
+  },
+  "Esta oferta ya está en JobPilot: se usará la existente.": {
+    "en": "This job is already in JobPilot: the existing one will be used.",
+    "de": "Diese Stelle ist bereits in JobPilot: die vorhandene wird verwendet.",
+    "es": "Esta oferta ya está en JobPilot: se usará la existente."
+  },
+  "Ese enlace es una lista de resultados. Abre la oferta que te interesa y copia ese enlace.": {
+    "en": "That link is a results list. Open the job you want and copy that link.",
+    "de": "Dieser Link ist eine Ergebnisliste. Öffne die gewünschte Stelle und kopiere diesen Link.",
+    "es": "Ese enlace es una lista de resultados. Abre la oferta que te interesa y copia ese enlace."
   }
 }

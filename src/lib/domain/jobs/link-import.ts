@@ -1,10 +1,12 @@
 import { z } from "zod";
-import { skillsInText } from "@/lib/domain/ingestion/email";
+import { canonicalJobUrl, EMAIL_SOURCES, skillsInText, type EmailSource } from "@/lib/domain/ingestion/email";
 import { plainText } from "@/lib/domain/ingestion/feed";
 
 /** What the user confirms before a pasted link becomes a job. Every field stays editable. */
 export interface JobDraft {
   url: string | null;
+  /** Set when the vacancy is already in JobPilot (e.g. from an alert): it is reused, not duplicated. */
+  existingJobId?: string | null;
   title: string;
   company: string;
   location: string;
@@ -18,6 +20,7 @@ export interface JobDraft {
 
 export const jobDraftSchema = z.object({
   url: z.url({ protocol: /^https$/ }).max(2000).nullable(),
+  existingJobId: z.uuid().nullable().optional(),
   title: z.string().trim().min(2).max(300),
   company: z.string().trim().max(300),
   location: z.string().trim().max(300),
@@ -52,6 +55,27 @@ export function isPrivateAddress(address: string): boolean {
   const v6 = address.toLowerCase();
   return v6 === "::" || v6 === "::1" || v6.startsWith("fc") || v6.startsWith("fd") || v6.startsWith("fe8") || v6.startsWith("fe9")
     || v6.startsWith("fea") || v6.startsWith("feb") || v6.startsWith("ff");
+}
+
+/**
+ * Known portals: turns any link to a vacancy — including search-result pages that only mark the
+ * selected job (Indeed `vjk`, jobs.ch `jobid`, LinkedIn `currentJobId`) and tracking redirects —
+ * into its canonical detail URL. Null for other sites (company pages are used as they are).
+ */
+export function canonicalPortalUrl(href: string): { source: EmailSource; externalId: string; url: string } | null {
+  for (const source of EMAIL_SOURCES) {
+    const canonical = canonicalJobUrl(href, source);
+    if (canonical) return { source, ...canonical };
+  }
+  return null;
+}
+
+/** True when the input is a portal search page without a selected job (nothing to import yet). */
+export function isPortalSearchWithoutJob(href: string): boolean {
+  try {
+    const url = new URL(href);
+    return /(^|\.)(indeed\.com|jobs\.ch|jobup\.ch|linkedin\.com)$/.test(url.hostname) && /\/(jobs|stellenangebote|emplois|offres-emplois|vacancies)\/?$|\/jobs\/search/.test(url.pathname) && !canonicalPortalUrl(href);
+  } catch { return false; }
 }
 
 const text = (value: unknown, max: number): string | null => {

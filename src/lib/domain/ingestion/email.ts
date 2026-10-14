@@ -60,9 +60,19 @@ export function canonicalJobUrl(href: string, source: EmailSource, depth = 0): C
   if (source === "jobup" && /(^|\.)jobup\.ch$/.test(host) && (match = path.match(/^\/(de|fr|en)\/([a-z-]+)\/detail\/([0-9a-f-]{36})\/?$/))) {
     return { externalId: match[3], url: `https://www.jobup.ch/${match[1]}/${match[2]}/detail/${match[3]}/` };
   }
+  // Search result pages carry the selected job in a query parameter (jobs.ch/jobup: jobid).
+  if ((source === "jobs-ch" || source === "jobup") && (source === "jobs-ch" ? /(^|\.)jobs\.ch$/ : /(^|\.)jobup\.ch$/).test(host)) {
+    const id = url.searchParams.get("jobid");
+    // Canonical form used by the alert ingestion too, so the same vacancy is recognised whichever link was pasted.
+    if (id && /^[0-9a-f-]{36}$/.test(id)) return { externalId: id, url: `https://www.${source === "jobs-ch" ? "jobs.ch" : "jobup.ch"}/de/stellenangebote/detail/${id}/` };
+  }
   if (source === "indeed" && /(^|\.)indeed\.com$/.test(host)) {
     const jk = url.searchParams.get("jk") ?? url.searchParams.get("vjk");
     if (jk && /^[0-9a-f]{16}$/.test(jk)) return { externalId: jk, url: `https://ch.indeed.com/viewjob?jk=${jk}` };
+  }
+  if (source === "linkedin" && /(^|\.)linkedin\.com$/.test(host)) {
+    const current = url.searchParams.get("currentJobId");
+    if (current && /^\d{6,20}$/.test(current)) return { externalId: current, url: `https://www.linkedin.com/jobs/view/${current}/` };
   }
   if (source === "linkedin" && /(^|\.)linkedin\.com$/.test(host) && (match = path.match(/^\/(?:comm\/)?jobs\/view\/(?:[^/]*?-)?(\d{6,20})\/?$/))) {
     return { externalId: match[1], url: `https://www.linkedin.com/jobs/view/${match[1]}/` };
