@@ -70,7 +70,7 @@ export function ApplicationsTracker({ items }: { items: Item[] }) {
               <select aria-label={`Estado de ${item.position}`} disabled={pending} value={item.status} onChange={(e) => startTransition(async () => {try {setError(""); await setApplicationStatus(item.jobId, e.target.value);} catch {setError("No se pudo cambiar el estado. Inténtalo de nuevo.");}})} className="rounded-xl border border-slate-200 px-3 py-2 text-sm font-medium text-slate-700 disabled:opacity-50">
                 {Object.entries(LABELS).map(([value, label]) => <option key={value} value={value}>{t(label)}</option>)}
               </select>
-              <a href={item.directJobUrl} target="_blank" rel="noreferrer" className="rounded-xl bg-blue-600 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-700">{t("Abrir oferta ↗")}</a>
+              {item.directJobUrl && <a href={item.directJobUrl} target="_blank" rel="noreferrer" className="rounded-xl bg-blue-600 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-700">{t("Abrir oferta ↗")}</a>}
             </div>
             <ApplicationDetails item={item} />
           </article>

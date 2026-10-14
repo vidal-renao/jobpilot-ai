@@ -3348,5 +3348,145 @@
     "en": "Mac",
     "de": "Mac",
     "es": "Mac"
+  },
+  "Añadir oferta de cualquier portal": {
+    "en": "Add a job from any portal",
+    "de": "Stelle von einem beliebigen Portal hinzufügen",
+    "es": "Añadir oferta de cualquier portal"
+  },
+  "Pega el enlace (jobs.ch, LinkedIn, Indeed, web de la empresa…). JobPilot la lee, la puntúa con tu perfil y prepara CV y carta.": {
+    "en": "Paste the link (jobs.ch, LinkedIn, Indeed, company site…). JobPilot reads it, scores it against your profile and prepares CV and cover letter.",
+    "de": "Link einfügen (jobs.ch, LinkedIn, Indeed, Firmenwebsite…). JobPilot liest die Stelle, bewertet sie mit deinem Profil und erstellt Lebenslauf und Anschreiben.",
+    "es": "Pega el enlace (jobs.ch, LinkedIn, Indeed, web de la empresa…). JobPilot la lee, la puntúa con tu perfil y prepara CV y carta."
+  },
+  "Enlace de la oferta": {
+    "en": "Job link",
+    "de": "Link zur Stelle",
+    "es": "Enlace de la oferta"
+  },
+  "Leer oferta": {
+    "en": "Read job",
+    "de": "Stelle lesen",
+    "es": "Leer oferta"
+  },
+  "¿Sin enlace? Registrar una candidatura hecha fuera de JobPilot": {
+    "en": "No link? Record an application made outside JobPilot",
+    "de": "Kein Link? Bewerbung ausserhalb von JobPilot erfassen",
+    "es": "¿Sin enlace? Registrar una candidatura hecha fuera de JobPilot"
+  },
+  "Este portal no deja leer la oferta. Completa los datos a mano.": {
+    "en": "This portal does not allow reading the job. Fill in the details by hand.",
+    "de": "Dieses Portal lässt das Lesen nicht zu. Bitte Angaben manuell ergänzen.",
+    "es": "Este portal no deja leer la oferta. Completa los datos a mano."
+  },
+  "Candidatura registrada.": {
+    "en": "Application recorded.",
+    "de": "Bewerbung erfasst.",
+    "es": "Candidatura registrada."
+  },
+  "Puesto": {
+    "en": "Position",
+    "de": "Stelle",
+    "es": "Puesto"
+  },
+  "Empresa": {
+    "en": "Company",
+    "de": "Firma",
+    "es": "Empresa"
+  },
+  "Ubicación": {
+    "en": "Location",
+    "de": "Ort",
+    "es": "Ubicación"
+  },
+  "Carga de trabajo": {
+    "en": "Workload",
+    "de": "Pensum",
+    "es": "Carga de trabajo"
+  },
+  "Competencias (separadas por comas)": {
+    "en": "Skills (comma-separated)",
+    "de": "Kompetenzen (durch Komma getrennt)",
+    "es": "Competencias (separadas por comas)"
+  },
+  "Resumen": {
+    "en": "Summary",
+    "de": "Zusammenfassung",
+    "es": "Resumen"
+  },
+  "¿Qué quieres hacer?": {
+    "en": "What do you want to do?",
+    "de": "Was möchtest du tun?",
+    "es": "¿Qué quieres hacer?"
+  },
+  "Preparar candidatura (CV y carta en el idioma de la oferta)": {
+    "en": "Prepare application (CV and letter in the job's language)",
+    "de": "Bewerbung vorbereiten (Lebenslauf und Anschreiben in der Sprache der Stelle)",
+    "es": "Preparar candidatura (CV y carta en el idioma de la oferta)"
+  },
+  "Ya la envié: solo registrarla": {
+    "en": "Already sent: just record it",
+    "de": "Bereits gesendet: nur erfassen",
+    "es": "Ya la envié: solo registrarla"
+  },
+  "Fecha de envío": {
+    "en": "Date sent",
+    "de": "Versanddatum",
+    "es": "Fecha de envío"
+  },
+  "Guardando…": {
+    "en": "Saving…",
+    "de": "Wird gespeichert…",
+    "es": "Guardando…"
+  },
+  "Guardar y preparar candidatura": {
+    "en": "Save and prepare application",
+    "de": "Speichern und Bewerbung vorbereiten",
+    "es": "Guardar y preparar candidatura"
+  },
+  "Registrar candidatura": {
+    "en": "Record application",
+    "de": "Bewerbung erfassen",
+    "es": "Registrar candidatura"
+  },
+  "El enlace debe ser una dirección https pública.": {
+    "en": "The link must be a public https address.",
+    "de": "Der Link muss eine öffentliche https-Adresse sein.",
+    "es": "El enlace debe ser una dirección https pública."
+  },
+  "Revisa los datos: el puesto es obligatorio y el enlace debe ser https.": {
+    "en": "Check the details: the position is required and the link must be https.",
+    "de": "Bitte Angaben prüfen: Die Stelle ist Pflicht und der Link muss https sein.",
+    "es": "Revisa los datos: el puesto es obligatorio y el enlace debe ser https."
+  },
+  "Has alcanzado el límite diario de ofertas añadidas.": {
+    "en": "You have reached the daily limit of added jobs.",
+    "de": "Tageslimit für hinzugefügte Stellen erreicht.",
+    "es": "Has alcanzado el límite diario de ofertas añadidas."
+  },
+  "No se pudo guardar la oferta.": {
+    "en": "The job could not be saved.",
+    "de": "Die Stelle konnte nicht gespeichert werden.",
+    "es": "No se pudo guardar la oferta."
+  },
+  "No se pudo leer el enlace.": {
+    "en": "The link could not be read.",
+    "de": "Der Link konnte nicht gelesen werden.",
+    "es": "No se pudo leer el enlace."
+  },
+  "La oferta se guardó, pero no se pudo registrar la candidatura.": {
+    "en": "The job was saved, but the application could not be recorded.",
+    "de": "Die Stelle wurde gespeichert, aber die Bewerbung konnte nicht erfasst werden.",
+    "es": "La oferta se guardó, pero no se pudo registrar la candidatura."
+  },
+  "Estado no válido.": {
+    "en": "Invalid status.",
+    "de": "Ungültiger Status.",
+    "es": "Estado no válido."
+  },
+  "Fecha no válida.": {
+    "en": "Invalid date.",
+    "de": "Ungültiges Datum.",
+    "es": "Fecha no válida."
   }
 }

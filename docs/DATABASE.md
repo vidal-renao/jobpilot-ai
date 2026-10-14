@@ -297,6 +297,15 @@ Same pattern as `cvs`: versioned, generated artifact, `snapshot` jsonb, `status`
 
 ---
 
+### 8.1 User-added jobs (link import and external applications) — **IMPLEMENTED (2026-10-14)**
+
+- `jobpilot.import_user_job(p_job jsonb) returns uuid` — `SECURITY DEFINER`, `search_path=''`, executable by `authenticated` only (revoked from `anon`/`public`). The owner is always `auth.uid()`; the payload cannot set it.
+- Creates a private job (`owner_user_id` = caller, `source_key='user-link'`) from a pasted link (`verification_method='user_link'`, `verified_url` = link) or a manual entry without link (`user_manual`, `verified_url` null, `direct_job_url` empty).
+- Idempotent: fingerprint `link:<owner>:md5(url without fragment/trailing slash)` or `manual:<owner>:md5(company|title)`; the upsert only touches rows of the same owner.
+- Validation in SQL (title 2–300, https URL ≤ 2000, ≤ 40 skills of 1–60 chars, ISO date) and a limit of 60 user-added jobs per rolling day.
+- The page is fetched server-side in `src/lib/domain/jobs/import.ts` (public https only, DNS checked against private ranges on every redirect, 8 s timeout, 2 MB cap) and parsed from schema.org `JobPosting` JSON-LD, then page metadata. Nothing is stored until the user confirms the draft.
+- Tests: `supabase/tests/link_import.test.sql` (privileges, owner derivation, spoofing, idempotency, validation, cross-tenant read, anon denial) and `src/lib/domain/jobs/link-import.test.ts`.
+
 ## 9. AI Review Queue — **IMPLEMENTED**
 
 Implemented by `20260907073425_jobpilot_ai_review_gate.sql`; RLS is enabled and forced. The application review workflow is the next delivery step.

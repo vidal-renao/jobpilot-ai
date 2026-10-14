@@ -1,0 +1,96 @@
+"use client";
+import { useState, useTransition } from "react";
+import { useRouter } from "next/navigation";
+import { useI18n } from "@/lib/i18n/provider";
+import { previewLink, saveLinkedJob } from "@/app/(dashboard)/jobs/import-actions";
+import type { JobDraft } from "@/lib/domain/jobs/link-import";
+
+const today = () => new Date().toISOString().slice(0, 10);
+const field = "w-full rounded-xl border border-slate-200 px-3 py-2 text-sm text-slate-900 focus:border-blue-500 focus:outline-none";
+
+/**
+ * Paste a link from any portal (or add an application made elsewhere) → editable preview →
+ * prepare CV + letter, or record it as already sent. Nothing is ever sent from here.
+ */
+export function AddJobLink() {
+  const t = useI18n();
+  const router = useRouter();
+  const [url, setUrl] = useState("");
+  const [draft, setDraft] = useState<JobDraft | null>(null);
+  const [mode, setMode] = useState<"prepare" | "record">("prepare");
+  const [status, setStatus] = useState("applied");
+  const [date, setDate] = useState(today());
+  const [message, setMessage] = useState<{ tone: "error" | "ok"; text: string } | null>(null);
+  const [pending, start] = useTransition();
+
+  const read = () => start(async () => {
+    setMessage(null);
+    const result = await previewLink(url);
+    if (!result.success) { setMessage({ tone: "error", text: result.error }); return; }
+    setDraft(result.data);
+    if (result.data.quality === "none") setMessage({ tone: "error", text: "Este portal no deja leer la oferta. Completa los datos a mano." });
+  });
+
+  const manual = () => { setMessage(null); setDraft({ url: null, title: "", company: "", location: "", workload: null, datePosted: null, summary: null, skills: [], quality: "none" }); setMode("record"); };
+
+  const save = () => start(async () => {
+    if (!draft) return;
+    setMessage(null);
+    const result = await saveLinkedJob(draft, mode === "prepare" ? { kind: "prepare" } : { kind: "record", status, applicationDate: date || null });
+    if (!result.success) { setMessage({ tone: "error", text: result.error }); return; }
+    if (result.data.packageId) { router.push(`/applications/package/${result.data.packageId}`); return; }
+    setDraft(null); setUrl(""); setMode("prepare");
+    setMessage({ tone: "ok", text: "Candidatura registrada." });
+    router.refresh();
+  });
+
+  const set = (key: keyof JobDraft) => (event: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) =>
+    setDraft((current) => current && ({ ...current, [key]: key === "skills" ? event.target.value.split(",").map((s) => s.trim()).filter(Boolean) : (event.target.value || (key === "title" || key === "company" || key === "location" ? "" : null)) }));
+
+  return (
+    <section aria-labelledby="add-job-title" className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-5">
+      <h2 id="add-job-title" className="text-base font-semibold text-slate-950">{t("Añadir oferta de cualquier portal")}</h2>
+      <p className="mt-1 text-sm text-slate-500">{t("Pega el enlace (jobs.ch, LinkedIn, Indeed, web de la empresa…). JobPilot la lee, la puntúa con tu perfil y prepara CV y carta.")}</p>
+      <form className="mt-3 flex flex-col gap-2 sm:flex-row" onSubmit={(event) => { event.preventDefault(); read(); }}>
+        <label className="sr-only" htmlFor="job-link">{t("Enlace de la oferta")}</label>
+        <input id="job-link" type="url" inputMode="url" required placeholder="https://…" value={url} onChange={(e) => setUrl(e.target.value)} className={field} />
+        <button type="submit" disabled={pending || !url} className="rounded-xl bg-blue-600 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-700 disabled:opacity-50">{pending && !draft ? t("Leyendo…") : t("Leer oferta")}</button>
+      </form>
+      <button type="button" onClick={manual} className="mt-2 text-xs font-medium text-blue-700 underline-offset-2 hover:underline">{t("¿Sin enlace? Registrar una candidatura hecha fuera de JobPilot")}</button>
+
+      {message && <p role={message.tone === "error" ? "alert" : "status"} className={`mt-3 text-sm ${message.tone === "error" ? "text-amber-700" : "text-emerald-700"}`}>{t(message.text)}</p>}
+
+      {draft && (
+        <div className="mt-4 grid gap-3 border-t border-slate-100 pt-4 sm:grid-cols-2">
+          <label className="text-xs font-medium text-slate-600 sm:col-span-2">{t("Puesto")} *<input required value={draft.title} onChange={set("title")} className={`mt-1 ${field}`} /></label>
+          <label className="text-xs font-medium text-slate-600">{t("Empresa")}<input value={draft.company} onChange={set("company")} className={`mt-1 ${field}`} /></label>
+          <label className="text-xs font-medium text-slate-600">{t("Ubicación")}<input value={draft.location} onChange={set("location")} className={`mt-1 ${field}`} /></label>
+          <label className="text-xs font-medium text-slate-600">{t("Carga de trabajo")}<input value={draft.workload ?? ""} onChange={set("workload")} placeholder="80-100%" className={`mt-1 ${field}`} /></label>
+          <label className="text-xs font-medium text-slate-600">{t("Competencias (separadas por comas)")}<input value={draft.skills.join(", ")} onChange={set("skills")} className={`mt-1 ${field}`} /></label>
+          <label className="text-xs font-medium text-slate-600 sm:col-span-2">{t("Resumen")}<textarea rows={3} value={draft.summary ?? ""} onChange={set("summary")} className={`mt-1 ${field}`} /></label>
+
+          <fieldset className="flex flex-col gap-2 sm:col-span-2">
+            <legend className="text-xs font-medium text-slate-600">{t("¿Qué quieres hacer?")}</legend>
+            <label className="flex items-center gap-2 text-sm text-slate-800"><input type="radio" name="mode" checked={mode === "prepare"} onChange={() => setMode("prepare")} />{t("Preparar candidatura (CV y carta en el idioma de la oferta)")}</label>
+            <label className="flex items-center gap-2 text-sm text-slate-800"><input type="radio" name="mode" checked={mode === "record"} onChange={() => setMode("record")} />{t("Ya la envié: solo registrarla")}</label>
+            {mode === "record" && (
+              <div className="flex flex-wrap gap-2 pl-6">
+                <select aria-label={t("Estado")} value={status} onChange={(e) => setStatus(e.target.value)} className="rounded-xl border border-slate-200 px-3 py-2 text-sm">
+                  <option value="applied">{t("Aplicado")}</option><option value="interview">{t("Entrevista")}</option><option value="rejected">{t("Rechazado")}</option><option value="offer">{t("Oferta")}</option>
+                </select>
+                <input aria-label={t("Fecha de envío")} type="date" value={date} onChange={(e) => setDate(e.target.value)} className="rounded-xl border border-slate-200 px-3 py-2 text-sm" />
+              </div>
+            )}
+          </fieldset>
+
+          <div className="flex flex-wrap gap-2 sm:col-span-2">
+            <button type="button" onClick={save} disabled={pending || draft.title.trim().length < 2} className="rounded-xl bg-slate-950 px-4 py-2 text-sm font-semibold text-white hover:bg-slate-800 disabled:opacity-50">
+              {pending ? t("Guardando…") : mode === "prepare" ? t("Guardar y preparar candidatura") : t("Registrar candidatura")}
+            </button>
+            <button type="button" onClick={() => { setDraft(null); setMessage(null); }} className="rounded-xl border border-slate-200 px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50">{t("Cancelar")}</button>
+          </div>
+        </div>
+      )}
+    </section>
+  );
+}
