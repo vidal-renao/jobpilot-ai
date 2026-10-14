@@ -3,20 +3,26 @@ import "server-only";
 const MAX_BODY = 1_500_000;
 
 export interface GraphMessage {
+  /** Graph id (mailbox-local), needed to fetch a body later. */
+  id: string;
   internetMessageId: string;
   from: string;
   subject: string;
   html: string;
   receivedAt: string;
+  /** Recipient addresses (used to recognise applications sent from the connected mailbox). */
+  to: string[];
 }
 
 const GRAPH = "https://graph.microsoft.com/v1.0";
 
 interface RawMessage {
+  id?: unknown;
   internetMessageId?: unknown;
   subject?: unknown;
   receivedDateTime?: unknown;
   from?: { emailAddress?: { address?: unknown } };
+  toRecipients?: { emailAddress?: { address?: unknown } }[];
   body?: { content?: unknown };
 }
 
@@ -28,11 +34,13 @@ export function parseMessage(raw: unknown): GraphMessage | null {
   const id = text(item.internetMessageId).slice(0, 300);
   if (!id) return null;
   return {
+    id: text(item.id).slice(0, 500),
     internetMessageId: id,
     from: text(item.from?.emailAddress?.address),
     subject: text(item.subject).slice(0, 1000),
     html: text(item.body?.content).slice(0, MAX_BODY),
     receivedAt: text(item.receivedDateTime),
+    to: (Array.isArray(item.toRecipients) ? item.toRecipients : []).map((r) => text(r?.emailAddress?.address).toLowerCase()).filter(Boolean).slice(0, 20),
   };
 }
 
@@ -55,11 +63,11 @@ export async function mailboxAddress(accessToken: string): Promise<string> {
 }
 
 /** Messages received after `since` (oldest first), bounded to `max` items across pages. */
-export async function messagesSince(accessToken: string, since: string, max = 400): Promise<GraphMessage[]> {
+export async function messagesSince(accessToken: string, since: string, max = 400, withBody = true): Promise<GraphMessage[]> {
   const params = new URLSearchParams({
     $filter: `receivedDateTime gt ${since}`,
     $orderby: "receivedDateTime asc",
-    $select: "internetMessageId,from,subject,body,receivedDateTime",
+    $select: `id,internetMessageId,from,toRecipients,subject,${withBody ? "body," : ""}receivedDateTime`,
     $top: "50",
   });
   let next: string | null = `${GRAPH}/me/messages?${params.toString()}`;
@@ -74,4 +82,12 @@ export async function messagesSince(accessToken: string, since: string, max = 40
     next = typeof link === "string" && link.startsWith(`${GRAPH}/`) ? link : null;
   }
   return messages.slice(0, max);
+}
+
+/** Body of one message (HTML), for the few messages that need classification. */
+export async function messageBody(accessToken: string, id: string): Promise<string> {
+  if (!/^[A-Za-z0-9=_\-+/]{10,500}$/.test(id)) throw new Error("MS_GRAPH_REQUEST_FAILED");
+  const raw = await graphGet(accessToken, `${GRAPH}/me/messages/${encodeURIComponent(id)}?$select=body`);
+  const body = (raw.body as { content?: unknown } | undefined)?.content;
+  return typeof body === "string" ? body.slice(0, MAX_BODY) : "";
 }

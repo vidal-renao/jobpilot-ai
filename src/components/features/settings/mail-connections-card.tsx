@@ -20,7 +20,7 @@ export function MailConnectionsCard({ connections, status, timezone }: { connect
   const router = useRouter();
   return <Card>
     <h2 className="text-lg font-semibold">{t("Alertas de empleo por correo")}</h2>
-    <p className="my-3 text-sm">{t("Conecta tu Outlook o Hotmail. JobPilot lee una vez al día solo las alertas de jobs.ch, jobup.ch, Indeed, LinkedIn, Job-Room y Ostjob, y guarda únicamente las ofertas. Acceso de solo lectura, revocable en cualquier momento.")}</p>
+    <p className="my-3 text-sm">{t("Conecta tu Outlook o Hotmail. JobPilot lee una vez al día las alertas de jobs.ch, jobup.ch, Indeed, LinkedIn, Job-Room y Ostjob, y las respuestas de las empresas a las que has aplicado (también tus envíos de candidaturas) para actualizar el estado. Guarda solo las ofertas y el tipo de respuesta, nunca el contenido de tus correos. Acceso de solo lectura, revocable en cualquier momento.")}</p>
     {message && <p role="status" className="mb-3 text-sm">{t(message)}</p>}
     <ul className="mb-4 grid gap-2">
       {connections.map((c) => <li key={c.id} className="flex flex-wrap items-center justify-between gap-2 rounded border p-3">
