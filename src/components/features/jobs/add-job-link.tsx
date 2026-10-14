@@ -35,7 +35,7 @@ export function AddJobLink({ initialUrl = "", autoRead = false, compact = false 
   const started = useRef(false);
   useEffect(() => { if (autoRead && initialUrl && !started.current) { started.current = true; read(); } }, [autoRead, initialUrl]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  const manual = () => { setMessage(null); setDraft({ url: null, title: "", company: "", location: "", workload: null, datePosted: null, summary: null, skills: [], quality: "none" }); setMode("record"); };
+  const manual = () => { setMessage(null); setDraft({ url: null, title: "", company: "", location: "", workload: null, datePosted: null, summary: null, skills: [], contact: null, quality: "none" }); setMode("record"); };
 
   const save = () => start(async () => {
     if (!draft) return;
@@ -50,6 +50,15 @@ export function AddJobLink({ initialUrl = "", autoRead = false, compact = false 
 
   const set = (key: keyof JobDraft) => (event: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) =>
     setDraft((current) => current && ({ ...current, [key]: key === "skills" ? event.target.value.split(",").map((s) => s.trim()).filter(Boolean) : (event.target.value || (key === "title" || key === "company" || key === "location" ? "" : null)) }));
+
+  // Contact person: prefilled when the posting names one (first name + surname); typing marks it as entered by the user.
+  const setContact = (patch: { name?: string; gender?: "f" | "m" | "x" }) =>
+    setDraft((current) => {
+      if (!current) return current;
+      const name = patch.name ?? current.contact?.name ?? "";
+      if (!name.trim()) return { ...current, contact: null };
+      return { ...current, contact: { name, gender: patch.gender ?? current.contact?.gender ?? "x", source: "user" } };
+    });
 
   return (
     <section aria-labelledby="add-job-title" className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-5">
@@ -72,6 +81,17 @@ export function AddJobLink({ initialUrl = "", autoRead = false, compact = false 
           <label className="text-xs font-medium text-slate-600">{t("Ubicación")}<input value={draft.location} onChange={set("location")} className={`mt-1 ${field}`} /></label>
           <label className="text-xs font-medium text-slate-600">{t("Carga de trabajo")}<input value={draft.workload ?? ""} onChange={set("workload")} placeholder="80-100%" className={`mt-1 ${field}`} /></label>
           <label className="text-xs font-medium text-slate-600">{t("Competencias (separadas por comas)")}<input value={draft.skills.join(", ")} onChange={set("skills")} className={`mt-1 ${field}`} /></label>
+          <div className="grid gap-2 sm:col-span-2 sm:grid-cols-[1fr_auto]">
+            <label className="text-xs font-medium text-slate-600">
+              {t("Persona de contacto")}{draft.contact?.source === "ad" ? ` · ${t("detectada en el anuncio")}` : ""}
+              <input value={draft.contact?.name ?? ""} onChange={(e) => setContact({ name: e.target.value })} placeholder={t("Nombre y apellido")} className={`mt-1 ${field}`} />
+            </label>
+            <label className="text-xs font-medium text-slate-600">{t("Tratamiento")}
+              <select value={draft.contact?.gender ?? "x"} disabled={!draft.contact} onChange={(e) => setContact({ gender: e.target.value as "f" | "m" | "x" })} className={`mt-1 ${field}`}>
+                <option value="f">{t("Sra. / Frau / Ms")}</option><option value="m">{t("Sr. / Herr / Mr")}</option><option value="x">{t("Sin tratamiento")}</option>
+              </select>
+            </label>
+          </div>
           <label className="text-xs font-medium text-slate-600 sm:col-span-2">{t("Resumen")}<textarea rows={3} value={draft.summary ?? ""} onChange={set("summary")} className={`mt-1 ${field}`} /></label>
 
           <fieldset className="flex flex-col gap-2 sm:col-span-2">

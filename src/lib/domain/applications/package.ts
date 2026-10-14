@@ -12,7 +12,7 @@ import { listLanguages } from "@/lib/domain/career-profile/languages";
 import { getProfessionalProfile, listSelections } from "@/lib/domain/professional-profile";
 import { profileMatch } from "@/lib/domain/matching/profile-match";
 import { applicationCvSchema, buildApplicationCv, type ApplicationCv } from "./cv-builder";
-import { buildLetter, contactFromAd, contactSchema, letterSchema, salutationFor, type Contact, type Letter } from "./letter";
+import { buildLetter, contactFromPosting, contactSchema, letterSchema, salutationFor, type Contact, type Letter } from "./letter";
 import { focusCv, jobFocus } from "./relevance";
 import { detectJobLanguage, documentLocaleFor, type DocumentLocale, type DetectedLocale } from "./language";
 
@@ -94,7 +94,7 @@ async function saveCv(userId: string, profileId: string, cv: ApplicationCv, titl
 }
 
 /** Create (or rebuild) the job's package. A rebuild keeps a manually edited letter unless asked otherwise. */
-export async function preparePackage(jobId: string, options: { locale?: string; profileId?: string; resetLetter?: boolean } = {}) {
+export async function preparePackage(jobId: string, options: { locale?: string; profileId?: string; resetLetter?: boolean; contact?: Contact | null } = {}) {
   z.uuid().parse(jobId);
   if (options.profileId) z.uuid().parse(options.profileId);
   const userId = await requireUserId();
@@ -105,7 +105,8 @@ export async function preparePackage(jobId: string, options: { locale?: string; 
   const locale = options.locale ? localeSchema.parse(options.locale) : (existing?.locale as DocumentLocale | undefined) ?? documentLocaleFor(detected);
   const profile = await chooseProfile(userId, job, options.profileId ?? existing?.professional_profile_id);
   const savedContact = contactSchema.safeParse(existing?.contact);
-  const contact = savedContact.success ? savedContact.data : contactFromAd(job.summary);
+  // Precedence: contact already saved on the package > contact confirmed when adding the link > detected in the ad.
+  const contact = savedContact.success ? savedContact.data : options.contact ?? contactFromPosting(job.summary);
   const { cv, letter, gaps } = await buildDocuments(userId, job, profile.id, locale, contact);
   const cvId = await saveCv(userId, profile.id, cv, `${job.position} · ${job.company ?? ""}`);
   const keepLetter = existing?.letter_edited && !options.resetLetter && existing.locale === locale;

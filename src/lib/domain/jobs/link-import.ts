@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { canonicalJobUrl, EMAIL_SOURCES, skillsInText, type EmailSource } from "@/lib/domain/ingestion/email";
 import { plainText } from "@/lib/domain/ingestion/feed";
+import { contactFromPosting, contactSchema, type Contact } from "@/lib/domain/applications/letter";
 
 /** What the user confirms before a pasted link becomes a job. Every field stays editable. */
 export interface JobDraft {
@@ -14,6 +15,8 @@ export interface JobDraft {
   datePosted: string | null;
   summary: string | null;
   skills: string[];
+  /** Contact person detected in the full posting (first name + surname); prefilled, editable, used for the letter. */
+  contact?: Contact | null;
   /** "structured" = schema.org JobPosting found; "basic" = page title only; "none" = nothing readable. */
   quality: "structured" | "basic" | "none";
 }
@@ -28,6 +31,7 @@ export const jobDraftSchema = z.object({
   datePosted: z.iso.date().nullable(),
   summary: z.string().trim().max(2000).nullable(),
   skills: z.array(z.string().trim().min(1).max(60)).max(40),
+  contact: contactSchema.nullable().optional(),
 });
 
 const PRIVATE_HOST = /^(localhost|.*\.local|.*\.internal|.*\.localhost)$/i;
@@ -84,6 +88,15 @@ const text = (value: unknown, max: number): string | null => {
   return clean ? clean.slice(0, max) : null;
 };
 
+/** Visible text keeping block-level line breaks (the contact signature is usually its own lines). */
+export function textWithLines(html: string): string {
+  const unescaped = html.replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&amp;/g, "&");
+  return unescaped
+    .replace(/<script\b[^>]*>[\s\S]*?<\/script>|<style\b[^>]*>[\s\S]*?<\/style>/gi, " ")
+    .replace(/<br\s*\/?>|<\/(p|div|li|h[1-6]|tr|section|article)>/gi, "\n")
+    .split("\n").map((line) => plainText(line)).filter(Boolean).join("\n");
+}
+
 const decode = (value: string) => value.replace(/&amp;/g, "&").replace(/&quot;/g, "\"").replace(/&#39;|&#x27;/g, "'").replace(/&lt;/g, "<").replace(/&gt;/g, ">");
 
 type Node = Record<string, unknown>;
@@ -134,6 +147,7 @@ export function extractJobDraft(html: string, url: string): JobDraft {
       datePosted: date && /^\d{4}-\d{2}-\d{2}$/.test(date) ? date : null,
       summary: description ? description.slice(0, 600) : null,
       skills: skillsInText(`${title} ${description}`).slice(0, 40),
+      contact: typeof posting.description === "string" ? contactFromPosting(textWithLines(posting.description)) : null,
       quality: title.length >= 2 ? "structured" : "basic",
     };
   }
@@ -143,10 +157,11 @@ export function extractJobDraft(html: string, url: string): JobDraft {
     url, title: rawTitle, company: meta(html, "og:site_name") ?? "", location: "",
     workload: rawTitle.match(WORKLOAD)?.[1]?.replace(/\s+/g, "") ?? null, datePosted: null,
     summary: description, skills: skillsInText(`${rawTitle} ${description ?? ""}`).slice(0, 40),
+    contact: contactFromPosting(textWithLines(html.match(/<main\b[^>]*>([\s\S]*?)<\/main>/i)?.[1] ?? html.match(/<body\b[^>]*>([\s\S]*?)<\/body>/i)?.[1] ?? "")),
     quality: rawTitle.length >= 2 ? "basic" : "none",
   };
 }
 
 /** Empty draft for portals that do not let the page be read (login walls): the user fills it in. */
 export const emptyDraft = (url: string | null): JobDraft =>
-  ({ url, title: "", company: "", location: "", workload: null, datePosted: null, summary: null, skills: [], quality: "none" });
+  ({ url, title: "", company: "", location: "", workload: null, datePosted: null, summary: null, skills: [], contact: null, quality: "none" });
