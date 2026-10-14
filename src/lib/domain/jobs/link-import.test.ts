@@ -64,6 +64,22 @@ describe("extractJobDraft", () => {
   });
 });
 
+describe("extractJobDraft contact", () => {
+  it("detects the contact at the end of the full description, beyond the stored summary", () => {
+    const filler = "Aufgaben ".repeat(120);
+    const description = `<p>${filler}</p><p>Human Ressources<br>Heidi Egli<br>T: +41 71 000 00 00</p>`;
+    const html = `<script type="application/ld+json">${JSON.stringify({ "@type": "JobPosting", title: "System Engineer", description, hiringOrganization: { name: "Gebrüder Egli" } })}</script>`;
+    const draft = extractJobDraft(html, "https://example.ch/job/1");
+    expect(draft.summary?.includes("Heidi")).toBe(false);
+    expect(draft.contact).toEqual({ gender: "x", name: "Heidi Egli", source: "ad" });
+  });
+
+  it("has no contact when the posting names none", () => {
+    const html = `<script type="application/ld+json">${JSON.stringify({ "@type": "JobPosting", title: "Supporter", description: "<p>Wir freuen uns auf Sie.</p>" })}</script>`;
+    expect(extractJobDraft(html, "https://example.ch/job/2").contact).toBeNull();
+  });
+});
+
 describe("jobDraftSchema", () => {
   it("accepts a manual entry without link and rejects non-https links", () => {
     const base = { ...emptyDraft(null), title: "IT Support", company: "Callista Group AG", location: "Zürich" };

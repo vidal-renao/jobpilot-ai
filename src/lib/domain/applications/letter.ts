@@ -44,16 +44,56 @@ export function cleanPosition(position: string) {
     .trim() || position.trim();
 }
 
-/** Contact person named in the ad text ("Ansprechperson: Frau Anna Muster"). Only explicit mentions count. */
-export function contactFromAd(text: string | null | undefined): Contact | null {
-  if (!text) return null;
-  const match = text.match(/(?:Ansprechperson|Ansprechpartner(?:in)?|Kontaktperson|Kontakt|Contact person|Contact|Persona de contacto)\s*[:\-–]?\s*(Frau|Herr|Mrs?\.?|Ms\.?|Sra\.?|Sr\.?)?\s*((?:[A-ZÄÖÜÉÈ][\p{L}'-]+)(?:\s+[A-ZÄÖÜÉÈ][\p{L}'-]+){0,2})/u);
-  if (!match) return null;
-  const title = (match[1] ?? "").toLowerCase();
-  const gender = /^(frau|ms|mrs|sra)/.test(title) ? "f" : /^(herr|mr|sr)/.test(title) ? "m" : "x";
-  const parsed = contactSchema.safeParse({ gender, name: match[2], source: "ad" });
+const TITLE = "Frau|Herr|Mrs\\.?|Mr\\.?|Ms\\.?|Sra\\.?|Sr\\.?|Mme\\.?";
+// First name + surname (2–3 capitalised words, optional particle such as "von"), never across lines.
+const NAME = "[A-ZÄÖÜÉÈÀÂÇ][\\p{L}'-]+(?:[ \\t]+(?:(?:von|van|de|del|della|di|da|der|zu|le|la)[ \\t]+)?[A-ZÄÖÜÉÈÀÂÇ][\\p{L}'-]+){1,2}";
+const LABEL = "Ansprechperson|Ansprechpartner(?:in)?|Kontaktperson|Kontakt|Contact person|Contact|Persona de contacto|Personne de contact";
+const HR = /\b(human\s*res?sources|HR\b|personal(abteilung|dienst|wesen)?\b|recruit(ing|er|erin|ment)|talent\s*acquisition|people\s*(&|and|und)\s*culture|ressources\s*humaines|recursos\s*humanos)/i;
+// Words that look like a name in a heading but are not a person.
+const NOT_A_PERSON = new Set(["frau", "herr", "mr", "mrs", "ms", "sra", "sr", "mme", "human", "resources", "ressources", "recruiting", "recruiter", "team", "talent", "acquisition", "people", "culture", "personal", "personalabteilung", "abteilung", "bewerbung", "bewerbungen", "telefon", "tel", "mail", "kontakt", "contact", "ag", "gmbh", "sa", "sàrl", "ltd", "inc", "schweiz", "switzerland", "suisse", "damen", "herren", "geehrte", "geehrter", "jobs", "job", "stellenangebote", "karriere", "career", "careers", "online", "jetzt", "bewerben", "apply", "now", "leiter", "leiterin", "head", "manager", "partner", "partnerin", "business", "service", "support", "it"]);
+
+const genderOf = (title: string | undefined) => {
+  const value = (title ?? "").toLowerCase();
+  return /^(frau|ms|mrs|sra|mme)/.test(value) ? "f" : /^(herr|mr|sr)/.test(value) ? "m" : "x";
+};
+
+function toContact(title: string | undefined, name: string): Contact | null {
+  const clean = name.trim().replace(/\s+/g, " ");
+  if (clean.split(" ").some((word) => NOT_A_PERSON.has(word.toLowerCase()))) return null;
+  const parsed = contactSchema.safeParse({ gender: genderOf(title), name: clean, source: "ad" });
   return parsed.success ? parsed.data : null;
 }
+
+/**
+ * Contact person named in the posting. Only explicit mentions with first name AND surname count
+ * (a lone surname is left for the user): labelled ("Ansprechperson: Frau Anna Muster"), introduced
+ * by a title ("Herr Peter Meier freut sich…"), or a name line next to the HR signature
+ * ("Human Ressources\nHeidi Egli"). Works best on text that keeps the posting's line breaks.
+ */
+export function contactFromPosting(text: string | null | undefined): Contact | null {
+  if (!text) return null;
+  const labelled = text.match(new RegExp(`(?:${LABEL})\\s*[:\\-–]?\\s*(?:(${TITLE})[ \\t]+)?(${NAME})`, "u"));
+  const fromLabel = labelled ? toContact(labelled[1], labelled[2]) : null;
+  if (fromLabel) return fromLabel;
+  for (const match of text.matchAll(new RegExp(`(?:^|[^\\p{L}])(${TITLE})[ \\t]+(${NAME})`, "gu"))) {
+    const contact = toContact(match[1], match[2]);
+    if (contact) return contact;
+  }
+  const lines = text.split(/\r?\n/).map((line) => line.trim()).filter(Boolean);
+  const nameLine = new RegExp(`^(?:(${TITLE})[ \\t]+)?(${NAME})(?:\\s*[,|–-].*)?$`, "u");
+  for (let index = 0; index < lines.length; index++) {
+    if (!HR.test(lines[index])) continue;
+    for (const neighbour of [lines[index], lines[index + 1], lines[index - 1]]) {
+      const match = neighbour?.match(nameLine);
+      const contact = match ? toContact(match[1], match[2]) : null;
+      if (contact) return contact;
+    }
+  }
+  return null;
+}
+
+/** @deprecated kept for callers working on single-line summaries; same rules as {@link contactFromPosting}. */
+export const contactFromAd = contactFromPosting;
 
 /** Personal salutation when the contact is known; the generic formula only when it is not. */
 export function salutationFor(locale: DocumentLocale, contact: Contact | null) {

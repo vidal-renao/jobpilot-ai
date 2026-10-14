@@ -2,7 +2,7 @@
 import { revalidatePath } from "next/cache";
 import { previewJobFromUrl, recordExternalApplication, saveUserJob } from "@/lib/domain/jobs/import";
 import { preparePackage } from "@/lib/domain/applications/package";
-import type { JobDraft } from "@/lib/domain/jobs/link-import";
+import { jobDraftSchema, type JobDraft } from "@/lib/domain/jobs/link-import";
 import { actionErrorFromUnknown, actionOk, type ActionResult } from "@/lib/domain/shared/action-result";
 
 const refresh = () => { revalidatePath("/jobs"); revalidatePath("/applications"); revalidatePath("/applications/inbox"); revalidatePath("/"); };
@@ -23,7 +23,9 @@ export async function saveLinkedJob(draft: unknown, mode: SaveMode): Promise<Act
   try {
     const { jobId } = await saveUserJob(draft);
     if (mode.kind === "prepare") {
-      const packageId = await preparePackage(jobId);
+      // Contact confirmed in the form (detected or typed) becomes the letter's salutation.
+      const contact = jobDraftSchema.shape.contact.safeParse((draft as { contact?: unknown } | null)?.contact);
+      const packageId = await preparePackage(jobId, { contact: contact.success ? contact.data ?? null : null });
       refresh();
       return actionOk({ packageId });
     }

@@ -4,6 +4,7 @@ import { createClient } from "@/lib/supabase/server";
 import { requireUserId } from "@/lib/domain/shared/auth-context";
 import { DomainError } from "@/lib/domain/shared/errors";
 import { boundedText } from "@/lib/domain/ingestion/feed";
+import { contactFromPosting } from "@/lib/domain/applications/letter";
 import { canonicalPortalUrl, emptyDraft, extractJobDraft, isPortalSearchWithoutJob, isPrivateAddress, jobDraftSchema, parseJobUrl, type JobDraft } from "./link-import";
 
 const MAX_BYTES = 2_000_000;
@@ -53,7 +54,8 @@ async function findExistingJob(canonicalUrl: string, externalId: string | null):
     url: (data.verified_url as string) ?? canonicalUrl, existingJobId: data.id as string,
     title: data.position as string, company: (company?.name as string) ?? "", location: (data.location as string) ?? "",
     workload: (data.workload as string | null) ?? null, datePosted: (data.date_posted as string | null) ?? null,
-    summary: (data.description_summary as string | null) ?? null, skills: (data.key_skills as string[] | null) ?? [], quality: "structured",
+    summary: (data.description_summary as string | null) ?? null, skills: (data.key_skills as string[] | null) ?? [],
+    contact: contactFromPosting(data.description_summary as string | null), quality: "structured",
   };
 }
 
@@ -93,8 +95,9 @@ export async function saveUserJob(input: unknown): Promise<SavedJob> {
     const { data: job } = await client.from("jobs").select("id").eq("id", parsed.data.existingJobId).maybeSingle();
     if (job) return { jobId: job.id as string };
   }
-  const { existingJobId: _ignored, ...payload } = parsed.data;
-  void _ignored;
+  // The contact belongs to the application package, not to the job row.
+  const { existingJobId: _ignored, contact: _contact, ...payload } = parsed.data;
+  void _ignored; void _contact;
   const { data, error } = await client.rpc("import_user_job", { p_job: payload });
   if (error || !data) {
     if (error?.message.includes("Daily import limit")) throw new DomainError("Has alcanzado el límite diario de ofertas añadidas.");
