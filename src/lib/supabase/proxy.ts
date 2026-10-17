@@ -6,6 +6,9 @@ import { APP_SCHEMA } from "./schema";
 
 /** Routes reachable without an authenticated session. */
 const PUBLIC_PATHS = [
+  "/about",
+  "/privacy",
+  "/terms",
   "/login",
   "/forgot-password",
   "/reset-password",

@@ -1,14 +1,43 @@
 import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
-const { requestLink, signIn, github } = vi.hoisted(() => ({ requestLink: vi.fn(), signIn: vi.fn(), github: vi.fn() }));
+const { requestLink, signIn, github, google } = vi.hoisted(() => ({ requestLink: vi.fn(), signIn: vi.fn(), github: vi.fn(), google: vi.fn() }));
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn(), refresh: vi.fn() }) }));
 vi.mock("@/components/sections/language-switcher", () => ({ LanguageSwitcher: () => null }));
 vi.mock("@/lib/supabase/email-link", () => ({ requestEmailSignIn: requestLink }));
 vi.mock("@/lib/supabase/client", () => ({ createClient: () => ({ auth: { signInWithPassword: signIn } }) }));
-vi.mock("@/lib/supabase/social-login", () => ({ signInWithGitHub: github }));
+vi.mock("@/lib/supabase/social-login", () => ({ signInWithGitHub: github, signInWithGoogle: google }));
 import LoginPage from "./page";
 beforeEach(() => { vi.clearAllMocks(); requestLink.mockResolvedValue({ error: null }); vi.stubEnv("NEXT_PUBLIC_AUTH_EMAIL_LINK_ENABLED", "true"); vi.stubEnv("NEXT_PUBLIC_AUTH_GITHUB_ENABLED", "false"); });
 afterEach(() => { vi.useRealTimers(); vi.unstubAllEnvs(); });
+beforeEach(() => { vi.stubEnv("NEXT_PUBLIC_AUTH_GOOGLE_ENABLED", "false"); });
+it("hides Google until configured", () => {
+  render(<LoginPage />);
+  expect(screen.queryByRole("button", { name: "Continuar con Google" })).toBeNull();
+});
+it("starts Google once and blocks competing login methods while redirecting", async () => {
+  vi.stubEnv("NEXT_PUBLIC_AUTH_GOOGLE_ENABLED", "true");
+  vi.stubEnv("NEXT_PUBLIC_AUTH_GITHUB_ENABLED", "true");
+  google.mockResolvedValue({ error: null });
+  render(<LoginPage />);
+  const button = screen.getByRole("button", { name: "Continuar con Google" });
+  fireEvent.click(button);
+  fireEvent.click(button);
+  await waitFor(() => expect(google).toHaveBeenCalledTimes(1));
+  expect(google).toHaveBeenCalledWith(window.location.origin);
+  expect(screen.getByRole("button", { name: "Continuar con GitHub" })).toBeDisabled();
+  expect(signIn).not.toHaveBeenCalled();
+  expect(requestLink).not.toHaveBeenCalled();
+});
+it.each(["returned", "thrown"])("recovers safely from %s Google errors", async (kind) => {
+  vi.stubEnv("NEXT_PUBLIC_AUTH_GOOGLE_ENABLED", "true");
+  if (kind === "returned") google.mockResolvedValue({ error: { message: "private provider detail" } });
+  else google.mockRejectedValue(new Error("private provider detail"));
+  render(<LoginPage />);
+  fireEvent.click(screen.getByRole("button", { name: "Continuar con Google" }));
+  await waitFor(() => expect(screen.getByRole("alert")).toHaveTextContent("No se pudo conectar con Google"));
+  expect(screen.getByRole("alert")).not.toHaveTextContent("private provider detail");
+  expect(screen.getByRole("button", { name: "Continuar con Google" })).toBeEnabled();
+});
 it("offers email-link access without requiring or changing a password", async () => {
   render(<LoginPage />);
   fireEvent.click(screen.getByRole("button", { name: "Entrar con enlace por correo" }));

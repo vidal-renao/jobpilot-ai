@@ -119,3 +119,12 @@ this shared project. See `STABILIZATION_2026-10-17.md` for scope and remaining l
 Pending auth branch was integrated with current proxy session validation and
 public install/offline routes retained. GitHub remains feature-gated until provider
 activation and a real login are verified. SMTP-dependent email access remains off.
+
+### Social access follow-up (2026-10-17)
+
+GitHub provider and the exact JobPilot callback allowlist were verified enabled.
+Production deployment `dpl_99kfza94B5FsQGYbTVMionNWzWt3` (commit `acfbce7`) enabled
+the GitHub flag; the browser reached GitHub consent with the JobPilot return URL.
+The owner subsequently reported successful login; UUID/data continuity was not
+independently inspected. Google sign-in is now being prepared locally, gated off
+pending Google Auth Platform and Supabase setup; see `GOOGLE_AUTH.md`.
