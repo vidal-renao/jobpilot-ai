@@ -46,3 +46,28 @@ braces release was available. Do not use the suggested Next 14 downgrade.
 Still requires separate evidence: authenticated two-user browser flows, GitHub
 provider activation, secret-rotation completion and live mail/push delivery.
 Tests and a READY deployment alone do not establish those outcomes.
+
+## Release evidence
+
+- PR #41 merged; original auth PR #16 is also marked merged. Application release
+  `61f126cabfaacd8f282edf99b9082ea66b031134` reached Vercel READY. The original
+  local checkout is now on main at that release; the former auth branch is retained.
+- 54 files / 235 tests, lint, TypeScript and build passed. PR CI quality/database
+  passed. Production CI is checked separately after publication.
+- Forward migration ledger version: `20261017100712`, same filename locally.
+  Live function source, anonymous denial and forced mail-event RLS rechecked.
+- The first preview returned 500 because preview public configuration was absent.
+  Three public RLS-bound Supabase variables were added only for the stabilization
+  branch. Rebuilt preview returned 200; login translation and anonymous settings
+  redirect were checked in the browser. No privileged preview credentials copied.
+- Production login rendered; an OAuth callback without a code redirected to the
+  safe error page. No real-user credentials or mail content were used in tests.
+- GitHub OAuth creation is held at GitHub's Confirm access gate. Owner authorized
+  transfer to Supabase, but the browser has not completed reauthentication. No
+  secret was extracted, saved or transferred; provider/feature flag remain off.
+- Token-encryption and inbound-secret rotation remain unverified. Rotating the
+  encryption key without migrating existing ciphertext would break mailbox access;
+  changing the inbound key requires coordinating the forwarding sender.
+- Remaining scale limits: mail batch 20, notifications 200 without pagination;
+  mail-event/note/status writes are not one transaction. These require follow-up
+  before broader rollout. This release is stabilization, not enterprise certification.
