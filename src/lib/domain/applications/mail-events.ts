@@ -7,9 +7,12 @@ import { detectMailEvent, EVENT_NOTE, matchApplication, nextStatus, type MailEve
 /** Applications of one user with the company and link needed for matching (service role, scheduled sync only). */
 export async function loadTrackedApplications(admin: SupabaseClient, userId: string): Promise<TrackedApplication[]> {
   const { data: apps, error } = await admin.from("applications").select("job_id,status").eq("user_id", userId).neq("status", "not_applied").limit(500);
-  if (error || !apps?.length) return [];
-  const { data: jobs } = await admin.from("jobs").select("id,company_id,direct_job_url").in("id", apps.map((a) => a.job_id));
-  const { data: companies } = await admin.from("companies").select("id,name").in("id", [...new Set((jobs ?? []).map((j) => j.company_id))]);
+  if (error) throw new Error("MAIL_APPLICATIONS_UNAVAILABLE");
+  if (!apps?.length) return [];
+  const { data: jobs, error: jobsError } = await admin.from("jobs").select("id,company_id,direct_job_url").in("id", apps.map((a) => a.job_id));
+  if (jobsError) throw new Error("MAIL_APPLICATION_JOBS_UNAVAILABLE");
+  const { data: companies, error: companiesError } = await admin.from("companies").select("id,name").in("id", [...new Set((jobs ?? []).map((j) => j.company_id))]);
+  if (companiesError) throw new Error("MAIL_COMPANIES_UNAVAILABLE");
   const companyName = new Map((companies ?? []).map((c) => [c.id as string, c.name as string]));
   const jobById = new Map((jobs ?? []).map((j) => [j.id as string, j]));
   return apps.flatMap((app) => {
@@ -28,7 +31,8 @@ async function recordEvent(admin: SupabaseClient, userId: string, tracked: Track
   const { data: inserted, error } = await admin.from("application_mail_events")
     .upsert({ user_id: userId, job_id: jobId, message_id: message.internetMessageId, kind, occurred_at: occurredAt }, { onConflict: "user_id,message_id", ignoreDuplicates: true })
     .select("id");
-  if (error || !inserted?.length) return false;
+  if (error) throw new Error("MAIL_EVENT_WRITE_FAILED");
+  if (!inserted?.length) return false;
   const day = iso(new Date(occurredAt));
   await admin.from("notes").insert({ user_id: userId, job_id: jobId, body: `${EVENT_NOTE[kind]} (${day})` });
   const application = tracked.find((item) => item.jobId === jobId);
@@ -66,7 +70,7 @@ export async function backfillMailEvents(admin: SupabaseClient, userId: string, 
   }).slice(0, 80);
   const withBodies: GraphMessage[] = [];
   for (const message of candidates) {
-    try { withBodies.push({ ...message, html: await fetchBody(message.id) }); } catch { /* skip unreadable message */ }
+    withBodies.push({ ...message, html: await fetchBody(message.id) });
   }
   return processMailEvents(admin, userId, mailbox, withBodies, tracked);
 }
