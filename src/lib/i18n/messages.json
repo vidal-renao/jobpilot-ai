@@ -4113,5 +4113,40 @@
     "en": "Why this match?",
     "de": "Warum diese Übereinstimmung?",
     "es": "¿Por qué este encaje?"
+  },
+  "JobPilot nunca envía nada por ti. Descarga el CV y la carta y aplica en la web del empleador.": {
+    "en": "JobPilot never sends anything for you. Download the CV and letter and apply on the employer's site.",
+    "de": "JobPilot sendet nie etwas für dich. Lade Lebenslauf und Anschreiben herunter und bewirb dich auf der Website des Arbeitgebers.",
+    "es": "JobPilot nunca envía nada por ti. Descarga el CV y la carta y aplica en la web del empleador."
+  },
+  "Aplicar en la web del empleador ↗": {
+    "en": "Apply on the employer's site ↗",
+    "de": "Auf der Arbeitgeber-Website bewerben ↗",
+    "es": "Aplicar en la web del empleador ↗"
+  },
+  "Guarda la carta antes de aplicar.": {
+    "en": "Save the letter before applying.",
+    "de": "Speichere das Anschreiben, bevor du dich bewirbst.",
+    "es": "Guarda la carta antes de aplicar."
+  },
+  "¿La enviaste por otra vía (correo, portal)? Regístrala aquí": {
+    "en": "Sent it another way (email, portal)? Record it here",
+    "de": "Auf anderem Weg gesendet (E-Mail, Portal)? Hier erfassen",
+    "es": "¿La enviaste por otra vía (correo, portal)? Regístrala aquí"
+  },
+  "Registrar que ya la envié": {
+    "en": "Record that I already sent it",
+    "de": "Erfassen, dass ich sie bereits gesendet habe",
+    "es": "Registrar que ya la envié"
+  },
+  "¿Has enviado ya la candidatura al empleador? Se registrará como «Aplicado» con seguimiento en 7 días.": {
+    "en": "Have you sent the application to the employer? It will be recorded as “Applied” with a follow-up in 7 days.",
+    "de": "Hast du die Bewerbung an den Arbeitgeber gesendet? Sie wird als «Beworben» mit Nachfassen in 7 Tagen erfasst.",
+    "es": "¿Has enviado ya la candidatura al empleador? Se registrará como «Aplicado» con seguimiento en 7 días."
+  },
+  "Todavía no": {
+    "en": "Not yet",
+    "de": "Noch nicht",
+    "es": "Todavía no"
   }
 }
