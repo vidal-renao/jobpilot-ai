@@ -1,3 +1,4 @@
+import { plainText } from "@/lib/domain/ingestion/feed";
 import { fetchAllRows } from "@/lib/supabase/fetch-all";
 import { freshJobsFilter } from "@/lib/domain/jobs/freshness";
 import { getSettings } from "@/lib/domain/settings";
@@ -102,7 +103,7 @@ export default async function JobsPage({ searchParams }: { searchParams: Promise
       directJobUrl: job.verified_url,
       verifiedAt: job.last_verified,
       // Card preview only: the first ~240 characters keep the page light on phones.
-      summary: preview(job.description_summary),
+      summary: preview(job.description_summary ? plainText(job.description_summary) : null),
       score: match?.match_score ?? null,
       recommendation: match?.recommendation ?? null,
       whyMatch: match?.why_match ?? null,

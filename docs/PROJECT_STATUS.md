@@ -1,4 +1,4 @@
-> In progress (2026-10-17): new-user catalogue discovery and CH/LI public SmartRecruiters sources (SGS, AccorHotel, LiechtensteinischeLandesverwaltung). Local database isolation tests and read-only live source smoke passed. Supabase migration 20261017121137 applied; service-only RPC ACL verified. Publication/deployment pending; see AUTOMATIC_RADAR.md. No complete market coverage claimed.
+> Verified (2026-10-17): PR #43 merged; production deployment dpl_CsnNjD2iUCF5EX5rYSgZ62FjeTid READY at 1d5ee81. New Google account without a profile sees 563 public jobs, including 43 CH/LI postings; regional filter and original Liechtenstein job page verified in browser. Migration 20261017121137 applied with service-only RPC grants. Initial public batch loaded via the verified parser and service-role ingestion RPC (no mail/notifications); the new daily cron invocation has not yet been observed. Local and CI database isolation tests passed. Coverage remains bounded; see AUTOMATIC_RADAR.md.
 
 # JobPilot AI — Current Project Status
 
