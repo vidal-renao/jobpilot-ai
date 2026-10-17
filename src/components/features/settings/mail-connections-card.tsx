@@ -8,6 +8,7 @@ import type { MailConnection } from "@/lib/domain/mail-connections";
 
 const STATUS_MESSAGES: Record<string, string> = {
   connected: "Cuenta conectada. Las alertas se leerán en la próxima recopilación diaria.",
+  send_connected: "Cuenta conectada con permiso de envío: ya puedes enviar candidaturas desde JobPilot.",
   denied: "Has cancelado la autorización en Microsoft.",
   invalid: "La autorización caducó o no es válida. Inténtalo de nuevo.",
   error: "Microsoft no completó la conexión. Inténtalo de nuevo en unos minutos.",
@@ -21,10 +22,11 @@ export function MailConnectionsCard({ connections, status, timezone }: { connect
   return <Card>
     <h2 className="text-lg font-semibold">{t("Alertas de empleo por correo")}</h2>
     <p className="my-3 text-sm">{t("Conecta tu Outlook o Hotmail. JobPilot lee una vez al día las alertas de jobs.ch, jobup.ch, Indeed, LinkedIn, Job-Room y Ostjob, y las respuestas de las empresas a las que has aplicado (también tus envíos de candidaturas) para actualizar el estado. Guarda solo las ofertas y el tipo de respuesta, nunca el contenido de tus correos. Acceso de solo lectura, revocable en cualquier momento.")}</p>
+    <p className="mb-3 text-xs text-on-surface-variant">{t("Opcional: con el permiso de envío, JobPilot puede enviar desde tu cuenta una candidatura que tú revisas y confirmas. Nunca envía nada sin tu confirmación.")}</p>
     {message && <p role="status" className="mb-3 text-sm">{t(message)}</p>}
     <ul className="mb-4 grid gap-2">
       {connections.map((c) => <li key={c.id} className="flex flex-wrap items-center justify-between gap-2 rounded border p-3">
-        <span className="min-w-0 break-all">{c.account_email}
+        <span className="min-w-0 break-all">{c.account_email}{c.can_send && <span className="ml-2 rounded-full bg-emerald-50 px-2 py-0.5 text-xs font-semibold text-emerald-700">{t("Envía candidaturas")}</span>}
           <span className="block text-sm text-on-surface-variant">{c.status === "revoked" ? t("Autorización caducada: vuelve a conectar") : c.last_synced_at ? `${t("Última lectura")}: ${new Date(c.last_synced_at).toLocaleString(locale, { timeZone: timezone })}` : t("Pendiente de la primera lectura")}</span>
         </span>
         <button type="button" disabled={pending} className="text-sm underline" onClick={() => startTransition(async () => {
@@ -44,6 +46,7 @@ export function MailConnectionsCard({ connections, status, timezone }: { connect
       } catch { setMessage("No se pudo leer el correo."); }
     })}>{pending ? t("Leyendo…") : t("Leer ahora")}</button>}
     <a href="/api/integrations/microsoft/connect" className="inline-block rounded bg-primary px-4 py-2 text-on-primary">{connections.length ? t("Conectar otra cuenta") : t("Conectar Outlook / Hotmail")}</a>
+    <a href="/api/integrations/microsoft/connect?send=1" className="inline-block rounded border px-4 py-2">{t("Conectar cuenta para enviar candidaturas")}</a>
     </div>
   </Card>;
 }

@@ -91,3 +91,38 @@ export async function messageBody(accessToken: string, id: string): Promise<stri
   const body = (raw.body as { content?: unknown } | undefined)?.content;
   return typeof body === "string" ? body.slice(0, MAX_BODY) : "";
 }
+
+export interface OutgoingAttachment { name: string; contentType: string; data: Buffer }
+export interface OutgoingMail { to: string; subject: string; body: string; attachments: OutgoingAttachment[] }
+
+/** Graph accepts up to ~4 MB per sendMail request with inline attachments. */
+export const MAX_SEND_BYTES = 3_500_000;
+
+/**
+ * Sends one message from the signed-in mailbox (delegated Mail.Send). Only called after the user
+ * reviewed recipient, subject, text and attachments and confirmed. Saved to Sent Items.
+ */
+export async function sendMail(accessToken: string, mail: OutgoingMail) {
+  const size = mail.attachments.reduce((total, file) => total + file.data.byteLength, 0);
+  if (size > MAX_SEND_BYTES) throw new Error("MS_SEND_TOO_LARGE");
+  const response = await fetch(`${GRAPH}/me/sendMail`, {
+    method: "POST",
+    headers: { Authorization: `Bearer ${accessToken}`, "Content-Type": "application/json" },
+    body: JSON.stringify({
+      message: {
+        subject: mail.subject,
+        body: { contentType: "Text", content: mail.body },
+        toRecipients: [{ emailAddress: { address: mail.to } }],
+        attachments: mail.attachments.map((file) => ({
+          "@odata.type": "#microsoft.graph.fileAttachment", name: file.name, contentType: file.contentType, contentBytes: file.data.toString("base64"),
+        })),
+      },
+      saveToSentItems: true,
+    }),
+    signal: AbortSignal.timeout(30000),
+    cache: "no-store",
+  });
+  if (response.status === 401) throw new Error("MS_CONSENT_REVOKED");
+  if (response.status === 403) throw new Error("MS_SEND_FORBIDDEN");
+  if (!response.ok) throw new Error("MS_SEND_FAILED");
+}
