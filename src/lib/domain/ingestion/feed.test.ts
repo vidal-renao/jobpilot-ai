@@ -1,5 +1,5 @@
 import {describe,it,expect} from "vitest";
-import {normalizeFeedItem,validSourceUrl,detailMatches,boundedText} from "./feed";
+import {plainText,normalizeFeedItem,validSourceUrl,detailMatches,boundedText} from "./feed";
 const item={id:123,internal_job_id:456,title:"Frontend Engineer",absolute_url:"https://job-boards.greenhouse.io/canonical/jobs/123",content:"&lt;p&gt;React, Next.js, TypeScript. Not JavaScriptual.&lt;/p&gt;",location:{name:"EMEA"}};
 describe("public employer feed verification",()=>{
  it("normalizes observed source data and does not invent a publication date",()=>{
@@ -20,4 +20,9 @@ describe("public employer feed verification",()=>{
   await expect(boundedText(new Response("0123456789"),5)).rejects.toThrow("SOURCE_TOO_LARGE");
   expect(await boundedText(new Response("ok"),5)).toBe("ok");
  });
+});
+
+it("decodes numeric entities safely in source summaries", () => {
+ expect(plainText("Guests&#xa0;welcome &#233; &#x1F44B;")).toBe("Guests welcome é 👋");
+ expect(plainText("&#999999999; &#xD800;")).toBe("&#999999999; &#xD800;");
 });
