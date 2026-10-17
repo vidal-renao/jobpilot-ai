@@ -1,4 +1,4 @@
-> Current implementation (2026-09-26): see [Multiuser release](MULTIUSER_RELEASE.md). It supersedes historical global-matching and demo-profile behavior below. Deployment evidence is recorded separately.
+> Current implementation: read [Project status](PROJECT_STATUS.md) first. The Phase 2C folder inventory, dependency targets and deployment settings below are historical/target-state. Later feature documents and source/migrations describe the implemented workspace; do not assume these older paths are absent today.
 
 # JobPilot AI — Architecture
 
@@ -8,7 +8,7 @@
 > still have open blockers. The offline replay does not certify authenticated E2E.
 
 > Engineering source of truth for how the system is built. Pairs with `docs/DATABASE.md` (data), `docs/SECURITY.md` (access rules), `docs/AI_ARCHITECTURE.md` (AI subsystem).
-> Status: Phase 2C complete. The Next.js app is initialized (Phase 1A), connected to Supabase with a first RLS-protected table (Phase 1B), has an app shell + Dashboard (Phase 2A), is live in production on Vercel (Phase 2B), and now has a working login flow plus a full Master Career Profile + Professional Profiles domain (Phase 2C — see `ROADMAP.md`). This document's target folder structure (§2) is being built out incrementally as features land, not yet complete end-to-end — §2 below marks exactly which parts are implemented as of Phase 2C, distinct from approved target-state and still-future paths.
+> Historical scope of §1–§2: Phase 2C architecture snapshot and original target structure. Use [Project status](PROJECT_STATUS.md) for current stack, folders, features and platform evidence limits. Layering and isolation requirements remain binding.
 > MVP decisions affecting this document are recorded in `docs/ADR.md` (ADR-002 CV rendering, ADR-004 background processing) — this document reflects those decisions.
 
 ---

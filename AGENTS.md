@@ -1,38 +1,51 @@
 # AGENTS.md — JobPilot AI
 
-Instructions for any AI coding agent (Claude Code, Cursor, Copilot, etc.) working in this repository.
+Shared instructions for any coding assistant working in this repository, regardless of model or provider. Tool-specific entry points reference this file; they do not replace it.
 
 ---
 
 ## Read This First
 
-Before writing or changing anything, read in this order:
-1. `docs/SDD.md` — what this system is and why.
+Before writing or changing anything, read `docs/PROJECT_STATUS.md` for the current implementation and verification limits, then:
+1. `docs/SDD.md` — what this system is and why; early phase-status notes are historical.
 2. `docs/DESIGN_NORMALIZATION_PLAN.md` — canonical visual/UX rules (if touching UI).
 3. `docs/ARCHITECTURE.md` — where code goes.
-4. `docs/DATABASE.md` — the data model (proposal until migrations exist).
+4. `docs/DATABASE.md` — data model and target design; check actual definitions in `supabase/migrations/`.
 5. `docs/SECURITY.md` — access rules; treat as non-negotiable.
 6. `docs/AI_ARCHITECTURE.md` — if the task touches any AI capability.
 7. `docs/TESTING.md` — what tests a change requires.
-8. `docs/ROADMAP.md` — what phase we're in, what's in/out of scope right now.
+8. `docs/ROADMAP.md` — original delivery sequence and deferred product decisions, not a live feature inventory.
+
+## Project Roles (model-independent)
+
+Read `docs/AI_AGENTS.md`, then the relevant shared role before starting:
+
+- **Backend:** `docs/agents/backend.md` — domain, actions, APIs, Supabase and integrations.
+- **Frontend:** `docs/agents/frontend.md` — pages, components, accessibility, i18n and PWA.
+- **Reviewer:** `docs/agents/reviewer.md` — evidence-based review without implementation edits.
+
+In OpenCode these are selectable/delegatable through `.opencode/agents/`. Claude Code has thin adapters in `.claude/agents/`. Codex and other assistants can read the same role files explicitly. A Markdown role is an instruction contract, not a universal runtime permission system. Do not launch parallel agents unless requested; a single assistant can apply roles sequentially and must label a self-review honestly.
 
 ## Source-of-Truth Hierarchy
 
 - **Visual/pixel questions** → Stitch project + `docs/STITCH_DESIGN_INVENTORY.md` + `docs/DESIGN_NORMALIZATION_PLAN.md`. Never invent a visual pattern the normalization plan doesn't define — extend the plan first if a genuinely new pattern is needed.
-- **Behavioral/data/security questions** → the `docs/` engineering set. If code and docs disagree, the docs are right and the code has a bug — flag it, don't silently follow the code.
+- **Current implementation** → `docs/PROJECT_STATUS.md`, the checked-out source and migrations. Deployment claims require live platform evidence; a migration file alone does not prove it was applied.
+- **Behavioral/data/security requirements** → the engineering set and accepted ADRs. Older phase snapshots do not override newer feature documents. If requirements, code and live metadata disagree, report the discrepancy and update the relevant documentation with evidence; do not silently weaken a rule or describe target design as implemented.
 - Where neither answers a question, that's a signal to ask the user, not to guess.
 
-## Current Project Phase
+## Current Project State
 
-**Current work: multiuser release (2026-09-26), explicitly requested by Vidal.** Read `docs/MULTIUSER_RELEASE.md` for the current behavior, authorization and limits, and `docs/DATABASE_RECONCILIATION.md` for historical reconciliation. Matching now uses owned professional-profile skills per request; legacy global rows are quarantined. Document processing uses an explicitly authorized server-only admin boundary. Use `npm run test:database` for offline replay and RLS checks; never point tests or migration repair at the shared production project.
+The repository has progressed beyond Phase 2C/2D: authentication, career profiles, documents/PDF extraction, versioned CVs, owned-profile matching, job radar/link import, application packages, portfolio sync, mailbox integration and opt-in notification code exist. Read `docs/PROJECT_STATUS.md` and the relevant feature document for scope and limitations. PDF text extraction and template-based application generation are not LLM generation. A complete AI career-fact extraction/review UI and authenticated two-user E2E are not established by this inventory.
 
-Do not implement Jobs/Applications/Documents CRUD, matching, AI, invented auth screens, a service-role/admin Supabase client, or new Supabase tables unless the user has explicitly asked for that specific step. Any new JobPilot migration must stay scoped to the `jobpilot` schema — this Supabase project is shared with other apps; never touch `public` or another app's schema, and never add a trigger to the shared `auth.users` table (it already has another app's trigger on it). The production Vercel deployment already exists — a new deploy is a normal `vercel --prod` after passing checks, not a one-time gated action anymore, but still confirm with the user before deploying unless they've asked for it in the same turn.
+Work on the requested feature or correction without rebuilding existing functionality or implementing future roadmap items speculatively. Any new JobPilot migration must stay scoped to the `jobpilot` schema. This Supabase project is shared with other apps: never touch `public` or another app's schema, and never add a trigger to shared `auth.users`. Preserve existing, explicitly approved JobPilot document-storage policies. Never run a blind `supabase db push`, migration repair, reset or test suite against the shared project. Read `docs/DATABASE_RECONCILIATION.md` before database work.
+
+GitHub `main` is connected to Vercel production (`jobpilot-ai`, team `vidal-renaos-projects`). Publishing and deploying require the user's request. After publication, verify CI, the deployed commit and production health; do not call a queued build a successful deployment. Documentation/agent changes require no database migration. Keep credentials in platform/local stores, not agent files or Git.
 
 ## Non-Negotiable Rules (do not implement around these)
 
-1. **Multi-tenant isolation via RLS.** Every user-data table gets Row Level Security; application-layer filtering is never the only protection. See `docs/SECURITY.md` §1–§2.
+1. **Multi-tenant isolation via RLS.** Every user-data table gets Row Level Security; application-layer filtering is never the only protection. New user-data tables must enable and force RLS. Some historical tables enable but do not force RLS; do not misrepresent the current catalog. See `docs/SECURITY.md` §1–§2.
 2. **Master Career Profile is the only factual store.** Professional Profiles reference master rows by ID; never duplicate field values into a profile-specific copy. See `docs/DATABASE.md` §5.
-3. **AI never writes directly to master data or final artifacts.** Every AI extraction/generation lands in the `ai_suggestions` review queue first. See `docs/AI_ARCHITECTURE.md` §2. A PR that lets an AI pipeline bypass this queue is a bug, not a shortcut.
+3. **AI never writes directly to master data or final artifacts.** AI-produced professional facts, profile text and application claims pass through `ai_suggestions` and explicit approval. Job-posting parsing has the narrow provenance/correctability exception in `docs/AI_ARCHITECTURE.md` §2/§4.3. Deterministic rendering of approved facts and user-authored portfolio sync are not AI generation. Do not bypass the review gate for an actual AI pipeline.
 4. **AI must never invent facts.** Grounding and gap-surfacing over guessing — see `docs/AI_ARCHITECTURE.md` §5.
 5. **Explainable matching.** Match scores are never a bare LLM-invented number — see `docs/AI_ARCHITECTURE.md` §3.
 6. **Provider-independent AI.** Only `lib/ai/providers/*` imports a vendor SDK. Feature code calls the internal adapter interface. See `docs/AI_ARCHITECTURE.md` §1.
@@ -44,7 +57,7 @@ Do not implement Jobs/Applications/Documents CRUD, matching, AI, invented auth s
 
 ## Working Conventions
 
-- Follow the VIDAL ECOSYSTEM master engineering standard (parent `CLAUDE.md`) for stack, style, and Swiss DSG/nDSG compliance rules — this project's `CLAUDE.md` adds specifics, it doesn't replace the master standard.
+- Keep this repository's instructions self-contained. A machine-specific parent `CLAUDE.md` is not a portable dependency. Follow strict typing, existing layering, design tokens and the privacy requirements documented here. If additional workspace rules are actually loaded by the host, follow them without assuming they exist on another machine.
 - No over-engineering: build the abstraction the current phase needs, not the one a future phase might.
 - Every new table needs: a migration, an RLS policy (both allow and deny tested per `docs/TESTING.md` §4), and an update to `docs/DATABASE.md` if the shape differs from what's proposed there.
 - Every new AI pipeline needs: a place in `docs/AI_ARCHITECTURE.md`'s pipeline separation (§4), and AI contract tests per `docs/TESTING.md` §6 proving the review gate isn't bypassed.

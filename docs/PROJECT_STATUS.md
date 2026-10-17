@@ -1,0 +1,110 @@
+# JobPilot AI — Current Project Status
+
+Snapshot: **2026-10-17**, source baseline `0f92c82` on GitHub `main`.
+This is the current implementation index. The original phase descriptions in
+SDD, architecture, database, testing and roadmap documents retain historical or
+target-state material; they are not an up-to-date feature inventory.
+
+## Implemented in the repository
+
+| Area | Current behavior / source |
+|---|---|
+| Identity and career data | Supabase authentication, password recovery, owned Master Career Profile and Professional Profile selections. `src/app/(dashboard)/profile/`, `src/lib/domain/career-profile/`, `src/lib/domain/professional-profile/`. |
+| Matching | Request-scoped, explainable selected-skill comparison for an owned profile. No LLM-generated hiring probability; legacy global matches are quarantined. `docs/MULTIUSER_RELEASE.md`, `src/lib/domain/matching/`. |
+| Documents and CVs | Private PDF validation/text extraction, owned immutable CV snapshots and PDF export. `/profile/resumes` is canonical; `/profile/cvs` redirects. `docs/WORKSPACE_COMPLETION.md`. |
+| Job discovery | Bounded employer-board radar, private email-derived jobs, server-side link import/manual entries, filters and deletion of eligible owned jobs. `docs/AUTOMATIC_RADAR.md`, `docs/EMAIL_INGESTION.md`, `docs/DATABASE.md` §8.1. |
+| Applications | Tracker, notes, follow-ups, review inbox, job-focused CV/letter packages and PDF/DOCX download. Documents use deterministic templates and existing facts/translations, not LLM generation. Sending remains a user action. `docs/APPLICATION_PACKAGES.md`. |
+| Portfolio sync | Session/RLS-scoped import of user-authored career facts and translations with conflict handling. `docs/PORTFOLIO_SYNC.md`. |
+| Mail and notifications | Microsoft Graph connection/sync, metadata-based application-status detection and opt-in daily ntfy counts. Code/configuration exists; delivery depends on runtime credentials, consent and preferences. `docs/EMAIL_INGESTION.md`, `docs/SECURITY.md` §5. |
+| UI | Responsive dashboard, custom EN/DE/ES dictionary in `src/lib/i18n/`, shared design tokens and installable PWA with public `/install`. `next-intl` and Framer Motion are not installed. |
+
+## Stack and structure
+
+`package.json` / `package-lock.json` define the actual versions: Next.js 16.3.6,
+React 19.2.8, strict TypeScript, Tailwind CSS 4, Supabase JS/SSR, Zod,
+React-PDF, DOCX, unpdf and Vitest/React Testing Library. Vercel uses Node 24.x;
+the checked-in quality workflow currently runs Node 22 and PostgreSQL 17.
+
+- `src/app/`: routes, thin Server Actions, API boundary code.
+- `src/components/{ui,sections,features}/`: presentation and feature interactions.
+- `src/lib/domain/`: domain behavior; `src/lib/validations/`: boundary schemas.
+- `src/lib/supabase/`: client constructors; only `admin.ts` constructs an admin client.
+- `src/lib/integrations/`, `src/lib/security/`: Graph and token protection.
+- `supabase/migrations/`: historical baseline plus forward schema changes.
+- `supabase/tests/`, `scripts/verify_database.py`: disposable PostgreSQL replay.
+
+## What this snapshot does not establish
+
+- An LLM provider adapter or complete AI career-fact extraction/approval UI is
+  not implemented by the PDF text extractor. `docs/AI_ARCHITECTURE.md` includes
+  target design, including a provider interface not yet present in source.
+- pgvector/semantic matching, malware scanning, automated retention/purge and
+  launch-readiness/compliance certification are not established here.
+- The presence of code, a passing SQL replay or HTTP 200 does not prove
+  authenticated two-user browser E2E, live mailbox consent or notification delivery.
+- Some historical `jobpilot` tables enable but do not force RLS. Do not describe
+  the entire schema as force-RLS; new user-data tables must enable and force it.
+
+## Platforms and synchronization
+
+| Platform | Verified configuration |
+|---|---|
+| GitHub | Private `vidal-renao/jobpilot-ai`; production branch `main`. |
+| Vercel | Project `jobpilot-ai`, team `vidal-renaos-projects`, GitHub integration tracks `main`, production https://jobpilot-ai-lake.vercel.app. Daily cron `/api/cron/jobs` at 05:00 UTC. |
+| Supabase | Shared project `upuhppsbolpdpaighzfq`, `eu-central-2`; JobPilot objects in `jobpilot`. The read-only metadata inspection found 38 tables, all RLS-enabled, with force-RLS varying by table. |
+
+Supabase migration **ledger discrepancy**, observed 2026-10-17:
+
+- Local `20261014180000_link_import.sql` corresponds to remote ledger entry
+  `20261014161354_link_import`. The RPC exists remotely; its inspected definition
+  implements the same import behavior, but the version IDs differ.
+- `20261014200000_mail_status_and_push.sql` and
+  `20261014210000_delete_user_job.sql` have no corresponding recent entries in the
+  consulted remote ledger. The mail-events table/owner policy, notification/status
+  columns and delete RPC exist remotely. The inspected RPCs restrict execution
+  to authenticated users, deny anonymous execution and derive ownership from auth.
+- Object presence is not an exact full-schema or migration-history equivalence
+  proof. Preserve local history and investigate this discrepancy in a dedicated
+  reconciliation task; never replay already-present changes or rewrite the shared
+  ledger blindly. See `docs/DATABASE_RECONCILIATION.md`.
+
+Contributor documentation and agent definitions are versioned in GitHub; Vercel
+deploys the app from that commit. Supabase does not load contributor agents and
+needs no schema migration for these files. Credentials belong in local/platform
+stores, not this repository. Check the Git SHA, CI and actual deployment status
+when reporting a release; platform configuration is not deployment evidence.
+
+## Verification commands
+
+```sh
+npm ci
+npm run lint
+npm test
+npx tsc --noEmit
+npm run build
+npm run test:database
+```
+
+The database command requires Python 3 plus `initdb`, `pg_ctl`, `psql` on PATH.
+It creates its own loopback-only cluster and synthetic fixtures; it must never
+target the shared Supabase project. The runner currently executes an explicit
+SQL-test list: newer `link_import`, `mail_status` and `delete_user_job` SQL tests
+exist but are not included in that list. Do not claim they ran with the aggregate
+command. CI definition: `.github/workflows/quality.yml`.
+
+For documentation/agent-only work, validate references and native adapter loading;
+do not add tests that merely repeat the Markdown text. Report commands actually
+executed and distinguish local, CI, production and browser evidence.
+
+### Contributor-agent update verification (2026-10-17)
+
+- `npm test`: 48 files, 202 tests passed.
+- `npm run lint`: no errors; two existing unused `LanguageSwitcher` import
+  warnings in password-recovery pages.
+- `npm run build` and `npx tsc --noEmit`: passed locally.
+- `npm run test:database`: historical catalog comparison, forward replay and
+  the runner's listed suites passed in a disposable local PostgreSQL cluster.
+- OpenCode 1.19.3 `debug agent backend`, `frontend`, `reviewer`: all three
+  definitions loaded; reviewer denies edits/delegation and asks before shell use.
+- Claude/Gemini/Copilot adapters are instruction entry points; no live invocation
+  of those hosts is claimed by the OpenCode loading check.

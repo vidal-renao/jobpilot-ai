@@ -1,4 +1,4 @@
-> Current implementation (2026-09-26): see [Multiuser release](MULTIUSER_RELEASE.md). It supersedes historical global-matching and demo-profile behavior below. Deployment evidence is recorded separately.
+> Current implementation: read [Project status](PROJECT_STATUS.md) first. Early phase-status statements and future designs below are historical/target-state, not a live feature inventory. [Multiuser release](MULTIUSER_RELEASE.md) and later feature documents supersede earlier global-matching/demo behavior. Deployment evidence is recorded separately.
 
 # JobPilot AI — System Design Document (SDD)
 
@@ -7,7 +7,7 @@
 > current production behavior. Matching, documents, AI integrity and dependencies
 > still have open blockers. The offline replay does not certify authenticated E2E.
 
-> Status: **Phase 1 — Application Foundation**. Phase 0 (docs) and Phase 1A (Next.js 16.3.1 scaffold, pushed to the private GitHub repo `vidal-renao/jobpilot-ai`) are complete. Phase 1B (Supabase integration) is next — no Supabase connection yet, no Stitch screens implemented yet, no Vercel deployment yet.
+> Historical foundation snapshot: Phase 1A scaffold. Supabase, Vercel and subsequent workspace features now exist; see [Project status](PROJECT_STATUS.md).
 > This document is the entry point into the engineering documentation set. Read this first.
 > Six MVP architectural decisions (skills, CV rendering, match recomputation, background jobs, data retention, upload security) are approved and recorded in `docs/ADR.md` — this doc set reflects them.
 
@@ -34,6 +34,8 @@ JobPilot AI is a multi-user SaaS that helps professionals manage their career da
 | Delivery plan | `docs/ROADMAP.md` |
 | Approved MVP decisions | `docs/ADR.md` |
 | Agent/contributor conduct | `AGENTS.md`, `CLAUDE.md` |
+| Current implementation | Dated source/platform inventory | `docs/PROJECT_STATUS.md` |
+| Shared contributor roles | Portable role contracts and host adapters | `docs/AI_AGENTS.md`, `docs/agents/` |
 
 **Rule**: Stitch is the visual source of truth (what things look like). The architecture documents in `docs/` are the engineering source of truth (what the system does, how data flows, what is and isn't allowed). When the two conflict, engineering docs win for behavior; Stitch wins for pixels — and any such conflict is a normalization-plan update, not a silent override.
 

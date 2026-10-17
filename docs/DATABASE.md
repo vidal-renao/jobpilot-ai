@@ -1,4 +1,4 @@
-> Current implementation (2026-09-26): see [Multiuser release](MULTIUSER_RELEASE.md). It supersedes historical global-matching and demo-profile behavior below. Deployment evidence is recorded separately.
+> Current implementation: read [Project status](PROJECT_STATUS.md) first, including the observed remote migration-ledger discrepancy. The dated September catalog and original target tables below are historical; later migrations/feature documents add CVs, applications, mailbox and portfolio objects. A local migration file alone does not prove remote application.
 
 # JobPilot AI — Database Design
 

@@ -1,4 +1,4 @@
-> Current implementation (2026-09-26): see [Multiuser release](MULTIUSER_RELEASE.md). It supersedes historical global-matching and demo-profile behavior below. Deployment evidence is recorded separately.
+> Current implementation: read [Project status](PROJECT_STATUS.md) first. Security requirements here remain binding; dated Phase 1/2 verification, environment-variable inventories and gap notes are historical unless reaffirmed by later evidence. In particular, some historical tables enable but do not force RLS; newer user-data tables must do both. Local SQL tests do not certify authenticated browser E2E.
 
 # JobPilot AI — Security
 

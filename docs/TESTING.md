@@ -1,4 +1,4 @@
-> Current implementation (2026-09-26): see [Multiuser release](MULTIUSER_RELEASE.md). It supersedes historical global-matching and demo-profile behavior below. Deployment evidence is recorded separately.
+> Current implementation: read [Project status](PROJECT_STATUS.md) and `.github/workflows/quality.yml`. Lint, Vitest, TypeScript, production build and disposable PostgreSQL replay are wired into CI. The Phase 2 test counts/gap notes below are historical; the pyramid describes the target strategy, not proof that every listed suite exists or runs. The replay uses an explicit SQL-test list and does not certify Auth/Storage HTTP or browser E2E.
 
 # JobPilot AI — Testing Strategy
 
@@ -7,7 +7,7 @@
 > current production behavior. Matching, documents, AI integrity and dependencies
 > still have open blockers. The offline replay does not certify authenticated E2E.
 
-> Vitest + React Testing Library is wired up (Phase 2A: `vitest.config.mts`, `vitest.setup.ts`, `npm run test`) with 28 component/navigation smoke tests covering the UI primitives, nav config, and the app shell (`src/**/*.test.{ts,tsx}`, colocated with the code they test). Phase 2C added the domain layer (`src/lib/domain/*`) these Unit Tests (§2) target, and a first RLS Test (§4) instance — `supabase/tests/phase2c_rls_isolation.test.sql`, 69 passing assertions against the real project — though it is not yet wired into `npm run test`/CI (§4, §9). This section still defines the target strategy for what's not built yet: domain **unit** test coverage itself (the layer exists, the Vitest suite for it doesn't), AI contract tests, and E2E — those are designed in from the start, not retrofitted.
+> Current tests are colocated in `src/**/*.test.{ts,tsx}` and `supabase/tests/`. Use actual command output for counts and results. `npm run test:database` replays the captured historical catalog and forward migrations in a newly created local cluster, then executes its listed SQL suites with synthetic identities. See [Database reconciliation](DATABASE_RECONCILIATION.md) for the runner's boundaries.
 
 ---
 

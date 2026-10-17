@@ -1,19 +1,21 @@
 # JobPilot AI
 
-![Status](https://img.shields.io/badge/status-phase--2c--master--career--profile-brightgreen)
+![Status](https://img.shields.io/badge/status-multiuser--workspace-brightgreen)
 ![Stack](https://img.shields.io/badge/stack-Next.js%2016%20%7C%20Supabase%20%7C%20TypeScript-black)
 ![Compliance](https://img.shields.io/badge/compliance-Swiss%20DSG%2FnDSG-red)
 ![AI](https://img.shields.io/badge/AI-provider--independent-6E56CF)
 
 Multi-user SaaS for managing a **Master Career Profile**, generating tailored **Professional Profiles** and CVs, and running AI-assisted, **explainable job matching** — with every AI-extracted or AI-generated professional fact subject to explicit user review before it's trusted.
 
-**Live**: https://jobpilot-ai-lake.vercel.app (app shell + Dashboard demo only — no real data yet)
+**Production**: https://jobpilot-ai-lake.vercel.app — authenticated multiuser workspace.
 
 ---
 
 ## Status
 
-**Phase 2C — Master Career Profile.** Phase 0 (docs), Phase 1A (scaffold + GitHub repo), Phase 1B (Supabase integration, `jobpilot.profiles` live with tested RLS), Phase 2A (app shell + design system + Dashboard), and Phase 2B (first Vercel production deployment, https://jobpilot-ai-lake.vercel.app) are complete. Phase 2C is now also complete: a minimal Supabase Auth email/password login screen gates the app; the Master Career Profile is fully CRUD-able by hand across Personal Information, Professional Profiles, Work Experience, Skills, Education, Certifications, and Languages (CVs remains a Phase 4 placeholder); and Professional Profiles can include/exclude/order master records via new junction tables that reference master data by ID only, never copying it. 11 new tables shipped with RLS enabled and forced throughout. 28 component/navigation smoke tests still pass via Vitest; RLS isolation for all 12 Phase 2C tables is verified (69/69 assertions passed, zero cross-tenant leaks — `docs/SECURITY.md` §2). No Jobs/Applications/Documents CRUD, matching, or AI exist yet. See `docs/ROADMAP.md` for live phase tracking.
+The repository includes career profiles, private documents/PDF extraction, versioned CVs, explainable selected-skill matching, job discovery/link import, application packages, portfolio sync, mailbox integration and opt-in notifications. Application documents use existing facts and deterministic templates; this is not a claim of deployed LLM generation or automatic application submission.
+
+Start with [`docs/PROJECT_STATUS.md`](docs/PROJECT_STATUS.md) for the current implementation, platform configuration, migration-ledger discrepancy and verification limits. Earlier phase narratives are historical. See [`docs/AI_AGENTS.md`](docs/AI_AGENTS.md) to work with the shared **backend**, **frontend** and **reviewer** roles from OpenCode, Codex, Claude, Gemini, Copilot or another assistant.
 
 ---
 
@@ -21,20 +23,22 @@ Multi-user SaaS for managing a **Master Career Profile**, generating tailored **
 
 | Document | Purpose |
 |---|---|
-| [`docs/SDD.md`](docs/SDD.md) | System design overview — start here |
+| [`docs/PROJECT_STATUS.md`](docs/PROJECT_STATUS.md) | Current implementation, platforms and verification limits — read first |
+| [`docs/AI_AGENTS.md`](docs/AI_AGENTS.md) | Portable contributor roles and tool-specific usage |
+| [`docs/SDD.md`](docs/SDD.md) | Product concepts and original system design |
 | [`docs/STITCH_DESIGN_INVENTORY.md`](docs/STITCH_DESIGN_INVENTORY.md) | Audit of the Stitch visual design project |
 | [`docs/DESIGN_NORMALIZATION_PLAN.md`](docs/DESIGN_NORMALIZATION_PLAN.md) | Canonical design rules (resolves Stitch inconsistencies) |
 | [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) | Application architecture, folder structure, layering |
-| [`docs/DATABASE.md`](docs/DATABASE.md) | Proposed domain model and relationships (pre-migration) |
+| [`docs/DATABASE.md`](docs/DATABASE.md) | Data model, target design and feature additions; migrations define actual SQL |
 | [`docs/SECURITY.md`](docs/SECURITY.md) | Tenant isolation, RLS, storage policy, secrets, lifecycle |
 | [`docs/AI_ARCHITECTURE.md`](docs/AI_ARCHITECTURE.md) | AI pipeline design, review-gate, explainable matching |
 | [`docs/TESTING.md`](docs/TESTING.md) | Test strategy across unit/integration/RLS/AI/E2E |
-| [`docs/ROADMAP.md`](docs/ROADMAP.md) | Delivery phases |
+| [`docs/ROADMAP.md`](docs/ROADMAP.md) | Original delivery phases and deferred decisions |
 | [`docs/EMAIL_INGESTION.md`](docs/EMAIL_INGESTION.md) | Job alerts by email: Gmail Apps Script → `/api/inbound/email` |
 | [`AGENTS.md`](AGENTS.md) | Conduct rules for AI coding agents working in this repo |
-| [`CLAUDE.md`](CLAUDE.md) | Claude Code project instructions (extends the VIDAL ECOSYSTEM master standard) |
+| [`CLAUDE.md`](CLAUDE.md), [`GEMINI.md`](GEMINI.md) | Tool entry points into the shared instructions |
 
-**Source-of-truth split**: Stitch is the visual source of truth (pixels); the `docs/` engineering set is the source of truth for behavior, data, and security. See `docs/SDD.md` §2.
+**Source-of-truth split**: design normalization governs visuals; engineering requirements/ADRs govern behavior, data and security. Current implementation is indexed in `docs/PROJECT_STATUS.md` and checked against source/migrations. Deployment claims require live evidence; historical phase notes do not override later features.
 
 ---
 
@@ -53,17 +57,17 @@ Multi-user SaaS for managing a **Master Career Profile**, generating tailored **
 
 | Layer | Current |
 |---|---|
-| Framework | Next.js 16.3.1 (App Router, Turbopack) |
+| Framework | Next.js 16.3.6 (App Router, Turbopack) |
 | UI library | React 19.2.8 |
 | Language | TypeScript (strict) |
 | Styling | Tailwind CSS 4 |
 | Lint | ESLint |
-| Testing | Vitest + React Testing Library (component/navigation smoke tests) |
-| Runtime | Node 24.x |
-| Database/Auth/Storage | Supabase (PostgreSQL + Auth + Storage) — **connected**: ref `upuhppsbolpdpaighzfq`, region `eu-central-2`, dedicated schema `jobpilot`. `jobpilot.profiles` (Phase 1B) plus 11 Phase 2C tables live: `master_personal_info`, `master_work_experiences`, `master_education`, `master_certifications`, `master_skills`, `master_languages`, `professional_profiles`, and junctions `pp_work_experiences`/`pp_education`/`pp_certifications`/`pp_languages`/`pp_skills`. `@supabase/supabase-js` 2.112.3 + `@supabase/ssr` 0.12.4. See `docs/ARCHITECTURE.md` §8. |
-| Row Level Security | Enabled + forced on every table above. All 12 Phase 2C tables (plus `jobpilot.profiles`) verified with positive/negative isolation tests — 69/69 assertions passed, zero cross-tenant leaks (`docs/SECURITY.md` §2, `supabase/tests/phase2c_rls_isolation.test.sql`). Not yet wired into CI — see `docs/ROADMAP.md`. |
+| Testing | Vitest + React Testing Library; disposable PostgreSQL migration/RLS replay in CI |
+| Runtime | Node 24.x on Vercel; Node 22 in the current quality workflow |
+| Database/Auth/Storage | Shared Supabase project `upuhppsbolpdpaighzfq`, region `eu-central-2`, dedicated schema `jobpilot`. Supabase JS 2.112.3 + SSR 0.12.4. See `docs/PROJECT_STATUS.md` for live metadata and migration-history limits. |
+| Row Level Security | Enabled on all 38 tables inspected in `jobpilot`; forced on newer user-data tables and career/profile tables, not every historical table. Local/CI tests use synthetic identities, not production accounts. |
 | Vector search | pgvector — planned, not yet provisioned |
-| i18n | next-intl (ES/DE/EN) — not yet added |
+| i18n | Custom EN/DE/ES dictionary and locale cookie (`src/lib/i18n/`); no next-intl dependency |
 | Animation | Framer Motion — not yet added |
 | Deployment | Vercel (`fra1`, next to Supabase `eu-central-2`) — **live in production**: https://jobpilot-ai-lake.vercel.app |
 | PWA | Installable on Android, iOS/iPadOS, Windows, macOS and ChromeOS: `src/app/manifest.ts`, icons and iOS launch screens in `public/icons/`, service worker `public/sw.js` (hashed assets cache-first, fonts stale-while-revalidate, navigations network-first with an offline page; authenticated pages, RSC and API responses are never cached). "Descargar app" banner with QR code on the Dashboard (QR → public `/install` page with one-tap install where the browser supports it and step-by-step guides for Samsung Internet, Edge, Chrome, iOS/iPadOS and macOS Safari), plus entries in Settings and the mobile menu. |
@@ -74,21 +78,22 @@ Full detail: [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md).
 
 ## Getting Started
 
-Clone the repo, then:
+Clone the repo. Copy `.env.example` to `.env.local` and configure an isolated development environment, then:
 
 ```bash
-npm install
-npm run dev    # http://localhost:3000 — Dashboard shell with demo data
-npm run test   # Vitest component/navigation smoke tests
+npm ci
+npm run dev    # http://localhost:3000 — sign in to access the workspace
+npm test       # Vitest unit, component and route tests
 npm run lint
 npx tsc --noEmit
 npm run build
+npm run test:database # disposable local PostgreSQL; requires Python and PostgreSQL binaries
 ```
 
-Copy `.env.example` to `.env.local` and fill in the Supabase project URL/publishable key to connect locally (see `docs/ARCHITECTURE.md` §8). The Dashboard still renders from static demo data (Phase 2A), but `/login` and all `/profile` routes now require a real Supabase connection and an authenticated session (Phase 2C).
+Use `.env.example` for variable names and the relevant feature docs for optional integrations. Never use the shared production project as an automated test target, run a blind database push/reset/repair, or commit credentials. PostgreSQL replay does not verify Supabase Auth/Storage HTTP or authenticated browser E2E.
 
 ---
 
 ## Contributing / Working in This Repo
 
-Read [`AGENTS.md`](AGENTS.md) and [`CLAUDE.md`](CLAUDE.md) before making changes — both define non-negotiable rules (RLS, review-gate, provider independence, no secrets in client code) that apply to every contribution, human or AI-assisted.
+Read [`AGENTS.md`](AGENTS.md), [`docs/PROJECT_STATUS.md`](docs/PROJECT_STATUS.md) and the appropriate role in [`docs/agents/`](docs/agents/) before changes. `AGENTS.md` owns the common rules; tool entry points/adapters load the same instructions rather than maintaining separate policies. See [`docs/AI_AGENTS.md`](docs/AI_AGENTS.md) for selection, handoffs and publication.

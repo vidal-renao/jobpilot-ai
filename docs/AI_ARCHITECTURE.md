@@ -1,5 +1,7 @@
 # JobPilot AI — AI Architecture
 
+> Current implementation: read [Project status](PROJECT_STATUS.md). The provider interface, vendor adapters and several pipelines below describe target architecture, not implemented LLM integrations. Current PDF extraction and application templates are deterministic. Contributor roles in [Shared contributor agents](AI_AGENTS.md) are separate from this application subsystem.
+
 > Defines how AI is used, how it's kept honest, and how it stays provider-independent. Pairs with `DATABASE.md` §9 (`ai_suggestions`) and `SECURITY.md` §7 (document privacy / provider data handling).
 > MVP decisions affecting this document are recorded in `docs/ADR.md` (ADR-003 match recomputation, ADR-004 background processing, ADR-006 upload trust model) — this document reflects those decisions.
 

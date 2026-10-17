@@ -1,4 +1,4 @@
-> Current implementation (2026-09-26): see [Multiuser release](MULTIUSER_RELEASE.md). It supersedes historical global-matching and demo-profile behavior below. Deployment evidence is recorded separately.
+> Current implementation: read [Project status](PROJECT_STATUS.md). This document preserves the original phase sequence and historical completion evidence, plus target/deferred work. Features have since shipped across several phases; unchecked historical items are not reliable evidence that a feature is absent. Use source, migrations and the current feature docs before planning work.
 
 # JobPilot AI — Roadmap
 
@@ -35,7 +35,7 @@
 
 ---
 
-## Phase 1 — Application Foundation *(current phase)*
+## Phase 1 — Application Foundation (historical)
 
 Phase 1 is split into two sub-phases: **1A** (scaffolding, complete) and **1B** (Supabase integration, next).
 
