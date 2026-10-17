@@ -76,10 +76,18 @@ describe("package decision buttons", () => {
     expect(await screen.findByText("Candidatura enviada a bewerbung@egli.ch.")).toBeInTheDocument();
   });
 
-  it("cannot review the send with an invalid recipient", () => {
+  it("explains what is missing instead of silently blocking, and offers the employer site", () => {
     render(<PackageWorkspace pkg={{ ...base, application: null }} profiles={[]} sendOptions={{ ...withAccount, to: "" }} />);
-    expect(screen.getByRole("button", { name: "Revisar envío" })).toBeDisabled();
+    // No address in the posting but a link: the employer site is the default channel.
+    expect(screen.getByRole("tab", { name: /Web del empleador/ })).toHaveAttribute("aria-selected", "true");
+    fireEvent.click(screen.getByRole("tab", { name: /Enviar por correo/ }));
+    expect(screen.getByText(/no indica un correo de candidatura/)).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Revisar envío" }));
+    expect(screen.getByRole("alert")).toHaveTextContent("Falta el correo del destinatario");
+    expect(screen.queryByText("Confirma el envío")).toBeNull();
     fireEvent.change(screen.getByPlaceholderText("bewerbung@empresa.ch"), { target: { value: "hr@firma.ch" } });
-    expect(screen.getByRole("button", { name: "Revisar envío" })).toBeEnabled();
+    fireEvent.click(screen.getByRole("button", { name: "Revisar envío" }));
+    expect(screen.getByText("Confirma el envío")).toBeInTheDocument();
   });
+
 });
