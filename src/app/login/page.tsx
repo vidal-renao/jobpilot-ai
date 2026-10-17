@@ -11,7 +11,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { createClient } from "@/lib/supabase/client";
 import { requestEmailSignIn } from "@/lib/supabase/email-link";
-import { signInWithGitHub } from "@/lib/supabase/social-login";
+import { signInWithGitHub, signInWithGoogle } from "@/lib/supabase/social-login";
 
 export default function LoginPage() {
   const t = useI18n();
@@ -24,6 +24,7 @@ export default function LoginPage() {
   const [info, setInfo] = useState<string | null>(null);
   const emailLinkEnabled = process.env.NEXT_PUBLIC_AUTH_EMAIL_LINK_ENABLED === "true";
   const githubEnabled = process.env.NEXT_PUBLIC_AUTH_GITHUB_ENABLED === "true";
+  const googleEnabled = process.env.NEXT_PUBLIC_AUTH_GOOGLE_ENABLED === "true";
   const [emailLink, setEmailLink] = useState(false);
   const submitting = useRef(false);
   const [cooldownUntil, setCooldownUntil] = useState(0);
@@ -47,19 +48,22 @@ export default function LoginPage() {
     setCooldownUntil(now + 60_000);
   }
 
-  async function handleGitHub() {
+  async function handleSocial(provider: "github" | "google") {
     if (submitting.current) return;
     submitting.current = true;
     setLoading(true);
     setError(null);
     setInfo(null);
     try {
-      const { error: oauthError } = await signInWithGitHub(window.location.origin);
-      if (!oauthError) return; // Keep disabled while the browser leaves for GitHub.
+      const signIn = provider === "github" ? signInWithGitHub : signInWithGoogle;
+      const { error: oauthError } = await signIn(window.location.origin);
+      if (!oauthError) return; // Keep disabled while the browser leaves for the provider.
     } catch {
       // Display a stable message, never a raw provider response.
     }
-    setError("No se pudo conectar con GitHub. Inténtalo de nuevo o utiliza tu contraseña compartida más reciente.");
+    setError(provider === "github"
+      ? "No se pudo conectar con GitHub. Inténtalo de nuevo o utiliza tu contraseña compartida más reciente."
+      : "No se pudo conectar con Google. Inténtalo de nuevo o utiliza otro método de acceso.");
     submitting.current = false;
     setLoading(false);
   }
@@ -129,8 +133,13 @@ export default function LoginPage() {
         </p>
 
         {mode === "sign-in" && githubEnabled && <div className="mt-6">
-          <Button type="button" disabled={loading} onClick={handleGitHub} className="w-full justify-center">{t("Continuar con GitHub")}</Button>
+          <Button type="button" disabled={loading} onClick={() => handleSocial("github")} className="w-full justify-center">{t("Continuar con GitHub")}</Button>
           <p className="mt-2 text-body-sm text-on-surface-variant">{t("Usa la cuenta de GitHub con el mismo correo verificado que tu cuenta actual para conservar tus perfiles.")}</p>
+        </div>}
+
+        {mode === "sign-in" && googleEnabled && <div className="mt-4">
+          <Button type="button" disabled={loading} onClick={() => handleSocial("google")} className="w-full justify-center">{t("Continuar con Google")}</Button>
+          <p className="mt-2 text-body-sm text-on-surface-variant">{t("Si usas un correo diferente al de tu cuenta actual, puedes crear una cuenta separada sin tus perfiles anteriores.")}</p>
         </div>}
 
         <form onSubmit={handleSubmit} className="mt-6 flex flex-col gap-4">

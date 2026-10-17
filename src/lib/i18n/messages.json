@@ -3753,5 +3753,20 @@
     "en": "Back to sign in",
     "de": "Zurück zur Anmeldung",
     "es": "Volver al inicio de sesión"
+  },
+  "Continuar con Google": {
+    "en": "Continue with Google",
+    "de": "Mit Google fortfahren",
+    "es": "Continuar con Google"
+  },
+  "No se pudo conectar con Google. Inténtalo de nuevo o utiliza otro método de acceso.": {
+    "en": "Could not connect to Google. Try again or use another sign-in method.",
+    "de": "Die Verbindung mit Google ist fehlgeschlagen. Versuche es erneut oder nutze eine andere Anmeldemethode.",
+    "es": "No se pudo conectar con Google. Inténtalo de nuevo o utiliza otro método de acceso."
+  },
+  "Si usas un correo diferente al de tu cuenta actual, puedes crear una cuenta separada sin tus perfiles anteriores.": {
+    "en": "Using a different email from your current account may create a separate account without your existing profiles.",
+    "de": "Mit einer anderen E-Mail-Adresse kann ein separates Konto ohne deine bisherigen Profile entstehen.",
+    "es": "Si usas un correo diferente al de tu cuenta actual, puedes crear una cuenta separada sin tus perfiles anteriores."
   }
 }
