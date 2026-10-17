@@ -3788,5 +3788,85 @@
     "en": "Terms of use",
     "de": "Nutzungsbedingungen",
     "es": "Condiciones de uso"
+  },
+  "Personaliza tu búsqueda": {
+    "en": "Personalize your search",
+    "de": "Personalisiere deine Suche",
+    "es": "Personaliza tu búsqueda"
+  },
+  "Configurar mi perfil": {
+    "en": "Set up my profile",
+    "de": "Mein Profil einrichten",
+    "es": "Configurar mi perfil"
+  },
+  "Selecciona tus habilidades en el perfil para calcular coincidencias. Mientras tanto, puedes explorar el catálogo.": {
+    "en": "Select your skills in your profile to calculate matches. In the meantime, explore the catalogue.",
+    "de": "Wähle deine Fähigkeiten im Profil aus, um Übereinstimmungen zu berechnen. Bis dahin kannst du den Katalog durchsuchen.",
+    "es": "Selecciona tus habilidades en el perfil para calcular coincidencias. Mientras tanto, puedes explorar el catálogo."
+  },
+  "Explora el catálogo público sin conectar un buzón. Crea tu perfil y selecciona tus habilidades para recibir coincidencias personalizadas.": {
+    "en": "Explore the public catalogue without connecting a mailbox. Create your profile and select your skills for personalized matches.",
+    "de": "Durchsuche den öffentlichen Katalog ohne verbundenes Postfach. Erstelle dein Profil und wähle deine Fähigkeiten für persönliche Übereinstimmungen.",
+    "es": "Explora el catálogo público sin conectar un buzón. Crea tu perfil y selecciona tus habilidades para recibir coincidencias personalizadas."
+  },
+  "No hay ofertas recientes disponibles. La actualización del catálogo puede estar pendiente.": {
+    "en": "No recent jobs are available. The catalogue may be awaiting an update.",
+    "de": "Keine aktuellen Stellen verfügbar. Die Katalogaktualisierung steht möglicherweise noch aus.",
+    "es": "No hay ofertas recientes disponibles. La actualización del catálogo puede estar pendiente."
+  },
+  "No hay resultados con estos filtros. Esto no significa que no existan ofertas en el catálogo.": {
+    "en": "No results match these filters. There may still be jobs in the catalogue.",
+    "de": "Keine Ergebnisse mit diesen Filtern. Im Katalog können dennoch Stellen vorhanden sein.",
+    "es": "No hay resultados con estos filtros. Esto no significa que no existan ofertas en el catálogo."
+  },
+  "Explorar todas las ofertas": {
+    "en": "Explore all jobs",
+    "de": "Alle Stellen ansehen",
+    "es": "Explorar todas las ofertas"
+  },
+  "Explora ofertas públicas y tus importaciones privadas. Las coincidencias se calculan con tu perfil; no son una garantía de contratación.": {
+    "en": "Explore public jobs and your private imports. Matches are calculated from your profile; they do not guarantee employment.",
+    "de": "Entdecke öffentliche Stellen und deine privaten Importe. Übereinstimmungen basieren auf deinem Profil und garantieren keine Einstellung.",
+    "es": "Explora ofertas públicas y tus importaciones privadas. Las coincidencias se calculan con tu perfil; no son una garantía de contratación."
+  },
+  "Cobertura actual: Canonical, Grafana Labs, GitLab y ofertas de SGS, Accor y la Administración de Liechtenstein en Suiza y Liechtenstein. Tus importaciones personales solo son visibles para ti. El catálogo todavía no cubre todos los sectores ni países.": {
+    "es": "Cobertura actual: Canonical, Grafana Labs, GitLab y ofertas de SGS, Accor y la Administración de Liechtenstein en Suiza y Liechtenstein. Tus importaciones personales solo son visibles para ti. El catálogo todavía no cubre todos los sectores ni países.",
+    "en": "Current coverage: Canonical, Grafana Labs, GitLab and jobs from SGS, Accor and the Liechtenstein Administration in Switzerland and Liechtenstein. Your personal imports are private. Coverage is not exhaustive.",
+    "de": "Aktuelle Abdeckung: Canonical, Grafana Labs, GitLab sowie Stellen von SGS, Accor und der Liechtensteinischen Landesverwaltung in der Schweiz und Liechtenstein. Persönliche Importe bleiben privat. Die Abdeckung ist nicht vollständig."
+  },
+  "Recepción": {
+    "es": "Recepción",
+    "en": "Reception",
+    "de": "Rezeption"
+  },
+  "Cocina": {
+    "es": "Cocina",
+    "en": "Culinary",
+    "de": "Küche"
+  },
+  "Limpieza y habitaciones": {
+    "es": "Limpieza y habitaciones",
+    "en": "Housekeeping",
+    "de": "Housekeeping"
+  },
+  "Administración": {
+    "es": "Administración",
+    "en": "Administration",
+    "de": "Verwaltung"
+  },
+  "Enfermería": {
+    "es": "Enfermería",
+    "en": "Nursing",
+    "de": "Pflege"
+  },
+  "Ofertas disponibles": {
+    "es": "Ofertas disponibles",
+    "en": "Available jobs",
+    "de": "Verfügbare Stellen"
+  },
+  "Encaje estimado": {
+    "es": "Encaje estimado",
+    "en": "Estimated fit",
+    "de": "Geschätzte Übereinstimmung"
   }
 }

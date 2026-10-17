@@ -59,6 +59,7 @@ type LastRun = {
 
 type Props = {
   homePlace: string | null;
+  matchingReady: boolean;
   ingestionStatus: string | null; profileName: string; timezone: string; jobSort: "recent" | "skills"; now: number; initialQuery?: string; jobs: Job[]; sources: Source[]; lastRun: LastRun | null };
 
 const STATUS_LABELS: Record<string, string> = {
@@ -95,13 +96,13 @@ function areaFor(job: Job) {
   return job.location;
 }
 
-export function JobIntelligenceDashboard({ homePlace, jobs, sources, lastRun, ingestionStatus, profileName, timezone, jobSort, now, initialQuery = "" }: Props) {
+export function JobIntelligenceDashboard({ homePlace, matchingReady, jobs, sources, lastRun, ingestionStatus, profileName, timezone, jobSort, now, initialQuery = "" }: Props) {
   const t = useI18n();
   const locale=useLocale();
   const router = useRouter();
   useEffect(() => { const timer = setInterval(() => { if (document.visibilityState === "visible") router.refresh(); }, 300000); return () => clearInterval(timer); }, [router]);
-  const latest = sources.find(source => source.slug === "greenhouse")?.last_ingested_at;
-  const live = ingestionStatus === "success" && Boolean(latest && now - new Date(latest).getTime() < 48 * 60 * 60 * 1000);
+  const catalogueSources = sources.filter(source => ["greenhouse", "smartrecruiters"].includes(source.slug));
+  const live = ingestionStatus === "success" && catalogueSources.length === 2 && catalogueSources.every(source => source.last_ingested_at && now - new Date(source.last_ingested_at).getTime() < 48 * 60 * 60 * 1000);
   const [error, setError] = useState("");
   const [query, setQuery] = useState(initialQuery);
   const [source, setSource] = useState("all");
@@ -109,7 +110,8 @@ export function JobIntelligenceDashboard({ homePlace, jobs, sources, lastRun, in
   const [freshness, setFreshness] = useState("all");
   const [workflow, setWorkflow] = useState("all");
   const [favoriteOnly, setFavoriteOnly] = useState(false);
-  const [minScore, setMinScore] = useState("match");
+  const defaultScore = matchingReady ? "match" : "all";
+  const [minScore, setMinScore] = useState(defaultScore);
   const [roleArea, setRoleArea] = useState("all");
   const [origin, setOrigin] = useState(homePlace ?? "Basel");
   const [radius, setRadius] = useState("all");
@@ -120,8 +122,8 @@ export function JobIntelligenceDashboard({ homePlace, jobs, sources, lastRun, in
   const [page, setPage] = useState({ key: "", count: PAGE_SIZE });
   const visible = page.key === filtersKey ? page.count : PAGE_SIZE;
   const [showFilters, setShowFilters] = useState(false);
-  const activeFilters = [source !== "all", area !== "all", freshness !== "all", workflow !== "all", favoriteOnly, minScore !== "match", roleArea !== "all", radius !== "all", workMode !== "all", pensum !== "all"].filter(Boolean).length;
-  const resetFilters = () => { setQuery(""); setSource("all"); setArea("all"); setFreshness("all"); setWorkflow("all"); setFavoriteOnly(false); setMinScore("match"); setRoleArea("all"); setRadius("all"); setWorkMode("all"); setPensum("all"); setSort(jobSort); };
+  const activeFilters = [source !== "all", area !== "all", freshness !== "all", workflow !== "all", favoriteOnly, minScore !== defaultScore, roleArea !== "all", radius !== "all", workMode !== "all", pensum !== "all"].filter(Boolean).length;
+  const resetFilters = () => { setQuery(""); setSource("all"); setArea("all"); setFreshness("all"); setWorkflow("all"); setFavoriteOnly(false); setMinScore(defaultScore); setRoleArea("all"); setRadius("all"); setWorkMode("all"); setPensum("all"); setSort(jobSort); };
   const originPlace = ORIGIN_PLACES.find((place) => place.name === origin) ?? null;
   const distanceOf = (job: Job) => (originPlace && job.coords ? distanceKm(originPlace, job.coords) : null);
   const [pending, startTransition] = useTransition();
@@ -201,11 +203,11 @@ export function JobIntelligenceDashboard({ homePlace, jobs, sources, lastRun, in
             <p className="text-xs font-semibold uppercase tracking-[0.22em] text-blue-300">{t("JobPilot Intelligence Engine ·")}{" "}{live ? t("Actualización automática diaria") : t("Actualización pendiente")}</p>
             <p className="mt-3 text-sm text-blue-200">{profileName || t("Selecciona un perfil profesional")}</p>
             <h1 className="mt-2 text-2xl font-semibold tracking-tight sm:mt-3 sm:text-4xl">{t("Tu radar diario de empleo")}</h1>
-            <p className="mt-3 hidden max-w-2xl text-sm leading-6 text-slate-300 sm:block">{t("Ofertas compatibles con tu puesto objetivo y tus habilidades seleccionadas. Solo se muestran anuncios comprobados en la fuente durante las últimas 48 horas.")}</p>
+            <p className="mt-3 hidden max-w-2xl text-sm leading-6 text-slate-300 sm:block">{t("Explora ofertas públicas y tus importaciones privadas. Las coincidencias se calculan con tu perfil; no son una garantía de contratación.")}</p>
           </div>
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 lg:min-w-[430px]">
-            <Metric value={jobs.filter((j) => j.score !== null).length} label={t("Compatibles verificadas")} />
-            <Metric value={jobs.some((j) => j.score !== null) ? Math.max(...jobs.map((j) => j.score ?? 0), 0) + "%" : "—"} label={t("Coincidencia de habilidades")} />
+            <Metric value={matchingReady ? jobs.filter((j) => j.score !== null).length : jobs.length} label={t(matchingReady ? "Compatibles verificadas" : "Ofertas disponibles")} />
+            <Metric value={jobs.some((j) => j.score !== null) ? Math.max(...jobs.map((j) => j.score ?? 0), 0) + "%" : "—"} label={t("Encaje estimado")} />
             <Metric value={favoritesCount} label={t("Favoritas")} />
             <Metric value={appliedCount} label={t("En proceso")} />
           </div>
@@ -217,8 +219,14 @@ export function JobIntelligenceDashboard({ homePlace, jobs, sources, lastRun, in
         </div>
       </section>
 
+      {!matchingReady && <section aria-label={t("Personaliza tu búsqueda")} className="rounded-2xl border border-blue-200 bg-blue-50 p-5 text-sm text-slate-700">
+        <h2 className="font-semibold text-slate-950">{t("Personaliza tu búsqueda")}</h2>
+        <p className="mt-2">{t(profileName ? "Selecciona tus habilidades en el perfil para calcular coincidencias. Mientras tanto, puedes explorar el catálogo." : "Explora el catálogo público sin conectar un buzón. Crea tu perfil y selecciona tus habilidades para recibir coincidencias personalizadas.")}</p>
+        <Link href="/profile/professional-profiles" className="mt-3 inline-block font-semibold text-blue-800 underline">{t("Configurar mi perfil")}</Link>
+      </section>}
+      <p className="text-sm text-slate-600">{t("Cobertura actual: Canonical, Grafana Labs, GitLab y ofertas de SGS, Accor y la Administración de Liechtenstein en Suiza y Liechtenstein. Tus importaciones personales solo son visibles para ti. El catálogo todavía no cubre todos los sectores ni países.")}</p>
       <section className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-        {sources.filter(s=>s.slug === "greenhouse").map((s) => (
+        {catalogueSources.map((s) => (
           <div key={s.slug} className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
             <div className="flex items-start justify-between gap-3">
               <div>
@@ -337,8 +345,10 @@ export function JobIntelligenceDashboard({ homePlace, jobs, sources, lastRun, in
       </div>
 
       {filtered.length > visible && <button type="button" onClick={() => setPage({ key: filtersKey, count: visible + PAGE_SIZE })} className="mx-auto rounded-xl border border-slate-200 bg-white px-5 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-50">{t("Mostrar más")} ({filtered.length - visible})</button>}
-      {!filtered.length && <div className="rounded-2xl border border-dashed border-slate-300 bg-white p-8 text-center text-sm text-slate-500">{t("No hay ofertas verificadas compatibles con este perfil y estos filtros.")}</div>}
-      <p className="text-xs text-slate-500">{t("Fuente:")}{" "}<a href="https://www.greenhouse.com" target="_blank" rel="noreferrer" className="underline">{t("Greenhouse")}</a>{" "}{t("· Recopilación diaria. La disponibilidad puede cambiar después de la comprobación.")}</p>
+      {!filtered.length && <div className="rounded-2xl border border-dashed border-slate-300 bg-white p-8 text-center text-sm text-slate-500"><p>{t(jobs.length === 0 ? "No hay ofertas recientes disponibles. La actualización del catálogo puede estar pendiente." : "No hay resultados con estos filtros. Esto no significa que no existan ofertas en el catálogo.")}</p>
+        {jobs.length > 0 && <button type="button" onClick={() => { resetFilters(); setMinScore("all"); }} className="mt-3 font-semibold text-blue-800 underline">{t("Explorar todas las ofertas")}</button>}
+      </div>}
+      <p className="text-xs text-slate-500">{t("Fuente:")}{" "}<a href="https://www.greenhouse.com" target="_blank" rel="noreferrer" className="underline">{t("Greenhouse")}</a>{" · "}<a href="https://www.smartrecruiters.com" target="_blank" rel="noreferrer" className="underline">SmartRecruiters</a>{" "}{t("· Recopilación diaria. La disponibilidad puede cambiar después de la comprobación.")}</p>
     </div>
   );
 }

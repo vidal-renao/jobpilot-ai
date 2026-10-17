@@ -18,3 +18,17 @@ EN/DE/ES interface translations use an HTTP-only locale cookie; SVG flags work w
 - Final deployment, live collection and authenticated browser evidence are recorded in the task; do not infer completion from this file alone.
 
 Source documentation: https://docs.greenhouse.io/job-board.html
+
+
+## Regional catalogue and first-use discovery (2026-10-17)
+
+New users browse all RLS-visible fresh jobs until they have an active profile and selected skills. Ready profiles still default to compatible-only; an explicit empty-state action clears filters and explores the catalogue. No scores or skills are fabricated for onboarding.
+
+SmartRecruiters public Posting API adds country-filtered sources: SGS (CH), AccorHotel (CH), LiechtensteinischeLandesverwaltung (LI). Uses PUBLIC destination only, bounded pagination (500/source), 180s deadline, 3 detail workers/source, 10s API / 5s HTML timeouts. Validates employer, vacancy ID, country, HTTPS allowlisted URL and semantic h1 itemprop=title; rejects redirects and generic pages. No candidate data is transmitted. Date is the source releasedDate; no date inference. Skills remain unknown rather than applying an IT-only dictionary to other occupations.
+
+`ingest_regional_job_batch` is invoker/service-role only; public jobs have null owner, namespace fingerprints, transactional writes and 48h freshness. Independent source failures preserve healthy results, mark ingestion failed and produce cron 503. RLS/Auth unchanged. Existing private imports stay private. Daily cron includes the regional worker alongside the existing catalogue/mail workers. This is a bounded employer catalogue, not complete CH/LI market coverage.
+
+Reference: https://developers.smartrecruiters.com/reference/v1listpostings
+Verification: offline PostgreSQL replay including two-user visibility and client ingestion denial; opt-in `JOBPILOT_SOURCE_SMOKE=1` live source test mocks all database writes. Ordinary CI skips network smoke.
+
+The existing authenticated cron route supports `?catalogue=regional` for an operator refresh of public jobs only, without mailbox access or notifications. It retains the same CRON_SECRET check.

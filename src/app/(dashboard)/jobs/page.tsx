@@ -60,7 +60,7 @@ export default async function JobsPage({ searchParams }: { searchParams: Promise
     user ? supabase.from("favorites").select("job_id").eq("user_id", user.id) : Promise.resolve({ data: [], error: null }),
     user ? supabase.from("applications").select("job_id,status").eq("user_id", user.id) : Promise.resolve({ data: [], error: null }),
     supabase.from("search_runs").select("started_at,completed_at,jobs_discovered,jobs_validated,jobs_active").order("started_at", { ascending: false }).limit(1),
-    supabase.from("ingestion_state").select("status").eq("source_key","greenhouse").maybeSingle(),
+    supabase.from("ingestion_state").select("status").in("source_key",["greenhouse","smartrecruiters"]),
     user ? supabase.from("application_packages").select("id,job_id,status").eq("user_id", user.id) : Promise.resolve({ data: [], error: null }),
     getActiveSkills(), getSettings(), getActiveProfile(), getPersonalInfo(),
   ]);
@@ -121,5 +121,5 @@ export default async function JobsPage({ searchParams }: { searchParams: Promise
   // Dynamic Server Component: capture one request timestamp for stable hydration.
   // eslint-disable-next-line react-hooks/purity
   const requestTime = Date.now();
-  return <JobIntelligenceDashboard homePlace={placeOf(person?.location)?.name ?? null} ingestionStatus={health?.status ?? null} profileName={active?.name ?? ""} timezone={settings.timezone} jobSort={settings.job_sort} now={requestTime} key={`${active?.id ?? "none"}:${q ?? ""}`} initialQuery={q ?? ""} jobs={jobs} sources={sources ?? []} lastRun={runs?.[0] ?? null} />;
+  return <JobIntelligenceDashboard homePlace={placeOf(person?.location)?.name ?? null} ingestionStatus={health?.length === 2 && health.every(source => source.status === "success") ? "success" : "pending"} profileName={active?.name ?? ""} matchingReady={Boolean(active && skills.length)} timezone={settings.timezone} jobSort={settings.job_sort} now={requestTime} key={`${active?.id ?? "none"}:${skills.length > 0}:${q ?? ""}`} initialQuery={q ?? ""} jobs={jobs} sources={sources ?? []} lastRun={runs?.[0] ?? null} />;
 }

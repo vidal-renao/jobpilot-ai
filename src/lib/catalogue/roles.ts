@@ -1,4 +1,9 @@
 export const ROLE_GROUPS = [
+  {id:"reception", name:"Receptionist", terms:["receptionist","rezeptionist","rezeption","réceptionniste","recepcionista","front office agent","front office supervisor"]},
+  {id:"culinary", name:"Cook", terms:["cook","koch","köchin","cuisinier","cuisinière","cocinero","cocinera","chef de partie","commis de cuisine","sous chef"]},
+  {id:"housekeeping", name:"Housekeeping Attendant", terms:["housekeeping","housekeeper","gouvernante","zimmermädchen","reinigungskraft","limpieza"]},
+  {id:"administration", name:"Administrative Assistant", terms:["administrative assistant","sachbearbeiter","sachbearbeiterin","verwaltungsassistent","auxiliar administrativo","asistente administrativo","assistante administrative"]},
+  {id:"nursing", name:"Nurse", terms:["nurse","pflegefachperson","pflegefachfrau","pflegefachmann","infirmier","infirmière","enfermero","enfermera"]},
   {id:"software", name:"Fullstack Developer", terms:["fullstack","full stack","full-stack","frontend","front-end","backend","back-end","software","web developer","webentwickler","desarrollador","entwickler","programador"]},
   {id:"ai", name:"AI Engineer", terms:["artificial intelligence","machine learning","ai engineer","ingeniero ia","inteligencia artificial","data scientist","llm","rag engineer"]},
   {id:"systems", name:"Systems Administrator", terms:["system engineer","systems engineer","system administrator","systems administrator","sistemas","systemadministrator","systemadministration","systemingenieur","infrastructure","infraestructura","infrastruktur","it support","ict support","helpdesk","help desk","service desk","servicedesk","desktop support","workplace","it systems","linux support","cloud support","technical support engineer","systems senior engineer","soporte ti","it supporter","ict supporter","supporter in","it techniker","ict techniker","informatiker","client engineer","workplace engineer","systemtechniker","system techniker","it administrator","ict administrator","it spezialist","ict spezialist","it specialist","technology specialist","digital workplace","end user","modern workplace","service desk agent","it koordinator"]},
@@ -11,7 +16,7 @@ export const ROLE_GROUPS = [
   {id:"sales", name:"Sales Specialist", terms:["sales","vertrieb","ventas","account manager"]},
   {id:"logistics", name:"Logistics Technician", terms:["logistics","logistik","logística","warehouse","lager","supply chain"]},
 ];
-export const ROLE_OPTIONS = ["Fullstack Developer","Frontend Developer","Backend Developer","Software Engineer","AI Engineer","Systems Administrator","IT Support Specialist","Service Desk Engineer","Cloud / DevOps Engineer","Network Engineer","Cybersecurity Specialist","Data Analyst","Project Manager","Accountant","Sales Specialist","Logistics Technician"];
+export const ROLE_OPTIONS = ["Receptionist","Cook","Housekeeping Attendant","Administrative Assistant","Nurse","Fullstack Developer","Frontend Developer","Backend Developer","Software Engineer","AI Engineer","Systems Administrator","IT Support Specialist","Service Desk Engineer","Cloud / DevOps Engineer","Network Engineer","Cybersecurity Specialist","Data Analyst","Project Manager","Accountant","Sales Specialist","Logistics Technician"];
 export const INDUSTRY_OPTIONS = ["Information Technology","Software & SaaS","Healthcare","Pharmaceuticals","Banking & Finance","Manufacturing","Logistics","Education","Retail","Hospitality","Public sector","Telecommunications"];
 export const normalizeText=(value:string)=>value.normalize("NFKD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9+#]+/g," ").trim();
 export function roleGroup(value:string) {
@@ -23,5 +28,5 @@ export function roleGroup(value:string) {
 export const ROLE_AREA_LABELS: Record<string, string> = {
   software: "Desarrollo de software", ai: "Inteligencia artificial", systems: "Sistemas y soporte IT", cloud: "Cloud y DevOps",
   network: "Redes", security: "Ciberseguridad", data: "Datos y análisis", management: "Gestión de proyectos",
-  finance: "Finanzas", sales: "Ventas", logistics: "Logística",
+  reception: "Recepción", culinary: "Cocina", housekeeping: "Limpieza y habitaciones", administration: "Administración", nursing: "Enfermería", finance: "Finanzas", sales: "Ventas", logistics: "Logística",
 };
