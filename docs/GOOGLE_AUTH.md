@@ -1,7 +1,11 @@
 # Google sign-in
 
-Status 2026-10-17: local implementation prepared; Google provider activation,
-production publication and real Google login are pending. GitHub is enabled in
+Status 2026-10-17: implementation prepared; Google provider enabled in Supabase
+(dashboard verified). Production publication and real Google login are pending.
+Google Cloud is External / Testing with zero test users; Publish app is disabled
+and requests completion of Branding. Homepage saved; privacy and terms URLs are
+absent. Do not enable the public Google button until this gate is resolved.
+GitHub is enabled in
 production and the owner reports successful login.
 
 ## Boundaries
@@ -31,3 +35,7 @@ explicit approval of the shared project's manual-linking setting.
   not prove live consent or that an account with another email preserves data.
 
 Reference: https://supabase.com/docs/guides/auth/social-login/auth-google
+
+Verification: 54 test files / 240 tests pass, lint and TypeScript pass, production
+build passes locally. PR #42 contains the implementation. No database changes.
+Self-review only; live Google login and authenticated two-user checks are pending.
