@@ -1,12 +1,13 @@
 # Google sign-in
 
-Status 2026-10-17: implementation prepared; Google provider enabled in Supabase
-(dashboard verified). Production publication and real Google login are pending.
-Google Cloud is External / Testing with zero test users; Publish app is disabled
-and requests completion of Branding. Homepage saved; privacy and terms URLs are
-absent. Do not enable the public Google button until this gate is resolved.
-GitHub is enabled in
-production and the owner reports successful login.
+Status 2026-10-17: released in PR #42, merge `efc3a07`.
+Supabase Google provider is enabled. Google Cloud audience is **External / In
+production**, verified after saving the public branding links. Vercel deployment
+`dpl_qYxKBP9PDUjxXSm4at5X3ygrKxQ3` is READY with the Google flag enabled.
+Production browser smoke reached Google's account chooser using the web client,
+identity-only scopes and the exact JobPilot return URL. No account was selected
+or consent accepted by the assistant; full login/data isolation remains pending.
+GitHub remains available; owner reports successful GitHub login.
 
 ## Boundaries
 
@@ -37,5 +38,5 @@ explicit approval of the shared project's manual-linking setting.
 Reference: https://supabase.com/docs/guides/auth/social-login/auth-google
 
 Verification: 54 test files / 240 tests pass, lint and TypeScript pass, production
-build passes locally. PR #42 contains the implementation. No database changes.
+build passes locally. PR #42 is merged. Public page/routing changes also passed CI quality and database checks. No database changes.
 Self-review only; live Google login and authenticated two-user checks are pending.

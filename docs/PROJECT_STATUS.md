@@ -128,3 +128,13 @@ the GitHub flag; the browser reached GitHub consent with the JobPilot return URL
 The owner subsequently reported successful login; UUID/data continuity was not
 independently inspected. Google sign-in is now being prepared locally, gated off
 pending Google Auth Platform and Supabase setup; see `GOOGLE_AUTH.md`.
+
+### Google and public information release (2026-10-17)
+
+PR #42 merged as `efc3a07`. Google Cloud External / In production, Supabase
+Google enabled, and Vercel Google feature flag enabled were verified. Production
+browser reaches Google account selection; no completed Google login or two-user
+isolation check is claimed. Public `/about`, `/privacy`, `/terms` pages and login
+links are deployed. Owner approved manual handling of deletion requests within
+30 days; this does not implement automatic purge or establish backup retention.
+See GOOGLE_AUTH.md and PRIVACY_OPERATIONS.md for verification boundaries.
