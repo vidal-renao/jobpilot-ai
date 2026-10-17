@@ -5,6 +5,11 @@ vi.mock("@supabase/ssr",()=>({createServerClient:create}));
 import {updateSession} from "./proxy";
 beforeEach(()=>{vi.clearAllMocks();create.mockImplementation(()=>({auth:{getClaims}}));});
 describe("session routing",()=>{
+ it.each(["/auth/confirm", "/auth/callback", "/auth/error"])("allows %s before a cookie session exists",async(path)=>{
+  getClaims.mockResolvedValue({data:null});
+  const response=await updateSession(new NextRequest(`https://example.test${path}`));
+  expect(response.headers.get("location")).toBeNull();
+ });
  it("keeps login reachable for valid and invalid sessions",async()=>{
   for(const claims of [null,{sub:"owned"}]){getClaims.mockResolvedValue({data:claims?{claims}:null});const response=await updateSession(new NextRequest("https://example.test/login"));expect(response.headers.get("location")).toBeNull();}
  });

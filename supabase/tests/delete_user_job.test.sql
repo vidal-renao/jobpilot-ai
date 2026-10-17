@@ -1,14 +1,17 @@
 -- delete_user_job: owner deletes own private job; cannot delete others' or shared jobs, nor jobs
--- with a sent application. (Shared project: user A must be an existing account id; all rolled back.)
+-- with a sent application. Disposable local fixtures only; all rolled back.
 begin;
+DO $$ BEGIN IF current_setting('application_name') <> 'jobpilot-local-reconciliation' THEN RAISE EXCEPTION 'Local runner required'; END IF; END $$;
+INSERT INTO auth.users VALUES ('a0000000-0000-4000-8000-0000000000f1'),('b0000000-0000-4000-8000-0000000000f2') ON CONFLICT DO NOTHING;
+
 set local role authenticated;
-select set_config('request.jwt.claims','{"sub":"00000000-0000-0000-0000-00000000a11a"}',true);
+select set_config('request.jwt.claims','{"sub":"a0000000-0000-4000-8000-0000000000f1"}',true);
 -- Two private jobs for A through the regular import RPC.
 create temp table t_jobs as select
   jobpilot.import_user_job('{"title":"Test Delete A","company":"Test Co"}'::jsonb) as keep_free,
   jobpilot.import_user_job('{"title":"Test Delete B","company":"Test Co"}'::jsonb) as with_app;
 reset role;
-insert into jobpilot.applications(user_id,job_id,status) select '00000000-0000-0000-0000-00000000a11a', with_app, 'applied' from t_jobs;
+insert into jobpilot.applications(user_id,job_id,status) select 'a0000000-0000-4000-8000-0000000000f1', with_app, 'applied' from t_jobs;
 grant select on t_jobs to authenticated;
 set local role authenticated;
 do $$
@@ -29,7 +32,7 @@ do $$ begin
   exception when raise_exception then if sqlerrm <> 'Job not found' then raise; end if; end;
 end $$;
 -- Owner deletes the free job.
-select set_config('request.jwt.claims','{"sub":"00000000-0000-0000-0000-00000000a11a"}',true);
+select set_config('request.jwt.claims','{"sub":"a0000000-0000-4000-8000-0000000000f1"}',true);
 select jobpilot.delete_user_job((select keep_free from t_jobs));
 reset role;
 do $$ begin

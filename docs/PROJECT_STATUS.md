@@ -20,10 +20,10 @@ target-state material; they are not an up-to-date feature inventory.
 
 ## Stack and structure
 
-`package.json` / `package-lock.json` define the actual versions: Next.js 16.3.6,
+`package.json` / `package-lock.json` define the actual versions: Next.js 16.4.2,
 React 19.2.8, strict TypeScript, Tailwind CSS 4, Supabase JS/SSR, Zod,
 React-PDF, DOCX, unpdf and Vitest/React Testing Library. Vercel uses Node 24.x;
-the checked-in quality workflow currently runs Node 22 and PostgreSQL 17.
+the checked-in quality workflow currently runs Node 24 and PostgreSQL 17.
 
 - `src/app/`: routes, thin Server Actions, API boundary code.
 - `src/components/{ui,sections,features}/`: presentation and feature interactions.
@@ -87,10 +87,8 @@ npm run test:database
 
 The database command requires Python 3 plus `initdb`, `pg_ctl`, `psql` on PATH.
 It creates its own loopback-only cluster and synthetic fixtures; it must never
-target the shared Supabase project. The runner currently executes an explicit
-SQL-test list: newer `link_import`, `mail_status` and `delete_user_job` SQL tests
-exist but are not included in that list. Do not claim they ran with the aggregate
-command. CI definition: `.github/workflows/quality.yml`.
+target the shared Supabase project. The runner executes an explicit SQL-test list including `link_import`,
+`mail_status` and `delete_user_job`, now using guarded synthetic local fixtures. CI definition: `.github/workflows/quality.yml`.
 
 For documentation/agent-only work, validate references and native adapter loading;
 do not add tests that merely repeat the Markdown text. Report commands actually
@@ -108,3 +106,16 @@ executed and distinguish local, CI, production and browser evidence.
   definitions loaded; reviewer denies edits/delegation and asks before shell use.
 - Claude/Gemini/Copilot adapters are instruction entry points; no live invocation
   of those hosts is claimed by the OpenCode loading check.
+
+### Stabilization update (2026-10-17)
+
+The ledger discrepancies described above are historical evidence. Forward migration
+`20261017100712_reconcile_october_jobpilot_contracts` was applied and re-inspected:
+import/delete RPC source agrees with the canonical files after line-ending
+normalization; anonymous execution remains denied and mail-event RLS is forced.
+Historical ledger entries were not rewritten. No blind db push is supported on
+this shared project. See `STABILIZATION_2026-10-17.md` for scope and remaining limits.
+
+Pending auth branch was integrated with current proxy session validation and
+public install/offline routes retained. GitHub remains feature-gated until provider
+activation and a real login are verified. SMTP-dependent email access remains off.

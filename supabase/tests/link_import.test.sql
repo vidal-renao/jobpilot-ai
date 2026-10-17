@@ -1,8 +1,10 @@
 -- import_user_job: owner always derived from auth.uid(), anon denied, input validated,
 -- same link idempotent, manual entries allowed, rows private to their owner.
 begin;
--- Shared project: another app's auth.users trigger rejects synthetic users, so user A must be an
--- existing account id (set :owner_a before running); every write is rolled back. User B only reads.
+DO $$ BEGIN IF current_setting('application_name') <> 'jobpilot-local-reconciliation' THEN RAISE EXCEPTION 'Local runner required'; END IF; END $$;
+INSERT INTO auth.users VALUES ('a0000000-0000-4000-8000-0000000000f1'),('b0000000-0000-4000-8000-0000000000f2') ON CONFLICT DO NOTHING;
+
+-- Disposable local fixtures only; every write is rolled back.
 do $$
 begin
   if has_function_privilege('anon','jobpilot.import_user_job(jsonb)','execute') then raise exception 'anon must not import jobs'; end if;
@@ -11,9 +13,9 @@ begin
 end $$;
 
 set local role authenticated;
-select set_config('request.jwt.claims','{"sub":"00000000-0000-0000-0000-00000000a11a"}',true);
+select set_config('request.jwt.claims','{"sub":"a0000000-0000-4000-8000-0000000000f1"}',true);
 do $$
-declare j1 uuid; j2 uuid; j3 uuid; owner_a uuid := '00000000-0000-0000-0000-00000000a11a';
+declare j1 uuid; j2 uuid; j3 uuid; owner_a uuid := 'a0000000-0000-4000-8000-0000000000f1';
 begin
   j1 := jobpilot.import_user_job('{"url":"https://www.example.ch/jobs/42/","title":"System Engineer Digital Workplace","company":"Egli Test AG","location":"Rossrüti","skills":["Microsoft 365","Intune"],"datePosted":"2026-10-02"}');
   -- Same link (trailing slash / fragment differ) updates the same row.

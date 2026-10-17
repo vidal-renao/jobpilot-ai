@@ -2,12 +2,13 @@ import { describe, it, expect, vi, beforeEach } from "vitest";
 vi.mock("server-only", () => ({}));
 const updates: Record<string, unknown>[] = [];
 let leaseFree = true;
+let failTokenSave = false;
 const rows = [{ id: "c1", user_id: "u1", account_email: "a@hotmail.com", refresh_token_enc: "enc", last_synced_at: "2026-10-10T00:00:00Z" }];
 vi.mock("@/lib/supabase/admin", () => ({ createAdminClient: () => ({ from: () => ({
   select: () => ({ eq: () => ({ limit: async () => ({ data: rows, error: null }) }) }),
   update: (values: Record<string, unknown>) => ({
     // Lease claim: update().eq().or().select(); every other write: await update().eq().
-    eq: () => Object.assign(Promise.resolve({ error: null }).then((r) => { updates.push(values); return r; }), {
+    eq: () => Object.assign(Promise.resolve({ error: failTokenSave && "refresh_token_enc" in values ? { message: "database down" } : null }).then((r) => { updates.push(values); return r; }), {
       or: () => ({ select: async () => ({ data: leaseFree ? [{ id: "c1" }] : [], error: null }) }),
     }),
   }),
@@ -30,9 +31,9 @@ vi.mock("@/lib/domain/applications/mail-events", () => ({
 const ingest = vi.fn();
 vi.mock("./inbound", () => ({ ingestAlertEmail: (...args: unknown[]) => ingest(...args) }));
 import { syncMailConnections } from "./mail-sync";
-beforeEach(() => { updates.length = 0; leaseFree = true; ingest.mockReset(); tracked.mockResolvedValue([]); processEvents.mockResolvedValue(0); backfill.mockResolvedValue(0); });
+beforeEach(() => { updates.length = 0; leaseFree = true; failTokenSave = false; ingest.mockReset(); tracked.mockResolvedValue([]); processEvents.mockResolvedValue(0); backfill.mockResolvedValue(0); });
 describe("daily mailbox sync", () => {
-  it("rotates the token, ingests only alert senders and advances the cursor past failures", async () => {
+  it("rotates the token, ingests only alert senders and keeps the cursor for retry after an ingestion failure", async () => {
     ingest.mockResolvedValueOnce({ ignored: false, written: 3 }).mockRejectedValueOnce(new Error("bad alert"));
     const result = await syncMailConnections();
     expect(updates[0]).toHaveProperty("sync_lease_until");
@@ -41,8 +42,8 @@ describe("daily mailbox sync", () => {
     expect(ingest.mock.calls.map((c) => (c[0] as { messageId: string }).messageId)).toEqual(["<a@x>", "<c@x>"]);
     // Jobs are written private to the mailbox owner.
     expect(ingest.mock.calls.every((c) => c[1] === "u1")).toBe(true);
-    expect(updates.at(-1)).toEqual({ last_synced_at: "2026-10-11T07:00:00Z", last_error: "ALERT_PARSE_FAILED", sync_lease_until: null });
-    expect(result).toEqual({ skipped: false, connections: [{ id: "c1", scanned: 3, alerts: 2, written: 3, failed: 1, events: 0, backfilled: 0 }] });
+    expect(updates.at(-1)).toEqual({ last_synced_at: "2026-10-10T00:00:00Z", last_error: "ALERT_INGESTION_FAILED", sync_lease_until: null });
+    expect(result).toEqual({ skipped: false, connections: [{ id: "c1", scanned: 3, alerts: 2, written: 3, failed: 1, events: 0, backfilled: 0, error: "MAIL_RETRY_REQUIRED" }] });
   });
 
   it("detects application events and runs the one-time look-back only when applications exist", async () => {
@@ -61,8 +62,16 @@ describe("daily mailbox sync", () => {
     ingest.mockResolvedValue({ ignored: false, written: 1 });
     tracked.mockRejectedValue(new Error("db down"));
     const result = await syncMailConnections();
-    expect(updates.at(-1)).toEqual({ last_synced_at: "2026-10-11T07:00:00Z", last_error: null, sync_lease_until: null });
+    expect(updates.at(-1)).toEqual({ last_synced_at: "2026-10-10T00:00:00Z", last_error: "MAIL_STATUS_FAILED", sync_lease_until: null });
     expect(result).toMatchObject({ connections: [{ written: 2, events: 0, backfilled: 0 }] });
+  });
+
+  it("does not ingest or advance a cursor if the rotated token cannot be persisted", async () => {
+    failTokenSave = true;
+    const result = await syncMailConnections();
+    expect(ingest).not.toHaveBeenCalled();
+    expect(updates.some((value) => "last_synced_at" in value)).toBe(false);
+    expect(result).toMatchObject({ connections: [{ error: "MAIL_SYNC_FAILED" }] });
   });
 
   it("skips a mailbox whose lease is held by a concurrent run", async () => {

@@ -66,18 +66,20 @@ export async function notifyUsers(now = new Date()) {
   for (const row of users ?? []) {
     const userId = row.user_id as string;
     const since = (row.notified_at as string | null) ?? new Date(now.getTime() - 86_400_000).toISOString();
-    const today = new Intl.DateTimeFormat("en-CA", { timeZone: (row.timezone as string) || "Europe/Zurich" }).format(now);
     try {
+      const today = new Intl.DateTimeFormat("en-CA", { timeZone: (row.timezone as string) || "Europe/Zurich" }).format(now);
       const [jobs, followUps, replies] = await Promise.all([
         admin.from("jobs").select("id", { count: "exact", head: true }).eq("status", "active").not("verified_url", "is", null)
           .or(`owner_user_id.is.null,owner_user_id.eq.${userId}`).not("verification_method", "in", "(user_link,user_manual)").gt("first_seen_at", since),
         admin.from("applications").select("id", { count: "exact", head: true }).eq("user_id", userId).in("status", ["preparing", "applied", "interview"]).lte("follow_up_date", today),
         admin.from("application_mail_events").select("id", { count: "exact", head: true }).eq("user_id", userId).in("kind", ["received", "interview", "rejected"]).gt("created_at", since),
       ]);
+      if (jobs.error || followUps.error || replies.error) throw new Error("NOTIFY_COUNTS_UNAVAILABLE");
       const counts: DigestCounts = { newJobs: jobs.count ?? 0, followUps: followUps.count ?? 0, replies: replies.count ?? 0 };
       const digest = buildDigest(counts);
       if (digest) await sendNtfy(row.ntfy_topic as string, digest.title, digest.message, counts.replies || counts.followUps ? "/applications" : "/jobs");
-      await admin.from("account_settings").update({ notified_at: now.toISOString() }).eq("user_id", userId);
+      const { error: checkpointError } = await admin.from("account_settings").update({ notified_at: now.toISOString() }).eq("user_id", userId);
+      if (checkpointError) throw new Error("NOTIFY_CHECKPOINT_FAILED");
       results.push({ user: userId, sent: Boolean(digest) });
     } catch (cause) {
       results.push({ user: userId, sent: false, error: cause instanceof Error ? cause.message : "NOTIFY_FAILED" });

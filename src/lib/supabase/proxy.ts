@@ -12,6 +12,9 @@ const PUBLIC_PATHS = [
   "/api/auth/recover",
   "/offline",
   "/install",
+  "/auth/confirm",
+  "/auth/callback",
+  "/auth/error",
 ];
 
 export async function updateSession(request: NextRequest) {
