@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="JobPilot AI">
+  <defs>
+    <linearGradient id="jp-bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0b1c30"/>
+      <stop offset="1" stop-color="#0058be"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="116" fill="url(#jp-bg)"/>
+  <g fill="none" stroke="#ffffff" stroke-linecap="round">
+    <path d="M96 236 A180 180 0 0 1 276 416" stroke-width="22" stroke-opacity="0.28"/>
+    <path d="M96 136 A280 280 0 0 1 376 416" stroke-width="22" stroke-opacity="0.16"/>
+  </g>
+  <path d="M352 160 L128 254 L234 280 L258 384 Z" fill="#ffffff" stroke="#ffffff" stroke-width="18" stroke-linejoin="round"/>
+  <circle cx="392" cy="120" r="40" fill="#34d399"/>
+  <circle cx="392" cy="120" r="40" fill="none" stroke="#ffffff" stroke-width="12" stroke-opacity="0.9"/>
+</svg>

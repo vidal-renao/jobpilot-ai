@@ -191,7 +191,7 @@ export async function decidePackage(id: string, decision: "sent" | "discarded" |
   const { data: current } = await client.from("applications").select("status").eq("user_id", userId).eq("job_id", pkg.job_id).maybeSingle();
   const alreadySent = isSentApplication(current?.status as string | undefined);
   // An application already sent (recorded by hand, from the mailbox or a portal) is never discarded.
-  if (decision === "discarded" && alreadySent) throw new DomainError("Esta oferta ya está aplicada: no se puede descartar.");
+  if (decision === "discarded" && alreadySent) throw new DomainError("Esta oferta ya está aplicada: no se puede descartar.", "validation_failed");
   const { data, error } = await client.from("application_packages")
     .update({ status: decision, decided_at: decision === "draft" ? null : new Date().toISOString() })
     .eq("id", id).eq("user_id", userId).select("job_id").maybeSingle();

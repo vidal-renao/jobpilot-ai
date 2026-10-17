@@ -14,6 +14,7 @@ import { DESKTOP_NAV_PRIMARY, isNavItemActive } from "@/lib/navigation/nav-confi
 import { cn } from "@/lib/utils/cn";
 import { MobileNavDrawer } from "./mobile-nav-drawer";
 import { HamburgerGlyph } from "@/components/ui/nav-glyphs";
+import { LogoMark } from "@/components/ui/logo";
 
 export interface AppTopBarProps {
   pageTitle?: string;
@@ -70,7 +71,7 @@ export function AppTopBar({ profiles, activeProfileId, initials, email }: AppTop
             <HamburgerGlyph className="h-7 w-7" />
           </button>
           <Link href="/" aria-label={t("JobPilot AI · Inicio")} className="flex shrink-0 items-center gap-3 rounded-md focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-blue-700">
-            <span aria-hidden="true" className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#0058be] font-headline text-xl font-bold text-white sm:h-12 sm:w-12">JP</span>
+            <LogoMark className="h-10 w-10 shrink-0 sm:h-12 sm:w-12" />
             <span className="font-headline text-lg font-bold tracking-tight sm:text-3xl">JobPilot<span className="text-[#0058be]"> AI</span></span>
             <span className="ml-3 hidden border-l border-slate-200 pl-5 text-sm text-slate-500 xl:block">{t("Tu espacio profesional")}</span>
           </Link>

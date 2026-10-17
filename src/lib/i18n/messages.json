@@ -3868,5 +3868,250 @@
     "es": "Encaje estimado",
     "en": "Estimated fit",
     "de": "Geschätzte Übereinstimmung"
+  },
+  "Agrupar por día": {
+    "en": "Group by day",
+    "de": "Nach Tag gruppieren",
+    "es": "Agrupar por día"
+  },
+  "Ayer": {
+    "en": "Yesterday",
+    "de": "Gestern",
+    "es": "Ayer"
+  },
+  "Añadidas hoy a JobPilot": {
+    "en": "Added to JobPilot today",
+    "de": "Heute zu JobPilot hinzugefügt",
+    "es": "Añadidas hoy a JobPilot"
+  },
+  "Con 14+ días en JobPilot": {
+    "en": "14+ days in JobPilot",
+    "de": "14+ Tage in JobPilot",
+    "es": "Con 14+ días en JobPilot"
+  },
+  "Con 7+ días en JobPilot": {
+    "en": "7+ days in JobPilot",
+    "de": "7+ Tage in JobPilot",
+    "es": "Con 7+ días en JobPilot"
+  },
+  "Eliminando…": {
+    "en": "Deleting…",
+    "de": "Wird gelöscht…",
+    "es": "Eliminando…"
+  },
+  "Eliminar seleccionadas": {
+    "en": "Delete selected",
+    "de": "Auswahl löschen",
+    "es": "Eliminar seleccionadas"
+  },
+  "En JobPilot desde": {
+    "en": "In JobPilot since",
+    "de": "In JobPilot seit",
+    "es": "En JobPilot desde"
+  },
+  "En directo · actualización diaria": {
+    "en": "Live · daily update",
+    "de": "Live · tägliche Aktualisierung",
+    "es": "En directo · actualización diaria"
+  },
+  "Encaje alto": {
+    "en": "High match",
+    "de": "Hohe Übereinstimmung",
+    "es": "Encaje alto"
+  },
+  "Encaje alto (≥ 80 %)": {
+    "en": "High match (≥ 80 %)",
+    "de": "Hohe Übereinstimmung (≥ 80 %)",
+    "es": "Encaje alto (≥ 80 %)"
+  },
+  "Encaje bajo": {
+    "en": "Low match",
+    "de": "Geringe Übereinstimmung",
+    "es": "Encaje bajo"
+  },
+  "Encaje medio": {
+    "en": "Medium match",
+    "de": "Mittlere Übereinstimmung",
+    "es": "Encaje medio"
+  },
+  "Encaje medio o alto (≥ 50 %)": {
+    "en": "Medium or high match (≥ 50 %)",
+    "de": "Mittlere oder hohe Übereinstimmung (≥ 50 %)",
+    "es": "Encaje medio o alto (≥ 50 %)"
+  },
+  "Encaje mínimo": {
+    "en": "Minimal match",
+    "de": "Minimale Übereinstimmung",
+    "es": "Encaje mínimo"
+  },
+  "Sin puntuación": {
+    "en": "No score",
+    "de": "Ohne Bewertung",
+    "es": "Sin puntuación"
+  },
+  "Favorita": {
+    "en": "Favourite",
+    "de": "Favorit",
+    "es": "Favorita"
+  },
+  "Llevan una semana o más en JobPilot": {
+    "en": "In JobPilot for a week or more",
+    "de": "Seit einer Woche oder länger in JobPilot",
+    "es": "Llevan una semana o más en JobPilot"
+  },
+  "Mejor encaje": {
+    "en": "Best match",
+    "de": "Beste Übereinstimmung",
+    "es": "Mejor encaje"
+  },
+  "Más de 7 días en JobPilot": {
+    "en": "More than 7 days in JobPilot",
+    "de": "Mehr als 7 Tage in JobPilot",
+    "es": "Más de 7 días en JobPilot"
+  },
+  "Más filtros": {
+    "en": "More filters",
+    "de": "Weitere Filter",
+    "es": "Más filtros"
+  },
+  "Niveles de encaje": {
+    "en": "Match levels",
+    "de": "Übereinstimmungsstufen",
+    "es": "Niveles de encaje"
+  },
+  "No se pudieron eliminar las ofertas.": {
+    "en": "The jobs could not be deleted.",
+    "de": "Die Stellen konnten nicht gelöscht werden.",
+    "es": "No se pudieron eliminar las ofertas."
+  },
+  "Nuevas hoy": {
+    "en": "New today",
+    "de": "Neu heute",
+    "es": "Nuevas hoy"
+  },
+  "Ofertas agrupadas por el día en que llegaron a JobPilot. Pulsa una cifra para ver esas ofertas.": {
+    "en": "Jobs grouped by the day they reached JobPilot. Tap a figure to see those jobs.",
+    "de": "Stellen gruppiert nach dem Tag, an dem sie in JobPilot eingetroffen sind. Tippe auf eine Zahl, um diese Stellen zu sehen.",
+    "es": "Ofertas agrupadas por el día en que llegaron a JobPilot. Pulsa una cifra para ver esas ofertas."
+  },
+  "Quitar selección": {
+    "en": "Clear selection",
+    "de": "Auswahl aufheben",
+    "es": "Quitar selección"
+  },
+  "Resultados": {
+    "en": "Results",
+    "de": "Ergebnisse",
+    "es": "Resultados"
+  },
+  "Selecciona entre 1 y 300 ofertas.": {
+    "en": "Select between 1 and 300 jobs.",
+    "de": "Wähle zwischen 1 und 300 Stellen.",
+    "es": "Selecciona entre 1 y 300 ofertas."
+  },
+  "Seleccionar": {
+    "en": "Select",
+    "de": "Auswählen",
+    "es": "Seleccionar"
+  },
+  "Seleccionar las eliminables de": {
+    "en": "Select deletable jobs from",
+    "de": "Löschbare Stellen auswählen vom",
+    "es": "Seleccionar las eliminables de"
+  },
+  "Seleccionar…": {
+    "en": "Select…",
+    "de": "Auswählen…",
+    "es": "Seleccionar…"
+  },
+  "Selección": {
+    "en": "Selection",
+    "de": "Auswahl",
+    "es": "Selección"
+  },
+  "Selección rápida": {
+    "en": "Quick selection",
+    "de": "Schnellauswahl",
+    "es": "Selección rápida"
+  },
+  "Sí, eliminar": {
+    "en": "Yes, delete",
+    "de": "Ja, löschen",
+    "es": "Sí, eliminar"
+  },
+  "Todas las eliminables de esta vista": {
+    "en": "All deletable in this view",
+    "de": "Alle löschbaren in dieser Ansicht",
+    "es": "Todas las eliminables de esta vista"
+  },
+  "Ver candidaturas en curso": {
+    "en": "See active applications",
+    "de": "Laufende Bewerbungen ansehen",
+    "es": "Ver candidaturas en curso"
+  },
+  "Ver favoritas": {
+    "en": "See favourites",
+    "de": "Favoriten ansehen",
+    "es": "Ver favoritas"
+  },
+  "Ver las de mayor encaje": {
+    "en": "See best matches",
+    "de": "Beste Treffer ansehen",
+    "es": "Ver las de mayor encaje"
+  },
+  "Ver ofertas": {
+    "en": "See jobs",
+    "de": "Stellen ansehen",
+    "es": "Ver ofertas"
+  },
+  "conservadas por tener candidatura enviada": {
+    "en": "kept because an application was sent",
+    "de": "behalten, da eine Bewerbung gesendet wurde",
+    "es": "conservadas por tener candidatura enviada"
+  },
+  "no se pudieron eliminar": {
+    "en": "could not be deleted",
+    "de": "konnten nicht gelöscht werden",
+    "es": "no se pudieron eliminar"
+  },
+  "oferta": {
+    "en": "job",
+    "de": "Stelle",
+    "es": "oferta"
+  },
+  "ofertas": {
+    "en": "jobs",
+    "de": "Stellen",
+    "es": "ofertas"
+  },
+  "oferta eliminada": {
+    "en": "job deleted",
+    "de": "Stelle gelöscht",
+    "es": "oferta eliminada"
+  },
+  "ofertas eliminadas": {
+    "en": "jobs deleted",
+    "de": "Stellen gelöscht",
+    "es": "ofertas eliminadas"
+  },
+  "oferta seleccionada": {
+    "en": "job selected",
+    "de": "Stelle ausgewählt",
+    "es": "oferta seleccionada"
+  },
+  "ofertas seleccionadas": {
+    "en": "jobs selected",
+    "de": "Stellen ausgewählt",
+    "es": "ofertas seleccionadas"
+  },
+  "¿Eliminar definitivamente? No se puede deshacer.": {
+    "en": "Delete permanently? This cannot be undone.",
+    "de": "Endgültig löschen? Dies kann nicht rückgängig gemacht werden.",
+    "es": "¿Eliminar definitivamente? No se puede deshacer."
+  },
+  "¿Por qué este encaje?": {
+    "en": "Why this match?",
+    "de": "Warum diese Übereinstimmung?",
+    "es": "¿Por qué este encaje?"
   }
 }

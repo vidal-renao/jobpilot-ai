@@ -67,8 +67,8 @@ async function findExistingJob(canonicalUrl: string, externalId: string | null):
 export async function previewJobFromUrl(input: string): Promise<JobDraft> {
   await requireUserId();
   let url: URL;
-  try { url = parseJobUrl(input); } catch { throw new DomainError("El enlace debe ser una dirección https pública."); }
-  if (isPortalSearchWithoutJob(url.toString())) throw new DomainError("Ese enlace es una lista de resultados. Abre la oferta que te interesa y copia ese enlace.");
+  try { url = parseJobUrl(input); } catch { throw new DomainError("El enlace debe ser una dirección https pública.", "validation_failed"); }
+  if (isPortalSearchWithoutJob(url.toString())) throw new DomainError("Ese enlace es una lista de resultados. Abre la oferta que te interesa y copia ese enlace.", "validation_failed");
   const portal = canonicalPortalUrl(url.toString());
   const target = portal ? parseJobUrl(portal.url) : url;
   const existing = await findExistingJob(target.toString(), portal?.externalId ?? null).catch(() => null);
@@ -87,7 +87,7 @@ export interface SavedJob { jobId: string }
 /** Persists the confirmed draft as a private job (RPC derives the owner from the session). */
 export async function saveUserJob(input: unknown): Promise<SavedJob> {
   const parsed = jobDraftSchema.safeParse(input);
-  if (!parsed.success) throw new DomainError("Revisa los datos: el puesto es obligatorio y el enlace debe ser https.");
+  if (!parsed.success) throw new DomainError("Revisa los datos: el puesto es obligatorio y el enlace debe ser https.", "validation_failed");
   await requireUserId();
   const client = await createClient();
   if (parsed.data.existingJobId) {
@@ -100,7 +100,7 @@ export async function saveUserJob(input: unknown): Promise<SavedJob> {
   void _ignored; void _contact;
   const { data, error } = await client.rpc("import_user_job", { p_job: payload });
   if (error || !data) {
-    if (error?.message.includes("Daily import limit")) throw new DomainError("Has alcanzado el límite diario de ofertas añadidas.");
+    if (error?.message.includes("Daily import limit")) throw new DomainError("Has alcanzado el límite diario de ofertas añadidas.", "validation_failed");
     throw new DomainError("No se pudo guardar la oferta.");
   }
   return { jobId: data as string };
@@ -111,8 +111,8 @@ const STATUS = ["applied", "interview", "rejected", "offer"] as const;
 /** Registers an application made outside JobPilot (status + date chosen by the user). */
 export async function recordExternalApplication(jobId: string, input: { status: string; applicationDate: string | null }) {
   const status = STATUS.find((value) => value === input.status);
-  if (!status) throw new DomainError("Estado no válido.");
-  if (input.applicationDate && !/^\d{4}-\d{2}-\d{2}$/.test(input.applicationDate)) throw new DomainError("Fecha no válida.");
+  if (!status) throw new DomainError("Estado no válido.", "validation_failed");
+  if (input.applicationDate && !/^\d{4}-\d{2}-\d{2}$/.test(input.applicationDate)) throw new DomainError("Fecha no válida.", "validation_failed");
   const userId = await requireUserId();
   const client = await createClient();
   const { error } = await client.from("applications").upsert(
