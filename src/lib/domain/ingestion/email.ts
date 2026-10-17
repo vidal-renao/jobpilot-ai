@@ -67,7 +67,8 @@ export function canonicalJobUrl(href: string, source: EmailSource, depth = 0): C
     if (id && /^[0-9a-f-]{36}$/.test(id)) return { externalId: id, url: `https://www.${source === "jobs-ch" ? "jobs.ch" : "jobup.ch"}/de/stellenangebote/detail/${id}/` };
   }
   if (source === "indeed" && /(^|\.)indeed\.com$/.test(host)) {
-    const jk = url.searchParams.get("jk") ?? url.searchParams.get("vjk");
+    // fromjk: company/apply links copied from a job page carry the viewed vacancy.
+    const jk = url.searchParams.get("jk") ?? url.searchParams.get("vjk") ?? url.searchParams.get("fromjk");
     if (jk && /^[0-9a-f]{16}$/.test(jk)) return { externalId: jk, url: `https://ch.indeed.com/viewjob?jk=${jk}` };
   }
   if (source === "linkedin" && /(^|\.)linkedin\.com$/.test(host)) {

@@ -5,7 +5,8 @@ const mocks = vi.hoisted(() => ({ deleteJobs: vi.fn(), refresh: vi.fn(), push: v
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push: mocks.push, refresh: mocks.refresh }) }));
 vi.mock("@/app/(dashboard)/jobs/actions", () => ({ deleteJobs: mocks.deleteJobs, setApplicationStatus: vi.fn(), toggleFavorite: vi.fn() }));
 vi.mock("@/app/(dashboard)/applications/package-actions", () => ({ prepareApplication: vi.fn() }));
-vi.mock("@/app/(dashboard)/jobs/import-actions", () => ({ previewLink: vi.fn(), saveLinkedJob: vi.fn() }));
+const previewText = vi.hoisted(() => vi.fn());
+vi.mock("@/app/(dashboard)/jobs/import-actions", () => ({ previewLink: vi.fn(), previewText, saveLinkedJob: vi.fn() }));
 import { JobIntelligenceDashboard } from "./job-intelligence-dashboard";
 
 const NOW = new Date("2026-10-17T12:00:00Z").getTime();
@@ -67,5 +68,15 @@ describe("job radar", () => {
     fireEvent.click(screen.getByRole("button", { name: "Eliminar oferta: Mine" }));
     fireEvent.click(screen.getByRole("button", { name: "Sí" }));
     await waitFor(() => expect(mocks.deleteJobs).toHaveBeenCalledWith(["mine"]));
+  });
+
+  it("a whole job page pasted into the search is imported instead of searched", async () => {
+    previewText.mockResolvedValue({ success: true, data: { url: null, title: "IT Support Engineer", company: "NSC Global", location: "Basel, BS", workload: "100%", datePosted: null, summary: null, skills: [], contact: null, quality: "structured" } });
+    render_([job({ id: "a" })]);
+    const [search] = screen.getAllByRole("textbox", { name: "Buscar ofertas" });
+    fireEvent.paste(search, { clipboardData: { getData: () => "IT Support Engineer\nNSC Global\nBasel, BS\nVollständige Stellenbeschreibung\nSupport für Windows." } });
+    await waitFor(() => expect(previewText).toHaveBeenCalled());
+    expect(await screen.findByDisplayValue("NSC Global")).toBeInTheDocument();
+    expect(search).toHaveValue("");
   });
 });
