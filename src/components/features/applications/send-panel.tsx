@@ -28,7 +28,7 @@ export function SendPanel({ packageId, jobUrl, options, letterDirty }: Props) {
   const t = useI18n();
   const router = useRouter();
   const hasAccount = options.accounts.length > 0;
-  const [channel, setChannel] = useState<"email" | "web">(hasAccount || !jobUrl ? "email" : "web");
+  const [channel, setChannel] = useState<"email" | "web">(!jobUrl || (hasAccount && options.to) ? "email" : "web");
   const [accountId, setAccountId] = useState(options.accounts[0]?.id ?? "");
   const [to, setTo] = useState(options.to);
   const [subject, setSubject] = useState(options.subject);
@@ -38,8 +38,16 @@ export function SendPanel({ packageId, jobUrl, options, letterDirty }: Props) {
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
   const [pending, start] = useTransition();
+  const [tried, setTried] = useState(false);
   const validEmail = /^[^@\s]+@[^@\s]+\.[^@\s]{2,}$/.test(to.trim());
-  const ready = hasAccount && validEmail && subject.trim().length >= 3 && body.trim().length >= 20 && !letterDirty;
+  // What still blocks the review, shown next to the button instead of a silently disabled button.
+  const missing = [
+    !validEmail && (to.trim() ? "El correo del destinatario no es válido." : "Falta el correo del destinatario (campo «Para»)."),
+    subject.trim().length < 3 && "Falta el asunto.",
+    body.trim().length < 20 && "El mensaje es demasiado corto.",
+    letterDirty && "Guarda la carta antes de enviar para adjuntar la versión correcta.",
+  ].filter((item): item is string => Boolean(item));
+  const ready = hasAccount && missing.length === 0;
   const fromEmail = options.accounts.find((account) => account.id === accountId)?.email ?? "";
   const connectHref = `/api/integrations/microsoft/connect?send=1&returnTo=${encodeURIComponent(`/applications/package/${packageId}`)}`;
 
@@ -79,7 +87,13 @@ export function SendPanel({ packageId, jobUrl, options, letterDirty }: Props) {
             <a href={connectHref} className="self-start rounded-lg bg-secondary px-4 py-2.5 text-body-sm font-semibold text-on-secondary hover:opacity-90">{t("Conectar Outlook con permiso de envío")}</a>
           </div>
         ) : !reviewing ? (
-          <form className="flex flex-col gap-3" onSubmit={(event) => { event.preventDefault(); if (ready) setReviewing(true); }}>
+          <form className="flex flex-col gap-3" noValidate onSubmit={(event) => { event.preventDefault(); setTried(true); if (ready) setReviewing(true); }}>
+            {!options.to && (
+              <div className="flex flex-col gap-2 rounded-xl border border-amber-200 bg-amber-50 p-3 text-body-sm text-amber-900 sm:flex-row sm:items-center sm:justify-between">
+                <span>{t(jobUrl ? "Esta oferta no indica un correo de candidatura: normalmente se aplica en el portal. Escribe el correo de la empresa si lo conoces." : "La oferta no indica un correo de candidatura. Escribe el correo de la empresa si lo conoces.")}</span>
+                {jobUrl && <button type="button" onClick={() => { setChannel("web"); setTried(false); }} className="shrink-0 rounded-lg bg-white px-3 py-1.5 font-semibold text-secondary ring-1 ring-amber-200 hover:bg-amber-100">{t("Aplicar en la web")}</button>}
+              </div>
+            )}
             <div className="grid gap-3 sm:grid-cols-2">
               <label className="flex flex-col gap-1 text-xs font-medium text-on-surface-variant">{t("De")}
                 <select value={accountId} onChange={(e) => setAccountId(e.target.value)} className={field}>
@@ -88,7 +102,7 @@ export function SendPanel({ packageId, jobUrl, options, letterDirty }: Props) {
               </label>
               <label className="flex flex-col gap-1 text-xs font-medium text-on-surface-variant">
                 <span>{t("Para")}{options.to && to === options.to ? <span className="ml-1 text-emerald-700">· {t("detectado en la oferta")}</span> : null}</span>
-                <input type="email" required value={to} onChange={(e) => setTo(e.target.value)} placeholder="bewerbung@empresa.ch" className={field} aria-invalid={to.length > 0 && !validEmail} />
+                <input type="email" required value={to} onChange={(e) => setTo(e.target.value)} placeholder="bewerbung@empresa.ch" className={`${field} ${tried && !validEmail ? "border-error ring-2 ring-error/20" : ""}`} aria-invalid={(tried || to.length > 0) && !validEmail} />
               </label>
             </div>
             <label className="flex flex-col gap-1 text-xs font-medium text-on-surface-variant">{t("Asunto")}
@@ -109,10 +123,13 @@ export function SendPanel({ packageId, jobUrl, options, letterDirty }: Props) {
                 ))}
               </ul>
             </div>
-            {letterDirty && <p className="text-body-sm text-amber-800">{t("Guarda la carta antes de enviar para adjuntar la versión correcta.")}</p>}
-            {!options.to && !to && <p className="text-xs text-on-surface-variant">{t("La oferta no indica un correo de candidatura. Escríbelo si lo conoces; si no, usa la web del empleador.")}</p>}
+            {tried && missing.length > 0 && (
+              <ul role="alert" className="list-disc rounded-lg bg-error-container/40 py-2 pl-8 pr-3 text-body-sm text-error">
+                {missing.map((item) => <li key={item}>{t(item)}</li>)}
+              </ul>
+            )}
             <div className="flex flex-wrap items-center gap-2">
-              <Button type="submit" variant="ai-action" disabled={!ready || pending}>{t("Revisar envío")}</Button>
+              <Button type="submit" variant="ai-action" disabled={pending}>{t("Revisar envío")}</Button>
             </div>
           </form>
         ) : (

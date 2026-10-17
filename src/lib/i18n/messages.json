@@ -4408,5 +4408,40 @@
     "en": "The job text could not be read.",
     "de": "Der Stellentext konnte nicht gelesen werden.",
     "es": "No se pudo leer el texto de la oferta."
+  },
+  "El correo del destinatario no es válido.": {
+    "en": "The recipient's e-mail is not valid.",
+    "de": "Die E-Mail-Adresse des Empfängers ist ungültig.",
+    "es": "El correo del destinatario no es válido."
+  },
+  "Falta el correo del destinatario (campo «Para»).": {
+    "en": "The recipient's e-mail is missing (“To” field).",
+    "de": "Die E-Mail-Adresse des Empfängers fehlt (Feld «An»).",
+    "es": "Falta el correo del destinatario (campo «Para»)."
+  },
+  "Falta el asunto.": {
+    "en": "The subject is missing.",
+    "de": "Der Betreff fehlt.",
+    "es": "Falta el asunto."
+  },
+  "El mensaje es demasiado corto.": {
+    "en": "The message is too short.",
+    "de": "Die Nachricht ist zu kurz.",
+    "es": "El mensaje es demasiado corto."
+  },
+  "Esta oferta no indica un correo de candidatura: normalmente se aplica en el portal. Escribe el correo de la empresa si lo conoces.": {
+    "en": "This posting gives no application e-mail: you usually apply on the portal. Type the company's e-mail if you know it.",
+    "de": "Diese Anzeige nennt keine Bewerbungsadresse: Beworben wird meist im Portal. Gib die E-Mail der Firma ein, wenn du sie kennst.",
+    "es": "Esta oferta no indica un correo de candidatura: normalmente se aplica en el portal. Escribe el correo de la empresa si lo conoces."
+  },
+  "La oferta no indica un correo de candidatura. Escribe el correo de la empresa si lo conoces.": {
+    "en": "The posting gives no application e-mail. Type the company's e-mail if you know it.",
+    "de": "Die Anzeige nennt keine Bewerbungsadresse. Gib die E-Mail der Firma ein, wenn du sie kennst.",
+    "es": "La oferta no indica un correo de candidatura. Escribe el correo de la empresa si lo conoces."
+  },
+  "Aplicar en la web": {
+    "en": "Apply on the website",
+    "de": "Auf der Website bewerben",
+    "es": "Aplicar en la web"
   }
 }
