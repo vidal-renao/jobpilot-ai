@@ -206,8 +206,8 @@ export function JobIntelligenceDashboard({ homePlace, matchingReady, jobs, sourc
             <p className="mt-3 hidden max-w-2xl text-sm leading-6 text-slate-300 sm:block">{t("Explora ofertas públicas y tus importaciones privadas. Las coincidencias se calculan con tu perfil; no son una garantía de contratación.")}</p>
           </div>
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 lg:min-w-[430px]">
-            <Metric value={jobs.filter((j) => j.score !== null).length} label={t("Compatibles verificadas")} />
-            <Metric value={jobs.some((j) => j.score !== null) ? Math.max(...jobs.map((j) => j.score ?? 0), 0) + "%" : "—"} label={t("Coincidencia de habilidades")} />
+            <Metric value={matchingReady ? jobs.filter((j) => j.score !== null).length : jobs.length} label={t(matchingReady ? "Compatibles verificadas" : "Ofertas disponibles")} />
+            <Metric value={jobs.some((j) => j.score !== null) ? Math.max(...jobs.map((j) => j.score ?? 0), 0) + "%" : "—"} label={t("Encaje estimado")} />
             <Metric value={favoritesCount} label={t("Favoritas")} />
             <Metric value={appliedCount} label={t("En proceso")} />
           </div>
@@ -348,7 +348,7 @@ export function JobIntelligenceDashboard({ homePlace, matchingReady, jobs, sourc
       {!filtered.length && <div className="rounded-2xl border border-dashed border-slate-300 bg-white p-8 text-center text-sm text-slate-500"><p>{t(jobs.length === 0 ? "No hay ofertas recientes disponibles. La actualización del catálogo puede estar pendiente." : "No hay resultados con estos filtros. Esto no significa que no existan ofertas en el catálogo.")}</p>
         {jobs.length > 0 && <button type="button" onClick={() => { resetFilters(); setMinScore("all"); }} className="mt-3 font-semibold text-blue-800 underline">{t("Explorar todas las ofertas")}</button>}
       </div>}
-      <p className="text-xs text-slate-500">{t("Fuente:")}{" "}<a href="https://www.greenhouse.com" target="_blank" rel="noreferrer" className="underline">{t("Greenhouse")}</a>{" "}{t("· Recopilación diaria. La disponibilidad puede cambiar después de la comprobación.")}</p>
+      <p className="text-xs text-slate-500">{t("Fuente:")}{" "}<a href="https://www.greenhouse.com" target="_blank" rel="noreferrer" className="underline">{t("Greenhouse")}</a>{" · "}<a href="https://www.smartrecruiters.com" target="_blank" rel="noreferrer" className="underline">SmartRecruiters</a>{" "}{t("· Recopilación diaria. La disponibilidad puede cambiar después de la comprobación.")}</p>
     </div>
   );
 }

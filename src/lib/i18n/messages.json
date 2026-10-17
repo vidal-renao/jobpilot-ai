@@ -3858,5 +3858,15 @@
     "es": "Enfermería",
     "en": "Nursing",
     "de": "Pflege"
+  },
+  "Ofertas disponibles": {
+    "es": "Ofertas disponibles",
+    "en": "Available jobs",
+    "de": "Verfügbare Stellen"
+  },
+  "Encaje estimado": {
+    "es": "Encaje estimado",
+    "en": "Estimated fit",
+    "de": "Geschätzte Übereinstimmung"
   }
 }
