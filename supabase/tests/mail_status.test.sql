@@ -1,6 +1,14 @@
 -- application_mail_events: forced RLS, clients read only their own rows and cannot write;
--- ntfy topic format enforced. (Shared project: user A must be an existing account id; all rolled back.)
+-- ntfy topic format enforced. Disposable local fixtures only; all rolled back.
 begin;
+DO $$ BEGIN IF current_setting('application_name') <> 'jobpilot-local-reconciliation' THEN RAISE EXCEPTION 'Local runner required'; END IF; END $$;
+INSERT INTO auth.users VALUES ('a0000000-0000-4000-8000-0000000000f1'),('b0000000-0000-4000-8000-0000000000f2') ON CONFLICT DO NOTHING;
+SET LOCAL ROLE authenticated;
+SELECT set_config('request.jwt.claims','{"sub":"a0000000-0000-4000-8000-0000000000f1"}',true);
+SELECT jobpilot.import_user_job('{"title":"Mail fixture","company":"Synthetic Company"}');
+INSERT INTO jobpilot.account_settings(user_id) VALUES ('a0000000-0000-4000-8000-0000000000f1');
+RESET ROLE;
+
 do $$
 begin
   if not exists(select 1 from pg_class where oid='jobpilot.application_mail_events'::regclass and relrowsecurity and relforcerowsecurity) then
@@ -15,7 +23,7 @@ begin
 end $$;
 -- Service role writes one event for user A on one of A's jobs.
 insert into jobpilot.application_mail_events(user_id,job_id,message_id,kind,occurred_at)
-select '00000000-0000-0000-0000-00000000a11a', id, '<test-event@x>', 'rejected', now() from jobpilot.jobs where owner_user_id='00000000-0000-0000-0000-00000000a11a' limit 1;
+select 'a0000000-0000-4000-8000-0000000000f1', id, '<test-event@x>', 'rejected', now() from jobpilot.jobs where owner_user_id='a0000000-0000-4000-8000-0000000000f1' limit 1;
 do $$ begin
   begin
     insert into jobpilot.application_mail_events(user_id,job_id,message_id,kind,occurred_at)
@@ -23,12 +31,12 @@ do $$ begin
     raise exception 'duplicate message accepted';
   exception when unique_violation then null; end;
   begin
-    update jobpilot.account_settings set ntfy_topic='short' where user_id='00000000-0000-0000-0000-00000000a11a';
+    update jobpilot.account_settings set ntfy_topic='short' where user_id='a0000000-0000-4000-8000-0000000000f1';
     if found then raise exception 'invalid ntfy topic accepted'; end if;
   exception when check_violation then null; end;
 end $$;
 set local role authenticated;
-select set_config('request.jwt.claims','{"sub":"00000000-0000-0000-0000-00000000a11a"}',true);
+select set_config('request.jwt.claims','{"sub":"a0000000-0000-4000-8000-0000000000f1"}',true);
 do $$ begin
   if (select count(*) from jobpilot.application_mail_events where message_id='<test-event@x>') <> 1 then raise exception 'owner must read own event'; end if;
 end $$;

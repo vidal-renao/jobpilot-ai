@@ -15,7 +15,9 @@ export async function GET(request:Request) {
   const [catalogue,mail]=await Promise.allSettled([refreshJobCatalogue(),syncMailConnections()]);
   // Phone notifications run after ingestion so they count what this run added (approved service-role use, counts only).
   const [notify]=await Promise.allSettled([notifyUsers()]);
-  const body={catalogue:catalogue.status==="fulfilled"?catalogue.value:{error:"Catalogue refresh failed"},mail:mail.status==="fulfilled"?mail.value:{error:"Mail sync failed"},notify:notify.status==="fulfilled"?{users:notify.value.length,sent:notify.value.filter(r=>r.sent).length}:{error:"Notifications failed"}};
-  const failed=catalogue.status==="rejected" && mail.status==="rejected";
+  const notificationFailures=notify.status==="fulfilled"?notify.value.filter(r=>r.error).length:0;
+  const mailFailed=mail.status==="rejected" || (!mail.value.skipped && mail.value.connections.some(r=>r.error && r.error!=="SYNC_IN_PROGRESS"));
+  const body={catalogue:catalogue.status==="fulfilled"?catalogue.value:{error:"Catalogue refresh failed"},mail:mail.status==="fulfilled"?mail.value:{error:"Mail sync failed"},notify:notify.status==="fulfilled"?{users:notify.value.length,sent:notify.value.filter(r=>r.sent).length,failed:notificationFailures}:{error:"Notifications failed"}};
+  const failed=catalogue.status==="rejected" || mailFailed || notify.status==="rejected" || notificationFailures>0;
   return Response.json(body,{status:failed?503:200,headers:{"Cache-Control":"no-store"}});
 }

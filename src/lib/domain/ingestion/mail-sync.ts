@@ -41,13 +41,15 @@ export async function syncMailConnections(options: { userId?: string } = {}) {
     const aad = tokenAad(row.user_id, row.account_email);
     // Lease: cron and on-demand runs must never process the same mailbox concurrently.
     const leaseUntil = new Date(Date.now() + LEASE_MS).toISOString();
-    const { data: claimed } = await admin.from("mail_connections").update({ sync_lease_until: leaseUntil })
+    const { data: claimed, error: leaseError } = await admin.from("mail_connections").update({ sync_lease_until: leaseUntil })
       .eq("id", row.id).or(`sync_lease_until.is.null,sync_lease_until.lt.${new Date().toISOString()}`).select("id");
+    if (leaseError) { results.push({ id: row.id, error: "MAIL_LEASE_FAILED" }); continue; }
     if (!claimed?.length) { results.push({ id: row.id, error: "SYNC_IN_PROGRESS" }); continue; }
     try {
       const tokens = await refreshTokens(config, decryptSecret(row.refresh_token_enc, aad));
       // Persist the rotated refresh token before anything else can fail.
-      await admin.from("mail_connections").update({ refresh_token_enc: encryptSecret(tokens.refreshToken, aad) }).eq("id", row.id);
+      const { error: tokenError } = await admin.from("mail_connections").update({ refresh_token_enc: encryptSecret(tokens.refreshToken, aad) }).eq("id", row.id);
+      if (tokenError) throw new Error("MAIL_TOKEN_SAVE_FAILED");
       const since = row.last_synced_at ?? new Date(Date.now() - FIRST_SYNC_LOOKBACK_MS).toISOString();
       const messages = await messagesSince(tokens.accessToken, since);
       let cursor = since, alerts = 0, written = 0, failed = 0;
@@ -57,12 +59,12 @@ export async function syncMailConnections(options: { userId?: string } = {}) {
           try {
             const result = await ingestAlertEmail({ messageId: message.internetMessageId, from: message.from, subject: message.subject, html: message.html, text: "", receivedAt: message.receivedAt || undefined }, row.user_id);
             if (!result.ignored) written += result.written;
-          } catch { failed++; /* One malformed alert must not block the mailbox cursor. */ }
+          } catch { failed++; /* Keep the batch cursor for an idempotent retry. */ }
         }
         if (message.receivedAt > cursor) cursor = message.receivedAt;
       }
-      // Application status events. A failure here must never block alerts or the cursor.
-      let events = 0, backfilled = 0, scanned = false;
+      // Alerts can still succeed when status processing fails, but failed work must be retried.
+      let events = 0, backfilled = 0, scanned = false, statusFailed = false;
       const statusScan = row.status_scan_since ?? null;
       try {
         const tracked = await loadTrackedApplications(admin, row.user_id);
@@ -74,9 +76,11 @@ export async function syncMailConnections(options: { userId?: string } = {}) {
             scanned = true;
           }
         }
-      } catch { console.error(JSON.stringify({ event: "mail_status_failed", connection: row.id })); }
-      await admin.from("mail_connections").update({ last_synced_at: cursor, last_error: failed ? "ALERT_PARSE_FAILED" : null, sync_lease_until: null, ...(scanned ? { status_scan_since: new Date().toISOString() } : {}) }).eq("id", row.id);
-      results.push({ id: row.id, scanned: messages.length, alerts, written, failed, events, backfilled });
+      } catch { statusFailed = true; console.error(JSON.stringify({ event: "mail_status_failed", connection: row.id })); }
+      const retryRequired = failed > 0 || statusFailed;
+      const { error: cursorError } = await admin.from("mail_connections").update({ last_synced_at: retryRequired ? since : cursor, last_error: failed ? "ALERT_INGESTION_FAILED" : statusFailed ? "MAIL_STATUS_FAILED" : null, sync_lease_until: null, ...(scanned ? { status_scan_since: new Date().toISOString() } : {}) }).eq("id", row.id);
+      if (cursorError) throw new Error("MAIL_CURSOR_SAVE_FAILED");
+      results.push({ id: row.id, scanned: messages.length, alerts, written, failed, events, backfilled, ...(retryRequired ? { error: "MAIL_RETRY_REQUIRED" } : {}) });
     } catch (cause) {
       const code = cause instanceof Error && KNOWN_ERRORS.has(cause.message) ? cause.message : "MAIL_SYNC_FAILED";
       console.error(JSON.stringify({ event: "mail_sync_failed", connection: row.id, code }));
