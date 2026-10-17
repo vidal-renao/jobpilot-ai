@@ -1,3 +1,5 @@
+> In progress (2026-10-17): new-user catalogue discovery and CH/LI public SmartRecruiters sources (SGS, AccorHotel, LiechtensteinischeLandesverwaltung). Local database isolation tests and read-only live source smoke passed. Supabase migration 20261017121137 applied; service-only RPC ACL verified. Publication/deployment pending; see AUTOMATIC_RADAR.md. No complete market coverage claimed.
+
 # JobPilot AI — Current Project Status
 
 Snapshot: **2026-10-17**, source baseline `0f92c82` on GitHub `main`.

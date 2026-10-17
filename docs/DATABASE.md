@@ -388,3 +388,8 @@ Still open (need decisions before migrations are written):
 ## 13. Explicitly Not Done Here
 
 - No `CREATE TABLE` statements, no RLS policy SQL, no indexes, no triggers for the **APPROVED / NOT YET IMPLEMENTED** tables in §6–§11. This document is the model to review for those; `supabase/migrations/` implements each one after approval, per `ARCHITECTURE.md`. The **IMPLEMENTED** tables in §3–§5 already have their real `CREATE TABLE`/RLS/trigger SQL in `supabase/migrations/` — this document describes their shape for readability, but the migration file is the source of truth if the two ever disagree.
+
+
+### Regional catalogue (2026-10-17)
+
+Forward migration `regional_public_catalogue` extends the service-only ingestion lease to `smartrecruiters` and adds invoker RPC `ingest_regional_job_batch(jsonb,integer)`. It writes the existing public catalogue tables only; no new tables, RLS changes, Auth changes or cross-schema writes. Anonymous/authenticated callers cannot execute it.
