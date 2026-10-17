@@ -1,5 +1,13 @@
 # JobPilot AI — Design Normalization Plan
 
+## Public information pages (2026-10-17)
+
+`/about`, `/privacy`, `/terms` share a compact public header, 4xl reading column,
+existing surface/text tokens and a wrapping footer with contact/legal links.
+These pages do not use the authenticated dashboard navigation. Spanish text is
+marked `lang=es`; a new marketing design or separate mobile tree is not introduced.
+Login links expose these pages before users authenticate.
+
 > Defines the **canonical** JobPilot AI design rules, derived from `docs/STITCH_DESIGN_INVENTORY.md`.
 > This is the single source of truth to build against. Where the 22 Stitch screens disagree with each other, the rule below wins — screens do not.
 > No Stitch project was modified to produce this plan. No application code is generated here.

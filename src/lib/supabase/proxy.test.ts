@@ -5,7 +5,7 @@ vi.mock("@supabase/ssr",()=>({createServerClient:create}));
 import {updateSession} from "./proxy";
 beforeEach(()=>{vi.clearAllMocks();create.mockImplementation(()=>({auth:{getClaims}}));});
 describe("session routing",()=>{
- it.each(["/auth/confirm", "/auth/callback", "/auth/error"])("allows %s before a cookie session exists",async(path)=>{
+ it.each(["/auth/confirm", "/auth/callback", "/auth/error", "/about", "/privacy", "/terms"])("allows %s before a cookie session exists",async(path)=>{
   getClaims.mockResolvedValue({data:null});
   const response=await updateSession(new NextRequest(`https://example.test${path}`));
   expect(response.headers.get("location")).toBeNull();

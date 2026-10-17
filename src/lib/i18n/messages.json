@@ -3768,5 +3768,25 @@
     "en": "Using a different email from your current account may create a separate account without your existing profiles.",
     "de": "Mit einer anderen E-Mail-Adresse kann ein separates Konto ohne deine bisherigen Profile entstehen.",
     "es": "Si usas un correo diferente al de tu cuenta actual, puedes crear una cuenta separada sin tus perfiles anteriores."
+  },
+  "Información": {
+    "en": "Information",
+    "de": "Information",
+    "es": "Información"
+  },
+  "Sobre JobPilot": {
+    "en": "About JobPilot",
+    "de": "Über JobPilot",
+    "es": "Sobre JobPilot"
+  },
+  "Privacidad": {
+    "en": "Privacy",
+    "de": "Datenschutz",
+    "es": "Privacidad"
+  },
+  "Condiciones de uso": {
+    "en": "Terms of use",
+    "de": "Nutzungsbedingungen",
+    "es": "Condiciones de uso"
   }
 }

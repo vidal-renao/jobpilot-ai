@@ -174,6 +174,11 @@ export default function LoginPage() {
         >
           {mode === "sign-in" ? t("¿No tienes cuenta? Crea una") : t("¿Ya tienes cuenta? Inicia sesión")}
         </button>
+        <nav aria-label={t("Información")} className="mt-6 flex flex-wrap justify-center gap-4 text-body-sm text-secondary">
+          <Link href="/about">{t("Sobre JobPilot")}</Link>
+          <Link href="/privacy">{t("Privacidad")}</Link>
+          <Link href="/terms">{t("Condiciones de uso")}</Link>
+        </nav>
       </div>
     </div>
   );
