@@ -4353,5 +4353,60 @@
     "en": "The e-mail could not be sent.",
     "de": "Die E-Mail konnte nicht gesendet werden.",
     "es": "No se pudo enviar el correo."
+  },
+  "Buscar puesto, empresa, skill… o pegar enlace o texto de una oferta": {
+    "en": "Search job, company, skill… or paste a job link or text",
+    "de": "Stelle, Firma, Skill suchen… oder Link bzw. Text einer Stelle einfügen",
+    "es": "Buscar puesto, empresa, skill… o pegar enlace o texto de una oferta"
+  },
+  "Cómo añadir la oferta": {
+    "en": "How to add the job",
+    "de": "Wie die Stelle hinzufügen",
+    "es": "Cómo añadir la oferta"
+  },
+  "Enlace": {
+    "en": "Link",
+    "de": "Link",
+    "es": "Enlace"
+  },
+  "Texto de la oferta": {
+    "en": "Job text",
+    "de": "Stellentext",
+    "es": "Texto de la oferta"
+  },
+  "Copia toda la página de la oferta (Indeed, LinkedIn…) y pégala aquí: JobPilot rellena puesto, empresa, ubicación, pensum, descripción y enlace.": {
+    "en": "Copy the whole job page (Indeed, LinkedIn…) and paste it here: JobPilot fills in job, company, location, workload, description and link.",
+    "de": "Kopiere die ganze Stellenseite (Indeed, LinkedIn…) und füge sie hier ein: JobPilot füllt Stelle, Firma, Ort, Pensum, Beschreibung und Link aus.",
+    "es": "Copia toda la página de la oferta (Indeed, LinkedIn…) y pégala aquí: JobPilot rellena puesto, empresa, ubicación, pensum, descripción y enlace."
+  },
+  "Pega aquí el texto de la oferta…": {
+    "en": "Paste the job text here…",
+    "de": "Stellentext hier einfügen…",
+    "es": "Pega aquí el texto de la oferta…"
+  },
+  "Rellenar datos": {
+    "en": "Fill in details",
+    "de": "Daten ausfüllen",
+    "es": "Rellenar datos"
+  },
+  "Datos rellenados a partir del texto. Revísalos antes de guardar.": {
+    "en": "Details filled in from the text. Check them before saving.",
+    "de": "Daten aus dem Text ausgefüllt. Prüfe sie vor dem Speichern.",
+    "es": "Datos rellenados a partir del texto. Revísalos antes de guardar."
+  },
+  "Este portal no deja leer la oferta. Pega el texto de la oferta o completa los datos a mano.": {
+    "en": "This portal doesn't let us read the job. Paste the job text or fill in the details by hand.",
+    "de": "Dieses Portal lässt das Lesen nicht zu. Füge den Stellentext ein oder fülle die Daten von Hand aus.",
+    "es": "Este portal no deja leer la oferta. Pega el texto de la oferta o completa los datos a mano."
+  },
+  "Pega el texto completo de la oferta (título, empresa y descripción).": {
+    "en": "Paste the full job text (title, company and description).",
+    "de": "Füge den vollständigen Stellentext ein (Titel, Firma und Beschreibung).",
+    "es": "Pega el texto completo de la oferta (título, empresa y descripción)."
+  },
+  "No se pudo leer el texto de la oferta.": {
+    "en": "The job text could not be read.",
+    "de": "Der Stellentext konnte nicht gelesen werden.",
+    "es": "No se pudo leer el texto de la oferta."
   }
 }

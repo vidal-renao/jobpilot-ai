@@ -5,6 +5,7 @@ import { requireUserId } from "@/lib/domain/shared/auth-context";
 import { DomainError } from "@/lib/domain/shared/errors";
 import { boundedText } from "@/lib/domain/ingestion/feed";
 import { contactFromPosting } from "@/lib/domain/applications/letter";
+import { draftFromPostingText, MAX_POSTING_TEXT } from "./posting-text";
 import { canonicalPortalUrl, emptyDraft, extractJobDraft, isPortalSearchWithoutJob, isPrivateAddress, jobDraftSchema, parseJobUrl, type JobDraft } from "./link-import";
 
 const MAX_BYTES = 2_000_000;
@@ -80,6 +81,23 @@ export async function previewJobFromUrl(input: string): Promise<JobDraft> {
   } catch {
     return emptyDraft(target.toString());
   }
+}
+
+/**
+ * Draft from the text of a job page the user copied (for portals that block automatic reading).
+ * If the text carries a known vacancy link already in JobPilot, that job is reused.
+ */
+export async function previewJobFromText(input: string): Promise<JobDraft> {
+  await requireUserId();
+  const text = typeof input === "string" ? input.trim() : "";
+  if (text.length < 30) throw new DomainError("Pega el texto completo de la oferta (título, empresa y descripción).", "validation_failed");
+  const draft = draftFromPostingText(text.slice(0, MAX_POSTING_TEXT));
+  if (draft.url) {
+    const portal = canonicalPortalUrl(draft.url);
+    const existing = await findExistingJob(draft.url, portal?.externalId ?? null).catch(() => null);
+    if (existing) return { ...existing, contact: existing.contact ?? draft.contact };
+  }
+  return draft;
 }
 
 export interface SavedJob { jobId: string }

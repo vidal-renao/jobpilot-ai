@@ -2,7 +2,7 @@
 import { useEffect, useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { useI18n } from "@/lib/i18n/provider";
-import { previewLink, saveLinkedJob } from "@/app/(dashboard)/jobs/import-actions";
+import { previewLink, previewText, saveLinkedJob } from "@/app/(dashboard)/jobs/import-actions";
 import type { JobDraft } from "@/lib/domain/jobs/link-import";
 
 const today = () => new Date().toISOString().slice(0, 10);
@@ -12,10 +12,12 @@ const field = "w-full rounded-xl border border-slate-200 px-3 py-2 text-sm text-
  * Paste a link from any portal (or add an application made elsewhere) → editable preview →
  * prepare CV + letter, or record it as already sent. Nothing is ever sent from here.
  */
-export function AddJobLink({ initialUrl = "", autoRead = false, compact = false }: { initialUrl?: string; autoRead?: boolean; compact?: boolean }) {
+export function AddJobLink({ initialUrl = "", initialText = "", autoRead = false, compact = false }: { initialUrl?: string; initialText?: string; autoRead?: boolean; compact?: boolean }) {
   const t = useI18n();
   const router = useRouter();
   const [url, setUrl] = useState(initialUrl);
+  const [source, setSource] = useState<"link" | "text">(initialText ? "text" : "link");
+  const [text, setText] = useState(initialText);
   const [draft, setDraft] = useState<JobDraft | null>(null);
   const [mode, setMode] = useState<"prepare" | "record">("prepare");
   const [status, setStatus] = useState("applied");
@@ -23,17 +25,18 @@ export function AddJobLink({ initialUrl = "", autoRead = false, compact = false 
   const [message, setMessage] = useState<{ tone: "error" | "ok"; text: string } | null>(null);
   const [pending, start] = useTransition();
 
-  const read = () => start(async () => {
+  const read = (from: "link" | "text" = source) => start(async () => {
     setMessage(null);
-    const result = await previewLink(url);
+    const result = from === "text" ? await previewText(text) : await previewLink(url);
     if (!result.success) { setMessage({ tone: "error", text: result.error }); return; }
     setDraft(result.data);
     if (result.data.existingJobId) setMessage({ tone: "ok", text: "Esta oferta ya está en JobPilot: se usará la existente." });
-    else if (result.data.quality === "none") setMessage({ tone: "error", text: "Este portal no deja leer la oferta. Completa los datos a mano." });
+    else if (from === "text") setMessage({ tone: "ok", text: "Datos rellenados a partir del texto. Revísalos antes de guardar." });
+    else if (result.data.quality === "none") setMessage({ tone: "error", text: "Este portal no deja leer la oferta. Pega el texto de la oferta o completa los datos a mano." });
   });
-  // Pasted into the job search: read it straight away.
+  // Pasted into the job search (link or copied page text): read it straight away.
   const started = useRef(false);
-  useEffect(() => { if (autoRead && initialUrl && !started.current) { started.current = true; read(); } }, [autoRead, initialUrl]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { if (autoRead && (initialUrl || initialText) && !started.current) { started.current = true; read(initialText ? "text" : "link"); } }, [autoRead, initialUrl, initialText]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const manual = () => { setMessage(null); setDraft({ url: null, title: "", company: "", location: "", workload: null, datePosted: null, summary: null, skills: [], contact: null, quality: "none" }); setMode("record"); };
 
@@ -43,7 +46,7 @@ export function AddJobLink({ initialUrl = "", autoRead = false, compact = false 
     const result = await saveLinkedJob(draft, mode === "prepare" ? { kind: "prepare" } : { kind: "record", status, applicationDate: date || null });
     if (!result.success) { setMessage({ tone: "error", text: result.error }); return; }
     if (result.data.packageId) { router.push(`/applications/package/${result.data.packageId}`); return; }
-    setDraft(null); setUrl(""); setMode("prepare");
+    setDraft(null); setUrl(""); setText(""); setMode("prepare");
     setMessage({ tone: "ok", text: "Candidatura registrada." });
     router.refresh();
   });
@@ -64,11 +67,29 @@ export function AddJobLink({ initialUrl = "", autoRead = false, compact = false 
     <section aria-labelledby="add-job-title" className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-5">
       <h2 id="add-job-title" className="text-base font-semibold text-slate-950">{t("Añadir oferta de cualquier portal")}</h2>
       {!compact && <p className="mt-1 text-sm text-slate-500">{t("Pega el enlace (jobs.ch, LinkedIn, Indeed, web de la empresa…). JobPilot la lee, la puntúa con tu perfil y prepara CV y carta.")}</p>}
-      <form className={`mt-3 flex-col gap-2 sm:flex-row ${compact ? "hidden" : "flex"}`} onSubmit={(event) => { event.preventDefault(); read(); }}>
-        <label className="sr-only" htmlFor="job-link">{t("Enlace de la oferta")}</label>
-        <input id="job-link" type="url" inputMode="url" required placeholder="https://…" value={url} onChange={(e) => setUrl(e.target.value)} className={field} />
-        <button type="submit" disabled={pending || !url} className="rounded-xl bg-blue-600 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-700 disabled:opacity-50">{pending && !draft ? t("Leyendo…") : t("Leer oferta")}</button>
-      </form>
+      {!compact && (
+        <div role="tablist" aria-label={t("Cómo añadir la oferta")} className="mt-3 inline-flex rounded-xl bg-slate-100 p-1 text-sm">
+          {(["link", "text"] as const).map((value) => (
+            <button key={value} type="button" role="tab" aria-selected={source === value} onClick={() => setSource(value)}
+              className={`rounded-lg px-3 py-1.5 font-medium transition ${source === value ? "bg-white text-slate-950 shadow-sm" : "text-slate-600 hover:text-slate-900"}`}>
+              {value === "link" ? t("Enlace") : t("Texto de la oferta")}
+            </button>
+          ))}
+        </div>
+      )}
+      {source === "link" ? (
+        <form className={`mt-3 flex-col gap-2 sm:flex-row ${compact ? "hidden" : "flex"}`} onSubmit={(event) => { event.preventDefault(); read("link"); }}>
+          <label className="sr-only" htmlFor="job-link">{t("Enlace de la oferta")}</label>
+          <input id="job-link" type="url" inputMode="url" required placeholder="https://…" value={url} onChange={(e) => setUrl(e.target.value)} className={field} />
+          <button type="submit" disabled={pending || !url} className="rounded-xl bg-blue-600 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-700 disabled:opacity-50">{pending && !draft ? t("Leyendo…") : t("Leer oferta")}</button>
+        </form>
+      ) : (
+        <form className={`mt-3 flex-col gap-2 ${compact ? "hidden" : "flex"}`} onSubmit={(event) => { event.preventDefault(); read("text"); }}>
+          <label className="text-xs text-slate-500" htmlFor="job-text">{t("Copia toda la página de la oferta (Indeed, LinkedIn…) y pégala aquí: JobPilot rellena puesto, empresa, ubicación, pensum, descripción y enlace.")}</label>
+          <textarea id="job-text" rows={6} value={text} onChange={(e) => setText(e.target.value)} placeholder={t("Pega aquí el texto de la oferta…")} className={field} />
+          <button type="submit" disabled={pending || text.trim().length < 30} className="self-start rounded-xl bg-blue-600 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-700 disabled:opacity-50">{pending && !draft ? t("Leyendo…") : t("Rellenar datos")}</button>
+        </form>
+      )}
       {compact && pending && !draft && <p role="status" className="mt-2 text-sm text-slate-500">{t("Leyendo…")}</p>}
       {!compact && <button type="button" onClick={manual} className="mt-2 text-xs font-medium text-blue-700 underline-offset-2 hover:underline">{t("¿Sin enlace? Registrar una candidatura hecha fuera de JobPilot")}</button>}
 
@@ -77,6 +98,7 @@ export function AddJobLink({ initialUrl = "", autoRead = false, compact = false 
       {draft && (
         <div className="mt-4 grid gap-3 border-t border-slate-100 pt-4 sm:grid-cols-2">
           <label className="text-xs font-medium text-slate-600 sm:col-span-2">{t("Puesto")} *<input required value={draft.title} onChange={set("title")} className={`mt-1 ${field}`} /></label>
+          <label className="text-xs font-medium text-slate-600 sm:col-span-2">{t("Enlace de la oferta")}<input type="url" value={draft.url ?? ""} onChange={set("url")} placeholder="https://…" className={`mt-1 ${field}`} /></label>
           <label className="text-xs font-medium text-slate-600">{t("Empresa")}<input value={draft.company} onChange={set("company")} className={`mt-1 ${field}`} /></label>
           <label className="text-xs font-medium text-slate-600">{t("Ubicación")}<input value={draft.location} onChange={set("location")} className={`mt-1 ${field}`} /></label>
           <label className="text-xs font-medium text-slate-600">{t("Carga de trabajo")}<input value={draft.workload ?? ""} onChange={set("workload")} placeholder="80-100%" className={`mt-1 ${field}`} /></label>

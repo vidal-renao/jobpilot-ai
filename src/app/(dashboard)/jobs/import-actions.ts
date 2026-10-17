@@ -1,6 +1,6 @@
 "use server";
 import { revalidatePath } from "next/cache";
-import { previewJobFromUrl, recordExternalApplication, saveUserJob } from "@/lib/domain/jobs/import";
+import { previewJobFromText, previewJobFromUrl, recordExternalApplication, saveUserJob } from "@/lib/domain/jobs/import";
 import { preparePackage } from "@/lib/domain/applications/package";
 import { jobDraftSchema, type JobDraft } from "@/lib/domain/jobs/link-import";
 import { actionErrorFromUnknown, actionOk, type ActionResult } from "@/lib/domain/shared/action-result";
@@ -11,6 +11,12 @@ const refresh = () => { revalidatePath("/jobs"); revalidatePath("/applications")
 export async function previewLink(url: string): Promise<ActionResult<JobDraft>> {
   try { return actionOk(await previewJobFromUrl(url)); }
   catch (error) { return actionErrorFromUnknown(error, "No se pudo leer el enlace."); }
+}
+
+/** Reads the pasted text of a job page and returns an editable draft (nothing is stored). */
+export async function previewText(text: string): Promise<ActionResult<JobDraft>> {
+  try { return actionOk(await previewJobFromText(text)); }
+  catch (error) { return actionErrorFromUnknown(error, "No se pudo leer el texto de la oferta."); }
 }
 
 export type SaveMode = { kind: "prepare" } | { kind: "record"; status: string; applicationDate: string | null };
