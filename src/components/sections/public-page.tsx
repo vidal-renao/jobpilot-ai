@@ -1,11 +1,12 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
+import { LogoMark } from "@/components/ui/logo";
 
 export function PublicPage({ title, children }: { title: string; children: ReactNode }) {
   return <div lang="es" className="min-h-screen bg-background text-on-surface">
     <header className="border-b border-outline-variant bg-surface-container-lowest">
       <nav aria-label="Navegación pública" className="mx-auto flex max-w-4xl flex-wrap items-center justify-between gap-4 px-6 py-5">
-        <Link href="/about" className="text-xl font-semibold">JobPilot AI</Link>
+        <Link href="/about" className="flex items-center gap-2 text-xl font-semibold"><LogoMark className="h-8 w-8" />JobPilot AI</Link>
         <Link href="/login" className="rounded-lg bg-primary px-5 py-3 text-on-primary">Iniciar sesión</Link>
       </nav>
     </header>

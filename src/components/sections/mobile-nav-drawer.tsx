@@ -10,6 +10,7 @@ import { InstallApp } from "@/components/pwa/install-app";
 import { ProfessionalProfileSelector } from "./professional-profile-selector";
 import { DESKTOP_NAV_FOOTER, DESKTOP_NAV_PRIMARY, NAV_CHILDREN, PROFILE_NAV, isNavItemActive } from "@/lib/navigation/nav-config";
 import { cn } from "@/lib/utils/cn";
+import { LogoMark } from "@/components/ui/logo";
 
 interface Props {
   open: boolean;
@@ -61,7 +62,7 @@ export function MobileNavDrawer({ open, onClose, email, profiles, activeProfileI
         className={cn("absolute inset-y-0 left-0 flex w-[86vw] max-w-sm flex-col bg-white shadow-xl transition-transform duration-200 ease-out motion-reduce:transition-none",
           open ? "translate-x-0" : "-translate-x-full")}>
         <div className="flex items-center justify-between border-b border-slate-100 px-4 py-4">
-          <span className="flex items-center gap-2 font-headline text-lg font-bold"><span aria-hidden className="flex h-9 w-9 items-center justify-center rounded-lg bg-[#0058be] text-white">JP</span>JobPilot<span className="text-[#0058be]">AI</span></span>
+          <span className="flex items-center gap-2 font-headline text-lg font-bold"><LogoMark className="h-9 w-9 shrink-0" />JobPilot<span className="text-[#0058be]">AI</span></span>
           <button ref={closeButton} type="button" onClick={onClose} aria-label={t("Cerrar menú")} className="flex h-11 w-11 items-center justify-center rounded-lg text-slate-600 hover:bg-slate-50"><CloseGlyph /></button>
         </div>
 

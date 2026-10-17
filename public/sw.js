@@ -4,7 +4,7 @@
  * - Page navigations: network-first with navigation preload; offline page when there is no network.
  * - Authenticated HTML, RSC payloads, API routes and server actions are never cached (personal data, nDSG).
  */
-const VERSION = "v1";
+const VERSION = "v2"; // v2: new logo and icons
 const STATIC = `jobpilot-static-${VERSION}`;
 const FONTS = `jobpilot-fonts-${VERSION}`;
 const OFFLINE_URL = "/offline";

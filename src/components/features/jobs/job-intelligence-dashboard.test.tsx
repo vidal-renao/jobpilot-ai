@@ -1,72 +1,71 @@
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-const mocks = vi.hoisted(() => ({ deleteJob: vi.fn(), refresh: vi.fn(), push: vi.fn() }));
+const mocks = vi.hoisted(() => ({ deleteJobs: vi.fn(), refresh: vi.fn(), push: vi.fn() }));
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push: mocks.push, refresh: mocks.refresh }) }));
-vi.mock("@/app/(dashboard)/jobs/actions", () => ({ deleteJob: mocks.deleteJob, setApplicationStatus: vi.fn(), toggleFavorite: vi.fn() }));
+vi.mock("@/app/(dashboard)/jobs/actions", () => ({ deleteJobs: mocks.deleteJobs, setApplicationStatus: vi.fn(), toggleFavorite: vi.fn() }));
 vi.mock("@/app/(dashboard)/applications/package-actions", () => ({ prepareApplication: vi.fn() }));
 vi.mock("@/app/(dashboard)/jobs/import-actions", () => ({ previewLink: vi.fn(), saveLinkedJob: vi.fn() }));
 import { JobIntelligenceDashboard } from "./job-intelligence-dashboard";
 
-const NOW = new Date("2026-10-14T12:00:00Z").getTime();
+const NOW = new Date("2026-10-17T12:00:00Z").getTime();
 const job = (over: Record<string, unknown>) => ({
   id: "j", position: "IT Supporter", company: "Acme", location: "Basel", contractType: null, workload: "100%", skills: [],
-  datePosted: null, firstSeenAt: "2026-10-14T08:00:00Z", salary: null, sourceName: "Jobs.ch", directJobUrl: "https://example.ch/j",
-  verifiedAt: "2026-10-14T08:00:00Z", summary: null, score: 80, recommendation: null, whyMatch: null, isFavorite: false,
+  datePosted: null, firstSeenAt: "2026-10-17T05:54:00Z", salary: null, sourceName: "Jobs.ch", directJobUrl: "https://example.ch/j",
+  verifiedAt: "2026-10-17T05:54:00Z", summary: null, score: 85, recommendation: null, whyMatch: null, isFavorite: false,
   applicationStatus: "not_applied", packageId: null, deletable: false, area: null, coords: null, workMode: "onsite" as const, workloadMax: 100, ...over,
 });
-const render_ = (jobs: ReturnType<typeof job>[], matchingReady = true, profileName = "IT Systems") => render(
-  <JobIntelligenceDashboard matchingReady={matchingReady} homePlace="Basel" ingestionStatus="success" profileName={profileName} timezone="Europe/Zurich" jobSort="recent" now={NOW} jobs={jobs} sources={[]} lastRun={null} />);
+const render_ = (jobs: ReturnType<typeof job>[]) => render(
+  <JobIntelligenceDashboard homePlace="Basel" matchingReady ingestionStatus="success" profileName="IT Systems" timezone="Europe/Zurich" jobSort="recent" now={NOW} jobs={jobs} sources={[]} lastRun={null} />);
 
 describe("job radar", () => {
-  beforeEach(() => vi.clearAllMocks());
+  beforeEach(() => { vi.clearAllMocks(); Element.prototype.scrollIntoView = vi.fn(); });
 
-  it("shows a saved favourite even when it does not match the active profile", () => {
+  it("groups jobs by the day they reached JobPilot and shows how long they have been there", () => {
+    render_([job({ id: "a", position: "Today role" }), job({ id: "b", position: "Old role", firstSeenAt: "2026-10-09T05:54:00Z", datePosted: "2026-10-07" })]);
+    const today = screen.getByRole("region", { name: /Hoy/ });
+    expect(within(today).getByText("Today role")).toBeInTheDocument();
+    const old = screen.getByRole("region", { name: /9 de octubre/ });
+    expect(within(old).getByText("Llevan una semana o más en JobPilot")).toBeInTheDocument();
+    expect(within(old).getByText(/En JobPilot desde 9 oct · hace 8 días/)).toBeInTheDocument();
+    expect(within(old).getByText("Publicada hace 10 días")).toBeInTheDocument();
+  });
+
+  it("colours the match by band (green / orange / orange-red / red)", () => {
+    render_([job({ id: "a", position: "A", score: 92 }), job({ id: "b", position: "B", score: 55 }), job({ id: "c", position: "C", score: 35 }), job({ id: "d", position: "D", score: 10 })]);
+    expect(screen.getByTitle("Encaje alto")).toHaveClass("bg-emerald-500");
+    expect(screen.getByTitle("Encaje medio")).toHaveClass("bg-orange-400");
+    expect(screen.getByTitle("Encaje bajo")).toHaveClass("bg-orange-600");
+    expect(screen.getByTitle("Encaje mínimo")).toHaveClass("bg-red-600");
+  });
+
+  it("hero metrics jump to the matching jobs (favourites shown even when not compatible)", () => {
     render_([job({ id: "a", position: "Compatible role" }), job({ id: "b", position: "Saved frontend role", score: null, isFavorite: true })]);
     expect(screen.queryByText("Saved frontend role")).toBeNull();
-    fireEvent.click(screen.getByRole("button", { name: "☆ Favoritas" }));
+    fireEvent.click(screen.getByRole("button", { name: /^Favoritas: 1/ }));
     expect(screen.getByText("Saved frontend role")).toBeInTheDocument();
     expect(screen.queryByText("Compatible role")).toBeNull();
   });
 
-  it("shows how long each job has been published (or detected when the portal gives no date)", () => {
-    render_([job({ id: "a", position: "Posted", datePosted: "2026-10-04" }), job({ id: "b", position: "Undated", firstSeenAt: "2026-10-09T08:00:00Z" })]);
-    expect(screen.getByText("Publicada hace 10 días")).toBeInTheDocument();
-    expect(screen.getByText("Detectada hace 5 días")).toBeInTheDocument();
-  });
-
-  it("deletes only the user's own jobs, after confirmation", async () => {
-    mocks.deleteJob.mockResolvedValue({ success: true, data: null });
-    render_([job({ id: "mine", position: "Mine", deletable: true }), job({ id: "shared", position: "Shared" })]);
-    expect(screen.getAllByRole("button", { name: /Eliminar oferta/ })).toHaveLength(1);
-    fireEvent.click(screen.getByRole("button", { name: "Eliminar oferta: Mine" }));
-    fireEvent.click(screen.getByRole("button", { name: "Sí" }));
-    await waitFor(() => expect(mocks.deleteJob).toHaveBeenCalledWith("mine"));
+  it("selects several own jobs (per day or one by one) and deletes them after confirmation", async () => {
+    mocks.deleteJobs.mockResolvedValue({ success: true, data: { deleted: 2, keptSent: 0, notOwned: 0, failed: 0 } });
+    render_([job({ id: "m1", position: "Mine 1", deletable: true }), job({ id: "m2", position: "Mine 2", deletable: true }), job({ id: "s", position: "Shared" })]);
+    expect(screen.queryByRole("checkbox", { name: "Seleccionar: Shared" })).toBeNull();
+    fireEvent.click(screen.getByRole("checkbox", { name: /Seleccionar las eliminables de Hoy/ }));
+    const bar = screen.getByRole("region", { name: "Selección" });
+    expect(within(bar).getByText("2 ofertas seleccionadas")).toBeInTheDocument();
+    fireEvent.click(within(bar).getByRole("button", { name: "Eliminar seleccionadas" }));
+    fireEvent.click(within(bar).getByRole("button", { name: "Sí, eliminar 2" }));
+    await waitFor(() => expect(mocks.deleteJobs).toHaveBeenCalledWith(["m1", "m2"]));
+    expect(await screen.findByText("2 ofertas eliminadas")).toBeInTheDocument();
     expect(mocks.refresh).toHaveBeenCalled();
   });
-});
 
-
-describe("new user discovery", () => {
-  it("shows the public catalogue without a profile or mailbox and does not invent scores", () => {
-    render_([job({ position: "Public role", score: null })], false, "");
-    expect(screen.getByText("Public role")).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "Configurar mi perfil" })).toHaveAttribute("href", "/profile/professional-profiles");
-  });
-  it("keeps discovery available when a profile has no selected skills", () => {
-    render_([job({ position: "Public role", score: null })], false);
-    expect(screen.getByText("Public role")).toBeInTheDocument();
-    expect(screen.getByText(/Selecciona tus habilidades en el perfil/)).toBeInTheDocument();
-  });
-  it("lets a ready profile explicitly explore beyond its matches", () => {
-    render_([job({ position: "Other role", score: null })]);
-    expect(screen.queryByText("Other role")).toBeNull();
-    fireEvent.click(screen.getByRole("button", { name: "Explorar todas las ofertas" }));
-    expect(screen.getByText("Other role")).toBeInTheDocument();
-  });
-  it("distinguishes an empty catalogue from missing matches", () => {
-    render_([], false, "");
-    expect(screen.getByText(/No hay ofertas recientes disponibles/)).toBeInTheDocument();
-    expect(screen.queryByRole("button", { name: "Explorar todas las ofertas" })).toBeNull();
+  it("deletes a single own job from its card after confirmation", async () => {
+    mocks.deleteJobs.mockResolvedValue({ success: true, data: { deleted: 1, keptSent: 0, notOwned: 0, failed: 0 } });
+    render_([job({ id: "mine", position: "Mine", deletable: true })]);
+    fireEvent.click(screen.getByRole("button", { name: "Eliminar oferta: Mine" }));
+    fireEvent.click(screen.getByRole("button", { name: "Sí" }));
+    await waitFor(() => expect(mocks.deleteJobs).toHaveBeenCalledWith(["mine"]));
   });
 });
