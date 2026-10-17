@@ -2,8 +2,17 @@
 
 From any matching job: **«Preparar candidatura»** builds a CV and a cover letter in the job's language,
 from the user's own Master Career Profile and its portfolio translations. The **Bandeja** (`/applications/inbox`)
-lists new matches and drafts awaiting a decision. **Nothing is ever sent automatically**: the user downloads the
-documents, applies on the employer's site and confirms «Ya la he enviado».
+lists new matches and drafts awaiting a decision. **Nothing is ever sent automatically.** The «Enviar candidatura»
+panel offers two explicit channels:
+
+- **Enviar por correo** (opt-in, 2026-10-17): from a mailbox connected with `Mail.Send` (`mail_connections.can_send`),
+  the user reviews sender, recipient (prefilled only when the posting states an address), subject, a short cover
+  e-mail generated from the letter's salutation and CV contact data, and the attachments (letter + CV PDF), then
+  confirms «Enviar ahora». `sendApplicationEmail` (`src/lib/domain/applications/send.ts`) refuses decided packages
+  and already-applied jobs, sends via Graph `sendMail` (saved to Sent Items) and only then records the package as
+  sent (status «Aplicado», date, 7-day follow-up) plus a note. A failed send records nothing.
+- **Web del empleador**: «Aplicar en la web del empleador ↗» opens the offer; «¿Has enviado ya la candidatura?»
+  appears only afterwards (or via «la enviaste por otra vía») and records it on confirmation.
 
 ```mermaid
 flowchart LR

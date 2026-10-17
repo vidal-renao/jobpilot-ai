@@ -1,12 +1,17 @@
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn(), refresh: vi.fn() }) }));
+const sendApplication = vi.hoisted(() => vi.fn());
 vi.mock("@/app/(dashboard)/applications/package-actions", () => ({
-  confirmApplicationSent: vi.fn(), discardApplication: vi.fn(), rebuildApplication: vi.fn(), restoreApplication: vi.fn(), updateContact: vi.fn(), updateLetter: vi.fn(),
+  confirmApplicationSent: vi.fn(), discardApplication: vi.fn(), rebuildApplication: vi.fn(), restoreApplication: vi.fn(), updateContact: vi.fn(), updateLetter: vi.fn(), sendApplication,
 }));
 import { PackageWorkspace } from "./package-workspace";
 import type { ApplicationPackage } from "@/lib/domain/applications/package";
+import type { SendOptions } from "@/lib/domain/applications/send";
+
+const noAccount: SendOptions = { accounts: [], to: "", subject: "Bewerbung als System Engineer", body: "Sehr geehrte Damen und Herren,\n\nanbei meine Bewerbung als System Engineer.", attachments: ["Vidal_Motivationsschreiben_DE.pdf", "Vidal_CV_DE.pdf"] };
+const withAccount: SendOptions = { ...noAccount, accounts: [{ id: "00000000-0000-4000-8000-0000000000aa", email: "vidalrenao.lab@outlook.com" }], to: "bewerbung@egli.ch" };
 
 const base: ApplicationPackage = {
   id: "p", jobId: "j", profileId: "pr", profileName: "IT Systems", locale: "de", detectedLocale: "de", status: "draft",
@@ -23,12 +28,12 @@ const base: ApplicationPackage = {
 
 describe("package decision buttons", () => {
   it("asks «¿Has enviado…?» only after opening the employer page, never before", () => {
-    render(<PackageWorkspace pkg={{ ...base, application: { status: "preparing", date: null } }} profiles={[]} />);
+    render(<PackageWorkspace pkg={{ ...base, application: { status: "preparing", date: null } }} profiles={[]} sendOptions={noAccount} />);
     expect(screen.queryByRole("button", { name: "Ya la he enviado" })).toBeNull();
     expect(screen.queryByRole("button", { name: "Sí, la he enviado" })).toBeNull();
     const apply = screen.getByRole("link", { name: "Aplicar en la web del empleador ↗" });
     expect(apply).toHaveAttribute("href", "https://example.ch/job");
-    expect(screen.getByRole("button", { name: "Descartar" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Descartar esta candidatura" })).toBeInTheDocument();
     fireEvent.click(apply);
     expect(screen.getByRole("button", { name: "Sí, la he enviado" })).toBeEnabled();
     fireEvent.click(screen.getByRole("button", { name: "Todavía no" }));
@@ -36,16 +41,45 @@ describe("package decision buttons", () => {
   });
 
   it("lets the user record an application sent through another channel", () => {
-    render(<PackageWorkspace pkg={{ ...base, job: { ...base.job, url: null }, application: null }} profiles={[]} />);
+    render(<PackageWorkspace pkg={{ ...base, job: { ...base.job, url: null }, application: null }} profiles={[]} sendOptions={noAccount} />);
     expect(screen.queryByRole("link", { name: /Aplicar en la web/ })).toBeNull();
+    fireEvent.click(screen.getByRole("tab", { name: /Web del empleador/ }));
     fireEvent.click(screen.getByRole("button", { name: "Registrar que ya la envié" }));
     expect(screen.getByRole("button", { name: "Sí, la he enviado" })).toBeInTheDocument();
   });
 
   it("shows a disabled «Oferta aplicada» once the application was sent elsewhere", () => {
-    render(<PackageWorkspace pkg={{ ...base, application: { status: "interview", date: "2026-10-14" } }} profiles={[]} />);
+    render(<PackageWorkspace pkg={{ ...base, application: { status: "interview", date: "2026-10-14" } }} profiles={[]} sendOptions={noAccount} />);
     expect(screen.getByRole("button", { name: "Oferta aplicada" })).toBeDisabled();
     expect(screen.queryByRole("link", { name: /Aplicar en la web/ })).toBeNull();
-    expect(screen.queryByRole("button", { name: "Descartar" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Descartar esta candidatura" })).toBeNull();
+  });
+
+  it("without a send-enabled account offers to connect Outlook and come back to this package", () => {
+    render(<PackageWorkspace pkg={{ ...base, application: null }} profiles={[]} sendOptions={noAccount} />);
+    fireEvent.click(screen.getByRole("tab", { name: /Enviar por correo/ }));
+    const connect = screen.getByRole("link", { name: "Conectar Outlook con permiso de envío" });
+    expect(connect.getAttribute("href")).toBe(`/api/integrations/microsoft/connect?send=1&returnTo=${encodeURIComponent("/applications/package/p")}`);
+  });
+
+  it("sends from the app only after reviewing recipient, subject and attachments and confirming", async () => {
+    sendApplication.mockResolvedValue({ success: true, data: { to: "bewerbung@egli.ch", from: "vidalrenao.lab@outlook.com" } });
+    render(<PackageWorkspace pkg={{ ...base, application: null }} profiles={[]} sendOptions={withAccount} />);
+    expect(screen.getByRole("tab", { name: /Enviar por correo/ })).toHaveAttribute("aria-selected", "true");
+    expect(screen.getByDisplayValue("bewerbung@egli.ch")).toBeInTheDocument();
+    expect(screen.getByText("Vidal_CV_DE.pdf")).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Enviar ahora" })).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Revisar envío" }));
+    expect(screen.getByText("Confirma el envío")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Enviar ahora" }));
+    await waitFor(() => expect(sendApplication).toHaveBeenCalledWith("p", expect.objectContaining({ accountId: "00000000-0000-4000-8000-0000000000aa", to: "bewerbung@egli.ch", subject: "Bewerbung als System Engineer" })));
+    expect(await screen.findByText("Candidatura enviada a bewerbung@egli.ch.")).toBeInTheDocument();
+  });
+
+  it("cannot review the send with an invalid recipient", () => {
+    render(<PackageWorkspace pkg={{ ...base, application: null }} profiles={[]} sendOptions={{ ...withAccount, to: "" }} />);
+    expect(screen.getByRole("button", { name: "Revisar envío" })).toBeDisabled();
+    fireEvent.change(screen.getByPlaceholderText("bewerbung@empresa.ch"), { target: { value: "hr@firma.ch" } });
+    expect(screen.getByRole("button", { name: "Revisar envío" })).toBeEnabled();
   });
 });

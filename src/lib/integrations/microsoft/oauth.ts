@@ -3,6 +3,9 @@ import { createHash, randomBytes } from "node:crypto";
 
 /** Delegated, read-only access to the signed-in user's mailbox. offline_access = refresh token. */
 export const SCOPES = ["offline_access", "openid", "email", "User.Read", "Mail.Read"] as const;
+/** Opt-in (owner sign-off 2026-10-17): sending an application the user reviewed and confirmed. */
+export const SEND_SCOPES = [...SCOPES, "Mail.Send"] as const;
+export type ScopeSet = readonly string[];
 
 export interface MicrosoftConfig { clientId: string; clientSecret: string; tenant: string; redirectUri: string }
 
@@ -22,14 +25,14 @@ export function pkcePair() {
   return { verifier, challenge };
 }
 
-export function authorizeUrl(config: MicrosoftConfig, state: string, challenge: string) {
+export function authorizeUrl(config: MicrosoftConfig, state: string, challenge: string, scopes: ScopeSet = SCOPES) {
   const url = new URL(`https://login.microsoftonline.com/${config.tenant}/oauth2/v2.0/authorize`);
   url.search = new URLSearchParams({
     client_id: config.clientId,
     response_type: "code",
     redirect_uri: config.redirectUri,
     response_mode: "query",
-    scope: SCOPES.join(" "),
+    scope: scopes.join(" "),
     state,
     code_challenge: challenge,
     code_challenge_method: "S256",
@@ -40,11 +43,11 @@ export function authorizeUrl(config: MicrosoftConfig, state: string, challenge: 
 
 export interface TokenSet { accessToken: string; refreshToken: string; expiresIn: number }
 
-async function tokenRequest(config: MicrosoftConfig, body: Record<string, string>): Promise<TokenSet> {
+async function tokenRequest(config: MicrosoftConfig, body: Record<string, string>, scopes: ScopeSet = SCOPES): Promise<TokenSet> {
   const response = await fetch(`https://login.microsoftonline.com/${config.tenant}/oauth2/v2.0/token`, {
     method: "POST",
     headers: { "Content-Type": "application/x-www-form-urlencoded" },
-    body: new URLSearchParams({ client_id: config.clientId, client_secret: config.clientSecret, scope: SCOPES.join(" "), ...body }),
+    body: new URLSearchParams({ client_id: config.clientId, client_secret: config.clientSecret, scope: scopes.join(" "), ...body }),
     signal: AbortSignal.timeout(15000),
     cache: "no-store",
   });
@@ -56,10 +59,10 @@ async function tokenRequest(config: MicrosoftConfig, body: Record<string, string
   return { accessToken: json.access_token, refreshToken: json.refresh_token, expiresIn: Number(json.expires_in ?? 3600) };
 }
 
-export function exchangeCode(config: MicrosoftConfig, code: string, verifier: string) {
-  return tokenRequest(config, { grant_type: "authorization_code", code, redirect_uri: config.redirectUri, code_verifier: verifier });
+export function exchangeCode(config: MicrosoftConfig, code: string, verifier: string, scopes: ScopeSet = SCOPES) {
+  return tokenRequest(config, { grant_type: "authorization_code", code, redirect_uri: config.redirectUri, code_verifier: verifier }, scopes);
 }
 
-export function refreshTokens(config: MicrosoftConfig, refreshToken: string) {
-  return tokenRequest(config, { grant_type: "refresh_token", refresh_token: refreshToken });
+export function refreshTokens(config: MicrosoftConfig, refreshToken: string, scopes: ScopeSet = SCOPES) {
+  return tokenRequest(config, { grant_type: "refresh_token", refresh_token: refreshToken }, scopes);
 }

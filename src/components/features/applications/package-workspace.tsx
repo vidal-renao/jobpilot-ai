@@ -7,13 +7,15 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import type { ApplicationPackage } from "@/lib/domain/applications/package";
 import type { Letter } from "@/lib/domain/applications/letter";
-import { confirmApplicationSent, discardApplication, rebuildApplication, restoreApplication, updateContact, updateLetter } from "@/app/(dashboard)/applications/package-actions";
+import type { SendOptions } from "@/lib/domain/applications/send";
+import { SendPanel } from "./send-panel";
+import { rebuildApplication, restoreApplication, updateContact, updateLetter } from "@/app/(dashboard)/applications/package-actions";
 
 const LOCALES = [{ value: "de", label: "Deutsch" }, { value: "en", label: "English" }, { value: "es", label: "Español" }] as const;
 const DETECTED: Record<string, string> = { de: "alemán", en: "inglés", es: "español", fr: "francés (documentos en inglés)", it: "italiano (documentos en inglés)" };
 const STATUS: Record<ApplicationPackage["status"], string> = { draft: "Pendiente de tu aprobación", sent: "Enviada", discarded: "Descartada" };
 
-export function PackageWorkspace({ pkg, profiles }: { pkg: ApplicationPackage; profiles: { id: string; name: string }[] }) {
+export function PackageWorkspace({ pkg, profiles, sendOptions }: { pkg: ApplicationPackage; profiles: { id: string; name: string }[]; sendOptions: SendOptions }) {
   const t = useI18n();
   const uiLocale = useLocale();
   const router = useRouter();
@@ -22,8 +24,6 @@ export function PackageWorkspace({ pkg, profiles }: { pkg: ApplicationPackage; p
   const [profileId, setProfileId] = useState(pkg.profileId);
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
-  // Step 2 ("¿Has enviado ya…?") only appears after opening the employer page or choosing another channel.
-  const [askSent, setAskSent] = useState(false);
   const [contactGender, setContactGender] = useState<"f" | "m" | "x">(pkg.contact?.gender ?? "x");
   const [contactName, setContactName] = useState(pkg.contact?.name ?? "");
   const [pending, start] = useTransition();
@@ -168,31 +168,8 @@ export function PackageWorkspace({ pkg, profiles }: { pkg: ApplicationPackage; p
                 <Button variant="primary" disabled aria-disabled="true">{t("Oferta aplicada")}</Button>
                 <p className="text-body-sm text-on-surface-variant">{pkg.application?.date ? `${t("Enviada el")} ${new Intl.DateTimeFormat(uiLocale, { day: "2-digit", month: "short", year: "numeric" }).format(new Date(`${pkg.application.date}T12:00:00`))}` : t("Ya consta como enviada en tus candidaturas.")}</p>
               </div>
-            ) : !askSent ? (
-              <div className="flex flex-col gap-3">
-                <p className="text-body-sm text-on-surface-variant">{t("JobPilot nunca envía nada por ti. Descarga el CV y la carta y aplica en la web del empleador.")}</p>
-                <div className="flex flex-wrap items-center gap-2">
-                  {pkg.job.url && (
-                    <a href={pkg.job.url} target="_blank" rel="noreferrer" onClick={() => setAskSent(true)} aria-disabled={dirty}
-                      className={`inline-flex items-center justify-center rounded-lg bg-secondary px-4 py-2.5 text-body-sm font-semibold text-on-secondary transition hover:bg-secondary-container ${dirty ? "pointer-events-none opacity-50" : ""}`}>
-                      {t("Aplicar en la web del empleador ↗")}
-                    </a>
-                  )}
-                  <Button variant="ghost" disabled={pending} onClick={() => run(() => discardApplication(pkg.id), t("Candidatura descartada."))}>{t("Descartar")}</Button>
-                </div>
-                {dirty && <p className="text-body-sm text-amber-800">{t("Guarda la carta antes de aplicar.")}</p>}
-                <button type="button" onClick={() => setAskSent(true)} className="self-start text-body-sm font-medium text-secondary underline-offset-2 hover:underline">
-                  {t(pkg.job.url ? "¿La enviaste por otra vía (correo, portal)? Regístrala aquí" : "Registrar que ya la envié")}
-                </button>
-              </div>
             ) : (
-              <div className="flex flex-col gap-2 rounded-lg border border-amber-200 bg-amber-50 p-3">
-                <p className="text-body-sm font-medium text-amber-900">{t("¿Has enviado ya la candidatura al empleador? Se registrará como «Aplicado» con seguimiento en 7 días.")}</p>
-                <div className="flex flex-wrap gap-2">
-                  <Button variant="primary" disabled={pending} onClick={() => run(() => confirmApplicationSent(pkg.id), t("Registrada como enviada."))}>{t("Sí, la he enviado")}</Button>
-                  <Button variant="ghost" disabled={pending} onClick={() => setAskSent(false)}>{t("Todavía no")}</Button>
-                </div>
-              </div>
+              <SendPanel packageId={pkg.id} jobUrl={pkg.job.url} options={sendOptions} letterDirty={dirty} />
             )}
           </div>
         ) : (

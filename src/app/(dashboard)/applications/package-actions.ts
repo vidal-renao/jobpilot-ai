@@ -2,6 +2,7 @@
 import { revalidatePath } from "next/cache";
 import { decidePackage, preparePackage, saveLetter, setPackageContact } from "@/lib/domain/applications/package";
 import { actionErrorFromUnknown, actionOk, type ActionResult } from "@/lib/domain/shared/action-result";
+import { sendApplicationEmail } from "@/lib/domain/applications/send";
 
 const refresh = (id?: string) => {
   revalidatePath("/jobs"); revalidatePath("/applications"); revalidatePath("/applications/inbox"); revalidatePath("/");
@@ -52,4 +53,10 @@ export async function restoreApplication(id: string): Promise<ActionResult<null>
 export async function updateContact(id: string, contact: { gender: "f" | "m" | "x"; name: string } | null): Promise<ActionResult<null>> {
   try { await setPackageContact(id, contact); refresh(id); return actionOk(null); }
   catch (error) { return actionErrorFromUnknown(error, "Revisa el nombre de la persona de contacto."); }
+}
+
+/** Sends the reviewed application from the user's own mailbox (explicit confirmation in the UI). */
+export async function sendApplication(id: string, input: { accountId: string; to: string; subject: string; body: string }): Promise<ActionResult<{ to: string; from: string }>> {
+  try { const result = await sendApplicationEmail(id, input); refresh(id); return actionOk(result); }
+  catch (error) { return actionErrorFromUnknown(error, "No se pudo enviar el correo."); }
 }

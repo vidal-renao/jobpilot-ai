@@ -4148,5 +4148,210 @@
     "en": "Not yet",
     "de": "Noch nicht",
     "es": "Todavía no"
+  },
+  "Adjuntos": {
+    "en": "Attachments",
+    "de": "Anhänge",
+    "es": "Adjuntos"
+  },
+  "Aplica en su portal y confírmalo aquí": {
+    "en": "Apply on their portal and confirm here",
+    "de": "Bewirb dich im Portal und bestätige hier",
+    "es": "Aplica en su portal y confírmalo aquí"
+  },
+  "Candidatura enviada a": {
+    "en": "Application sent to",
+    "de": "Bewerbung gesendet an",
+    "es": "Candidatura enviada a"
+  },
+  "Candidatura no disponible.": {
+    "en": "Application not available.",
+    "de": "Bewerbung nicht verfügbar.",
+    "es": "Candidatura no disponible."
+  },
+  "Conecta tu cuenta de correo para enviar desde JobPilot": {
+    "en": "Connect your mail account to send from JobPilot",
+    "de": "Verbinde dein E-Mail-Konto, um aus JobPilot zu senden",
+    "es": "Conecta tu cuenta de correo para enviar desde JobPilot"
+  },
+  "Conecta una cuenta de correo con permiso de envío.": {
+    "en": "Connect a mail account with send permission.",
+    "de": "Verbinde ein E-Mail-Konto mit Sendeberechtigung.",
+    "es": "Conecta una cuenta de correo con permiso de envío."
+  },
+  "Conectar Outlook con permiso de envío": {
+    "en": "Connect Outlook with send permission",
+    "de": "Outlook mit Sendeberechtigung verbinden",
+    "es": "Conectar Outlook con permiso de envío"
+  },
+  "Conectar cuenta para enviar candidaturas": {
+    "en": "Connect an account to send applications",
+    "de": "Konto zum Senden von Bewerbungen verbinden",
+    "es": "Conectar cuenta para enviar candidaturas"
+  },
+  "Confirma el envío": {
+    "en": "Confirm sending",
+    "de": "Versand bestätigen",
+    "es": "Confirma el envío"
+  },
+  "Cuenta conectada con permiso de envío: ya puedes enviar candidaturas desde JobPilot.": {
+    "en": "Account connected with send permission: you can now send applications from JobPilot.",
+    "de": "Konto mit Sendeberechtigung verbunden: du kannst jetzt Bewerbungen aus JobPilot senden.",
+    "es": "Cuenta conectada con permiso de envío: ya puedes enviar candidaturas desde JobPilot."
+  },
+  "De": {
+    "en": "From",
+    "de": "Von",
+    "es": "De"
+  },
+  "Descarga el CV y la carta y aplica en la web del empleador.": {
+    "en": "Download the CV and letter and apply on the employer's site.",
+    "de": "Lade Lebenslauf und Anschreiben herunter und bewirb dich auf der Website des Arbeitgebers.",
+    "es": "Descarga el CV y la carta y aplica en la web del empleador."
+  },
+  "Descartar esta candidatura": {
+    "en": "Discard this application",
+    "de": "Diese Bewerbung verwerfen",
+    "es": "Descartar esta candidatura"
+  },
+  "Desde tu Outlook, con carta y CV adjuntos": {
+    "en": "From your Outlook, with letter and CV attached",
+    "de": "Aus deinem Outlook, mit Anschreiben und Lebenslauf im Anhang",
+    "es": "Desde tu Outlook, con carta y CV adjuntos"
+  },
+  "Elige cómo enviarla. Nada sale de JobPilot sin tu confirmación.": {
+    "en": "Choose how to send it. Nothing leaves JobPilot without your confirmation.",
+    "de": "Wähle, wie du sie sendest. Nichts verlässt JobPilot ohne deine Bestätigung.",
+    "es": "Elige cómo enviarla. Nada sale de JobPilot sin tu confirmación."
+  },
+  "Enviando…": {
+    "en": "Sending…",
+    "de": "Wird gesendet…",
+    "es": "Enviando…"
+  },
+  "Enviar ahora": {
+    "en": "Send now",
+    "de": "Jetzt senden",
+    "es": "Enviar ahora"
+  },
+  "Enviar candidatura": {
+    "en": "Send application",
+    "de": "Bewerbung senden",
+    "es": "Enviar candidatura"
+  },
+  "Enviar por correo": {
+    "en": "Send by e-mail",
+    "de": "Per E-Mail senden",
+    "es": "Enviar por correo"
+  },
+  "Envía candidaturas": {
+    "en": "Sends applications",
+    "de": "Sendet Bewerbungen",
+    "es": "Envía candidaturas"
+  },
+  "Esta candidatura ya está enviada o descartada.": {
+    "en": "This application has already been sent or discarded.",
+    "de": "Diese Bewerbung wurde bereits gesendet oder verworfen.",
+    "es": "Esta candidatura ya está enviada o descartada."
+  },
+  "Esta cuenta no tiene permiso de envío. Vuelve a conectarla con permiso de envío.": {
+    "en": "This account has no send permission. Reconnect it with send permission.",
+    "de": "Dieses Konto hat keine Sendeberechtigung. Verbinde es erneut mit Sendeberechtigung.",
+    "es": "Esta cuenta no tiene permiso de envío. Vuelve a conectarla con permiso de envío."
+  },
+  "Esta oferta ya está aplicada.": {
+    "en": "You have already applied for this job.",
+    "de": "Für diese Stelle hast du dich bereits beworben.",
+    "es": "Esta oferta ya está aplicada."
+  },
+  "Forma de envío": {
+    "en": "How to send",
+    "de": "Versandart",
+    "es": "Forma de envío"
+  },
+  "Guarda la carta antes de enviar para adjuntar la versión correcta.": {
+    "en": "Save the letter before sending so the right version is attached.",
+    "de": "Speichere das Anschreiben vor dem Senden, damit die richtige Version angehängt wird.",
+    "es": "Guarda la carta antes de enviar para adjuntar la versión correcta."
+  },
+  "La autorización de la cuenta caducó. Vuelve a conectarla con permiso de envío.": {
+    "en": "The account authorisation expired. Reconnect it with send permission.",
+    "de": "Die Kontoberechtigung ist abgelaufen. Verbinde es erneut mit Sendeberechtigung.",
+    "es": "La autorización de la cuenta caducó. Vuelve a conectarla con permiso de envío."
+  },
+  "La cuenta se está sincronizando. Inténtalo en un minuto.": {
+    "en": "The account is syncing. Try again in a minute.",
+    "de": "Das Konto wird synchronisiert. Versuche es in einer Minute erneut.",
+    "es": "La cuenta se está sincronizando. Inténtalo en un minuto."
+  },
+  "La oferta no indica un correo de candidatura. Escríbelo si lo conoces; si no, usa la web del empleador.": {
+    "en": "The posting gives no application e-mail. Type it if you know it; otherwise use the employer's site.",
+    "de": "Die Anzeige nennt keine Bewerbungsadresse. Gib sie ein, wenn du sie kennst; sonst nutze die Website des Arbeitgebers.",
+    "es": "La oferta no indica un correo de candidatura. Escríbelo si lo conoces; si no, usa la web del empleador."
+  },
+  "Los adjuntos superan el tamaño permitido por Outlook.": {
+    "en": "The attachments exceed Outlook's size limit.",
+    "de": "Die Anhänge überschreiten die Grössenbeschränkung von Outlook.",
+    "es": "Los adjuntos superan el tamaño permitido por Outlook."
+  },
+  "Mensaje": {
+    "en": "Message",
+    "de": "Nachricht",
+    "es": "Mensaje"
+  },
+  "Microsoft no respondió. Inténtalo de nuevo en unos minutos.": {
+    "en": "Microsoft did not respond. Try again in a few minutes.",
+    "de": "Microsoft hat nicht geantwortet. Versuche es in ein paar Minuten erneut.",
+    "es": "Microsoft no respondió. Inténtalo de nuevo en unos minutos."
+  },
+  "Microsoft te pedirá permiso para enviar correos en tu nombre. Solo se usa cuando pulsas «Enviar ahora» y puedes retirarlo cuando quieras.": {
+    "en": "Microsoft will ask for permission to send e-mails on your behalf. It is only used when you press “Send now” and you can revoke it at any time.",
+    "de": "Microsoft fragt nach der Berechtigung, E-Mails in deinem Namen zu senden. Sie wird nur verwendet, wenn du «Jetzt senden» drückst, und du kannst sie jederzeit widerrufen.",
+    "es": "Microsoft te pedirá permiso para enviar correos en tu nombre. Solo se usa cuando pulsas «Enviar ahora» y puedes retirarlo cuando quieras."
+  },
+  "Opcional: con el permiso de envío, JobPilot puede enviar desde tu cuenta una candidatura que tú revisas y confirmas. Nunca envía nada sin tu confirmación.": {
+    "en": "Optional: with send permission, JobPilot can send from your account an application you review and confirm. It never sends anything without your confirmation.",
+    "de": "Optional: Mit Sendeberechtigung kann JobPilot eine von dir geprüfte und bestätigte Bewerbung von deinem Konto senden. Ohne deine Bestätigung wird nie etwas gesendet.",
+    "es": "Opcional: con el permiso de envío, JobPilot puede enviar desde tu cuenta una candidatura que tú revisas y confirmas. Nunca envía nada sin tu confirmación."
+  },
+  "Para": {
+    "en": "To",
+    "de": "An",
+    "es": "Para"
+  },
+  "Revisa el destinatario, el asunto y el mensaje.": {
+    "en": "Check the recipient, subject and message.",
+    "de": "Prüfe Empfänger, Betreff und Nachricht.",
+    "es": "Revisa el destinatario, el asunto y el mensaje."
+  },
+  "Revisar envío": {
+    "en": "Review sending",
+    "de": "Versand prüfen",
+    "es": "Revisar envío"
+  },
+  "Se enviará desde tu cuenta y quedará en Enviados. La candidatura se registrará como «Aplicado» con seguimiento en 7 días.": {
+    "en": "It will be sent from your account and kept in Sent Items. The application will be recorded as “Applied” with a follow-up in 7 days.",
+    "de": "Sie wird von deinem Konto gesendet und unter «Gesendet» gespeichert. Die Bewerbung wird als «Beworben» mit Nachfassen in 7 Tagen erfasst.",
+    "es": "Se enviará desde tu cuenta y quedará en Enviados. La candidatura se registrará como «Aplicado» con seguimiento en 7 días."
+  },
+  "Web del empleador": {
+    "en": "Employer's site",
+    "de": "Arbeitgeber-Website",
+    "es": "Web del empleador"
+  },
+  "detectado en la oferta": {
+    "en": "found in the posting",
+    "de": "in der Anzeige gefunden",
+    "es": "detectado en la oferta"
+  },
+  "No se pudo enviar el correo. No se ha enviado nada; inténtalo de nuevo.": {
+    "en": "The e-mail could not be sent. Nothing was sent; try again.",
+    "de": "Die E-Mail konnte nicht gesendet werden. Es wurde nichts gesendet; versuche es erneut.",
+    "es": "No se pudo enviar el correo. No se ha enviado nada; inténtalo de nuevo."
+  },
+  "No se pudo enviar el correo.": {
+    "en": "The e-mail could not be sent.",
+    "de": "Die E-Mail konnte nicht gesendet werden.",
+    "es": "No se pudo enviar el correo."
   }
 }

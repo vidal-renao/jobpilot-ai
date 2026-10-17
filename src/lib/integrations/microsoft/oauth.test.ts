@@ -1,6 +1,6 @@
 import { describe, it, expect, vi, afterEach } from "vitest";
 vi.mock("server-only", () => ({}));
-import { authorizeUrl, microsoftConfig, pkcePair, refreshTokens } from "./oauth";
+import { authorizeUrl, microsoftConfig, pkcePair, refreshTokens, SEND_SCOPES } from "./oauth";
 afterEach(() => { vi.unstubAllEnvs(); vi.unstubAllGlobals(); });
 const env = () => { vi.stubEnv("MS_GRAPH_CLIENT_ID", "client"); vi.stubEnv("MS_GRAPH_CLIENT_SECRET", "secret"); vi.stubEnv("NEXT_PUBLIC_APP_URL", "https://app.test/"); };
 describe("Microsoft OAuth", () => {
@@ -24,5 +24,11 @@ describe("Microsoft OAuth", () => {
     env();
     vi.stubGlobal("fetch", vi.fn().mockResolvedValue(new Response(JSON.stringify({ error: "invalid_grant" }), { status: 400 })));
     await expect(refreshTokens(microsoftConfig(), "rt")).rejects.toThrow("MS_CONSENT_REVOKED");
+  });
+  it("adds Mail.Send only when the user opts in to sending", () => {
+    env();
+    const url = new URL(authorizeUrl(microsoftConfig(), "s", pkcePair().challenge, SEND_SCOPES));
+    expect(url.searchParams.get("scope")).toBe("offline_access openid email User.Read Mail.Read Mail.Send");
+    expect(url.searchParams.get("scope")).not.toMatch(/ReadWrite/);
   });
 });
