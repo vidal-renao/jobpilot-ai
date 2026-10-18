@@ -4533,5 +4533,100 @@
     "en": "The job could not be verified.",
     "de": "Die Stelle konnte nicht geprüft werden.",
     "es": "No se pudo verificar la oferta."
+  },
+  "Disponibilidad y compromiso": {
+    "en": "Availability and commitment",
+    "de": "Verfügbarkeit und Engagement",
+    "es": "Disponibilidad y compromiso"
+  },
+  "Las cartas de presentación solo mencionan lo que marques aquí.": {
+    "en": "Cover letters only mention what you tick here.",
+    "de": "Anschreiben erwähnen nur, was du hier ankreuzt.",
+    "es": "Las cartas de presentación solo mencionan lo que marques aquí."
+  },
+  "Busco un puesto fijo": {
+    "en": "I am looking for a permanent position",
+    "de": "Ich suche eine Festanstellung",
+    "es": "Busco un puesto fijo"
+  },
+  "Si trabajas como autónomo, la carta explica que buscas una Festanstellung.": {
+    "en": "If you are self-employed, the letter explains that you are looking for a permanent position.",
+    "de": "Wenn du selbstständig bist, erklärt das Anschreiben, dass du eine Festanstellung suchst.",
+    "es": "Si trabajas como autónomo, la carta explica que buscas una Festanstellung."
+  },
+  "Disponible para guardias (Pikett)": {
+    "en": "Available for on-call duty",
+    "de": "Bereit für Pikettdienst",
+    "es": "Disponible para guardias (Pikett)"
+  },
+  "Se destaca primero cuando el anuncio menciona guardias.": {
+    "en": "Named first when the ad mentions on-call duty.",
+    "de": "Wird zuerst genannt, wenn das Inserat Pikett erwähnt.",
+    "es": "Se destaca primero cuando el anuncio menciona guardias."
+  },
+  "Disponible para viajar": {
+    "en": "Willing to travel",
+    "de": "Reisebereit",
+    "es": "Disponible para viajar"
+  },
+  "Se destaca primero cuando el anuncio menciona viajes o servicio externo.": {
+    "en": "Named first when the ad mentions travel or field service.",
+    "de": "Wird zuerst genannt, wenn das Inserat Reisen oder Aussendienst erwähnt.",
+    "es": "Se destaca primero cuando el anuncio menciona viajes o servicio externo."
+  },
+  "Flexibilidad horaria": {
+    "en": "Flexible working hours",
+    "de": "Flexible Arbeitszeiten",
+    "es": "Flexibilidad horaria"
+  },
+  "Turnos, fines de semana u horario flexible.": {
+    "en": "Shifts, weekends or flexible hours.",
+    "de": "Schichten, Wochenenden oder flexible Zeiten.",
+    "es": "Turnos, fines de semana u horario flexible."
+  },
+  "Dispuesto a mudarme": {
+    "en": "Willing to relocate",
+    "de": "Umzugsbereit",
+    "es": "Dispuesto a mudarme"
+  },
+  "La carta dice que te mudarías por el puesto adecuado.": {
+    "en": "The letter says you would relocate for the right role.",
+    "de": "Das Anschreiben sagt, dass du für die richtige Stelle umziehen würdest.",
+    "es": "La carta dice que te mudarías por el puesto adecuado."
+  },
+  "Idioma que usas a diario y sigues mejorando": {
+    "en": "Language you use daily and keep improving",
+    "de": "Sprache, die du täglich nutzt und weiter verbesserst",
+    "es": "Idioma que usas a diario y sigues mejorando"
+  },
+  "Ninguno": {
+    "en": "None",
+    "de": "Keine",
+    "es": "Ninguno"
+  },
+  "La carta añade que lo usas a diario, te comunicas bien y sigues formándote.": {
+    "en": "The letter adds that you use it daily, communicate well and keep learning.",
+    "de": "Das Anschreiben ergänzt, dass du sie täglich nutzt, dich gut verständigst und dich weiterbildest.",
+    "es": "La carta añade que lo usas a diario, te comunicas bien y sigues formándote."
+  },
+  "Guardar disponibilidad": {
+    "en": "Save availability",
+    "de": "Verfügbarkeit speichern",
+    "es": "Guardar disponibilidad"
+  },
+  "Elige uno de tus idiomas.": {
+    "en": "Choose one of your languages.",
+    "de": "Wähle eine deiner Sprachen.",
+    "es": "Elige uno de tus idiomas."
+  },
+  "No se pudo guardar tu disponibilidad.": {
+    "en": "Your availability could not be saved.",
+    "de": "Deine Verfügbarkeit konnte nicht gespeichert werden.",
+    "es": "No se pudo guardar tu disponibilidad."
+  },
+  "Revisa los datos de disponibilidad.": {
+    "en": "Check your availability details.",
+    "de": "Prüfe deine Verfügbarkeitsangaben.",
+    "es": "Revisa los datos de disponibilidad."
   }
 }

@@ -10,7 +10,8 @@ import { listCertifications } from "@/lib/domain/career-profile/certifications";
 import { listSkills } from "@/lib/domain/career-profile/skills";
 import { listLanguages } from "@/lib/domain/career-profile/languages";
 import { getProfessionalProfile, listSelections } from "@/lib/domain/professional-profile";
-import { isBetterMatch, profileMatch, type ProfileMatch } from "@/lib/domain/matching/profile-match";
+import { canonicalSkill, isBetterMatch, profileMatch, type ProfileMatch } from "@/lib/domain/matching/profile-match";
+import { getWorkCommitment } from "@/lib/domain/career-profile/commitment";
 import { applicationCvSchema, buildApplicationCv, type ApplicationCv } from "./cv-builder";
 import { buildLetter, contactFromPosting, contactSchema, letterSchema, salutationFor, type Contact, type Letter } from "./letter";
 import { focusCv, jobFocus } from "./relevance";
@@ -57,7 +58,8 @@ async function buildDocuments(userId: string, job: PackageJob, profileId: string
   const client = await createClient();
   const profile = await getProfessionalProfile(profileId);
   if (!profile) throw new DomainError("Perfil no disponible.", "not_found");
-  const [person, photo, work, education, certifications, skills, languages, sw, se, sc, ss, sl, translations, profileEs] = await Promise.all([
+  const [commitment, person, photo, work, education, certifications, skills, languages, sw, se, sc, ss, sl, translations, profileEs] = await Promise.all([
+    getWorkCommitment(),
     getPersonalInfo(),
     client.from("master_personal_info").select("photo_url").eq("user_id", userId).maybeSingle(),
     listWorkExperiences(), listEducation(), listCertifications(), listSkills(), listLanguages(),
@@ -78,12 +80,13 @@ async function buildDocuments(userId: string, job: PackageJob, profileId: string
   });
   const profileSkills = skills.filter((skill) => ordered(ss).includes(skill.id)).map((skill) => ({ id: skill.id, display_name: skill.displayName }));
   const match = profileMatch({ position: job.position, key_skills: job.key_skills, location: job.location }, { name: profile.name, target_role: profile.targetRole }, profileSkills);
-  const matched = (match?.evidence ?? []).map((item) => job.key_skills.find((skill) => skill.toLowerCase() === item.requirement.toLowerCase()) ?? item.requirement);
+  // Evidence holds canonical names ("nodejs"): show the spelling the ad used ("Node.js").
+  const matched = (match?.evidence ?? []).map((item) => job.key_skills.find((skill) => canonicalSkill(skill) === item.requirement) ?? item.requirement);
   if (!job.key_skills.length) gaps.push("El anuncio no lista habilidades: la carta no menciona habilidades concretas");
   // The CV keeps only what supports this job; what was left out is listed for the user to check.
   const { cv, omitted } = focusCv(fullCv, jobFocus(job.position, job.key_skills, fullCv.person.title));
   if (omitted.length) gaps.push(`Omitido por no ser relevante para esta oferta: ${omitted.slice(0, 10).join(" · ")}${omitted.length > 10 ? " …" : ""}`);
-  const letter = buildLetter(cv, { id: job.id, position: job.position, company: job.company, location: job.location, summary: job.summary, skills: job.key_skills }, matched, locale, contact);
+  const letter = buildLetter(cv, { id: job.id, position: job.position, company: job.company, location: job.location, summary: job.summary, skills: job.key_skills }, matched, locale, contact, commitment);
   return { cv, letter, gaps };
 }
 

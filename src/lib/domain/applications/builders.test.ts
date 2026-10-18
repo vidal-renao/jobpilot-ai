@@ -48,6 +48,7 @@ describe("detectJobLanguage", () => {
     expect(cleanPosition("ICT Supporter (m/w/d) 80-100%")).toBe("ICT Supporter");
     expect(cleanPosition("Technicien (H/F) – 100%")).toBe("Technicien");
     expect(cleanPosition("IT Business Partner")).toBe("IT Business Partner");
+    expect(cleanPosition("Software Tester (100%)")).toBe("Software Tester");
   });
 });
 
@@ -93,7 +94,7 @@ describe("buildLetter", () => {
     expect(letter.paragraphs[1]).toMatch(/^Besonders relevant für diese Stelle ist meine Erfahrung als IT-Support Spezialist bei Lutelco\. Zwei Beispiele, die zeigen, wie ich arbeite:\n– Betreute 500\+ Benutzer/);
     expect(letter.paragraphs.join(" ")).not.toContain("Zuletzt");
     // Further competencies fit the role family and never repeat the skills already named in the opening.
-    expect(letter.paragraphs).toContain("Was ich darüber hinaus mitbringe: ITIL.");
+    expect(letter.paragraphs).toContain("Dazu bringe ich mit: ITIL.");
     expect(letter.paragraphs.find((p) => p.startsWith("Sprachlich"))).toBe("Sprachlich bin ich breit aufgestellt: Deutsch (B2) und Español (Muttersprache); Italienisch verstehe ich dank meiner Muttersprache gut.");
     expect(letter.closing).toBe("Freundliche Grüsse");
   });
@@ -127,7 +128,7 @@ describe("buildLetter", () => {
     expect(letter.paragraphs[0]).not.toContain("Company not specified");
     expect(letter.paragraphs[1]).toMatch(/^Derzeit arbeite ich selbstständig als IT & KI Solutions Engineer\. Zwei Beispiele/);
     expect(letter.paragraphs[1]).not.toContain("Produktionsportfolio");
-    expect(letter.paragraphs.find((p) => p.startsWith("Parallel dazu"))).toContain("darunter Ticket System, MatchPoint AI.");
+    expect(letter.paragraphs.find((p) => p.includes("Parallel dazu"))).toContain("darunter Ticket System, MatchPoint AI.");
     expect(letter.paragraphs.some((p) => p.includes("Schwerpunkte aus Ihrem Inserat"))).toBe(false);
     const en = buildLetter(withLanguages("en"), { id: "k", position: "Frontend Engineer - React", company: "Acme", location: null }, ["VLAN"], "en");
     expect(en.salutation).toBe("Dear Hiring Team,");
@@ -144,9 +145,42 @@ describe("buildLetter", () => {
     expect(letter.paragraphs[0]).toMatch(/^(KI schafft dann echten Mehrwert|Ihre Stelle als AI Engineer bei Helvetia verbindet)/);
     expect(letter.paragraphs[1]).toContain("Baue KI-Automatisierung mit Claude und Supabase");
     expect(letter.paragraphs.join(" ")).not.toMatch(/Windows|Netzwerk|VLAN/);
-    expect(letter.paragraphs.find((p) => p.startsWith("Parallel dazu"))).toContain("von der Architektur bis zum laufenden Betrieb");
+    expect(letter.paragraphs.find((p) => p.includes("Parallel dazu"))).toContain("von der Architektur bis zum laufenden Betrieb");
     const en = buildLetter(cv, { id: "ai-2", position: "Software Engineer", company: "Acme", location: null, skills: ["Generative AI"] }, [], "en");
     expect(en.paragraphs[0]).toMatch(/^(AI creates real value|Your Software Engineer role at Acme combines)/);
   });
 });
 
+describe("buildLetter: permanent position, commitment and daily language", () => {
+  const all = { seeksPermanent: true, openToTravel: true, openToRelocation: true, openToOnCall: true, flexibleHours: true, dailyLanguageId: "l1" };
+  const freelanceCv = (locale: "de" | "en" | "es") => {
+    const src = source(locale, locale === "de" ? german : []);
+    return buildApplicationCv(src).cv;
+  };
+  const job = { id: "j", position: "System Engineer (m/w/d)", company: "Muster AG", location: "Chur", summary: "Sie leisten Pikettdienst im Team und betreuen unsere Standorte." };
+
+  it("says the freelancer now wants a permanent position, names what the ad asks for first and the daily German", () => {
+    const letter = buildLetter(freelanceCv("de"), job, [], "de", null, all);
+    const text = letter.paragraphs.join("\n");
+    expect(letter.paragraphs[1]).toMatch(/^Derzeit arbeite ich selbstständig/);
+    expect(letter.paragraphs[2]).toBe("Mein nächster Schritt ist bewusst eine Festanstellung: Ich möchte mich langfristig in ein Team einbringen, Verantwortung übernehmen und gemeinsam mit Muster AG wachsen.");
+    expect(text).toContain("Ich will arbeiten – und ich bin bereit, mich vom ersten Tag an voll einzubringen. Pikettdienst ist, wie in Ihrem Inserat beschrieben, für mich kein Hindernis, sondern Teil der Aufgabe. Auch Reisetätigkeit und flexible Arbeitszeiten sind für mich selbstverständlich. Für die richtige Stelle ziehe ich auch um.");
+    expect(text).toContain("Mein Deutsch (B2) nutze ich täglich – im Beruf wie im Alltag –, verständige mich gut und bilde mich laufend weiter.");
+    expect(letter.paragraphs.length).toBeLessThanOrEqual(8);
+  });
+
+  it("mentions only what the user ticked, in English and Spanish too", () => {
+    const en = buildLetter(freelanceCv("en"), { ...job, summary: null }, [], "en", null, { ...all, openToOnCall: false, openToRelocation: false, dailyLanguageId: null }).paragraphs.join("\n");
+    expect(en).toContain("I want to work, and I am ready to give my full commitment from day one. Travel and flexible working hours are a matter of course for me.");
+    expect(en).not.toMatch(/on-call|relocate|every day/);
+    expect(en).toContain("My next step is a deliberate one: a permanent position.");
+    const es = buildLetter(freelanceCv("es"), job, [], "es", null, all).paragraphs.join("\n");
+    expect(es).toContain("Las guardias, como indica su anuncio, son para mí parte del trabajo, no un obstáculo. También los viajes y la flexibilidad horaria son algo natural para mí.");
+    expect(es).toContain("Uso el alemán (B2) a diario");
+  });
+
+  it("without stated commitment the letter adds nothing about it", () => {
+    const text = buildLetter(freelanceCv("de"), job, [], "de").paragraphs.join("\n");
+    expect(text).not.toMatch(/Festanstellung|Pikett|ziehe ich|täglich/);
+  });
+});
