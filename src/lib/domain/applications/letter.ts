@@ -9,6 +9,8 @@ export const letterSchema = z.object({
   paragraphs: z.array(z.string().trim().min(1).max(2500)).min(1).max(8),
   closing: z.string().trim().min(1).max(200),
   signature: z.string().trim().min(1).max(200),
+  /** Address lines below the company name (street, "CH-8005 Zürich"); editable by the user. */
+  recipient: z.array(z.string().trim().min(1).max(120)).max(4).optional(),
 });
 export type Letter = z.infer<typeof letterSchema>;
 
@@ -109,6 +111,28 @@ export function contactFromPosting(text: string | null | undefined): Contact | n
 
 /** @deprecated kept for callers working on single-line summaries; same rules as {@link contactFromPosting}. */
 export const contactFromAd = contactFromPosting;
+
+const STREET = /\b([A-ZÄÖÜ][\p{L}.'-]*(?:strasse|straße|str\.|weg|gasse|platz|allee|ring|rain|matte|quai|hof|halde|feld)(?:\s+[A-ZÄÖÜ][\p{L}-]*)?\s+\d{1,4}\s?[a-zA-Z]?)\b/u;
+const POSTAL = /(?:\b(?:CH|FL|LI)\s?-\s?)?\b([1-9]\d{3})\s+([A-ZÄÖÜÉÈ][\p{L}.'-]+(?:[ -][A-ZÄÖÜÉÈ][\p{L}.'-]+)?)/u;
+const UNKNOWN_PLACE = /not specified|no indicada|nicht angegeben/i;
+
+/**
+ * Postal address of the employer as written in the posting or the job location:
+ * ["Pfingstweidstrasse 60b", "CH-8005 Zürich"]. Only literal text is used; nothing is looked up.
+ */
+export function addressFrom(...texts: (string | null | undefined)[]): string[] | null {
+  for (const text of texts) {
+    if (!text || UNKNOWN_PLACE.test(text)) continue;
+    const street = text.match(STREET);
+    const after = street ? text.slice((street.index ?? 0) + street[0].length, (street.index ?? 0) + street[0].length + 60) : "";
+    const postal = after.match(POSTAL);
+    if (street && postal) {
+      const liechtenstein = /\b(FL|LI)\s?-/.test(after) || /^9(4[89]|49)\d$/.test(postal[1]);
+      return [street[1].trim(), `${liechtenstein ? "FL" : "CH"}-${postal[1]} ${postal[2].trim()}`];
+    }
+  }
+  return null;
+}
 
 /** Personal salutation when the contact is known; the generic formula only when it is not. */
 export function salutationFor(locale: DocumentLocale, contact: Contact | null) {
@@ -349,5 +373,6 @@ export function buildLetter(cv: ApplicationCv, job: LetterJob, matchedSkills: st
     facts.active.length ? copy.languages(facts) : null,
     copy.finale[facts.pick(copy.finale.length)](facts),
   ].filter((p): p is string => Boolean(p));
-  return { subject: copy.subject(facts), salutation, paragraphs, closing: copy.closing, signature: cv.person.name };
+  const recipient = addressFrom(job.location, job.summary);
+  return { subject: copy.subject(facts), salutation, paragraphs, closing: copy.closing, signature: cv.person.name, ...(recipient ? { recipient } : {}) };
 }

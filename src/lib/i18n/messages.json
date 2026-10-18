@@ -4663,5 +4663,15 @@
     "en": "«Applied» could not be removed.",
     "de": "«Beworben» konnte nicht entfernt werden.",
     "es": "No se pudo quitar el estado «Aplicado»."
+  },
+  "Dirección de la empresa": {
+    "en": "Company address",
+    "de": "Firmenadresse",
+    "es": "Dirección de la empresa"
+  },
+  "una línea por renglón, p. ej. calle y «CH-8005 Zürich»": {
+    "en": "one line each, e.g. street and «CH-8005 Zürich»",
+    "de": "eine Zeile pro Angabe, z. B. Strasse und «CH-8005 Zürich»",
+    "es": "una línea por renglón, p. ej. calle y «CH-8005 Zürich»"
   }
 }

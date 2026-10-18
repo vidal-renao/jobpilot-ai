@@ -111,6 +111,13 @@ export function PackageWorkspace({ pkg, profiles, sendOptions }: { pkg: Applicat
               {draft && pkg.contact && <Button variant="ghost" disabled={pending} onClick={() => { setContactName(""); run(() => updateContact(pkg.id, null), t("Saludo genérico restaurado.")); }}>{t("Quitar")}</Button>}
             </div>
           </div>
+          <label className="mt-3 flex flex-col gap-1 text-body-sm font-medium text-on-surface">
+            {t("Dirección de la empresa")}
+            <span className="text-xs font-normal text-on-surface-variant">{pkg.job.company ?? t("Empresa no indicada")} — {t("una línea por renglón, p. ej. calle y «CH-8005 Zürich»")}</span>
+            <textarea aria-label={t("Dirección de la empresa")} rows={2} disabled={!draft} value={(letter.recipient ?? []).join("\n")}
+              onChange={(e) => { const lines = e.target.value.split("\n").slice(0, 4); setLetter({ ...letter, recipient: lines.some((l) => l.trim()) ? lines : undefined }); }}
+              placeholder={"Pfingstweidstrasse 60b\nCH-8005 Zürich"} className="rounded-md border border-outline-variant px-3 py-2 text-body-sm font-normal" />
+          </label>
           <div className="mt-3 flex flex-col gap-3">
             <input aria-label={t("Asunto")} value={letter.subject} disabled={!draft} onChange={(e) => setLetter({ ...letter, subject: e.target.value })} className="rounded-md border border-outline-variant px-3 py-2 font-semibold" />
             <input aria-label={t("Saludo")} value={letter.salutation} disabled={!draft} onChange={(e) => setLetter({ ...letter, salutation: e.target.value })} className="rounded-md border border-outline-variant px-3 py-2" />
@@ -123,7 +130,7 @@ export function PackageWorkspace({ pkg, profiles, sendOptions }: { pkg: Applicat
             {draft && letter.paragraphs.length < 8 && <button type="button" className="self-start text-body-sm text-secondary underline" onClick={() => setLetter({ ...letter, paragraphs: [...letter.paragraphs, ""] })}>+ {t("Añadir párrafo")}</button>}
             <input aria-label={t("Despedida")} value={letter.closing} disabled={!draft} onChange={(e) => setLetter({ ...letter, closing: e.target.value })} className="rounded-md border border-outline-variant px-3 py-2" />
             <input aria-label={t("Firma")} value={letter.signature} disabled={!draft} onChange={(e) => setLetter({ ...letter, signature: e.target.value })} className="rounded-md border border-outline-variant px-3 py-2" />
-            {draft && <Button variant="primary" disabled={!dirty || pending} onClick={() => run(() => updateLetter(pkg.id, { ...letter, paragraphs: letter.paragraphs.filter((p) => p.trim()) }), t("Carta guardada."))}>{t("Guardar carta")}</Button>}
+            {draft && <Button variant="primary" disabled={!dirty || pending} onClick={() => run(() => updateLetter(pkg.id, { ...letter, paragraphs: letter.paragraphs.filter((p) => p.trim()), recipient: letter.recipient?.map((l) => l.trim()).filter(Boolean) }), t("Carta guardada."))}>{t("Guardar carta")}</Button>}
           </div>
         </Card>
 

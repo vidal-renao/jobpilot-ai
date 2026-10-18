@@ -105,7 +105,7 @@ const l = StyleSheet.create({
 /** Letterhead in the CV's corporate band (name, role, contact, photo), address block, accent subject and footer. */
 export async function renderLetterPdf(letter: Letter, cv: ApplicationCv, job: LetterRecipient, photo: Photo | null = null) {
   const place = cv.person.contact[0] ?? "";
-  const recipient = recipientLines(cv.locale, job);
+  const recipient = recipientLines(cv.locale, job, letter.recipient);
   return renderToBuffer(
     <Document title={letter.subject} author={cv.person.name} language={cv.locale}>
       <Page size="A4" style={l.page}>

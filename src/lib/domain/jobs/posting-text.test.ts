@@ -57,3 +57,10 @@ describe("titleAppearsInText", () => {
     expect(titleAppearsInText("ICT-Supporter:in 100 %", "Wir suchen eine/n ICT Supporter:in für unser Team")).toBe(true);
   });
 });
+
+describe("place and address from pasted posting text", () => {
+  it("finds a header town without canton and the full address when stated", () => {
+    expect(draftFromPostingText("(Junior) Software Engineer - Logistics Platform (w/m/d)\nDigitec Galaxus AG\nZurich\n80% - 100%\nProduct Development\nWir suchen dich.").location).toBe("Zürich");
+    expect(draftFromPostingText("System Engineer\nMuster AG\nIhre Aufgaben\nKontakt: Muster AG, Pfingstweidstrasse 60b, 8005 Zürich").location).toBe("Pfingstweidstrasse 60b, 8005 Zürich");
+  });
+});

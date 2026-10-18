@@ -76,7 +76,7 @@ export async function renderApplicationCvDocx(cv: ApplicationCv, photo: Photo | 
 export async function renderLetterDocx(letter: Letter, cv: ApplicationCv, job: LetterRecipient, photo: Photo | null = null) {
   const p = (text: string, options: Parameters<typeof run>[1] = {}, after = 200, alignment: (typeof AlignmentType)[keyof typeof AlignmentType] = AlignmentType.JUSTIFIED) =>
     new Paragraph({ alignment, spacing: { after, line: 300 }, children: text.split("\n").flatMap((part, i) => (i === 0 ? [run(part, { size: 21, ...options })] : [new TextRun({ break: 1 }), run(part, { size: 21, ...options })])) });
-  const recipient = recipientLines(cv.locale, job);
+  const recipient = recipientLines(cv.locale, job, letter.recipient);
   const band = { type: ShadingType.CLEAR, color: "auto", fill: NAVY_DARK } as const;
   // Letterhead: the CV's corporate band, edge to edge (negative indent cancels the page margin).
   const head = new Table({
