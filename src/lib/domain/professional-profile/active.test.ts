@@ -5,7 +5,7 @@ vi.mock("react", () => ({ cache: (fn: unknown) => fn }));
 vi.mock("next/headers", () => ({ cookies: async () => ({ get: m.cookie }) }));
 vi.mock("@/lib/supabase/server", () => ({ createClient: m.client }));
 vi.mock("@/lib/domain/shared/auth-context", () => ({ requireUserId: m.user }));
-import { getActiveProfile, getActiveSkills } from "./active";
+import { getActiveProfile, getMatchCandidates } from "./active";
 
 function query(data: object[]) {
   const q = { select: vi.fn(), eq: vi.fn(), is: vi.fn(), order: vi.fn(), in: vi.fn(),
@@ -24,16 +24,19 @@ describe("owned active profile", () => {
   });
   it("returns no skills when the user has no professional profile", async () => {
     const from = vi.fn(() => query([])); m.client.mockResolvedValue({ from });
-    expect(await getActiveSkills()).toEqual([]);
+    expect(await getMatchCandidates()).toEqual([]);
     expect(from).toHaveBeenCalledTimes(1);
   });
-  it("only loads included references and live master skills owned by the session", async () => {
-    const profiles = query([{ id: "A-profile", name: "A", is_default: true }]);
-    const links = query([{ master_skill_id: "A-skill" }]);
-    const skills = query([{ id: "A-skill", display_name: "SQL" }]);
+  it("loads every owned profile with only its included, live, owned skills", async () => {
+    const profiles = query([{ id: "A-full", name: "Fullstack", target_role: "Dev", is_default: true }, { id: "A-sys", name: "Systems", target_role: "Support", is_default: false }]);
+    const links = query([{ professional_profile_id: "A-full", master_skill_id: "ts" }, { professional_profile_id: "A-sys", master_skill_id: "ad" }, { professional_profile_id: "A-sys", master_skill_id: "gone" }]);
+    const skills = query([{ id: "ts", display_name: "TypeScript" }, { id: "ad", display_name: "Active Directory" }]);
     m.client.mockResolvedValue({ from: (table: string) => ({ professional_profiles: profiles, pp_skills: links, master_skills: skills })[table] });
-    expect(await getActiveSkills()).toEqual([{ id: "A-skill", display_name: "SQL" }]);
-    expect(links.eq).toHaveBeenCalledWith("professional_profile_id", "A-profile");
+    expect(await getMatchCandidates()).toEqual([
+      { profile: { id: "A-full", name: "Fullstack", target_role: "Dev" }, skills: [{ id: "ts", display_name: "TypeScript" }] },
+      { profile: { id: "A-sys", name: "Systems", target_role: "Support" }, skills: [{ id: "ad", display_name: "Active Directory" }] },
+    ]);
+    expect(links.in).toHaveBeenCalledWith("professional_profile_id", ["A-full", "A-sys"]);
     expect(links.eq).toHaveBeenCalledWith("include", true);
     expect(skills.eq).toHaveBeenCalledWith("user_id", "user-A");
     expect(skills.is).toHaveBeenCalledWith("deleted_at", null);

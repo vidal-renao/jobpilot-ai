@@ -7,6 +7,7 @@ import { revalidatePath } from "next/cache";
 import { requireUserId } from "@/lib/domain/shared/auth-context";
 import { createClient } from "@/lib/supabase/server";
 import { deleteOwnJobs, type BulkDeleteResult } from "@/lib/domain/jobs/delete";
+import { enrichOwnJob, type EnrichResult } from "@/lib/domain/jobs/enrich";
 import { actionErrorFromUnknown, actionOk, type ActionResult } from "@/lib/domain/shared/action-result";
 
 const APPLICATION_STATUSES = new Set([
@@ -107,4 +108,14 @@ export async function deleteJobs(jobIds: string[]): Promise<ActionResult<BulkDel
     if (result.deleted) { revalidatePath("/jobs"); revalidatePath("/applications"); revalidatePath("/"); }
     return actionOk(result);
   } catch (error) { return actionErrorFromUnknown(error, "No se pudieron eliminar las ofertas."); }
+}
+
+/** «Verificar encaje»: enrich one of the user's own jobs from the pasted posting text. */
+export async function enrichJob(jobId: string, text: string): Promise<ActionResult<EnrichResult>> {
+  try {
+    const result = await enrichOwnJob({ jobId, text });
+    revalidatePath("/jobs");
+    revalidatePath("/applications");
+    return actionOk(result);
+  } catch (error) { return actionErrorFromUnknown(error, "No se pudo verificar la oferta."); }
 }

@@ -9,7 +9,7 @@ vi.mock("@/lib/supabase/server", () => ({
   createClient: createClientMock,
 }));
 
-vi.mock("@/lib/domain/professional-profile/active", () => ({ getActiveSkills: vi.fn().mockResolvedValue([]), getActiveProfile:vi.fn().mockResolvedValue({active:null}) }));
+vi.mock("@/lib/domain/professional-profile/active", () => ({ getMatchCandidates: vi.fn().mockResolvedValue([]) }));
 
 vi.mock("@/lib/domain/settings", () => ({ getSettings: vi.fn().mockResolvedValue({timezone:"Europe/Zurich",job_sort:"recent"}) }));
 

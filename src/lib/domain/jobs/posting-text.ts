@@ -1,3 +1,4 @@
+import { normalizeText } from "@/lib/catalogue/roles";
 import { skillsInText } from "@/lib/domain/ingestion/email";
 import { contactFromPosting } from "@/lib/domain/applications/letter";
 import { canonicalPortalUrl, type JobDraft } from "./link-import";
@@ -64,4 +65,19 @@ export function draftFromPostingText(input: string): JobDraft {
     contact: contactFromPosting(description),
     quality: title && company ? "structured" : title ? "basic" : "none",
   };
+}
+
+const GENERIC_TITLE_WORDS = new Set(["genders", "gender", "alle", "all", "100", "80", "60", "junior", "senior", "professional"]);
+/**
+ * Guard against pasting the wrong posting: most meaningful words of the saved title must appear in
+ * the pasted text (accents, case and gender suffixes ignored).
+ */
+export function titleAppearsInText(position: string, text: string) {
+  const norm = (value: string) => ` ${normalizeText(value)} `;
+  const words = normalizeText(position.replace(/\((?:m|w|d|f|a|h|x)(?:\s*\/\s*(?:m|w|d|f|a|h|x))*\)|\d{2,3}\s*[-–]\s*\d{2,3}\s*%|\d{2,3}\s*%/gi, " "))
+    .split(" ").filter((word) => word.length >= 4 && !GENERIC_TITLE_WORDS.has(word));
+  if (!words.length) return true;
+  const haystack = norm(text.slice(0, MAX_POSTING_TEXT));
+  const found = words.filter((word) => haystack.includes(` ${word}`)).length;
+  return found >= Math.ceil(words.length / 2);
 }

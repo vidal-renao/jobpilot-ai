@@ -4,6 +4,25 @@ export const BOARDS = { canonical:"Canonical", grafanalabs:"Grafana Labs", gitla
 export type Board=keyof typeof BOARDS;
 export const feedItem=z.object({id:z.number().int().positive(),internal_job_id:z.number().nullable(),title:z.string().min(2).max(500),absolute_url:z.url(),content:z.string().max(200000),location:z.object({name:z.string().max(500)})});
 export const catalogueSkills = ["TypeScript","JavaScript","React","Next.js","Node.js","Python","Java","C#","PHP","SQL","PostgreSQL","MySQL","Supabase","Azure","AWS","Docker","Kubernetes","Linux","Windows Server","Active Directory","Microsoft 365","VMware","Hyper-V","PowerShell","ServiceNow","Jira","ITSM","TCP/IP","DNS","DHCP","VLAN","VPN","Firewall","Git","CI/CD","REST","HTML","CSS","Tailwind CSS","Terraform","Intune","Entra ID","ITIL","Citrix","SCCM","Exchange","SharePoint","Teams","macOS","Jamf","Okta","Windows 11","Windows 10"];
+/**
+ * Skill names that are also ordinary words ("teams", "exchange", "rest", "react") only count in
+ * their technical form; everything else is a whole-word, case-insensitive catalogue match.
+ */
+const AMBIGUOUS_SKILLS: Record<string, RegExp> = {
+  Teams: /\b(?:microsoft|ms)[\s-]+teams\b/i,
+  Exchange: /\b(?:microsoft exchange|ms exchange|exchange server|exchange online)\b/i,
+  REST: /\bREST(?:ful)?\b/,
+  React: /\bReact(?:\.js|JS)?\b(?!\s+(?:to|on|quickly|swiftly)\b)/,
+};
+export function detectSkills(input: string): string[] {
+  const text = ` ${input.toLowerCase()} `;
+  return catalogueSkills.filter((skill) => {
+    const special = AMBIGUOUS_SKILLS[skill];
+    if (special) return special.test(input);
+    const escaped = skill.toLowerCase().replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    return new RegExp(`(?:^|[^a-z0-9])${escaped}(?:$|[^a-z0-9])`).test(text);
+  });
+}
 export function plainText(value: string) {
   return value.replace(/&amp;/g,"&").replace(/&lt;/g,"<").replace(/&gt;/g,">").replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi," ").replace(/<style\b[^>]*>[\s\S]*?<\/style>/gi," ").replace(/<[^>]*>/g," ").replace(/&nbsp;|&#160;/g," ").replace(/&amp;/g,"&").replace(/&quot;/g,'"').replace(/&#39;|&apos;/g,"'").replace(/&#(?:x([0-9a-f]+)|(\d+));/gi, (entity, hex, decimal) => { const code = Number.parseInt(hex ?? decimal, hex ? 16 : 10); return code >= 32 && code <= 0x10ffff && !(code >= 0xd800 && code <= 0xdfff) ? String.fromCodePoint(code) : entity; }).replace(/\s+/g," ").trim();
 }
@@ -15,11 +34,7 @@ export function normalizeFeedItem(value:unknown,board:Board) {
   const item=parsed.data;
   if(new URL(item.absolute_url).pathname !== `/${board}/jobs/${item.id}`)return null;
   const description=plainText(item.content);
-  const text=` ${item.title} ${description} `.toLowerCase();
-  const skills=catalogueSkills.filter(skill=>{
-    const escaped=skill.toLowerCase().replace(/[.*+?^${}()|[\]\\]/g,"\\$&");
-    return new RegExp(`(?:^|[^a-z0-9])${escaped}(?:$|[^a-z0-9])`).test(text);
-  });
+  const skills=detectSkills(`${item.title} ${description}`);
   return {slug:`${board}:${item.id}`,title:item.title,company:BOARDS[board],location:item.location.name || "Location not specified",url:item.absolute_url,workModel:null,contractType:null,skills,summary:description.slice(0,600)};
 }
 /** Require the exact job title in the primary heading; a generic 200 page is not evidence. */

@@ -3,7 +3,7 @@ import { useI18n, useLocale } from "@/lib/i18n/provider";
 import { useEffect, useMemo, useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-import { deleteJobs, setApplicationStatus, toggleFavorite } from "@/app/(dashboard)/jobs/actions";
+import { deleteJobs, enrichJob, setApplicationStatus, toggleFavorite } from "@/app/(dashboard)/jobs/actions";
 import { prepareApplication } from "@/app/(dashboard)/applications/package-actions";
 import { ORIGIN_PLACES, distanceKm } from "@/lib/catalogue/places";
 import { AddJobLink } from "./add-job-link";
@@ -28,6 +28,8 @@ function dateTime(value: string | null, timezone: string, locale: string) {
   return new Intl.DateTimeFormat(locale, { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit", timeZone: timezone }).format(new Date(value));
 }
 
+/** Ordering by fit: verified percentage first, then «Por verificar», then not compatible. */
+const rank = (job: RadarJob) => job.score ?? (job.matchState === "unverified" ? -0.5 : -1);
 const sortTime = (job: RadarJob) => (job.datePosted ? new Date(`${job.datePosted}T12:00:00`).getTime() : new Date(job.firstSeenAt).getTime());
 
 export function JobIntelligenceDashboard({ homePlace, matchingReady, jobs, sources, lastRun, ingestionStatus, profileName, timezone, jobSort, now, initialQuery = "" }: Props) {
@@ -104,6 +106,17 @@ export function JobIntelligenceDashboard({ homePlace, matchingReady, jobs, sourc
     if (!result.success) { setError(result.error); return; }
     router.push(`/applications/package/${result.data}`);
   });
+  // Returns an error message for the card, or null when the job was updated.
+  const verify = async (job: RadarJob, text: string) => {
+    const result = await enrichJob(job.id, text);
+    if (!result.success) return result.error;
+    const found = result.data.skills.length;
+    setNotice(result.data.verified
+      ? `${job.position}: ${found} ${t("habilidades detectadas · encaje recalculado")}`
+      : `${job.position}: ${found} ${t("habilidades detectadas, insuficientes para un porcentaje. Sigue «Por verificar».")}`);
+    router.refresh();
+    return null;
+  };
   const run = (action: () => Promise<void>) => startTransition(async () => { setError(""); try { await action(); } catch { setError(t("No se pudo guardar el cambio. Inténtalo de nuevo.")); } });
 
   const areas = useMemo(() => Array.from(new Set(jobs.map((job) => job.location))).sort(), [jobs]);
@@ -122,8 +135,9 @@ export function JobIntelligenceDashboard({ homePlace, matchingReady, jobs, sourc
         if (favoriteOnly && !job.isFavorite) return false;
         // "Solo compatibles" is the default view; favourites and pipeline filters are explicit choices
         // and must show the user's own jobs even when they do not match the active profile.
-        if (minScore === "match" && job.score === null && !favoriteOnly && workflow === "all") return false;
-        if (minScore !== "match" && minScore !== "all" && (job.score ?? -1) < Number(minScore)) return false;
+        if (minScore === "match" && job.matchState === null && !favoriteOnly && workflow === "all") return false;
+        if (minScore === "unverified" && job.matchState !== "unverified") return false;
+        if (!["match", "all", "unverified"].includes(minScore) && (job.score ?? -1) < Number(minScore)) return false;
         if (roleArea !== "all" && job.area !== roleArea) return false;
         if (workMode !== "all" && job.workMode !== workMode) return false;
         if (pensum === "100" && job.workloadMax !== 100) return false;
@@ -144,7 +158,7 @@ export function JobIntelligenceDashboard({ homePlace, matchingReady, jobs, sourc
         return true;
       })
       .sort((a, b) => {
-        const score = (b.score ?? -1) - (a.score ?? -1);
+        const score = rank(b) - rank(a);
         if (sort === "distance") return (distanceOf(a) ?? 9999) - (distanceOf(b) ?? 9999) || score;
         return sort === "skills" ? score || sortTime(b) - sortTime(a) : sortTime(b) - sortTime(a) || score;
       });
@@ -159,6 +173,7 @@ export function JobIntelligenceDashboard({ homePlace, matchingReady, jobs, sourc
   const appliedCount = jobs.filter((j) => ACTIVE_STATUSES.includes(j.applicationStatus)).length;
   const favoritesCount = jobs.filter((j) => j.isFavorite).length;
   const scored = jobs.filter((j) => j.score !== null);
+  const compatible = jobs.filter((j) => j.matchState !== null).length;
   const bestScore = scored.length ? Math.max(...scored.map((j) => j.score ?? 0)) : null;
   const addedToday = jobs.filter((job) => dayKey(job.firstSeenAt, timezone) === today).length;
 
@@ -168,7 +183,7 @@ export function JobIntelligenceDashboard({ homePlace, matchingReady, jobs, sourc
     requestAnimationFrame(() => resultsRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }));
   };
   const metrics = [
-    { key: "compatible", value: matchingReady ? scored.length : jobs.length, label: t(matchingReady ? "Compatibles verificadas" : "Ofertas disponibles"), hint: t("Ver ofertas"), onClick: () => focus(() => setMinScore(matchingReady ? "match" : "all")) },
+    { key: "compatible", value: matchingReady ? compatible : jobs.length, label: t(matchingReady ? "Compatibles con tus perfiles" : "Ofertas disponibles"), hint: matchingReady ? `${scored.length} ${t("con porcentaje")} · ${compatible - scored.length} ${t("por verificar")}` : t("Ver ofertas"), onClick: () => focus(() => setMinScore(matchingReady ? "match" : "all")) },
     { key: "best", value: bestScore === null ? "—" : `${bestScore}%`, label: t("Mejor encaje"), hint: t("Ver las de mayor encaje"), onClick: () => focus(() => { setMinScore("all"); setSort("skills"); setGroupDays(false); }), disabled: bestScore === null },
     { key: "favorites", value: favoritesCount, label: t("Favoritas"), hint: t("Ver favoritas"), onClick: () => focus(() => setFavoriteOnly(true)), disabled: !favoritesCount },
     { key: "active", value: appliedCount, label: t("En proceso"), hint: t("Ver candidaturas en curso"), onClick: () => focus(() => setWorkflow("active")), disabled: !appliedCount },
@@ -220,7 +235,7 @@ export function JobIntelligenceDashboard({ homePlace, matchingReady, jobs, sourc
 
         <section aria-label={t("Más filtros")} className="grid min-w-0 grid-cols-1 gap-3 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm [&>label]:min-w-0 sm:grid-cols-2 lg:grid-cols-4 xl:grid-cols-7">
           <label className="flex flex-col gap-1 text-xs font-medium text-slate-500">{t("Compatibilidad")}
-            <select value={minScore} onChange={(e) => setMinScore(e.target.value)} className="rounded-xl border border-slate-200 px-3 py-2.5 text-sm"><option value="match">{t("Solo compatibles")}</option><option value="80">{t("Encaje alto (≥ 80 %)")}</option><option value="50">{t("Encaje medio o alto (≥ 50 %)")}</option><option value="all">{t("Todas las ofertas")}</option></select></label>
+            <select value={minScore} onChange={(e) => setMinScore(e.target.value)} className="rounded-xl border border-slate-200 px-3 py-2.5 text-sm"><option value="match">{t("Solo compatibles")}</option><option value="unverified">{t("Por verificar")}</option><option value="80">{t("Encaje alto (≥ 80 %)")}</option><option value="50">{t("Encaje medio o alto (≥ 50 %)")}</option><option value="all">{t("Todas las ofertas")}</option></select></label>
           <label className="flex flex-col gap-1 text-xs font-medium text-slate-500">{t("Área profesional")}
             <select value={roleArea} onChange={(e) => setRoleArea(e.target.value)} className="rounded-xl border border-slate-200 px-3 py-2.5 text-sm"><option value="all">{t("Todas las áreas")}</option>{roleAreas.map((x) => <option key={x} value={x}>{t(x)}</option>)}</select></label>
           <label className="flex flex-col gap-1 text-xs font-medium text-slate-500">{t("Distancia desde")}
@@ -292,7 +307,8 @@ export function JobIntelligenceDashboard({ homePlace, matchingReady, jobs, sourc
                   onFavorite={(item) => run(() => toggleFavorite(item.id, !item.isFavorite))}
                   onStatus={(item, status) => run(() => setApplicationStatus(item.id, status))}
                   onPrepare={prepare}
-                  onDelete={(item) => remove([item.id])} />
+                  onDelete={(item) => remove([item.id])}
+                  onVerify={verify} />
               ))}
             </div>
           </section>

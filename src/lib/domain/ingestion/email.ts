@@ -1,4 +1,4 @@
-import { catalogueSkills, plainText } from "./feed";
+import { detectSkills, plainText } from "./feed";
 
 /** Job-alert senders accepted by the inbound endpoint. Anything else is ignored. */
 export const EMAIL_SOURCES = ["jobs-ch", "jobup", "indeed", "linkedin", "job-room", "ostjobs"] as const;
@@ -100,11 +100,7 @@ const ALERT_NOISE = /^(easily apply|just posted|new|neu|nouveau|nuevo|sponsored|
 
 /** Literal catalogue skills found in the visible alert text (title + snippet). Never inferred. */
 export function skillsInText(text: string): string[] {
-  const haystack = ` ${text.toLowerCase()} `;
-  return catalogueSkills.filter((skill) => {
-    const escaped = skill.toLowerCase().replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-    return new RegExp(`(?:^|[^a-z0-9])${escaped}(?:$|[^a-z0-9])`).test(haystack);
-  });
+  return detectSkills(text);
 }
 
 const GENERIC_LINK_TEXT = /^(apply|apply now|view job|see job|jetzt bewerben|bewerben|stelle ansehen|job ansehen|mehr erfahren|details|postuler|voir l'offre|ver oferta|more|mehr)$/i;
