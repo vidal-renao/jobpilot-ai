@@ -40,6 +40,7 @@ export function PackageWorkspace({ pkg, profiles, sendOptions }: { pkg: Applicat
     setMessage(ok);
     router.refresh();
   });
+  const reopen = () => run(() => restoreApplication(pkg.id), t("Vuelve a ser un borrador. Se ha quitado «Aplicado» y el seguimiento."));
   const setParagraph = (index: number, value: string) => setLetter((current) => ({ ...current, paragraphs: current.paragraphs.map((p, i) => (i === index ? value : p)) }));
   const download = (doc: string) => `/api/packages/${pkg.id}/${doc}`;
 
@@ -164,23 +165,45 @@ export function PackageWorkspace({ pkg, profiles, sendOptions }: { pkg: Applicat
         {draft ? (
           <div className="flex flex-col gap-3">
             {applied ? (
-              <div className="flex flex-wrap items-center gap-3">
-                <Button variant="primary" disabled aria-disabled="true">{t("Oferta aplicada")}</Button>
-                <p className="text-body-sm text-on-surface-variant">{pkg.application?.date ? `${t("Enviada el")} ${new Intl.DateTimeFormat(uiLocale, { day: "2-digit", month: "short", year: "numeric" }).format(new Date(`${pkg.application.date}T12:00:00`))}` : t("Ya consta como enviada en tus candidaturas.")}</p>
+              <div className="flex flex-col gap-3">
+                <div className="flex flex-wrap items-center gap-3">
+                  <Button variant="primary" disabled aria-disabled="true">{t("Oferta aplicada")}</Button>
+                  <p className="text-body-sm text-on-surface-variant">{pkg.application?.date ? `${t("Enviada el")} ${new Intl.DateTimeFormat(uiLocale, { day: "2-digit", month: "short", year: "numeric" }).format(new Date(`${pkg.application.date}T12:00:00`))}` : t("Ya consta como enviada en tus candidaturas.")}</p>
+                </div>
+                {pkg.application?.status === "applied" && <ReopenControl pending={pending} t={t} onConfirm={reopen} />}
               </div>
             ) : (
               <SendPanel packageId={pkg.id} jobUrl={pkg.job.url} options={sendOptions} letterDirty={dirty} />
             )}
           </div>
         ) : (
-          <div className="flex flex-wrap items-center gap-3">
+          <div className="flex flex-col gap-3">
             <p className="text-body-sm text-on-surface-variant">{t(STATUS[pkg.status])}</p>
-            <Button variant="secondary" disabled={pending} onClick={() => run(() => restoreApplication(pkg.id), t("Recuperada como borrador."))}>{t("Volver a borrador")}</Button>
+            {pkg.status === "sent"
+              ? (!pkg.application || pkg.application.status === "applied") && <ReopenControl pending={pending} t={t} onConfirm={reopen} />
+              : <div><Button variant="secondary" disabled={pending} onClick={reopen}>{t("Volver a borrador")}</Button></div>}
           </div>
         )}
         {message && <p className="mt-2 text-body-sm text-emerald-700">{message}</p>}
         {error && <p role="alert" className="mt-2 text-body-sm text-error">{t(error)}</p>}
       </Card>
+    </div>
+  );
+}
+
+/** "I have not sent it": two steps, so a stray tap never changes the record. */
+function ReopenControl({ pending, t, onConfirm }: { pending: boolean; t: (key: string) => string; onConfirm: () => void }) {
+  const [asking, setAsking] = useState(false);
+  if (!asking) {
+    return <div><Button variant="secondary" disabled={pending} onClick={() => setAsking(true)}>{t("No la he enviado: volver a borrador")}</Button></div>;
+  }
+  return (
+    <div className="flex flex-col gap-2 rounded-xl border border-amber-200 bg-amber-50 p-3">
+      <p className="text-body-sm font-medium text-amber-900">{t("¿Confirmas que no la has enviado? Se quitará «Aplicado», la fecha y el recordatorio de seguimiento, y podrás editar y enviar la candidatura.")}</p>
+      <div className="flex flex-wrap gap-2">
+        <Button variant="primary" disabled={pending} onClick={() => { setAsking(false); onConfirm(); }}>{t("Sí, volver a borrador")}</Button>
+        <Button variant="secondary" disabled={pending} onClick={() => setAsking(false)}>{t("Cancelar")}</Button>
+      </div>
     </div>
   );
 }

@@ -196,6 +196,21 @@ export async function decidePackage(id: string, decision: "sent" | "discarded" |
   const alreadySent = isSentApplication(current?.status as string | undefined);
   // An application already sent (recorded by hand, from the mailbox or a portal) is never discarded.
   if (decision === "discarded" && alreadySent) throw new DomainError("Esta oferta ya está aplicada: no se puede descartar.", "validation_failed");
+  // Back to draft = "I have not sent it": undo the "Aplicado" record, unless there is proof it was really sent.
+  if (decision === "draft" && alreadySent) {
+    if (current?.status !== "applied") throw new DomainError("Esta candidatura ya tiene respuesta del empleador (entrevista, rechazo u oferta): no se puede volver a borrador.", "validation_failed");
+    const [{ data: sentMail }, { data: sentByApp }] = await Promise.all([
+      client.from("application_mail_events").select("occurred_at").eq("user_id", userId).eq("job_id", pkg.job_id).eq("kind", "sent").limit(1),
+      client.from("notes").select("created_at").eq("user_id", userId).eq("job_id", pkg.job_id).like("body", "Enviada por correo desde JobPilot%").limit(1),
+    ]);
+    if (sentMail?.length || sentByApp?.length) {
+      throw new DomainError("Consta un correo de candidatura enviado para esta oferta: no se puede volver a borrador.", "validation_failed");
+    }
+    const { error: undoError } = await client.from("applications")
+      .update({ status: "preparing", application_date: null, follow_up_date: null, updated_at: new Date().toISOString() })
+      .eq("user_id", userId).eq("job_id", pkg.job_id).eq("status", "applied");
+    if (undoError) throw new DomainError("No se pudo quitar el estado «Aplicado».");
+  }
   const { data, error } = await client.from("application_packages")
     .update({ status: decision, decided_at: decision === "draft" ? null : new Date().toISOString() })
     .eq("id", id).eq("user_id", userId).select("job_id").maybeSingle();
