@@ -108,6 +108,8 @@ This diagram shows the target model, not the current catalog. Use the dated inve
 All 6 tables below are keyed by `user_id` referencing `profiles.id`, one-to-many except `master_personal_info` (one-to-one). Live in migration `jobpilot_phase2c_master_career_profile`, RLS enabled+forced, verified with 69 positive/negative isolation assertions (`SECURITY.md` §2, `supabase/tests/phase2c_rls_isolation.test.sql`). CRUD UI: `src/app/(dashboard)/profile/*`; domain logic: `src/lib/domain/career-profile/*`.
 
 ### `master_personal_info`
+
+*2026-10-18 (`work_commitment`):* `seeks_permanent`, `open_to_travel`, `open_to_relocation`, `open_to_on_call`, `flexible_hours` (boolean, default false) and `daily_language_id` (FK `master_languages`, `on delete set null`; trigger `check_daily_language_owner` requires a live language of the same user). Stated by the user, read only by the deterministic cover letter.
 Name, headline, location, contact details, links (LinkedIn/portfolio/GitHub), professional summary. One row per user.
 
 ### `master_work_experiences`

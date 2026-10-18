@@ -11,6 +11,7 @@ import {
 import { DomainError } from "@/lib/domain/shared/errors";
 import { personalInfoSchema, type PersonalInfoInput } from "@/lib/validations/career-profile";
 import type { PersonalInfo } from "@/lib/domain/career-profile/personal-info";
+import { saveWorkCommitment, type WorkCommitment } from "@/lib/domain/career-profile/commitment";
 
 export async function loadPersonalInfo(): Promise<ActionResult<PersonalInfo | null>> {
   try {
@@ -33,5 +34,15 @@ export async function savePersonalInfo(
     return actionOk(result);
   } catch (err) {
     return actionError(err instanceof DomainError ? err.message : "Could not save personal information.");
+  }
+}
+
+export async function saveCommitment(input: WorkCommitment): Promise<ActionResult<WorkCommitment>> {
+  try {
+    const result = await saveWorkCommitment(input);
+    revalidatePath("/profile");
+    return actionOk(result);
+  } catch (err) {
+    return actionError(err instanceof DomainError ? err.message : "No se pudo guardar tu disponibilidad.");
   }
 }
