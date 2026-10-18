@@ -4,8 +4,9 @@ import { describe, expect, it, vi } from "vitest";
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn(), refresh: vi.fn() }) }));
 const sendApplication = vi.hoisted(() => vi.fn());
 const restoreApplication = vi.hoisted(() => vi.fn());
+const updateLetter = vi.hoisted(() => vi.fn());
 vi.mock("@/app/(dashboard)/applications/package-actions", () => ({
-  confirmApplicationSent: vi.fn(), discardApplication: vi.fn(), rebuildApplication: vi.fn(), restoreApplication, updateContact: vi.fn(), updateLetter: vi.fn(), sendApplication,
+  confirmApplicationSent: vi.fn(), discardApplication: vi.fn(), rebuildApplication: vi.fn(), restoreApplication, updateContact: vi.fn(), updateLetter, sendApplication,
 }));
 import { PackageWorkspace } from "./package-workspace";
 import type { ApplicationPackage } from "@/lib/domain/applications/package";
@@ -109,5 +110,15 @@ describe("undoing a wrong «Aplicado»", () => {
     unmount();
     render(<PackageWorkspace pkg={{ ...base, status: "sent", application: { status: "interview", date: "2026-10-14" } }} profiles={[]} sendOptions={noAccount} />);
     expect(screen.queryByRole("button", { name: /volver a borrador/ })).toBeNull();
+  });
+});
+
+describe("company address", () => {
+  it("is editable and saved with the letter", async () => {
+    updateLetter.mockResolvedValue({ success: true, data: null });
+    render(<PackageWorkspace pkg={{ ...base, application: null }} profiles={[]} sendOptions={noAccount} />);
+    fireEvent.change(screen.getByRole("textbox", { name: "Dirección de la empresa" }), { target: { value: "Pfingstweidstrasse 60b\nCH-8005 Zürich" } });
+    fireEvent.click(screen.getByRole("button", { name: "Guardar carta" }));
+    await waitFor(() => expect(updateLetter).toHaveBeenCalledWith("p", expect.objectContaining({ recipient: ["Pfingstweidstrasse 60b", "CH-8005 Zürich"] })));
   });
 });

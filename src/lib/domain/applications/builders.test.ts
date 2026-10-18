@@ -190,3 +190,20 @@ describe("buildLetter: permanent position, commitment and daily language", () =>
     expect(text).not.toMatch(/Festanstellung|Pikett|ziehe ich|täglich/);
   });
 });
+
+describe("employer address in the letter", () => {
+  it("reads street and postal code literally from the location or the posting", async () => {
+    const { addressFrom } = await import("./letter");
+    expect(addressFrom("Pfingstweidstrasse 60b, 8005 Zürich")).toEqual(["Pfingstweidstrasse 60b", "CH-8005 Zürich"]);
+    expect(addressFrom(null, "Digitec Galaxus AG\nPfingstweidstrasse 60b\nCH - 8005 Zürich")).toEqual(["Pfingstweidstrasse 60b", "CH-8005 Zürich"]);
+    expect(addressFrom("Landstrasse 12, 9490 Vaduz")).toEqual(["Landstrasse 12", "FL-9490 Vaduz"]);
+    expect(addressFrom("Ubicación no indicada", "Wir freuen uns auf dich")).toBeNull();
+  });
+  it("the letter carries the address and the document block never prints «Ubicación no indicada»", async () => {
+    const { recipientLines } = await import("@/lib/documents/style");
+    const letter = buildLetter(buildApplicationCv(source("de", german)).cv, { position: "Supporter", company: "Digitec Galaxus AG", location: "Pfingstweidstrasse 60b, 8005 Zürich" }, [], "de");
+    expect(letter.recipient).toEqual(["Pfingstweidstrasse 60b", "CH-8005 Zürich"]);
+    expect(recipientLines("de", { company: "Digitec Galaxus AG", location: "x" }, letter.recipient)).toEqual(["Digitec Galaxus AG", "Pfingstweidstrasse 60b", "CH-8005 Zürich"]);
+    expect(recipientLines("de", { company: "Digitec Galaxus AG", location: "Ubicación no indicada" })).toEqual(["Digitec Galaxus AG"]);
+  });
+});

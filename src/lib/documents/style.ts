@@ -20,11 +20,13 @@ export const fileName = (kind: "CV" | "Letter", name: string, locale: DocumentLo
 
 export interface LetterRecipient { company: string | null; location: string | null; contact?: Contact | null }
 
-/** Address block: company, "z. H." line only when the contact person is known, place. */
-export function recipientLines(locale: DocumentLocale, job: LetterRecipient) {
+/** Address block: company, "z. H." line only when the contact person is known, then street and place. */
+export function recipientLines(locale: DocumentLocale, job: LetterRecipient, address?: string[]) {
   const contact = job.contact;
   const title = !contact || contact.gender === "x" ? "" : { de: contact.gender === "f" ? "Frau " : "Herr ", en: contact.gender === "f" ? "Ms " : "Mr ", es: contact.gender === "f" ? "Sra. " : "Sr. " }[locale];
   const attention = contact ? `${{ de: "z. H. ", en: "Attn: ", es: "A la atención de " }[locale]}${title}${contact.name}` : null;
   const company = job.company && !/not specified|no indicada|nicht angegeben/i.test(job.company) ? job.company : null;
-  return [company, attention, job.location].filter((v): v is string => Boolean(v));
+  // The letter's own address lines win; otherwise the published place (never "Ubicación no indicada").
+  const place = address?.length ? address : job.location && !/not specified|no indicada|nicht angegeben/i.test(job.location) ? [job.location] : [];
+  return [company, attention, ...place].filter((v): v is string => Boolean(v));
 }

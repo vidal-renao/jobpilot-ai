@@ -1,6 +1,7 @@
 import { normalizeText } from "@/lib/catalogue/roles";
+import { placeOf } from "@/lib/catalogue/places";
 import { skillsInText } from "@/lib/domain/ingestion/email";
-import { contactFromPosting } from "@/lib/domain/applications/letter";
+import { addressFrom, contactFromPosting } from "@/lib/domain/applications/letter";
 import { canonicalPortalUrl, type JobDraft } from "./link-import";
 
 export const MAX_POSTING_TEXT = 30_000;
@@ -42,7 +43,11 @@ export function draftFromPostingText(input: string): JobDraft {
   const after = lines.slice(titleIndex + 1, titleIndex + 6).filter((line) => !NOISE.test(line) && !PLACE.test(line) && !WORKLOAD.test(line) && line.length <= 80);
   const company = (cmp?.[1].trim() || after[0] || "").slice(0, 300);
 
-  const place = lines.map((line) => line.match(PLACE)?.[1]).find(Boolean) ?? "";
+  // Place: "Zürich, ZH" style line, else a known Swiss/Liechtenstein town on its own in the header
+  // ("Zurich"; a trailing "AG"/"ZH" is ignored so "Muster AG" is never Aarau); the full postal address wins when the text states it (used for the letter).
+  const address = addressFrom(text);
+  const headerTown = lines.slice(0, 15).filter((line) => line.length <= 40).map((line) => placeOf(line.replace(/\b\d{2,3}\s*%.*$/, "").replace(/[\s,]+[A-Z]{2}\s*$/, ""))?.name).find(Boolean);
+  const place = address ? `${address[0]}, ${address[1].replace(/^(CH|FL)-/, "")}` : lines.map((line) => line.match(PLACE)?.[1]).find(Boolean) ?? headerTown ?? "";
   const headerText = lines.slice(0, 15).join(" ");
   const workload = (title.match(WORKLOAD) ?? headerText.match(WORKLOAD))?.[1]?.replace(/\s+/g, "") ?? null;
 
