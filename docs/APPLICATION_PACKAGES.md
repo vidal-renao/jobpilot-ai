@@ -59,3 +59,4 @@ Jobs page: compatibility (matches only / ≥ 75 / ≥ 55 / all jobs), profession
 - `cvs.template_id = 'application-v2'` snapshots (version 2 schema); the CV studio keeps listing only `standard-v1`.
 - Photo: `master_personal_info.photo_url` (filled by the portfolio sync), fetched server-side over https only, no redirects, 5 s, 2 MB, JPEG/PNG.
 - Tests: `src/lib/domain/applications/builders.test.ts`, `supabase/tests/application_packages.test.sql`.
+- Undo a wrong «Aplicado» (2026-10-18): «No la he enviado: volver a borrador» (two-step confirmation) reverts the package to draft and the application from `applied` to `preparing`, clearing the date and the follow-up. Refused when a real send is recorded (mailbox `sent` event or «Enviada por correo desde JobPilot» note) or the employer already answered (interview/rejected/offer). Before this fix «Volver a borrador» left the application as `applied`, so the package stayed locked.

@@ -3,8 +3,9 @@ import { describe, expect, it, vi } from "vitest";
 
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn(), refresh: vi.fn() }) }));
 const sendApplication = vi.hoisted(() => vi.fn());
+const restoreApplication = vi.hoisted(() => vi.fn());
 vi.mock("@/app/(dashboard)/applications/package-actions", () => ({
-  confirmApplicationSent: vi.fn(), discardApplication: vi.fn(), rebuildApplication: vi.fn(), restoreApplication: vi.fn(), updateContact: vi.fn(), updateLetter: vi.fn(), sendApplication,
+  confirmApplicationSent: vi.fn(), discardApplication: vi.fn(), rebuildApplication: vi.fn(), restoreApplication, updateContact: vi.fn(), updateLetter: vi.fn(), sendApplication,
 }));
 import { PackageWorkspace } from "./package-workspace";
 import type { ApplicationPackage } from "@/lib/domain/applications/package";
@@ -90,4 +91,23 @@ describe("package decision buttons", () => {
     expect(screen.getByText("Confirma el envío")).toBeInTheDocument();
   });
 
+});
+
+describe("undoing a wrong «Aplicado»", () => {
+  it("a package marked as sent can go back to draft after a two-step confirmation", async () => {
+    restoreApplication.mockResolvedValue({ success: true, data: null });
+    render(<PackageWorkspace pkg={{ ...base, status: "sent", application: { status: "applied", date: "2026-10-14" } }} profiles={[]} sendOptions={noAccount} />);
+    fireEvent.click(screen.getByRole("button", { name: "No la he enviado: volver a borrador" }));
+    expect(restoreApplication).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole("button", { name: "Sí, volver a borrador" }));
+    await waitFor(() => expect(restoreApplication).toHaveBeenCalledWith("p"));
+  });
+
+  it("a draft that only shows «Aplicado» from the tracker can also be reopened; never after an interview", () => {
+    const { unmount } = render(<PackageWorkspace pkg={{ ...base, application: { status: "applied", date: "2026-10-14" } }} profiles={[]} sendOptions={noAccount} />);
+    expect(screen.getByRole("button", { name: "No la he enviado: volver a borrador" })).toBeInTheDocument();
+    unmount();
+    render(<PackageWorkspace pkg={{ ...base, status: "sent", application: { status: "interview", date: "2026-10-14" } }} profiles={[]} sendOptions={noAccount} />);
+    expect(screen.queryByRole("button", { name: /volver a borrador/ })).toBeNull();
+  });
 });

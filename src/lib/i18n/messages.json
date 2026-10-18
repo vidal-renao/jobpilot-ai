@@ -4628,5 +4628,40 @@
     "en": "Check your availability details.",
     "de": "Prüfe deine Verfügbarkeitsangaben.",
     "es": "Revisa los datos de disponibilidad."
+  },
+  "No la he enviado: volver a borrador": {
+    "en": "I have not sent it: back to draft",
+    "de": "Nicht gesendet: zurück zum Entwurf",
+    "es": "No la he enviado: volver a borrador"
+  },
+  "¿Confirmas que no la has enviado? Se quitará «Aplicado», la fecha y el recordatorio de seguimiento, y podrás editar y enviar la candidatura.": {
+    "en": "Confirm you have not sent it? «Applied», the date and the follow-up reminder are removed, and you can edit and send the application.",
+    "de": "Bestätigst du, dass du sie nicht gesendet hast? «Beworben», das Datum und die Nachfass-Erinnerung werden entfernt, und du kannst die Bewerbung bearbeiten und senden.",
+    "es": "¿Confirmas que no la has enviado? Se quitará «Aplicado», la fecha y el recordatorio de seguimiento, y podrás editar y enviar la candidatura."
+  },
+  "Sí, volver a borrador": {
+    "en": "Yes, back to draft",
+    "de": "Ja, zurück zum Entwurf",
+    "es": "Sí, volver a borrador"
+  },
+  "Vuelve a ser un borrador. Se ha quitado «Aplicado» y el seguimiento.": {
+    "en": "It is a draft again. «Applied» and the follow-up were removed.",
+    "de": "Wieder ein Entwurf. «Beworben» und die Nachfass-Erinnerung wurden entfernt.",
+    "es": "Vuelve a ser un borrador. Se ha quitado «Aplicado» y el seguimiento."
+  },
+  "Consta un correo de candidatura enviado para esta oferta: no se puede volver a borrador.": {
+    "en": "An application e-mail was sent for this job: it cannot go back to draft.",
+    "de": "Für diese Stelle wurde eine Bewerbungs-E-Mail gesendet: Zurück zum Entwurf ist nicht möglich.",
+    "es": "Consta un correo de candidatura enviado para esta oferta: no se puede volver a borrador."
+  },
+  "Esta candidatura ya tiene respuesta del empleador (entrevista, rechazo u oferta): no se puede volver a borrador.": {
+    "en": "The employer already answered (interview, rejection or offer): it cannot go back to draft.",
+    "de": "Der Arbeitgeber hat bereits geantwortet (Interview, Absage oder Angebot): Zurück zum Entwurf ist nicht möglich.",
+    "es": "Esta candidatura ya tiene respuesta del empleador (entrevista, rechazo u oferta): no se puede volver a borrador."
+  },
+  "No se pudo quitar el estado «Aplicado».": {
+    "en": "«Applied» could not be removed.",
+    "de": "«Beworben» konnte nicht entfernt werden.",
+    "es": "No se pudo quitar el estado «Aplicado»."
   }
 }
