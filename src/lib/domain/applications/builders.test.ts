@@ -165,8 +165,14 @@ describe("buildLetter: permanent position, commitment and daily language", () =>
     expect(letter.paragraphs[1]).toMatch(/^Derzeit arbeite ich selbstständig/);
     expect(letter.paragraphs[2]).toBe("Mein nächster Schritt ist bewusst eine Festanstellung: Ich möchte mich langfristig in ein Team einbringen, Verantwortung übernehmen und gemeinsam mit Muster AG wachsen.");
     expect(text).toContain("Ich will arbeiten – und ich bin bereit, mich vom ersten Tag an voll einzubringen. Pikettdienst ist, wie in Ihrem Inserat beschrieben, für mich kein Hindernis, sondern Teil der Aufgabe. Auch Reisetätigkeit und flexible Arbeitszeiten sind für mich selbstverständlich. Für die richtige Stelle ziehe ich auch um.");
-    expect(text).toContain("Mein Deutsch (B2) nutze ich täglich – im Beruf wie im Alltag –, verständige mich gut und bilde mich laufend weiter.");
+    expect(text).toContain("Mein Deutsch nutze ich täglich – im Beruf wie im Alltag –, verständige mich gut und bilde mich laufend weiter.");
     expect(letter.paragraphs.length).toBeLessThanOrEqual(8);
+  });
+
+  it("states the permanent goal even when the letter cites an earlier employer", () => {
+    const letter = buildLetter(freelanceCv("de"), { ...job, position: "ICT Supporter" }, ["Microsoft 365", "VLAN"], "de", null, all);
+    expect(letter.paragraphs[1]).toMatch(/^Besonders relevant für diese Stelle ist meine Erfahrung als IT-Support Spezialist bei Lutelco/);
+    expect(letter.paragraphs[2]).toMatch(/^Derzeit arbeite ich selbstständig als IT & KI Solutions Engineer\. Mein nächster Schritt ist bewusst eine Festanstellung/);
   });
 
   it("mentions only what the user ticked, in English and Spanish too", () => {
@@ -176,7 +182,7 @@ describe("buildLetter: permanent position, commitment and daily language", () =>
     expect(en).toContain("My next step is a deliberate one: a permanent position.");
     const es = buildLetter(freelanceCv("es"), job, [], "es", null, all).paragraphs.join("\n");
     expect(es).toContain("Las guardias, como indica su anuncio, son para mí parte del trabajo, no un obstáculo. También los viajes y la flexibilidad horaria son algo natural para mí.");
-    expect(es).toContain("Uso el alemán (B2) a diario");
+    expect(es).toContain("Uso el alemán a diario");
   });
 
   it("without stated commitment the letter adds nothing about it", () => {
