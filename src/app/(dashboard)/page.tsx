@@ -6,8 +6,8 @@ import { getPersonalInfo } from "@/lib/domain/career-profile/personal-info";
 import { calendarDate, followUpReminders } from "@/lib/domain/applications/reminders";
 import { Icon } from "@/components/ui/icon";
 import { getSettings } from "@/lib/domain/settings";
-import { getActiveSkills, getActiveProfile } from "@/lib/domain/professional-profile/active";
-import { profileMatch } from "@/lib/domain/matching/profile-match";
+import { getMatchCandidates } from "@/lib/domain/professional-profile/active";
+import { bestProfileMatch } from "@/lib/domain/matching/profile-match";
 import Link from "next/link";
 import { DownloadAppCard } from "@/components/pwa/download-app";
 import { installQr } from "@/lib/pwa/qr";
@@ -15,7 +15,6 @@ import { installQr } from "@/lib/pwa/qr";
 import { createClient } from "@/lib/supabase/server";
 import { getSessionUser } from "@/lib/domain/shared/auth-context";
 
-type Match = { job_id: string; match_score: number; recommendation: string; why_match: string };
 type Job = { id: string; position: string; location: string; company_id: string; source_name: string; date_posted: string | null; first_seen_at: string; verified_url: string };
 type Company = { id: string; name: string };
 
@@ -35,14 +34,14 @@ export default async function DashboardPage() {
     { data: sources, error: sourcesError },
     { data: runs, error: runsError },
     applicationsResult,
-    skills, settings, personal, { active }, qr,
+    candidates, settings, personal, qr,
   ] = await Promise.all([
     fetchAllRows((from, to) => supabase.from("jobs").select("id,position,location,company_id,source_name,date_posted,first_seen_at,key_skills,verified_url").eq("status", "active").not("verified_url", "is", null).or(freshJobsFilter()).order("id").range(from, to)),
     supabase.from("companies").select("id,name"),
     supabase.from("source_registry").select("slug,name,status,last_ingested_at"),
     supabase.from("search_runs").select("started_at,completed_at,jobs_discovered,jobs_validated,jobs_active").order("started_at", { ascending: false }).limit(1),
     user ? supabase.from("applications").select("id,job_id,status,follow_up_date").eq("user_id", user.id) : Promise.resolve({ data: [], error: null }),
-    getActiveSkills(), getSettings(), getPersonalInfo(), getActiveProfile(), installQr(),
+    getMatchCandidates(), getSettings(), getPersonalInfo(), installQr(),
   ]);
 
   const applications = applicationsResult.data ?? [];
@@ -53,12 +52,13 @@ export default async function DashboardPage() {
   const reminders = followUpReminders(applications, calendarDate(new Date(), settings.timezone));
   const due = reminders.filter(item => item.timing !== "upcoming");
   const matches = (jobs ?? []).flatMap((job) => {
-    const match = profileMatch({position:job.position,key_skills:job.key_skills ?? [],location:job.location},active,skills);
-    return match ? [{ job_id: job.id, ...match }] : [];
-  }).sort((a, b) => b.match_score - a.match_score);
+    const match = bestProfileMatch({position:job.position,key_skills:job.key_skills ?? [],location:job.location},candidates);
+    return match ? [{ job_id: job.id, first_seen_at: job.first_seen_at, ...match }] : [];
+  // Verified percentages first; «Por verificar» (no percentage) after them, newest first.
+  }).sort((a, b) => (b.match_score ?? -1) - (a.match_score ?? -1) || b.first_seen_at.localeCompare(a.first_seen_at));
   const companyMap = new Map((companies as Company[] | null)?.map((company) => [company.id, company.name]) ?? []);
   const jobMap = new Map((jobs as Job[] | null)?.map((job) => [job.id, job]) ?? []);
-  const topMatches = (matches as Match[] | null)?.slice(0, 5).flatMap((match) => {
+  const topMatches = matches.slice(0, 5).flatMap((match) => {
     const job = jobMap.get(match.job_id);
     if (!job) return [];
     return [{ ...match, job, company: companyMap.get(job.company_id) ?? "Empresa no indicada" }];
@@ -67,7 +67,8 @@ export default async function DashboardPage() {
   const interviewCount = applications.filter((application) => application.status === "interview").length;
   const appliedCount = applications.filter((application) => ["applied", "interview", "offer"].includes(application.status)).length;
   const activeSources = (sources ?? []).filter((source) => source.status === "active" && source.slug === "greenhouse").length;
-  const bestMatch = Math.max(...((matches as Match[] | null)?.map((match) => match.match_score) ?? []), 0);
+  const verified = matches.flatMap((match) => match.match_score === null ? [] : [match.match_score]);
+  const bestMatch = verified.length ? Math.max(...verified) : null;
   const lastRun = runs?.[0] ?? null;
 
   return (
@@ -89,7 +90,7 @@ export default async function DashboardPage() {
 
       <section className="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-5 [&>*:last-child]:col-span-2 sm:[&>*:last-child]:col-span-1">
         <Metric value={matches.length} label={t("Compatibles verificadas")} />
-        <Metric value={matches.length ? `${bestMatch}%` : "—"} label={t("Coincidencia de habilidades")} />
+        <Metric value={bestMatch === null ? "—" : `${bestMatch}%`} label={t("Coincidencia de habilidades")} />
         <Metric value={activeSources} label={t("Fuentes habilitadas")} />
         <Metric value={appliedCount} label={t("En proceso")} />
         <Metric value={interviewCount} label={t("Entrevistas")} />
@@ -99,7 +100,7 @@ export default async function DashboardPage() {
         <section className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
           <div className="flex items-center justify-between gap-3">
             <div>
-              <p className="text-xs font-semibold uppercase tracking-[0.16em] text-blue-700">{t("Según tu perfil activo")}</p>
+              <p className="text-xs font-semibold uppercase tracking-[0.16em] text-blue-700">{t("Según tus perfiles profesionales")}</p>
               <h2 className="mt-1 text-xl font-semibold text-slate-950">{t("Ofertas para explorar")}</h2>
             </div>
             <Link href="/jobs" className="text-sm font-semibold text-blue-700 hover:underline">{t("Ver todas →")}</Link>
@@ -107,10 +108,10 @@ export default async function DashboardPage() {
           <div className="mt-4 divide-y divide-slate-100">
             {topMatches.map((item) => (
               <div key={item.job_id} className="flex items-start gap-3 py-4 sm:items-center sm:gap-4">
-                <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-slate-950 text-sm font-bold text-white sm:h-12 sm:w-12 sm:text-base">{item.match_score}%</div>
+                <div title={item.match_score === null ? t("Por verificar") : undefined} className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl text-sm font-bold sm:h-12 sm:w-12 sm:text-base ${item.match_score === null ? "bg-slate-200 text-slate-600" : "bg-slate-950 text-white"}`}>{item.match_score === null ? "?" : `${item.match_score}%`}</div>
                 <div className="min-w-0 flex-1">
                   <a href={item.job.verified_url} target="_blank" rel="noreferrer" className="line-clamp-2 font-semibold leading-snug text-slate-950 hover:text-blue-700">{item.job.position}<span aria-hidden className="ml-1 text-blue-700">↗</span></a>
-                  <p className="mt-1 truncate text-sm text-slate-500">{item.company} · {item.job.location} · {item.job.source_name}</p>
+                  <p className="mt-1 truncate text-sm text-slate-500">{item.company} · {item.job.location} · {item.profileName}</p>
                 </div>
                 <span className="hidden rounded-full bg-blue-50 px-2.5 py-1 text-xs font-semibold text-blue-700 sm:inline">{t(item.recommendation)}</span>
               </div>

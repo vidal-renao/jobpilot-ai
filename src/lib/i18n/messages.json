@@ -4443,5 +4443,95 @@
     "en": "Apply on the website",
     "de": "Auf der Website bewerben",
     "es": "Aplicar en la web"
+  },
+  "Por verificar": {
+    "en": "To verify",
+    "de": "Zu prüfen",
+    "es": "Por verificar"
+  },
+  "anuncio sin habilidades suficientes": {
+    "en": "posting lists too few skills",
+    "de": "Inserat nennt zu wenige Skills",
+    "es": "anuncio sin habilidades suficientes"
+  },
+  "Perfil con el mejor encaje": {
+    "en": "Profile with the best fit",
+    "de": "Profil mit der besten Übereinstimmung",
+    "es": "Perfil con el mejor encaje"
+  },
+  "Por verificar: el anuncio no lista habilidades suficientes. Ábrelo para comprobar los requisitos.": {
+    "en": "To verify: the posting lists too few skills. Open it to check the requirements.",
+    "de": "Zu prüfen: Das Inserat nennt zu wenige Skills. Öffne es, um die Anforderungen zu prüfen.",
+    "es": "Por verificar: el anuncio no lista habilidades suficientes. Ábrelo para comprobar los requisitos."
+  },
+  "Sin habilidades suficientes en el anuncio: no damos un porcentaje inventado.": {
+    "en": "Too few skills in the posting: we don't make up a percentage.",
+    "de": "Zu wenige Skills im Inserat: Wir erfinden keinen Prozentwert.",
+    "es": "Sin habilidades suficientes en el anuncio: no damos un porcentaje inventado."
+  },
+  "Verificar encaje": {
+    "en": "Verify fit",
+    "de": "Passung prüfen",
+    "es": "Verificar encaje"
+  },
+  "Pega aquí el texto completo del anuncio (abre la oferta, selecciona todo y copia)": {
+    "en": "Paste the full posting text here (open the offer, select all and copy)",
+    "de": "Füge hier den vollständigen Inseratstext ein (Stelle öffnen, alles markieren und kopieren)",
+    "es": "Pega aquí el texto completo del anuncio (abre la oferta, selecciona todo y copia)"
+  },
+  "Comprobando…": {
+    "en": "Checking…",
+    "de": "Wird geprüft…",
+    "es": "Comprobando…"
+  },
+  "Calcular encaje": {
+    "en": "Calculate fit",
+    "de": "Passung berechnen",
+    "es": "Calcular encaje"
+  },
+  "Compatibles con tus perfiles": {
+    "en": "Compatible with your profiles",
+    "de": "Passend zu deinen Profilen",
+    "es": "Compatibles con tus perfiles"
+  },
+  "con porcentaje": {
+    "en": "with percentage",
+    "de": "mit Prozentwert",
+    "es": "con porcentaje"
+  },
+  "por verificar": {
+    "en": "to verify",
+    "de": "zu prüfen",
+    "es": "por verificar"
+  },
+  "habilidades detectadas · encaje recalculado": {
+    "en": "skills detected · fit recalculated",
+    "de": "Skills erkannt · Passung neu berechnet",
+    "es": "habilidades detectadas · encaje recalculado"
+  },
+  "habilidades detectadas, insuficientes para un porcentaje. Sigue «Por verificar».": {
+    "en": "skills detected, not enough for a percentage. Still «To verify».",
+    "de": "Skills erkannt, zu wenige für einen Prozentwert. Bleibt «Zu prüfen».",
+    "es": "habilidades detectadas, insuficientes para un porcentaje. Sigue «Por verificar»."
+  },
+  "Según tus perfiles profesionales": {
+    "en": "Based on your professional profiles",
+    "de": "Nach deinen Berufsprofilen",
+    "es": "Según tus perfiles profesionales"
+  },
+  "Solo puedes verificar ofertas añadidas a tu cuenta (alertas, enlaces o altas manuales).": {
+    "en": "You can only verify jobs added to your account (alerts, links or manual entries).",
+    "de": "Du kannst nur Stellen prüfen, die zu deinem Konto gehören (Alerts, Links oder manuelle Einträge).",
+    "es": "Solo puedes verificar ofertas añadidas a tu cuenta (alertas, enlaces o altas manuales)."
+  },
+  "No se pudo guardar la verificación. Inténtalo de nuevo.": {
+    "en": "The verification could not be saved. Please try again.",
+    "de": "Die Prüfung konnte nicht gespeichert werden. Bitte versuche es erneut.",
+    "es": "No se pudo guardar la verificación. Inténtalo de nuevo."
+  },
+  "No se pudo verificar la oferta.": {
+    "en": "The job could not be verified.",
+    "de": "Die Stelle konnte nicht geprüft werden.",
+    "es": "No se pudo verificar la oferta."
   }
 }

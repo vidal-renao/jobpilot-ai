@@ -2,8 +2,8 @@ import { plainText } from "@/lib/domain/ingestion/feed";
 import { fetchAllRows } from "@/lib/supabase/fetch-all";
 import { freshJobsFilter } from "@/lib/domain/jobs/freshness";
 import { getSettings } from "@/lib/domain/settings";
-import { getActiveSkills, getActiveProfile } from "@/lib/domain/professional-profile/active";
-import { profileMatch } from "@/lib/domain/matching/profile-match";
+import { getActiveProfile, getMatchCandidates } from "@/lib/domain/professional-profile/active";
+import { bestProfileMatch, type ProfileMatch } from "@/lib/domain/matching/profile-match";
 import { JobIntelligenceDashboard } from "@/components/features/jobs/job-intelligence-dashboard";
 import { withTransientSupabaseRetry } from "@/lib/supabase/query-retry";
 import { createClient } from "@/lib/supabase/server";
@@ -13,13 +13,6 @@ import { ROLE_AREA_LABELS, roleGroup } from "@/lib/catalogue/roles";
 import { getPersonalInfo } from "@/lib/domain/career-profile/personal-info";
 
 type CompanyRow = { id: string; name: string };
-type MatchRow = {
-  job_id: string;
-  match_score: number;
-  recommendation: string;
-  why_match: string;
-  gaps: string[];
-};
 type ApplicationRow = { job_id: string; status: string };
 
 const preview = (text: string | null) => (text && text.length > 240 ? `${text.slice(0, 240).replace(/\s+\S*$/, "")} …` : text);
@@ -42,7 +35,7 @@ export default async function JobsPage({ searchParams }: { searchParams: Promise
     { data: runs, error: runsError },
     { data: health, error: healthError },
     { data: packages, error: packagesError },
-    skills, settings, { active }, person,
+    candidates, settings, { active }, person,
   ] = await Promise.all([
     withTransientSupabaseRetry(() => fetchAllRows((from, to) =>
       supabase
@@ -63,7 +56,7 @@ export default async function JobsPage({ searchParams }: { searchParams: Promise
     supabase.from("search_runs").select("started_at,completed_at,jobs_discovered,jobs_validated,jobs_active").order("started_at", { ascending: false }).limit(1),
     supabase.from("ingestion_state").select("status").in("source_key",["greenhouse","smartrecruiters"]),
     user ? supabase.from("application_packages").select("id,job_id,status").eq("user_id", user.id) : Promise.resolve({ data: [], error: null }),
-    getActiveSkills(), getSettings(), getActiveProfile(), getPersonalInfo(),
+    getMatchCandidates(), getSettings(), getActiveProfile(), getPersonalInfo(),
   ]);
 
   if (jobsError) {
@@ -74,12 +67,13 @@ export default async function JobsPage({ searchParams }: { searchParams: Promise
     throw new Error("No se pudieron cargar los datos. Intenta de nuevo.");
   }
 
-  const matches = (jobsData ?? []).flatMap((job) => {
-    const match = profileMatch({position:job.position,key_skills:job.key_skills ?? [],location:job.location},active,skills);
-    return match ? [{ job_id: job.id, ...match }] : [];
-  }).sort((a, b) => b.match_score - a.match_score);
+  // Every job is checked against all owned profiles; the best explainable match wins.
+  const matchMap = new Map<string, ProfileMatch>((jobsData ?? []).flatMap((job) => {
+    const match = bestProfileMatch({ position: job.position, key_skills: job.key_skills ?? [], location: job.location }, candidates);
+    return match ? [[job.id as string, match] as const] : [];
+  }));
+  const matchingReady = candidates.some((candidate) => candidate.skills.length > 0);
   const companyMap = new Map((companies as CompanyRow[] | null)?.map((company) => [company.id, company.name]) ?? []);
-  const matchMap = new Map((matches as MatchRow[] | null)?.map((match) => [match.job_id, match]) ?? []);
   const favoriteSet = new Set((favorites ?? []).map((favorite) => favorite.job_id));
   const packageMap = new Map((packages ?? []).map((pkg) => [pkg.job_id as string, { id: pkg.id as string, status: pkg.status as string }]));
   const applicationMap = new Map((applications as ApplicationRow[] | null)?.map((application) => [application.job_id, application]) ?? []);
@@ -105,8 +99,11 @@ export default async function JobsPage({ searchParams }: { searchParams: Promise
       // Card preview only: the first ~240 characters keep the page light on phones.
       summary: preview(job.description_summary ? plainText(job.description_summary) : null),
       score: match?.match_score ?? null,
+      matchState: match ? (match.skillsVerified ? "verified" as const : "unverified" as const) : null,
+      matchProfile: match?.profileName ?? null,
       recommendation: match?.recommendation ?? null,
       whyMatch: match?.why_match ?? null,
+      owned: Boolean(user && job.owner_user_id === user.id),
       isFavorite: favoriteSet.has(job.id),
       applicationStatus: application?.status ?? "not_applied",
       packageId: packageMap.get(job.id)?.id ?? null,
@@ -122,5 +119,5 @@ export default async function JobsPage({ searchParams }: { searchParams: Promise
   // Dynamic Server Component: capture one request timestamp for stable hydration.
   // eslint-disable-next-line react-hooks/purity
   const requestTime = Date.now();
-  return <JobIntelligenceDashboard homePlace={placeOf(person?.location)?.name ?? null} ingestionStatus={health?.length === 2 && health.every(source => source.status === "success") ? "success" : "pending"} profileName={active?.name ?? ""} matchingReady={Boolean(active && skills.length)} timezone={settings.timezone} jobSort={settings.job_sort} now={requestTime} key={`${active?.id ?? "none"}:${skills.length > 0}:${q ?? ""}`} initialQuery={q ?? ""} jobs={jobs} sources={sources ?? []} lastRun={runs?.[0] ?? null} />;
+  return <JobIntelligenceDashboard homePlace={placeOf(person?.location)?.name ?? null} ingestionStatus={health?.length === 2 && health.every(source => source.status === "success") ? "success" : "pending"} profileName={candidates.length > 1 ? candidates.map((candidate) => candidate.profile.name).join(" + ") : active?.name ?? ""} matchingReady={matchingReady} timezone={settings.timezone} jobSort={settings.job_sort} now={requestTime} key={`${matchingReady}:${q ?? ""}`} initialQuery={q ?? ""} jobs={jobs} sources={sources ?? []} lastRun={runs?.[0] ?? null} />;
 }

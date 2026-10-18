@@ -1,11 +1,11 @@
 import {describe,it,expect} from "vitest";
-import {profileMatch,canonicalSkill} from "./profile-match";
+import {profileMatch,canonicalSkill,bestProfileMatch,expandEvidence} from "./profile-match";
 const skills=[{id:"real-react",display_name:"React 19"},{id:"real-linux",display_name:"Linux"},{id:"real-next",display_name:"Next.js 16"},{id:"real-dns",display_name:"DNS/DHCP"}];
 const fullstack={name:"Fullstack & AI",target_role:"Desarrollador Fullstack & Especialista IT"};
 const systems={name:"IT Systems",target_role:"Ingeniero de Sistemas TI"};
 describe("profile-aware evidence",()=>{
  it("changes the compatible set even when profiles share the same skills",()=>{
-  const web={position:"Frontend Software Engineer",key_skills:["React","Next.js"]};
+  const web={position:"Frontend Software Engineer",key_skills:["React","Next.js","Linux"]};
   const infra={position:"Systems Administrator",key_skills:["Linux","DNS","DHCP"]};
   expect(profileMatch(web,fullstack,skills)?.match_score).toBe(100);
   expect(profileMatch(web,systems,skills)).toBeNull();
@@ -17,8 +17,8 @@ describe("profile-aware evidence",()=>{
   expect(profileMatch(job,fullstack,skills)).toBeNull();
   expect(profileMatch(job,fullstack,[])).toBeNull();
   expect(profileMatch(job,null,skills)).toBeNull();
-  const result=profileMatch({...job,key_skills:["React","Python"]},fullstack,skills);
-  expect(result?.match_score).toBe(50);expect(result?.evidence).toEqual([{requirement:"react",masterSkillId:"real-react"}]);
+  const result=profileMatch({...job,key_skills:["React","Python","SQL","Docker"]},fullstack,skills);
+  expect(result?.match_score).toBe(25);expect(result?.evidence).toEqual([{requirement:"react",masterSkillId:"real-react"}]);
  });
  it("does not recommend development roles on Linux alone",()=>{expect(profileMatch({position:"Kernel Software Engineer",key_skills:["Linux","C++"]},fullstack,skills)).toBeNull();});
  it("does not recommend leadership or architecture on shared tools alone",()=>{
@@ -29,24 +29,57 @@ describe("profile-aware evidence",()=>{
   expect(canonicalSkill("Java")).not.toBe(canonicalSkill("JavaScript"));
  });
 });
-describe("matching v2: alerts without descriptions and location",()=>{
- const itSkills=[{id:"m365",display_name:"Microsoft 365"},{id:"ad",display_name:"Active Directory"}];
- it("scores a compatible alert from the role only and flags unverified skills",()=>{
-  const r=profileMatch({position:"ICT Supporter:in 60 - 80%",key_skills:[],location:"Basel"},systems,itSkills);
+describe("matching v3: no inflated scores, both profiles, coherent offers",()=>{
+ const itSkills=[{id:"m365",display_name:"Microsoft 365"},{id:"ad",display_name:"Active Directory"},{id:"itil",display_name:"ITIL"}];
+ it("never gives a percentage when the posting lists no skills (the 83 % bug)",()=>{
+  const r=profileMatch({position:"Fullstack Web Developer",key_skills:[],location:"Zürich, ZH"},fullstack,skills);
+  expect(r?.match_score).toBeNull();
   expect(r?.skillsVerified).toBe(false);
+  expect(r?.recommendation).toBe("Por verificar");
   expect(r?.gaps).toEqual(["Sin descripción completa: habilidades no verificadas"]);
-  expect(r?.match_score).toBe(Math.round(75*0.7+100*0.3));
-  expect(r?.why_match).toContain("Suiza");
+  expect(r?.why_match).toContain("habilidades por verificar");
  });
- it("prefers Swiss and Liechtenstein jobs over remote and abroad",()=>{
-  const at=(location:string)=>profileMatch({position:"System Administrator",key_skills:["Microsoft 365","Active Directory"],location},systems,itSkills)!.match_score;
+ it("needs at least three listed skills before scoring",()=>{
+  const r=profileMatch({position:"System Engineer Linux",key_skills:["Linux"],location:"Luzern, LU"},systems,skills);
+  expect(r?.match_score).toBeNull();
+  expect(r?.why_match).toContain("1/1 habilidades publicadas, insuficiente para puntuar");
+ });
+ it("prefers Swiss and Liechtenstein jobs and drops offers outside CH/FL",()=>{
+  const at=(location:string)=>profileMatch({position:"System Administrator",key_skills:["Microsoft 365","Active Directory","ITIL"],location},systems,itSkills)?.match_score;
   expect(at("8180 Bülach, ZH")).toBe(100);
   expect(at("Schaan")).toBe(100);
-  expect(at("Remote, EMEA")).toBeLessThan(100);
-  expect(at("Remote, EMEA")).toBeGreaterThan(at("Austin, Texas"));
+  expect(at("Remote, EMEA")).toBe(85);
+  for(const location of ["Austin, Texas","Madrid (On-site)","Spain (Remote)","Office Based - Taipei, Taiwan","Chemnitz (On-site)","Home Based - Americas"])expect(at(location)).toBeUndefined();
  });
  it("still rejects incompatible roles and zero-overlap listings",()=>{
   expect(profileMatch({position:"AI Research Engineer - Human Data",key_skills:[],location:"Zürich, ZH"},systems,itSkills)).toBeNull();
   expect(profileMatch({position:"System Administrator",key_skills:["SAP"],location:"Basel"},systems,itSkills)).toBeNull();
+ });
+ it("drops training places, lead/staff tracks, designers and titles built on technologies outside the profile",()=>{
+  for(const position of ["Hochschulpraktikant*in Software Entwicklung","Software Engineer Intern","Working Student: ICT Supporter 60%","Young Graduate in Data and Software Engineering","Staff Software Engineer, Shopping Graph","IT Service Desk Operations Lead","Teamleitung IT Support","UX Designer - Infrastructure","Golang Software Engineer","C++/Rust Graphics Software Engineer","Software Engineer Java 80-100%","Embedded Linux Senior Software Engineer","Python Software Engineer","SLAM Software Engineer","ICT-System Engineer Citrix 80–100 %"]){
+   expect(profileMatch({position,key_skills:[],location:"Zürich, ZH"},fullstack,skills),position).toBeNull();
+   expect(profileMatch({position,key_skills:[],location:"Zürich, ZH"},systems,itSkills),position).toBeNull();
+  }
+  expect(profileMatch({position:"IT Supporter Go-Live Rollout",key_skills:[],location:"Basel"},systems,itSkills)).not.toBeNull();
+  // A technology in the title is fine when the profile has it.
+  expect(profileMatch({position:"Python Software Engineer",key_skills:[],location:"Zürich, ZH"},fullstack,[...skills,{id:"py",display_name:"Python"}])).not.toBeNull();
+ });
+ it("keeps sales and qualifier uses of 'software' out of development",()=>{
+  expect(profileMatch({position:"Embedded Devices Software Solution Sales Manager",key_skills:["Linux","React","Next.js"]},fullstack,skills)).toBeNull();
+  expect(profileMatch({position:"Product Lead Electronic Technical Logbook at SWISS Aviation Software",key_skills:[],location:"Allschwil, BL"},fullstack,skills)).toBeNull();
+ });
+ it("evaluates every profile and keeps the best one, verified before unverified",()=>{
+  const candidates=[{profile:{id:"f",...fullstack},skills},{profile:{id:"s",...systems},skills:itSkills}];
+  const it_=bestProfileMatch({position:"IT Support Engineer",key_skills:["Microsoft 365","Active Directory","ITIL"],location:"Basel, BS"},candidates);
+  expect(it_?.profileName).toBe("IT Systems");expect(it_?.match_score).toBe(100);
+  const dev=bestProfileMatch({position:"Full Stack Developer",key_skills:[],location:"Basel, BS"},candidates);
+  expect(dev?.profileName).toBe("Fullstack & AI");expect(dev?.match_score).toBeNull();
+  expect(bestProfileMatch({position:"Koch / Köchin",key_skills:[],location:"Basel"},candidates)).toBeNull();
+ });
+ it("reads grouped profile labels as the skills they name",()=>{
+  const names=expandEvidence([{id:"1",display_name:"Exchange/Outlook"},{id:"2",display_name:"Windows 10/11"},{id:"3",display_name:"Entra ID e Intune (laboratorio propio)"},{id:"4",display_name:"Centro de administración M365"}]).map(s=>s.display_name);
+  expect(names).toEqual(expect.arrayContaining(["Exchange","Outlook","Windows 10","Windows 11","Entra ID","Intune","Microsoft 365"]));
+  const r=profileMatch({position:"IT Supporter",key_skills:["Exchange","Intune","Windows 11"],location:"Basel"},systems,[{id:"x",display_name:"Exchange/Outlook"},{id:"y",display_name:"Entra ID e Intune (laboratorio propio)"},{id:"z",display_name:"Windows 10/11"}]);
+  expect(r?.match_score).toBe(100);
  });
 });

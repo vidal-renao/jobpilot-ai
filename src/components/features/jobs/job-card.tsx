@@ -21,12 +21,17 @@ export type RadarJob = {
   verifiedAt: string;
   summary: string | null;
   score: number | null;
+  /** verified: percentage from listed skills · unverified: compatible role, too few skills · null: not compatible. */
+  matchState: "verified" | "unverified" | null;
+  matchProfile: string | null;
   recommendation: string | null;
   whyMatch: string | null;
   isFavorite: boolean;
   applicationStatus: string;
   packageId: string | null;
   deletable: boolean;
+  /** Private to this user (alert, link, manual): the user may complete it with the posting text. */
+  owned: boolean;
   area: string | null;
   coords: { lat: number; lon: number } | null;
   workMode: WorkMode;
@@ -65,6 +70,7 @@ type Props = {
   onStatus: (job: RadarJob, status: string) => void;
   onPrepare: (job: RadarJob) => void;
   onDelete: (job: RadarJob) => void;
+  onVerify: (job: RadarJob, text: string) => Promise<string | null>;
 };
 
 const shortDate = (value: string | number, locale: string) =>
@@ -72,8 +78,9 @@ const shortDate = (value: string | number, locale: string) =>
 const ago = (days: number, locale: string) => new Intl.RelativeTimeFormat(locale, { numeric: "auto" }).format(-days, "day");
 const daysSince = (value: number, now: number) => Math.max(0, Math.floor((now - value) / 86_400_000));
 
-export function JobCard({ job, t, locale, now, distance, selected, pending, preparing, onSelect, onFavorite, onStatus, onPrepare, onDelete }: Props) {
+export function JobCard({ job, t, locale, now, distance, selected, pending, preparing, onSelect, onFavorite, onStatus, onPrepare, onDelete, onVerify }: Props) {
   const [confirming, setConfirming] = useState(false);
+  const unverified = job.matchState === "unverified";
   const level = matchLevel(job.score);
   const style = LEVEL_STYLES[level];
   const inAppDays = daysSince(new Date(job.firstSeenAt).getTime(), now);
@@ -99,7 +106,7 @@ export function JobCard({ job, t, locale, now, distance, selected, pending, prep
             {job.location}{distance !== null ? ` · ≈ ${distance} km` : ""} · {job.workload ?? t("Pensum no indicado")}{job.contractType ? ` · ${job.contractType}` : ""}
           </p>
         </div>
-        <MatchFlag score={job.score} t={t} />
+        <MatchFlag score={job.score} t={t} unverified={unverified} />
       </div>
 
       <div className="mt-3 flex flex-wrap gap-1.5 pl-8 text-xs">
@@ -109,6 +116,7 @@ export function JobCard({ job, t, locale, now, distance, selected, pending, prep
         {postedDays !== null && <span className={`rounded-full px-2.5 py-1 ${postedDays > 30 ? "bg-amber-50 text-amber-800" : "bg-slate-100 text-slate-700"}`}>{t("Publicada")} {ago(postedDays, locale)}</span>}
         {job.workMode === "remote" && <span className="rounded-full bg-indigo-50 px-2.5 py-1 font-medium text-indigo-700">{t("Remoto")}</span>}
         {job.workMode === "hybrid" && <span className="rounded-full bg-indigo-50 px-2.5 py-1 font-medium text-indigo-700">{t("Híbrido")}</span>}
+        {job.matchProfile && <span title={t("Perfil con el mejor encaje")} className="rounded-full bg-violet-50 px-2.5 py-1 font-medium text-violet-700">{t("Perfil")}: {job.matchProfile}</span>}
         {job.area && <span className="rounded-full bg-slate-100 px-2.5 py-1 text-slate-700">{t(job.area)}</span>}
         <span className="rounded-full bg-slate-100 px-2.5 py-1 text-slate-700">{job.sourceName}</span>
         {job.salary && <span className="rounded-full bg-emerald-50 px-2.5 py-1 font-medium text-emerald-700">{job.salary}</span>}
@@ -121,6 +129,7 @@ export function JobCard({ job, t, locale, now, distance, selected, pending, prep
           <p className="mt-1">{job.whyMatch}</p>
         </details>
       )}
+      {unverified && <VerifyFit job={job} t={t} pending={pending} onVerify={onVerify} />}
       {job.skills.length > 0 && (
         <div className="mt-3 flex flex-wrap gap-1.5 pl-8">
           {job.skills.slice(0, 6).map((skill) => <span key={skill} className="rounded-lg border border-slate-200 px-2 py-0.5 text-xs text-slate-600">{skill}</span>)}
@@ -152,5 +161,48 @@ export function JobCard({ job, t, locale, now, distance, selected, pending, prep
         </div>
       </div>
     </article>
+  );
+}
+
+/**
+ * «Verificar encaje»: the alert has no description, so the user pastes the posting text to get a real,
+ * skill-based percentage. Shared catalogue jobs cannot be edited; the user opens the offer instead.
+ */
+function VerifyFit({ job, t, pending, onVerify }: { job: RadarJob; t: (key: string) => string; pending: boolean; onVerify: Props["onVerify"] }) {
+  const [open, setOpen] = useState(false);
+  const [text, setText] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  const fieldId = `verify-${job.id}`;
+  if (!job.owned) {
+    return <p className="mt-3 ml-8 rounded-xl bg-slate-50 px-3 py-2 text-xs text-slate-600">{t("Por verificar: el anuncio no lista habilidades suficientes. Ábrelo para comprobar los requisitos.")}</p>;
+  }
+  const submit = async () => {
+    setBusy(true); setError("");
+    const message = await onVerify(job, text);
+    setBusy(false);
+    if (message) { setError(message); return; }
+    setOpen(false); setText("");
+  };
+  return (
+    <div className="mt-3 ml-8 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-700">
+      {!open ? (
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <span className="text-xs">{t("Sin habilidades suficientes en el anuncio: no damos un porcentaje inventado.")}</span>
+          <button type="button" disabled={pending} onClick={() => setOpen(true)} className="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-800 hover:bg-slate-100 disabled:opacity-50">{t("Verificar encaje")}</button>
+        </div>
+      ) : (
+        <div className="flex flex-col gap-2">
+          <label htmlFor={fieldId} className="text-xs font-semibold text-slate-700">{t("Pega aquí el texto completo del anuncio (abre la oferta, selecciona todo y copia)")}</label>
+          <textarea id={fieldId} value={text} onChange={(e) => setText(e.target.value)} rows={5} maxLength={30000} className="w-full rounded-lg border border-slate-300 bg-white p-2 text-sm outline-none ring-blue-500 focus:ring-2" />
+          {error && <p role="alert" className="text-xs text-red-700">{t(error)}</p>}
+          <div className="flex flex-wrap gap-2">
+            <button type="button" disabled={busy || text.trim().length < 200} onClick={submit} className="rounded-lg bg-slate-950 px-3 py-1.5 text-xs font-semibold text-white hover:bg-slate-800 disabled:opacity-50">{busy ? t("Comprobando…") : t("Calcular encaje")}</button>
+            <button type="button" disabled={busy} onClick={() => { setOpen(false); setError(""); }} className="rounded-lg px-3 py-1.5 text-xs font-medium hover:bg-slate-200">{t("Cancelar")}</button>
+            <a href={job.directJobUrl} target="_blank" rel="noreferrer" className="rounded-lg px-3 py-1.5 text-xs font-medium text-blue-700 hover:bg-blue-50">{t("Abrir oferta ↗")}</a>
+          </div>
+        </div>
+      )}
+    </div>
   );
 }

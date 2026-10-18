@@ -17,20 +17,28 @@ function Flag({ className = "" }: { className?: string }) {
   );
 }
 
-/** Score badge with a coloured flag; the label is always present for colour-blind users. */
-export function MatchFlag({ score, t, size = "md" }: { score: number | null; t: (key: string) => string; size?: "md" | "sm" }) {
+/**
+ * Score badge with a coloured flag; the label is always present for colour-blind users.
+ * `unverified`: compatible role but the posting lists too few skills — grey, no percentage.
+ */
+export function MatchFlag({ score, t, size = "md", unverified = false }: { score: number | null; t: (key: string) => string; size?: "md" | "sm"; unverified?: boolean }) {
   const level = matchLevel(score);
   const style = LEVEL_STYLES[level];
+  const label = unverified ? "Por verificar" : matchLabel(level);
   return (
-    <div className={`flex shrink-0 flex-col items-center justify-center rounded-2xl ${style.badge} ${size === "md" ? "h-16 w-16" : "h-11 w-11"}`} title={t(matchLabel(level))}>
-      <Flag className={size === "md" ? "h-4 w-4 opacity-90" : "h-3 w-3 opacity-90"} />
-      <span className={`font-bold leading-none ${size === "md" ? "mt-1 text-lg" : "text-sm"}`}>{score === null ? "—" : `${score}%`}</span>
-      <span className="sr-only">{t(matchLabel(level))}</span>
+    <div className={`flex shrink-0 flex-col items-center justify-center rounded-2xl text-center ${style.badge} ${size === "md" ? "h-16 w-16" : "h-11 w-11"}`} title={t(label)}>
+      {unverified
+        ? <span aria-hidden="true" className={`font-bold leading-none ${size === "md" ? "text-xl" : "text-base"}`}>?</span>
+        : <Flag className={size === "md" ? "h-4 w-4 opacity-90" : "h-3 w-3 opacity-90"} />}
+      <span className={`font-bold leading-none ${unverified ? `mt-1 ${size === "md" ? "text-[10px]" : "sr-only"}` : size === "md" ? "mt-1 text-lg" : "text-sm"}`}>
+        {unverified ? t("Por verificar") : score === null ? "—" : `${score}%`}
+      </span>
+      {!unverified && <span className="sr-only">{t(label)}</span>}
     </div>
   );
 }
 
-/** Legend of the four bands (shown once above the list). */
+/** Legend of the four bands plus «Por verificar» (shown once above the list). */
 export function MatchLegend({ t }: { t: (key: string) => string }) {
   const items: { level: MatchLevel; range: string }[] = [
     { level: "high", range: "≥ 80 %" }, { level: "medium", range: "50–79 %" }, { level: "low", range: "30–49 %" }, { level: "minimal", range: "< 30 %" },
@@ -43,6 +51,10 @@ export function MatchLegend({ t }: { t: (key: string) => string }) {
           <span className="font-medium text-slate-700">{t(matchLabel(level))}</span> {range}
         </li>
       ))}
+      <li className="flex items-center gap-1.5">
+        <span className={`h-2.5 w-2.5 rounded-full ${LEVEL_STYLES.none.dot}`} aria-hidden="true" />
+        <span className="font-medium text-slate-700">{t("Por verificar")}</span> {t("anuncio sin habilidades suficientes")}
+      </li>
     </ul>
   );
 }

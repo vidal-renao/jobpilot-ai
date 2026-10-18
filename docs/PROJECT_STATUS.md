@@ -12,7 +12,7 @@ target-state material; they are not an up-to-date feature inventory.
 | Area | Current behavior / source |
 |---|---|
 | Identity and career data | Supabase authentication, password recovery, owned Master Career Profile and Professional Profile selections. `src/app/(dashboard)/profile/`, `src/lib/domain/career-profile/`, `src/lib/domain/professional-profile/`. |
-| Matching | Request-scoped, explainable selected-skill comparison for an owned profile. No LLM-generated hiring probability; legacy global matches are quarantined. `docs/MULTIUSER_RELEASE.md`, `src/lib/domain/matching/`. |
+| Matching | Request-scoped, explainable skill coverage evaluated against **all** owned profiles (best one shown with its profile). Fewer than 3 listed skills → «Por verificar» (no percentage); training places, lead tracks, off-stack titles and places outside CH/FL are not compatible. «Verificar encaje» completes own alerts from pasted text. No LLM-generated hiring probability; legacy global matches are quarantined. `docs/MATCHING.md`, `src/lib/domain/matching/`. |
 | Documents and CVs | Private PDF validation/text extraction, owned immutable CV snapshots and PDF export. `/profile/resumes` is canonical; `/profile/cvs` redirects. `docs/WORKSPACE_COMPLETION.md`. |
 | Job discovery | Bounded employer-board radar, private email-derived jobs, server-side link import, pasted posting text (copied job pages, e.g. Indeed), manual entries, filters and deletion of eligible owned jobs. `docs/AUTOMATIC_RADAR.md`, `docs/EMAIL_INGESTION.md`, `docs/DATABASE.md` §8.1. |
 | Applications | Tracker, notes, follow-ups, review inbox, job-focused CV/letter packages and PDF/DOCX download. Documents use deterministic templates and existing facts/translations, not LLM generation. Sending remains a user action: apply on the employer site, or (opt-in) send the reviewed e-mail with letter + CV from a `Mail.Send` mailbox after explicit confirmation. `docs/APPLICATION_PACKAGES.md`. |
@@ -90,7 +90,7 @@ npm run test:database
 The database command requires Python 3 plus `initdb`, `pg_ctl`, `psql` on PATH.
 It creates its own loopback-only cluster and synthetic fixtures; it must never
 target the shared Supabase project. The runner executes an explicit SQL-test list including `link_import`,
-`mail_status` and `delete_user_job`, now using guarded synthetic local fixtures. CI definition: `.github/workflows/quality.yml`.
+`mail_status`, `delete_user_job` and `enrich_user_job`, now using guarded synthetic local fixtures. CI definition: `.github/workflows/quality.yml`.
 
 For documentation/agent-only work, validate references and native adapter loading;
 do not add tests that merely repeat the Markdown text. Report commands actually

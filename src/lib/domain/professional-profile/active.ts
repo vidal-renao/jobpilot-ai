@@ -5,6 +5,7 @@ import { createClient } from "@/lib/supabase/server";
 import { requireUserId } from "@/lib/domain/shared/auth-context";
 import { DomainError } from "@/lib/domain/shared/errors";
 import type { SkillEvidence } from "@/lib/domain/matching/score";
+import type { ProfileCandidate } from "@/lib/domain/matching/profile-match";
 
 export const ACTIVE_PROFILE_COOKIE = "jobpilot-active-profile";
 export const getActiveProfile = cache(async () => {
@@ -20,16 +21,22 @@ export const getActiveProfile = cache(async () => {
   return { userId, profiles, active };
 });
 
-export const getActiveSkills = cache(async (): Promise<SkillEvidence[]> => {
-  const { userId, active } = await getActiveProfile();
-  if (!active) return [];
+/** Every owned profile with its included skills (two queries in total), for best-of-profiles matching. */
+export const getMatchCandidates = cache(async (): Promise<ProfileCandidate[]> => {
+  const { userId, profiles } = await getActiveProfile();
+  if (!profiles.length) return [];
   const client = await createClient();
   const { data: links, error: linkError } = await client.from("pp_skills")
-    .select("master_skill_id").eq("professional_profile_id", active.id).eq("include", true);
+    .select("professional_profile_id,master_skill_id").in("professional_profile_id", profiles.map((profile) => profile.id)).eq("include", true);
   if (linkError) throw new DomainError("Could not load profile skill references");
-  if (!links?.length) return [];
-  const { data, error } = await client.from("master_skills").select("id,display_name")
-    .eq("user_id", userId).is("deleted_at", null).in("id", links.map((link) => link.master_skill_id));
+  const ids = [...new Set((links ?? []).map((link) => link.master_skill_id as string))];
+  const { data: skills, error } = ids.length
+    ? await client.from("master_skills").select("id,display_name").eq("user_id", userId).is("deleted_at", null).in("id", ids)
+    : { data: [], error: null };
   if (error) throw new DomainError("Could not load owned skills");
-  return data ?? [];
+  const byId = new Map((skills ?? []).map((skill) => [skill.id as string, skill as SkillEvidence]));
+  return profiles.map((profile) => ({
+    profile: { id: profile.id, name: profile.name, target_role: profile.target_role },
+    skills: (links ?? []).filter((link) => link.professional_profile_id === profile.id).flatMap((link) => byId.get(link.master_skill_id as string) ?? []),
+  }));
 });

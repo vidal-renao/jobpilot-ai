@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { draftFromPostingText, portalUrlInText } from "./posting-text";
+import { draftFromPostingText, portalUrlInText, titleAppearsInText } from "./posting-text";
 
 // Copied from an Indeed job page on a phone (links kept as Markdown by the browser).
 const INDEED = `IT Support Engineer
@@ -46,5 +46,14 @@ describe("draftFromPostingText", () => {
     expect(portalUrlInText("see https://ch.indeed.com/jobs?q=it&vjk=254979cba65e27c8.")).toBe("https://ch.indeed.com/viewjob?jk=254979cba65e27c8");
     expect(portalUrlInText("no link here")).toBeNull();
     expect(draftFromPostingText("").quality).toBe("none");
+  });
+});
+
+describe("titleAppearsInText", () => {
+  it("accepts the posting of the saved title and rejects a different one", () => {
+    const text = "IT Support Engineer\nNSC Global\nBasel, BS\nVollständige Stellenbeschreibung\nSupport für Windows.";
+    expect(titleAppearsInText("IT Support Engineer (m/w/d) 80-100%", text)).toBe(true);
+    expect(titleAppearsInText("Fullstack Web Developer", text)).toBe(false);
+    expect(titleAppearsInText("ICT-Supporter:in 100 %", "Wir suchen eine/n ICT Supporter:in für unser Team")).toBe(true);
   });
 });

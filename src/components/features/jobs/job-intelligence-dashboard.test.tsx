@@ -1,9 +1,9 @@
 import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-const mocks = vi.hoisted(() => ({ deleteJobs: vi.fn(), refresh: vi.fn(), push: vi.fn() }));
+const mocks = vi.hoisted(() => ({ deleteJobs: vi.fn(), enrichJob: vi.fn(), refresh: vi.fn(), push: vi.fn() }));
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push: mocks.push, refresh: mocks.refresh }) }));
-vi.mock("@/app/(dashboard)/jobs/actions", () => ({ deleteJobs: mocks.deleteJobs, setApplicationStatus: vi.fn(), toggleFavorite: vi.fn() }));
+vi.mock("@/app/(dashboard)/jobs/actions", () => ({ deleteJobs: mocks.deleteJobs, enrichJob: mocks.enrichJob, setApplicationStatus: vi.fn(), toggleFavorite: vi.fn() }));
 vi.mock("@/app/(dashboard)/applications/package-actions", () => ({ prepareApplication: vi.fn() }));
 const previewText = vi.hoisted(() => vi.fn());
 vi.mock("@/app/(dashboard)/jobs/import-actions", () => ({ previewLink: vi.fn(), previewText, saveLinkedJob: vi.fn() }));
@@ -13,8 +13,8 @@ const NOW = new Date("2026-10-17T12:00:00Z").getTime();
 const job = (over: Record<string, unknown>) => ({
   id: "j", position: "IT Supporter", company: "Acme", location: "Basel", contractType: null, workload: "100%", skills: [],
   datePosted: null, firstSeenAt: "2026-10-17T05:54:00Z", salary: null, sourceName: "Jobs.ch", directJobUrl: "https://example.ch/j",
-  verifiedAt: "2026-10-17T05:54:00Z", summary: null, score: 85, recommendation: null, whyMatch: null, isFavorite: false,
-  applicationStatus: "not_applied", packageId: null, deletable: false, area: null, coords: null, workMode: "onsite" as const, workloadMax: 100, ...over,
+  verifiedAt: "2026-10-17T05:54:00Z", summary: null, score: 85, matchState: "verified" as "verified" | "unverified" | null, matchProfile: "IT Systems" as string | null, recommendation: null, whyMatch: null, isFavorite: false,
+  applicationStatus: "not_applied", packageId: null, deletable: false, owned: false, area: null, coords: null, workMode: "onsite" as const, workloadMax: 100, ...over,
 });
 const render_ = (jobs: ReturnType<typeof job>[]) => render(
   <JobIntelligenceDashboard homePlace="Basel" matchingReady ingestionStatus="success" profileName="IT Systems" timezone="Europe/Zurich" jobSort="recent" now={NOW} jobs={jobs} sources={[]} lastRun={null} />);
@@ -41,7 +41,7 @@ describe("job radar", () => {
   });
 
   it("hero metrics jump to the matching jobs (favourites shown even when not compatible)", () => {
-    render_([job({ id: "a", position: "Compatible role" }), job({ id: "b", position: "Saved frontend role", score: null, isFavorite: true })]);
+    render_([job({ id: "a", position: "Compatible role" }), job({ id: "b", position: "Saved frontend role", score: null, matchState: null, isFavorite: true })]);
     expect(screen.queryByText("Saved frontend role")).toBeNull();
     fireEvent.click(screen.getByRole("button", { name: /^Favoritas: 1/ }));
     expect(screen.getByText("Saved frontend role")).toBeInTheDocument();
@@ -78,5 +78,42 @@ describe("job radar", () => {
     await waitFor(() => expect(previewText).toHaveBeenCalled());
     expect(await screen.findByDisplayValue("NSC Global")).toBeInTheDocument();
     expect(search).toHaveValue("");
+  });
+  it("shows «Por verificar» (grey, no percentage) for compatible jobs without enough skills, after verified ones", () => {
+    render_([job({ id: "u", position: "Unverified role", score: null, matchState: "unverified" }), job({ id: "v", position: "Verified role", score: 64 }), job({ id: "x", position: "Not compatible", score: null, matchState: null })]);
+    const flag = screen.getByTitle("Por verificar");
+    expect(flag).toHaveClass("bg-slate-200");
+    expect(flag).not.toHaveTextContent("%");
+    expect(screen.queryByText("Not compatible")).toBeNull();
+    const titles = screen.getAllByRole("heading", { level: 3 }).map((h) => h.textContent);
+    expect(titles).toEqual(["Verified role", "Unverified role"]);
+    for (const card of screen.getAllByRole("article")) expect(within(card).getByText("Perfil: IT Systems")).toBeInTheDocument();
+    fireEvent.change(screen.getByRole("combobox", { name: "Compatibilidad" }), { target: { value: "unverified" } });
+    expect(screen.queryByText("Verified role")).toBeNull();
+    expect(screen.getByText("Unverified role")).toBeInTheDocument();
+  });
+
+  it("verifies an own alert with the pasted posting text; shared jobs only get a hint", async () => {
+    mocks.enrichJob.mockResolvedValue({ success: true, data: { skills: ["Microsoft 365", "Active Directory", "ITIL"], verified: true } });
+    render_([job({ id: "own", position: "Own alert", score: null, matchState: "unverified", owned: true }), job({ id: "shared", position: "Shared alert", score: null, matchState: "unverified" })]);
+    expect(screen.getByText(/Ábrelo para comprobar los requisitos/)).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Verificar encaje" }));
+    const calc = screen.getByRole("button", { name: "Calcular encaje" });
+    expect(calc).toBeDisabled();
+    const text = "Own alert ".repeat(30);
+    fireEvent.change(screen.getByLabelText(/Pega aquí el texto completo del anuncio/), { target: { value: text } });
+    fireEvent.click(calc);
+    await waitFor(() => expect(mocks.enrichJob).toHaveBeenCalledWith("own", text));
+    expect(await screen.findByText(/3 habilidades detectadas · encaje recalculado/)).toBeInTheDocument();
+    expect(mocks.refresh).toHaveBeenCalled();
+  });
+
+  it("keeps the panel open with the reason when the text belongs to another posting", async () => {
+    mocks.enrichJob.mockResolvedValue({ success: false, error: "El texto no parece de esta oferta: no aparece «Own alert». Revisa que has copiado el anuncio correcto." });
+    render_([job({ id: "own", position: "Own alert", score: null, matchState: "unverified", owned: true })]);
+    fireEvent.click(screen.getByRole("button", { name: "Verificar encaje" }));
+    fireEvent.change(screen.getByLabelText(/Pega aquí el texto completo del anuncio/), { target: { value: "x".repeat(250) } });
+    fireEvent.click(screen.getByRole("button", { name: "Calcular encaje" }));
+    expect(await screen.findByRole("alert")).toHaveTextContent("no parece de esta oferta");
   });
 });

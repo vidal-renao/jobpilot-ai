@@ -10,7 +10,7 @@ import { listCertifications } from "@/lib/domain/career-profile/certifications";
 import { listSkills } from "@/lib/domain/career-profile/skills";
 import { listLanguages } from "@/lib/domain/career-profile/languages";
 import { getProfessionalProfile, listSelections } from "@/lib/domain/professional-profile";
-import { profileMatch } from "@/lib/domain/matching/profile-match";
+import { isBetterMatch, profileMatch, type ProfileMatch } from "@/lib/domain/matching/profile-match";
 import { applicationCvSchema, buildApplicationCv, type ApplicationCv } from "./cv-builder";
 import { buildLetter, contactFromPosting, contactSchema, letterSchema, salutationFor, type Contact, type Letter } from "./letter";
 import { focusCv, jobFocus } from "./relevance";
@@ -41,13 +41,14 @@ async function chooseProfile(userId: string, job: PackageJob, requested?: string
     if (!chosen) throw new DomainError("Perfil no disponible.", "not_found");
     return chosen;
   }
-  let best: { profile: (typeof profiles)[number]; score: number } | null = null;
+  // Same rule as the radar: verified beats «Por verificar», then the higher score.
+  let best: { profile: (typeof profiles)[number]; match: ProfileMatch } | null = null;
   for (const profile of profiles) {
     const links = await client.from("pp_skills").select("master_skill_id").eq("professional_profile_id", profile.id).eq("include", true);
     const ids = (links.data ?? []).map((link) => link.master_skill_id);
     const skills = ids.length ? (await client.from("master_skills").select("id,display_name").eq("user_id", userId).is("deleted_at", null).in("id", ids)).data ?? [] : [];
     const match = profileMatch({ position: job.position, key_skills: job.key_skills, location: job.location }, profile, skills);
-    if (match && (!best || match.match_score > best.score)) best = { profile, score: match.match_score };
+    if (match && isBetterMatch(match, best?.match ?? null)) best = { profile, match };
   }
   return best?.profile ?? profiles[0];
 }
