@@ -2,7 +2,11 @@ import { skillCoverage, type SkillEvidence } from "./score";
 import { normalizeText, roleGroup } from "@/lib/catalogue/roles";
 import { locationFit } from "./location";
 
-const skillAliases:Record<string,string>={"next js":"nextjs","node js":"nodejs","react js":"react","reactjs":"react","m365":"microsoft 365","office 365":"microsoft 365","ms 365":"microsoft 365","apis rest":"rest","rest api":"rest","rest apis":"rest","vmware vsphere":"vmware"};
+const skillAliases:Record<string,string>={"next js":"nextjs","node js":"nodejs","react js":"react","reactjs":"react","m365":"microsoft 365","office 365":"microsoft 365","ms 365":"microsoft 365","apis rest":"rest","rest api":"rest","rest apis":"rest","vmware vsphere":"vmware",
+  // Closed phrase list (PHRASE_SKILLS): each language's wording counts as the same skill.
+  "windows clients":"windows client","windows client":"windows client",
+  "peripheriegerate":"peripherals","peripherie":"peripherals","peripherals":"peripherals",
+  "drucker":"printers","printers":"printers"};
 export function canonicalSkill(value:string) {
   const normalized=normalizeText(value).replace(/^(react|next js|node js|windows server) \d+(?: \d+)*$/,"$1");
   return skillAliases[normalized] ?? normalized;
@@ -15,7 +19,12 @@ export function canonicalSkill(value:string) {
 const EVIDENCE_EXPANSIONS:Record<string,string[]>={
   "dns dhcp":["DNS","DHCP"],
   "exchange outlook":["Exchange","Outlook"],
-  "windows 10 11":["Windows 10","Windows 11"],
+  "windows 10 11":["Windows 10","Windows 11","Windows clients"],
+  "windows 10":["Windows clients"],
+  "windows 11":["Windows clients"],
+  "impresoras y perifericos":["Printers","Peripherals"],
+  "printers and peripherals":["Printers","Peripherals"],
+  "drucker und peripheriegerate":["Printers","Peripherals"],
   "entra id e intune laboratorio propio":["Entra ID","Intune"],
   "centro de administracion m365":["Microsoft 365"],
   "group policy":["Group Policy","GPO"],

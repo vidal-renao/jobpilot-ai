@@ -10,7 +10,10 @@ export interface JobDraft {
   existingJobId?: string | null;
   title: string;
   company: string;
+  /** Workplace (where the job is done). */
   location: string;
+  /** Employer's postal address as stated in the posting ("Street 1, 8005 Zürich"); used only for the letter. */
+  companyAddress?: string | null;
   workload: string | null;
   datePosted: string | null;
   summary: string | null;
@@ -27,6 +30,7 @@ export const jobDraftSchema = z.object({
   title: z.string().trim().min(2).max(300),
   company: z.string().trim().max(300),
   location: z.string().trim().max(300),
+  companyAddress: z.string().trim().max(300).nullable().optional(),
   workload: z.string().trim().max(50).nullable(),
   datePosted: z.iso.date().nullable(),
   summary: z.string().trim().max(2000).nullable(),

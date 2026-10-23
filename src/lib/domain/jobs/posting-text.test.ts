@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { draftFromPostingText, portalUrlInText, titleAppearsInText } from "./posting-text";
+import { draftFromPostingText, portalUrlInText, titleAppearsInText, workplaceInText } from "./posting-text";
 
 // Copied from an Indeed job page on a phone (links kept as Markdown by the browser).
 const INDEED = `IT Support Engineer
@@ -61,6 +61,36 @@ describe("titleAppearsInText", () => {
 describe("place and address from pasted posting text", () => {
   it("finds a header town without canton and the full address when stated", () => {
     expect(draftFromPostingText("(Junior) Software Engineer - Logistics Platform (w/m/d)\nDigitec Galaxus AG\nZurich\n80% - 100%\nProduct Development\nWir suchen dich.").location).toBe("Zürich");
-    expect(draftFromPostingText("System Engineer\nMuster AG\nIhre Aufgaben\nKontakt: Muster AG, Pfingstweidstrasse 60b, 8005 Zürich").location).toBe("Pfingstweidstrasse 60b, 8005 Zürich");
+    const withAddress = draftFromPostingText("System Engineer\nMuster AG\nIhre Aufgaben\nKontakt: Muster AG, Pfingstweidstrasse 60b, 8005 Zürich");
+    expect(withAddress.location).toBe("Zürich");
+    expect(withAddress.companyAddress).toBe("Pfingstweidstrasse 60b, 8005 Zürich");
+  });
+});
+
+// Agency posting: the workplace is labelled; the agency's own office address sits in the footer.
+const AGENCY = `IT Supporter (Onsite) 100%
+Oniko AG
+Anstellungsort: Basel
+Festanstellung
+Deine Aufgaben
+Du betreust die Anwender vor Ort und löst Probleme mit Windows-Arbeitsplätzen, Hardware und Peripheriegeräten.
+Dein Profil
+Erfahrung im IT-Support, sehr gute Deutschkenntnisse.
+Kontakt: Oniko AG, Tägerhardstrasse 119a, 5430 Wettingen, 056 484 22 00`;
+
+describe("labelled workplace vs. employer address", () => {
+  it("keeps the Anstellungsort as workplace and the footer address only for the letter", () => {
+    const draft = draftFromPostingText(AGENCY);
+    expect(draft.location).toBe("Basel");
+    expect(draft.companyAddress).toBe("Tägerhardstrasse 119a, 5430 Wettingen");
+    expect(draft.company).toBe("Oniko AG");
+    expect(draft.skills).toEqual(expect.arrayContaining(["Hardware", "Windows-Clients", "Peripheriegeräte"]));
+  });
+
+  it("reads the label on its own line and ignores 'Standort' without a colon", () => {
+    expect(workplaceInText("Systemtechniker\nArbeitsort\nZug\nDeine Aufgaben")).toBe("Zug");
+    expect(workplaceInText("Work location: Basel, BS")).toBe("Basel, BS");
+    expect(workplaceInText("Unser Standort in Zürich wächst")).toBeNull();
+    expect(workplaceInText("Anstellungsort: irgendwo im Ausland")).toBeNull();
   });
 });

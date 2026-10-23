@@ -30,11 +30,18 @@ jobs had no skills, so most percentages measured nothing. Only the active profil
 5. **Skill detection** (`detectSkills`, shared by feeds, alerts, links and pasted text): ordinary words are not
    skills — `Teams`, `Exchange`, `REST` and `React` need their technical form (Microsoft Teams, Exchange Online,
    REST/RESTful, React not followed by "to/quickly").
+6. **Workplace phrases** (2026-10-23, closed list `PHRASE_SKILLS`): postings write some workplace skills inside
+   sentences. Only these are read, each in the posting's own language so the letter quotes it:
+   `Windows-Arbeitsplätze/-Clients` → «Windows-Clients» / «Windows clients» (= profile `Windows 10`, `Windows 11`,
+   `Windows 10/11`); `Peripherie(geräte)` / `peripherals` (= profile `Impresoras y periféricos`);
+   `Drucker` / `printers` (same profile label); `Hardware` is a plain catalogue skill. Equivalences live in
+   `canonicalSkill` and `EVIDENCE_EXPANSIONS`; anything outside this list stays a literal match and a missing
+   profile skill stays a gap — nothing is inferred from related skills.
 
 ## «Verificar encaje»
 For the user's **own** jobs (alerts, links, manual entries) a «Por verificar» card offers a paste box. The text
-must contain most words of the saved title (guard against the wrong posting). The catalogue skills it names
-and a summary are stored through `jobpilot.enrich_user_job` (owner = `auth.uid()`, SECURITY DEFINER, no
+must contain most words of the saved title (guard against the wrong posting). The catalogue skills it names,
+a summary, a labelled workplace («Anstellungsort») and the employer address stated in the text are stored through `jobpilot.enrich_user_job` (owner = `auth.uid()`, SECURITY DEFINER, no
 service role). Deterministic extraction, not AI: nothing goes to `ai_suggestions` and master data is untouched.
 Shared catalogue jobs only show a hint to open the offer.
 

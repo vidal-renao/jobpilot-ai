@@ -4673,5 +4673,15 @@
     "en": "one line each, e.g. street and «CH-8005 Zürich»",
     "de": "eine Zeile pro Angabe, z. B. Strasse und «CH-8005 Zürich»",
     "es": "una línea por renglón, p. ej. calle y «CH-8005 Zürich»"
+  },
+  "Lugar de trabajo": {
+    "en": "Workplace",
+    "de": "Arbeitsort",
+    "es": "Lugar de trabajo"
+  },
+  "Calle 1, 8000 Ciudad": {
+    "en": "Street 1, 8000 Town",
+    "de": "Strasse 1, 8000 Ort",
+    "es": "Calle 1, 8000 Ciudad"
   }
 }

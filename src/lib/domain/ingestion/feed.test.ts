@@ -33,3 +33,8 @@ it("does not read ordinary words as skills (teams, exchange, rest, react)", () =
  expect(detectSkills("Support for Microsoft Teams, Exchange Online and RESTful services built with React")).toEqual(expect.arrayContaining(["Teams", "Exchange", "REST", "React"]));
  expect(detectSkills("Windows Server, Active Directory und Linux")).toEqual(["Linux", "Windows Server", "Active Directory"]);
 });
+it("reads workplace skills written inside sentences, in the posting's own language (closed list)", () => {
+ expect(detectSkills("Gutes Grundverständnis von Windows-Arbeitsplätzen, Hardware, Peripheriegeräten und Druckern")).toEqual(["Hardware", "Windows-Clients", "Peripheriegeräte", "Drucker"]);
+ expect(detectSkills("Support Windows desktops, printers and peripherals")).toEqual(["Windows clients", "Peripherals", "Printers"]);
+ expect(detectSkills("Wir sind ein Druckerei-Betrieb mit flacher Hierarchie")).toEqual([]);
+});
