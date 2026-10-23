@@ -19,7 +19,7 @@ const base: ApplicationPackage = {
   id: "p", jobId: "j", profileId: "pr", profileName: "IT Systems", locale: "de", detectedLocale: "de", status: "draft",
   letter: { subject: "Bewerbung", salutation: "Guten Tag", paragraphs: ["Text"], closing: "Freundliche Grüsse", signature: "Vidal" },
   contact: null, letterEdited: false, gaps: [], application: null, updatedAt: "2026-10-14T10:00:00Z",
-  job: { id: "j", position: "System Engineer", company: "Egli", location: "Gossau", summary: null, key_skills: [], url: "https://example.ch/job" },
+  job: { id: "j", position: "System Engineer", company: "Egli", location: "Gossau", companyAddress: null, summary: null, key_skills: [], url: "https://example.ch/job" },
   cv: {
     version: 2, profileId: "00000000-0000-4000-8000-000000000001", locale: "de",
     person: { name: "Vidal", title: "System Engineer", subtitle: "", contact: [], summary: "", photoUrl: null, availability: null, footer: [] },

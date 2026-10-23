@@ -34,7 +34,7 @@ const FLEX_IN_AD: Record<Flex, RegExp> = {
   hours: /schicht|shift|wochenend|weekend|abendeins|turnos|flexible arbeitszeit/i,
 };
 
-export interface LetterJob { id?: string; position: string; company: string | null; location: string | null; summary?: string | null; skills?: string[] }
+export interface LetterJob { id?: string; position: string; company: string | null; location: string | null; companyAddress?: string | null; summary?: string | null; skills?: string[] }
 
 const joinList = (items: string[], and: string) => (items.length <= 1 ? items.join("") : `${items.slice(0, -1).join(", ")} ${and} ${items.at(-1)}`);
 const cap = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
@@ -373,6 +373,7 @@ export function buildLetter(cv: ApplicationCv, job: LetterJob, matchedSkills: st
     facts.active.length ? copy.languages(facts) : null,
     copy.finale[facts.pick(copy.finale.length)](facts),
   ].filter((p): p is string => Boolean(p));
-  const recipient = addressFrom(job.location, job.summary);
+  // The employer address stated in the posting first; older jobs kept it in `location` or only in the text.
+  const recipient = addressFrom(job.companyAddress, job.location, job.summary);
   return { subject: copy.subject(facts), salutation, paragraphs, closing: copy.closing, signature: cv.person.name, ...(recipient ? { recipient } : {}) };
 }

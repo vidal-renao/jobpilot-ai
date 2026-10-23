@@ -45,7 +45,7 @@ async function fetchPage(start: URL): Promise<{ html: string; finalUrl: string }
 /** A vacancy already visible to the user (alerts, catalogue or a previous import) with the same canonical link. */
 async function findExistingJob(canonicalUrl: string, externalId: string | null): Promise<JobDraft | null> {
   const client = await createClient();
-  let query = client.from("jobs").select("id,position,location,workload,key_skills,description_summary,date_posted,company_id,verified_url").eq("status", "active");
+  let query = client.from("jobs").select("id,position,location,company_address,workload,key_skills,description_summary,date_posted,company_id,verified_url").eq("status", "active");
   // Portal ids identify the vacancy whatever language or slug the stored link uses.
   query = externalId ? query.ilike("verified_url", `%${externalId.replace(/[%_]/g, "")}%`) : query.eq("verified_url", canonicalUrl);
   const { data } = await query.limit(1).maybeSingle();
@@ -54,6 +54,7 @@ async function findExistingJob(canonicalUrl: string, externalId: string | null):
   return {
     url: (data.verified_url as string) ?? canonicalUrl, existingJobId: data.id as string,
     title: data.position as string, company: (company?.name as string) ?? "", location: (data.location as string) ?? "",
+    companyAddress: (data.company_address as string | null) ?? null,
     workload: (data.workload as string | null) ?? null, datePosted: (data.date_posted as string | null) ?? null,
     summary: (data.description_summary as string | null) ?? null, skills: (data.key_skills as string[] | null) ?? [],
     contact: contactFromPosting(data.description_summary as string | null), quality: "structured",

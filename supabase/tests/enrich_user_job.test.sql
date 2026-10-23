@@ -38,7 +38,7 @@ reset role;
 do $$ begin
   if (select key_skills from jobpilot.jobs where id=(select job from t_enrich)) <> array['Microsoft 365','ITIL','Active Directory'] then raise exception 'owner enrich not stored'; end if;
   if (select description_summary from jobpilot.jobs where id=(select job from t_enrich)) <> 'Support für Microsoft 365' then raise exception 'summary not stored'; end if;
-  if has_function_privilege('anon','jobpilot.enrich_user_job(uuid,jsonb,text)','execute') then raise exception 'anon can execute'; end if;
+  if has_function_privilege('anon','jobpilot.enrich_user_job(uuid,jsonb,text,text,text)','execute') then raise exception 'anon can execute'; end if;
 end $$;
 select 'ALL_PASSED' as result;
 rollback;

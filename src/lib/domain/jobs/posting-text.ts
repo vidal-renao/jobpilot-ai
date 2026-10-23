@@ -10,12 +10,36 @@ const MD_LINK = /\[([^\]]*)\]\((https?:\/\/[^\s)]+)\)/g;
 const URL_RE = /https?:\/\/[^\s)<>"]+/g;
 const WORKLOAD = /\b(\d{2,3}\s*(?:[-–]\s*\d{2,3}\s*)?%)/;
 const PLACE = /^(?:(?:Homeoffice|Home office|Hybrid|Remote|Vor Ort|On-site)\s+in\s+)?([A-ZÄÖÜÉÈ][\p{L}.' -]{1,40},\s?[A-Z]{2})$/u;
+// Where the job is actually done, as the posting labels it ("Anstellungsort: Basel"). It wins over a
+// postal address, which in agency/footer blocks is often the employer's office, not the workplace.
+const WORKPLACE_LABEL = /^(?:anstellungsort|arbeitsort|einsatzort|dienstort|standort|work location|place of work|job location|location|lieu de travail|lugar de trabajo)\s*:?\s*(.*)$/i;
+const STRONG_WORKPLACE_LABEL = /^(?:anstellungsort|arbeitsort|einsatzort|dienstort|lieu de travail|lugar de trabajo|place of work|work location)\b/i;
 const DESCRIPTION_HEADINGS = /^(vollständige stellenbeschreibung|stellenbeschreibung|full job description|job description|description du poste|descripción( del empleo)?|ihre aufgaben|about the role|overview)\s*:?$/i;
 // Portal chrome copied with the page: buttons, ratings, salary placeholders, separators.
 const NOISE = /^(jetzt bewerben|apply now|bewerben|postuler|solicitar|·|•|\d(?:[.,]\d)?|\d+(?:[.,]\d+)?\s*(?:sterne|stars)?|keine gehaltsinformationen angegeben|no salary information|homeoffice|home office|hybrid|remote|vor ort|vollzeit|teilzeit|festanstellung|full-time|part-time|stellenbeschreibung|job details|details zum job|\d{2,3}\s*%)$/i;
 
 function cleanLines(text: string) {
   return text.replace(MD_LINK, "$1").split(/\r?\n/).map((line) => line.replace(/\s+/g, " ").trim()).filter(Boolean);
+}
+
+/** The labelled workplace ("Anstellungsort: Basel", or the label on its own line followed by the town); null when not stated. */
+export function statedWorkplace(lines: string[]): string | null {
+  for (let index = 0; index < lines.length; index++) {
+    const label = lines[index].match(WORKPLACE_LABEL);
+    if (!label) continue;
+    // "Standort"/"Location" are also ordinary words: they only count as a label with a colon.
+    if (!STRONG_WORKPLACE_LABEL.test(lines[index]) && !lines[index].includes(":")) continue;
+    const value = (label[1].trim() || lines[index + 1] || "").replace(/\s*[;|·•].*$/, "").trim();
+    if (!value || value.length > 60) continue;
+    const town = placeOf(value);
+    if (town) return /,\s?[A-Z]{2}$/.test(value) ? value : town.name;
+  }
+  return null;
+}
+
+/** Labelled workplace in a pasted posting text, or null. */
+export function workplaceInText(text: string): string | null {
+  return statedWorkplace(cleanLines(text.slice(0, MAX_POSTING_TEXT)));
 }
 
 /** The vacancy link inside the copied text (portal links carry the job id, e.g. Indeed jk/fromjk). */
@@ -43,11 +67,14 @@ export function draftFromPostingText(input: string): JobDraft {
   const after = lines.slice(titleIndex + 1, titleIndex + 6).filter((line) => !NOISE.test(line) && !PLACE.test(line) && !WORKLOAD.test(line) && line.length <= 80);
   const company = (cmp?.[1].trim() || after[0] || "").slice(0, 300);
 
-  // Place: "Zürich, ZH" style line, else a known Swiss/Liechtenstein town on its own in the header
-  // ("Zurich"; a trailing "AG"/"ZH" is ignored so "Muster AG" is never Aarau); the full postal address wins when the text states it (used for the letter).
+  // Header town: a known Swiss/Liechtenstein town on its own line ("Zurich"; a trailing "AG"/"ZH" is
+  // ignored so "Muster AG" is never Aarau). The full postal address is kept apart for the letter.
   const address = addressFrom(text);
   const headerTown = lines.slice(0, 15).filter((line) => line.length <= 40).map((line) => placeOf(line.replace(/\b\d{2,3}\s*%.*$/, "").replace(/[\s,]+[A-Z]{2}\s*$/, ""))?.name).find(Boolean);
-  const place = address ? `${address[0]}, ${address[1].replace(/^(CH|FL)-/, "")}` : lines.map((line) => line.match(PLACE)?.[1]).find(Boolean) ?? headerTown ?? "";
+  const companyAddress = address ? `${address[0]}, ${address[1].replace(/^(CH|FL)-/, "")}` : null;
+  const addressTown = address ? placeOf(address[1].replace(/^(CH|FL)-\d{4}\s+/, ""))?.name : undefined;
+  // Workplace: the labelled one first, then a "Basel, BS" line, the header town, and only then the postal address town.
+  const place = statedWorkplace(lines) ?? lines.map((line) => line.match(PLACE)?.[1]).find(Boolean) ?? headerTown ?? addressTown ?? "";
   const headerText = lines.slice(0, 15).join(" ");
   const workload = (title.match(WORKLOAD) ?? headerText.match(WORKLOAD))?.[1]?.replace(/\s+/g, "") ?? null;
 
@@ -63,6 +90,7 @@ export function draftFromPostingText(input: string): JobDraft {
     title: title.slice(0, 300),
     company,
     location: place.slice(0, 300),
+    companyAddress: companyAddress?.slice(0, 300) ?? null,
     workload,
     datePosted: null,
     summary: flat ? flat.slice(0, 2000) : null,

@@ -38,7 +38,7 @@ export function AddJobLink({ initialUrl = "", initialText = "", autoRead = false
   const started = useRef(false);
   useEffect(() => { if (autoRead && (initialUrl || initialText) && !started.current) { started.current = true; read(initialText ? "text" : "link"); } }, [autoRead, initialUrl, initialText]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  const manual = () => { setMessage(null); setDraft({ url: null, title: "", company: "", location: "", workload: null, datePosted: null, summary: null, skills: [], contact: null, quality: "none" }); setMode("record"); };
+  const manual = () => { setMessage(null); setDraft({ url: null, title: "", company: "", location: "", companyAddress: null, workload: null, datePosted: null, summary: null, skills: [], contact: null, quality: "none" }); setMode("record"); };
 
   const save = () => start(async () => {
     if (!draft) return;
@@ -100,7 +100,8 @@ export function AddJobLink({ initialUrl = "", initialText = "", autoRead = false
           <label className="text-xs font-medium text-slate-600 sm:col-span-2">{t("Puesto")} *<input required value={draft.title} onChange={set("title")} className={`mt-1 ${field}`} /></label>
           <label className="text-xs font-medium text-slate-600 sm:col-span-2">{t("Enlace de la oferta")}<input type="url" value={draft.url ?? ""} onChange={set("url")} placeholder="https://…" className={`mt-1 ${field}`} /></label>
           <label className="text-xs font-medium text-slate-600">{t("Empresa")}<input value={draft.company} onChange={set("company")} className={`mt-1 ${field}`} /></label>
-          <label className="text-xs font-medium text-slate-600">{t("Ubicación")}<input value={draft.location} onChange={set("location")} className={`mt-1 ${field}`} /></label>
+          <label className="text-xs font-medium text-slate-600">{t("Lugar de trabajo")}<input value={draft.location} onChange={set("location")} className={`mt-1 ${field}`} /></label>
+          <label className="text-xs font-medium text-slate-600">{t("Dirección de la empresa")}<input value={draft.companyAddress ?? ""} onChange={set("companyAddress")} placeholder={t("Calle 1, 8000 Ciudad")} className={`mt-1 ${field}`} /></label>
           <label className="text-xs font-medium text-slate-600">{t("Carga de trabajo")}<input value={draft.workload ?? ""} onChange={set("workload")} placeholder="80-100%" className={`mt-1 ${field}`} /></label>
           <label className="text-xs font-medium text-slate-600">{t("Competencias (separadas por comas)")}<input value={draft.skills.join(", ")} onChange={set("skills")} className={`mt-1 ${field}`} /></label>
           <div className="grid gap-2 sm:col-span-2 sm:grid-cols-[1fr_auto]">

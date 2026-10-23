@@ -21,15 +21,15 @@ const localeSchema = z.enum(["de", "en", "es"]);
 const ordered = (rows: { masterId: string; included: boolean; displayOrder: number }[]) =>
   rows.filter((row) => row.included).sort((a, b) => a.displayOrder - b.displayOrder).map((row) => row.masterId);
 
-export interface PackageJob { id: string; position: string; company: string | null; location: string | null; key_skills: string[]; summary: string | null; url: string | null }
+export interface PackageJob { id: string; position: string; company: string | null; location: string | null; companyAddress: string | null; key_skills: string[]; summary: string | null; url: string | null }
 
 async function loadJob(jobId: string): Promise<PackageJob> {
   const client = await createClient();
-  const { data, error } = await client.from("jobs").select("id,position,location,key_skills,description_summary,verified_url,direct_job_url,company_id").eq("id", jobId).maybeSingle();
+  const { data, error } = await client.from("jobs").select("id,position,location,company_address,key_skills,description_summary,verified_url,direct_job_url,company_id").eq("id", jobId).maybeSingle();
   if (error) throw new DomainError("No se pudo leer la oferta.");
   if (!data) throw new DomainError("Oferta no disponible.", "not_found");
   const company = data.company_id ? (await client.from("companies").select("name").eq("id", data.company_id).maybeSingle()).data?.name ?? null : null;
-  return { id: data.id, position: data.position, company, location: data.location, key_skills: data.key_skills ?? [], summary: data.description_summary, url: data.verified_url ?? data.direct_job_url };
+  return { id: data.id, position: data.position, company, location: data.location, companyAddress: data.company_address ?? null, key_skills: data.key_skills ?? [], summary: data.description_summary, url: data.verified_url ?? data.direct_job_url };
 }
 
 /** Best owned profile for the job: the highest explainable match, else the active/default one. */
@@ -88,7 +88,7 @@ async function buildDocuments(userId: string, job: PackageJob, profileId: string
   // The CV keeps only what supports this job; what was left out is listed for the user to check.
   const { cv, omitted } = focusCv(fullCv, jobFocus(job.position, job.key_skills, fullCv.person.title));
   if (omitted.length) gaps.push(`Omitido por no ser relevante para esta oferta: ${omitted.slice(0, 10).join(" · ")}${omitted.length > 10 ? " …" : ""}`);
-  const letter = buildLetter(cv, { id: job.id, position: job.position, company: job.company, location: job.location, summary: job.summary, skills: job.key_skills }, matched, locale, contact, commitment);
+  const letter = buildLetter(cv, { id: job.id, position: job.position, company: job.company, location: job.location, companyAddress: job.companyAddress, summary: job.summary, skills: job.key_skills }, matched, locale, contact, commitment);
   return { cv, letter, gaps };
 }
 

@@ -3,7 +3,7 @@ import { z } from "zod";
 export const BOARDS = { canonical:"Canonical", grafanalabs:"Grafana Labs", gitlab:"GitLab" } as const;
 export type Board=keyof typeof BOARDS;
 export const feedItem=z.object({id:z.number().int().positive(),internal_job_id:z.number().nullable(),title:z.string().min(2).max(500),absolute_url:z.url(),content:z.string().max(200000),location:z.object({name:z.string().max(500)})});
-export const catalogueSkills = ["TypeScript","JavaScript","React","Next.js","Node.js","Python","Java","C#","PHP","SQL","PostgreSQL","MySQL","Supabase","Azure","AWS","Docker","Kubernetes","Linux","Windows Server","Active Directory","Microsoft 365","VMware","Hyper-V","PowerShell","ServiceNow","Jira","ITSM","TCP/IP","DNS","DHCP","VLAN","VPN","Firewall","Git","CI/CD","REST","HTML","CSS","Tailwind CSS","Terraform","Intune","Entra ID","ITIL","Citrix","SCCM","Exchange","SharePoint","Teams","macOS","Jamf","Okta","Windows 11","Windows 10",".NET","Scrum"];
+export const catalogueSkills = ["TypeScript","JavaScript","React","Next.js","Node.js","Python","Java","C#","PHP","SQL","PostgreSQL","MySQL","Supabase","Azure","AWS","Docker","Kubernetes","Linux","Windows Server","Active Directory","Microsoft 365","VMware","Hyper-V","PowerShell","ServiceNow","Jira","ITSM","TCP/IP","DNS","DHCP","VLAN","VPN","Firewall","Git","CI/CD","REST","HTML","CSS","Tailwind CSS","Terraform","Intune","Entra ID","ITIL","Citrix","SCCM","Exchange","SharePoint","Teams","macOS","Jamf","Okta","Windows 11","Windows 10",".NET","Scrum","Hardware"];
 /**
  * Skill names that are also ordinary words ("teams", "exchange", "rest", "react") only count in
  * their technical form; everything else is a whole-word, case-insensitive catalogue match.
@@ -14,14 +14,29 @@ const AMBIGUOUS_SKILLS: Record<string, RegExp> = {
   REST: /\bREST(?:ful)?\b/,
   React: /\bReact(?:\.js|JS)?\b(?!\s+(?:to|on|quickly|swiftly)\b)/,
 };
+/**
+ * Workplace skills postings write inside sentences ("Windows-Arbeitsplätzen", "Peripheriegeräten").
+ * A closed, reviewed list: each phrase is reported in the posting's own language (the letter quotes
+ * it) and maps to one canonical skill in `canonicalSkill`. Nothing outside this list is inferred.
+ */
+export const PHRASE_SKILLS: { label: string; pattern: RegExp }[] = [
+  { label: "Windows-Clients", pattern: /\bWindows[-\s](?:Arbeitspl(?:atz|ätze|ätzen)|Clients?|Client-Umgebung(?:en)?)\b/i },
+  { label: "Windows clients", pattern: /\bWindows\s+(?:desktops?|workstations?|endpoints?)\b/i },
+  { label: "Peripheriegeräte", pattern: /\bPeripherie(?:ger(?:ä|ae)ten?)?\b/i },
+  { label: "Peripherals", pattern: /\bperipherals?\b/i },
+  { label: "Drucker", pattern: /\bDrucker[ns]?\b/i },
+  { label: "Printers", pattern: /\bprinters?\b/i },
+];
+
 export function detectSkills(input: string): string[] {
   const text = ` ${input.toLowerCase()} `;
-  return catalogueSkills.filter((skill) => {
+  const catalogue = catalogueSkills.filter((skill) => {
     const special = AMBIGUOUS_SKILLS[skill];
     if (special) return special.test(input);
     const escaped = skill.toLowerCase().replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
     return new RegExp(`(?:^|[^a-z0-9])${escaped}(?:$|[^a-z0-9])`).test(text);
   });
+  return [...catalogue, ...PHRASE_SKILLS.filter(({ pattern }) => pattern.test(input)).map(({ label }) => label)];
 }
 export function plainText(value: string) {
   return value.replace(/&amp;/g,"&").replace(/&lt;/g,"<").replace(/&gt;/g,">").replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi," ").replace(/<style\b[^>]*>[\s\S]*?<\/style>/gi," ").replace(/<[^>]*>/g," ").replace(/&nbsp;|&#160;/g," ").replace(/&amp;/g,"&").replace(/&quot;/g,'"').replace(/&#39;|&apos;/g,"'").replace(/&#(?:x([0-9a-f]+)|(\d+));/gi, (entity, hex, decimal) => { const code = Number.parseInt(hex ?? decimal, hex ? 16 : 10); return code >= 32 && code <= 0x10ffff && !(code >= 0xd800 && code <= 0xdfff) ? String.fromCodePoint(code) : entity; }).replace(/\s+/g," ").trim();

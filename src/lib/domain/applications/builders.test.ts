@@ -206,4 +206,8 @@ describe("employer address in the letter", () => {
     expect(recipientLines("de", { company: "Digitec Galaxus AG", location: "x" }, letter.recipient)).toEqual(["Digitec Galaxus AG", "Pfingstweidstrasse 60b", "CH-8005 Zürich"]);
     expect(recipientLines("de", { company: "Digitec Galaxus AG", location: "Ubicación no indicada" })).toEqual(["Digitec Galaxus AG"]);
   });
+  it("addresses the employer's office, not the workplace, when both are known", () => {
+    const letter = buildLetter(buildApplicationCv(source("de", german)).cv, { position: "IT Supporter", company: "Oniko AG", location: "Basel", companyAddress: "Tägerhardstrasse 119a, 5430 Wettingen" }, [], "de");
+    expect(letter.recipient).toEqual(["Tägerhardstrasse 119a", "CH-5430 Wettingen"]);
+  });
 });
