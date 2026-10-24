@@ -65,7 +65,7 @@ export default async function JobsPage({ searchParams }: { searchParams: Promise
     throw new Error(`Unable to load jobs: ${jobsError.message}`);
   }
 
-  if ([companiesError, sourcesError, runsError, healthError, favoritesError, applicationsError, packagesError, hiddenError].some(Boolean)) {
+  if ([companiesError, sourcesError, runsError, healthError, favoritesError, applicationsError, packagesError].some(Boolean)) {
     throw new Error("No se pudieron cargar los datos. Intenta de nuevo.");
   }
 
@@ -77,7 +77,10 @@ export default async function JobsPage({ searchParams }: { searchParams: Promise
   const matchingReady = candidates.some((candidate) => candidate.skills.length > 0);
   const companyMap = new Map((companies as CompanyRow[] | null)?.map((company) => [company.id, company.name]) ?? []);
   const favoriteSet = new Set((favorites ?? []).map((favorite) => favorite.job_id));
-  const hiddenSet = new Set((hiddenRows ?? []).map((row) => row.job_id as string));
+  // «Ocultar» needs jobpilot.hidden_jobs; until that migration is applied the radar keeps working and
+  // only the user's own deletable jobs can be removed.
+  const hidingAvailable = !hiddenError;
+  const hiddenSet = new Set((hidingAvailable ? hiddenRows ?? [] : []).map((row) => row.job_id as string));
   const packageMap = new Map((packages ?? []).map((pkg) => [pkg.job_id as string, { id: pkg.id as string, status: pkg.status as string }]));
   const applicationMap = new Map((applications as ApplicationRow[] | null)?.map((application) => [application.job_id, application]) ?? []);
 
@@ -113,7 +116,7 @@ export default async function JobsPage({ searchParams }: { searchParams: Promise
       // Private to this user (alert, link, manual) and not yet sent: deleted for real. Any other job the
       // signed-in user sees can be removed from their radar too (hidden only for them).
       deletable: Boolean(user && job.owner_user_id === user.id) && !["applied", "interview", "rejected", "offer"].includes(application?.status ?? ""),
-      removable: Boolean(user),
+      removable: Boolean(user) && (hidingAvailable || (job.owner_user_id === user?.id && !["applied", "interview", "rejected", "offer"].includes(application?.status ?? ""))),
       hidden: hiddenSet.has(job.id),
       area: ROLE_AREA_LABELS[roleGroup(job.position) ?? ""] ?? null,
       coords: (() => { const place = placeOf(job.location); return place ? { lat: place.lat, lon: place.lon } : null; })(),
