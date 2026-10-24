@@ -6,7 +6,7 @@ import { revalidatePath } from "next/cache";
 
 import { requireUserId } from "@/lib/domain/shared/auth-context";
 import { createClient } from "@/lib/supabase/server";
-import { deleteOwnJobs, type BulkDeleteResult } from "@/lib/domain/jobs/delete";
+import { deleteOwnJobs, restoreHiddenJobs, type BulkDeleteResult } from "@/lib/domain/jobs/delete";
 import { enrichOwnJob, type EnrichResult } from "@/lib/domain/jobs/enrich";
 import { actionErrorFromUnknown, actionOk, type ActionResult } from "@/lib/domain/shared/action-result";
 
@@ -105,9 +105,18 @@ export async function setApplicationStatus(jobId: string, status: string) {
 export async function deleteJobs(jobIds: string[]): Promise<ActionResult<BulkDeleteResult>> {
   try {
     const result = await deleteOwnJobs(jobIds);
-    if (result.deleted) { revalidatePath("/jobs"); revalidatePath("/applications"); revalidatePath("/"); }
+    if (result.deleted || result.hidden) { revalidatePath("/jobs"); revalidatePath("/applications"); revalidatePath("/"); }
     return actionOk(result);
   } catch (error) { return actionErrorFromUnknown(error, "No se pudieron eliminar las ofertas."); }
+}
+
+/** Shows hidden jobs again on the caller's radar. */
+export async function restoreJobs(jobIds: string[]): Promise<ActionResult<{ restored: number }>> {
+  try {
+    const result = await restoreHiddenJobs(jobIds);
+    if (result.restored) { revalidatePath("/jobs"); revalidatePath("/"); }
+    return actionOk(result);
+  } catch (error) { return actionErrorFromUnknown(error, "No se pudieron restaurar las ofertas."); }
 }
 
 /** «Verificar encaje»: enrich one of the user's own jobs from the pasted posting text. */

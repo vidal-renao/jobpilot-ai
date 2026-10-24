@@ -3,7 +3,7 @@ import { useI18n, useLocale } from "@/lib/i18n/provider";
 import { useEffect, useMemo, useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-import { deleteJobs, enrichJob, setApplicationStatus, toggleFavorite } from "@/app/(dashboard)/jobs/actions";
+import { deleteJobs, enrichJob, restoreJobs, setApplicationStatus, toggleFavorite } from "@/app/(dashboard)/jobs/actions";
 import { prepareApplication } from "@/app/(dashboard)/applications/package-actions";
 import { ORIGIN_PLACES, distanceKm } from "@/lib/catalogue/places";
 import { AddJobLink } from "./add-job-link";
@@ -32,7 +32,7 @@ function dateTime(value: string | null, timezone: string, locale: string) {
 const rank = (job: RadarJob) => job.score ?? (job.matchState === "unverified" ? -0.5 : -1);
 const sortTime = (job: RadarJob) => (job.datePosted ? new Date(`${job.datePosted}T12:00:00`).getTime() : new Date(job.firstSeenAt).getTime());
 
-export function JobIntelligenceDashboard({ homePlace, matchingReady, jobs, sources, lastRun, ingestionStatus, profileName, timezone, jobSort, now, initialQuery = "" }: Props) {
+export function JobIntelligenceDashboard({ homePlace, matchingReady, jobs: allJobs, sources, lastRun, ingestionStatus, profileName, timezone, jobSort, now, initialQuery = "" }: Props) {
   const t = useI18n();
   const locale = useLocale();
   const router = useRouter();
@@ -40,6 +40,11 @@ export function JobIntelligenceDashboard({ homePlace, matchingReady, jobs, sourc
   const catalogueSources = sources.filter(source => ["greenhouse", "smartrecruiters"].includes(source.slug));
   const live = ingestionStatus === "success" && catalogueSources.length === 2 && catalogueSources.every(source => source.last_ingested_at && now - new Date(source.last_ingested_at).getTime() < 48 * 60 * 60 * 1000);
   const resultsRef = useRef<HTMLDivElement>(null);
+  // Jobs the user removed from the radar (shared catalogue or already sent) live in a separate «Ocultas» view.
+  const [showHidden, setShowHidden] = useState(false);
+  const hiddenCount = useMemo(() => allJobs.filter((job) => job.hidden).length, [allJobs]);
+  const viewHidden = showHidden && hiddenCount > 0;
+  const jobs = useMemo(() => allJobs.filter((job) => (viewHidden ? job.hidden : !job.hidden)), [allJobs, viewHidden]);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
   const [query, setQuery] = useState(initialQuery);
@@ -78,8 +83,9 @@ export function JobIntelligenceDashboard({ homePlace, matchingReady, jobs, sourc
   // ── Selection (only the user's own, not-yet-sent jobs can be deleted) ──
   const [selected, setSelected] = useState<Set<string>>(new Set());
   const [confirmBulk, setConfirmBulk] = useState(false);
-  const deletableIds = useMemo(() => new Set(jobs.filter((job) => job.deletable).map((job) => job.id)), [jobs]);
-  const selection = [...selected].filter((id) => deletableIds.has(id));
+  const removableIds = useMemo(() => new Set(jobs.filter((job) => job.removable).map((job) => job.id)), [jobs]);
+  const selection = [...selected].filter((id) => removableIds.has(id));
+  const selectionDeletes = jobs.filter((job) => selected.has(job.id) && job.deletable).length;
   const setMany = (ids: string[], value: boolean) => setSelected((current) => {
     const next = new Set(current);
     for (const id of ids) { if (value) next.add(id); else next.delete(id); }
@@ -91,12 +97,23 @@ export function JobIntelligenceDashboard({ homePlace, matchingReady, jobs, sourc
     setError(""); setNotice(""); setConfirmBulk(false);
     const result = await deleteJobs(ids);
     if (!result.success) { setError(result.error); return; }
-    const { deleted, keptSent, notOwned, failed } = result.data;
-    const parts = [`${deleted} ${t(deleted === 1 ? "oferta eliminada" : "ofertas eliminadas")}`];
-    if (keptSent) parts.push(`${keptSent} ${t("conservadas por tener candidatura enviada")}`);
-    if (notOwned + failed) parts.push(`${notOwned + failed} ${t("no se pudieron eliminar")}`);
+    const { deleted, hidden, failed } = result.data;
+    const parts: string[] = [];
+    if (deleted) parts.push(`${deleted} ${t(deleted === 1 ? "oferta eliminada" : "ofertas eliminadas")}`);
+    if (hidden) parts.push(`${hidden} ${t(hidden === 1 ? "oculta de tu radar" : "ocultas de tu radar")}`);
+    if (failed) parts.push(`${failed} ${t("no se pudieron eliminar")}`);
     setNotice(parts.join(" · "));
     setMany(ids, false);
+    router.refresh();
+  });
+  const restore = (ids: string[]) => startTransition(async () => {
+    setError(""); setNotice("");
+    const result = await restoreJobs(ids);
+    if (!result.success) { setError(result.error); return; }
+    const { restored } = result.data;
+    setNotice(`${restored} ${t(restored === 1 ? "oferta restaurada" : "ofertas restauradas")}`);
+    setMany(ids, false);
+    if (restored >= hiddenCount) setShowHidden(false);
     router.refresh();
   });
   const prepare = (job: RadarJob) => startTransition(async () => {
@@ -167,8 +184,8 @@ export function JobIntelligenceDashboard({ homePlace, matchingReady, jobs, sourc
 
   const shown = filtered.slice(0, visible);
   const groups = groupDays ? groupByDay(shown, timezone, now) : [{ key: "all", daysAgo: -1, items: shown }];
-  const filteredDeletable = filtered.filter((job) => job.deletable);
-  const olderThan = (days: number) => filteredDeletable.filter((job) => now - new Date(job.firstSeenAt).getTime() >= days * 86_400_000).map((job) => job.id);
+  const filteredRemovable = filtered.filter((job) => job.removable);
+  const olderThan = (days: number) => filteredRemovable.filter((job) => now - new Date(job.firstSeenAt).getTime() >= days * 86_400_000).map((job) => job.id);
 
   const appliedCount = jobs.filter((j) => ACTIVE_STATUSES.includes(j.applicationStatus)).length;
   const favoritesCount = jobs.filter((j) => j.isFavorite).length;
@@ -262,27 +279,33 @@ export function JobIntelligenceDashboard({ homePlace, matchingReady, jobs, sourc
           </label>
           <label className="flex items-center gap-2 font-medium text-slate-700">
             <span className="sr-only">{t("Selección rápida")}</span>
-            <select value="" disabled={!filteredDeletable.length} onChange={(e) => {
+            <select value="" disabled={!filteredRemovable.length} onChange={(e) => {
               const choice = e.target.value;
-              if (choice === "all") setMany(filteredDeletable.map((job) => job.id), true);
+              if (choice === "all") setMany(filteredRemovable.map((job) => job.id), true);
               if (choice === "7") setMany(olderThan(7), true);
               if (choice === "14") setMany(olderThan(14), true);
               if (choice === "none") clearSelection();
             }} className="rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm disabled:opacity-50">
               <option value="" disabled>{t("Seleccionar…")}</option>
-              <option value="all">{t("Todas las eliminables de esta vista")} ({filteredDeletable.length})</option>
+              <option value="all">{t("Todas las de esta vista")} ({filteredRemovable.length})</option>
               <option value="7">{t("Con 7+ días en JobPilot")} ({olderThan(7).length})</option>
               <option value="14">{t("Con 14+ días en JobPilot")} ({olderThan(14).length})</option>
               <option value="none">{t("Quitar selección")}</option>
             </select>
           </label>
+          {(hiddenCount > 0 || viewHidden) && (
+            <button type="button" aria-pressed={viewHidden} onClick={() => { clearSelection(); setShowHidden((value) => !value); }}
+              className={`rounded-xl border px-3 py-2 font-medium ${viewHidden ? "border-blue-200 bg-blue-50 text-blue-800" : "border-slate-200 bg-white text-slate-700 hover:bg-slate-50"}`}>
+              {viewHidden ? t("← Volver al radar") : `${t("Ocultas")} (${hiddenCount})`}
+            </button>
+          )}
           <button type="button" onClick={resetFilters} className="font-medium text-blue-700 underline">{t("Limpiar filtros")}</button>
         </div>
       </div>
       <p className="-mt-3 text-xs text-slate-500">{t("La coincidencia compara el puesto objetivo y las habilidades; no estima la probabilidad de contratación. Consulta los idiomas, la experiencia y la ubicación en el anuncio original.")}{" "}<Link href="/profile/professional-profiles" className="font-medium text-blue-700 underline">{t("Revisar mi perfil")}</Link></p>
 
       {groups.map((group) => {
-        const groupDeletable = group.items.filter((job) => job.deletable).map((job) => job.id);
+        const groupDeletable = group.items.filter((job) => job.removable).map((job) => job.id);
         const groupSelected = groupDeletable.filter((id) => selected.has(id)).length;
         const label = groupDays ? dayLabel(group.key, group.daysAgo) : t("Resultados");
         return (
@@ -290,7 +313,7 @@ export function JobIntelligenceDashboard({ homePlace, matchingReady, jobs, sourc
             {groupDays && (
               <header className="flex flex-wrap items-center gap-3 border-b border-slate-200 pb-2">
                 {groupDeletable.length > 0 && (
-                  <input type="checkbox" aria-label={`${t("Seleccionar las eliminables de")} ${label}`}
+                  <input type="checkbox" aria-label={`${t("Seleccionar todas de")} ${label}`}
                     checked={groupSelected === groupDeletable.length}
                     ref={(el) => { if (el) el.indeterminate = groupSelected > 0 && groupSelected < groupDeletable.length; }}
                     onChange={(e) => setMany(groupDeletable, e.target.checked)} className="h-5 w-5 cursor-pointer accent-blue-600" />
@@ -308,6 +331,7 @@ export function JobIntelligenceDashboard({ homePlace, matchingReady, jobs, sourc
                   onStatus={(item, status) => run(() => setApplicationStatus(item.id, status))}
                   onPrepare={prepare}
                   onDelete={(item) => remove([item.id])}
+                  onRestore={(item) => restore([item.id])}
                   onVerify={verify} />
               ))}
             </div>
@@ -324,16 +348,24 @@ export function JobIntelligenceDashboard({ homePlace, matchingReady, jobs, sourc
       {selection.length > 0 && (
         <div role="region" aria-label={t("Selección")} className="fixed inset-x-3 bottom-20 z-40 mx-auto flex max-w-3xl flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-slate-950 px-4 py-3 text-sm text-white shadow-2xl lg:bottom-6">
           <span className="font-semibold">{selection.length} {t(selection.length === 1 ? "oferta seleccionada" : "ofertas seleccionadas")}</span>
-          {confirmBulk ? (
+          {viewHidden ? (
             <div className="flex flex-wrap items-center gap-2">
-              <span>{t("¿Eliminar definitivamente? No se puede deshacer.")}</span>
-              <button type="button" disabled={pending} onClick={() => remove(selection)} className="rounded-xl bg-red-600 px-3 py-2 font-semibold hover:bg-red-500 disabled:opacity-50">{pending ? t("Eliminando…") : `${t("Sí, eliminar")} ${selection.length}`}</button>
-              <button type="button" disabled={pending} onClick={() => setConfirmBulk(false)} className="rounded-xl px-3 py-2 font-medium hover:bg-white/10">{t("Cancelar")}</button>
+              <button type="button" disabled={pending} onClick={() => restore(selection)} className="rounded-lg bg-blue-600 px-3 py-2 font-semibold hover:bg-blue-500 disabled:cursor-not-allowed disabled:opacity-50">{pending ? t("Restaurando…") : t("Restaurar seleccionadas")}</button>
+              <button type="button" onClick={clearSelection} className="rounded-lg px-3 py-2 font-medium hover:bg-white/10">{t("Quitar selección")}</button>
+            </div>
+          ) : confirmBulk ? (
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="text-slate-200">
+                {selectionDeletes > 0 && `${selectionDeletes} ${t(selectionDeletes === 1 ? "se elimina definitivamente." : "se eliminan definitivamente.")} `}
+                {selection.length - selectionDeletes > 0 && `${selection.length - selectionDeletes} ${t(selection.length - selectionDeletes === 1 ? "se oculta solo para ti (puedes restaurarla)." : "se ocultan solo para ti (puedes restaurarlas).")}`}
+              </span>
+              <button type="button" disabled={pending} onClick={() => remove(selection)} className="rounded-lg bg-red-600 px-3 py-2 font-semibold hover:bg-red-500 disabled:cursor-not-allowed disabled:opacity-50">{pending ? t("Eliminando…") : `${t("Sí, eliminar")} ${selection.length}`}</button>
+              <button type="button" disabled={pending} onClick={() => setConfirmBulk(false)} className="rounded-lg px-3 py-2 font-medium hover:bg-white/10">{t("Cancelar")}</button>
             </div>
           ) : (
             <div className="flex flex-wrap items-center gap-2">
-              <button type="button" onClick={() => setConfirmBulk(true)} className="rounded-xl bg-red-600 px-3 py-2 font-semibold hover:bg-red-500">{t("Eliminar seleccionadas")}</button>
-              <button type="button" onClick={clearSelection} className="rounded-xl px-3 py-2 font-medium hover:bg-white/10">{t("Quitar selección")}</button>
+              <button type="button" onClick={() => setConfirmBulk(true)} className="rounded-lg bg-red-600 px-3 py-2 font-semibold hover:bg-red-500">{t("Eliminar seleccionadas")}</button>
+              <button type="button" onClick={clearSelection} className="rounded-lg px-3 py-2 font-medium hover:bg-white/10">{t("Quitar selección")}</button>
             </div>
           )}
         </div>

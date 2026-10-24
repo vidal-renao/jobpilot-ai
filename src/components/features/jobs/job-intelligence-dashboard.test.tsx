@@ -1,9 +1,9 @@
 import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-const mocks = vi.hoisted(() => ({ deleteJobs: vi.fn(), enrichJob: vi.fn(), refresh: vi.fn(), push: vi.fn() }));
+const mocks = vi.hoisted(() => ({ deleteJobs: vi.fn(), restoreJobs: vi.fn(), enrichJob: vi.fn(), refresh: vi.fn(), push: vi.fn() }));
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push: mocks.push, refresh: mocks.refresh }) }));
-vi.mock("@/app/(dashboard)/jobs/actions", () => ({ deleteJobs: mocks.deleteJobs, enrichJob: mocks.enrichJob, setApplicationStatus: vi.fn(), toggleFavorite: vi.fn() }));
+vi.mock("@/app/(dashboard)/jobs/actions", () => ({ deleteJobs: mocks.deleteJobs, restoreJobs: mocks.restoreJobs, enrichJob: mocks.enrichJob, setApplicationStatus: vi.fn(), toggleFavorite: vi.fn() }));
 vi.mock("@/app/(dashboard)/applications/package-actions", () => ({ prepareApplication: vi.fn() }));
 const previewText = vi.hoisted(() => vi.fn());
 vi.mock("@/app/(dashboard)/jobs/import-actions", () => ({ previewLink: vi.fn(), previewText, saveLinkedJob: vi.fn() }));
@@ -14,7 +14,7 @@ const job = (over: Record<string, unknown>) => ({
   id: "j", position: "IT Supporter", company: "Acme", location: "Basel", contractType: null, workload: "100%", skills: [],
   datePosted: null, firstSeenAt: "2026-10-17T05:54:00Z", salary: null, sourceName: "Jobs.ch", directJobUrl: "https://example.ch/j",
   verifiedAt: "2026-10-17T05:54:00Z", summary: null, score: 85, matchState: "verified" as "verified" | "unverified" | null, matchProfile: "IT Systems" as string | null, recommendation: null, whyMatch: null, isFavorite: false,
-  applicationStatus: "not_applied", packageId: null, deletable: false, owned: false, area: null, coords: null, workMode: "onsite" as const, workloadMax: 100, ...over,
+  applicationStatus: "not_applied", packageId: null, deletable: false, removable: true, hidden: false, owned: false, area: null, coords: null, workMode: "onsite" as const, workloadMax: 100, ...over,
 });
 const render_ = (jobs: ReturnType<typeof job>[]) => render(
   <JobIntelligenceDashboard homePlace="Basel" matchingReady ingestionStatus="success" profileName="IT Systems" timezone="Europe/Zurich" jobSort="recent" now={NOW} jobs={jobs} sources={[]} lastRun={null} />);
@@ -28,8 +28,8 @@ describe("job radar", () => {
     expect(within(today).getByText("Today role")).toBeInTheDocument();
     const old = screen.getByRole("region", { name: /9 de octubre/ });
     expect(within(old).getByText("Llevan una semana o más en JobPilot")).toBeInTheDocument();
-    expect(within(old).getByText(/En JobPilot desde 9 oct · hace 8 días/)).toBeInTheDocument();
-    expect(within(old).getByText("Publicada hace 10 días")).toBeInTheDocument();
+    expect(within(old).getByText("En JobPilot hace 8 días")).toBeInTheDocument();
+    expect(within(old).getByText(/7 oct\.? · hace 10 días/)).toBeInTheDocument();
   });
 
   it("colours the match by band (green / orange / orange-red / red)", () => {
@@ -48,22 +48,35 @@ describe("job radar", () => {
     expect(screen.queryByText("Compatible role")).toBeNull();
   });
 
-  it("selects several own jobs (per day or one by one) and deletes them after confirmation", async () => {
-    mocks.deleteJobs.mockResolvedValue({ success: true, data: { deleted: 2, keptSent: 0, notOwned: 0, failed: 0 } });
+  it("selects any job (own or shared) per day and removes them after a confirmation that says what happens", async () => {
+    mocks.deleteJobs.mockResolvedValue({ success: true, data: { deleted: 2, hidden: 1, failed: 0 } });
     render_([job({ id: "m1", position: "Mine 1", deletable: true }), job({ id: "m2", position: "Mine 2", deletable: true }), job({ id: "s", position: "Shared" })]);
-    expect(screen.queryByRole("checkbox", { name: "Seleccionar: Shared" })).toBeNull();
-    fireEvent.click(screen.getByRole("checkbox", { name: /Seleccionar las eliminables de Hoy/ }));
+    expect(screen.getByRole("checkbox", { name: "Seleccionar: Shared" })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("checkbox", { name: /Seleccionar todas de Hoy/ }));
     const bar = screen.getByRole("region", { name: "Selección" });
-    expect(within(bar).getByText("2 ofertas seleccionadas")).toBeInTheDocument();
+    expect(within(bar).getByText("3 ofertas seleccionadas")).toBeInTheDocument();
     fireEvent.click(within(bar).getByRole("button", { name: "Eliminar seleccionadas" }));
-    fireEvent.click(within(bar).getByRole("button", { name: "Sí, eliminar 2" }));
-    await waitFor(() => expect(mocks.deleteJobs).toHaveBeenCalledWith(["m1", "m2"]));
-    expect(await screen.findByText("2 ofertas eliminadas")).toBeInTheDocument();
+    expect(within(bar).getByText(/2 se eliminan definitivamente\. 1 se oculta solo para ti/)).toBeInTheDocument();
+    fireEvent.click(within(bar).getByRole("button", { name: "Sí, eliminar 3" }));
+    await waitFor(() => expect(mocks.deleteJobs).toHaveBeenCalledWith(["m1", "m2", "s"]));
+    expect(await screen.findByText("2 ofertas eliminadas · 1 oculta de tu radar")).toBeInTheDocument();
     expect(mocks.refresh).toHaveBeenCalled();
   });
 
+  it("keeps hidden jobs out of the radar and restores them from the «Ocultas» view", async () => {
+    mocks.restoreJobs.mockResolvedValue({ success: true, data: { restored: 1 } });
+    render_([job({ id: "v", position: "Visible role" }), job({ id: "h", position: "Hidden role", hidden: true })]);
+    expect(screen.queryByText("Hidden role")).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Ocultas (1)" }));
+    expect(screen.getByText("Hidden role")).toBeInTheDocument();
+    expect(screen.queryByText("Visible role")).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Restaurar" }));
+    await waitFor(() => expect(mocks.restoreJobs).toHaveBeenCalledWith(["h"]));
+    expect(await screen.findByText("1 oferta restaurada")).toBeInTheDocument();
+  });
+
   it("deletes a single own job from its card after confirmation", async () => {
-    mocks.deleteJobs.mockResolvedValue({ success: true, data: { deleted: 1, keptSent: 0, notOwned: 0, failed: 0 } });
+    mocks.deleteJobs.mockResolvedValue({ success: true, data: { deleted: 1, hidden: 0, failed: 0 } });
     render_([job({ id: "mine", position: "Mine", deletable: true })]);
     fireEvent.click(screen.getByRole("button", { name: "Eliminar oferta: Mine" }));
     fireEvent.click(screen.getByRole("button", { name: "Sí" }));
@@ -87,7 +100,7 @@ describe("job radar", () => {
     expect(screen.queryByText("Not compatible")).toBeNull();
     const titles = screen.getAllByRole("heading", { level: 3 }).map((h) => h.textContent);
     expect(titles).toEqual(["Verified role", "Unverified role"]);
-    for (const card of screen.getAllByRole("article")) expect(within(card).getByText("Perfil: IT Systems")).toBeInTheDocument();
+    for (const card of screen.getAllByRole("article")) expect(within(card).getByText("IT Systems")).toBeInTheDocument();
     fireEvent.change(screen.getByRole("combobox", { name: "Compatibilidad" }), { target: { value: "unverified" } });
     expect(screen.queryByText("Verified role")).toBeNull();
     expect(screen.getByText("Unverified role")).toBeInTheDocument();
