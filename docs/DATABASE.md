@@ -299,6 +299,12 @@ Same pattern as `cvs`: versioned, generated artifact, `snapshot` jsonb, `status`
 
 ---
 
+### 8.0 `hidden_jobs` — per-user «remove from my radar» — **IMPLEMENTED (2026-10-24)**
+
+- Migration `20261024080000_hidden_jobs`: `(user_id → auth.users, job_id → jobs, created_at)`, primary key `(user_id, job_id)`, both FKs `on delete cascade`. RLS enabled **and forced**; `authenticated` has `select, insert, delete` only (no update), `anon` nothing.
+- Policies: select/delete `user_id = auth.uid()`; insert additionally requires the job to be visible to the caller (the `jobs_read_authenticated` policy applies inside the check), so another user's private job can never be referenced.
+- Used by «Eliminar» on the radar: own jobs not yet sent are deleted through `delete_user_job`; shared catalogue jobs and jobs with a sent application are hidden for the caller only (other users unaffected, history kept) and can be restored from the «Ocultas» view. Domain: `src/lib/domain/jobs/delete.ts`. Test: `supabase/tests/hidden_jobs.test.sql`.
+
 ### 8.1 User-added jobs (link import and external applications) — **IMPLEMENTED (2026-10-14)**
 
 - `jobpilot.import_user_job(p_job jsonb) returns uuid` — `SECURITY DEFINER`, `search_path=''`, executable by `authenticated` only (revoked from `anon`/`public`). The owner is always `auth.uid()`; the payload cannot set it.

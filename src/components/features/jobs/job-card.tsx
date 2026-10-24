@@ -4,6 +4,7 @@ import Link from "next/link";
 import { matchLevel } from "@/lib/domain/matching/level";
 import type { WorkMode } from "@/lib/catalogue/places";
 import { LEVEL_STYLES, MatchFlag } from "./match-flag";
+import { cn } from "@/lib/utils/cn";
 
 export type RadarJob = {
   id: string;
@@ -29,7 +30,12 @@ export type RadarJob = {
   isFavorite: boolean;
   applicationStatus: string;
   packageId: string | null;
+  /** Own job not yet sent: «Eliminar» deletes it for real. */
   deletable: boolean;
+  /** Signed-in user: any job can be removed from their radar (deleted when `deletable`, otherwise hidden for them only). */
+  removable: boolean;
+  /** Hidden by this user; shown only in the «Ocultas» view. */
+  hidden: boolean;
   /** Private to this user (alert, link, manual): the user may complete it with the posting text. */
   owned: boolean;
   area: string | null;
@@ -70,6 +76,7 @@ type Props = {
   onStatus: (job: RadarJob, status: string) => void;
   onPrepare: (job: RadarJob) => void;
   onDelete: (job: RadarJob) => void;
+  onRestore: (job: RadarJob) => void;
   onVerify: (job: RadarJob, text: string) => Promise<string | null>;
 };
 
@@ -77,8 +84,9 @@ const shortDate = (value: string | number, locale: string) =>
   new Intl.DateTimeFormat(locale, { day: "numeric", month: "short" }).format(new Date(value));
 const ago = (days: number, locale: string) => new Intl.RelativeTimeFormat(locale, { numeric: "auto" }).format(-days, "day");
 const daysSince = (value: number, now: number) => Math.max(0, Math.floor((now - value) / 86_400_000));
+const SKILLS_SHOWN = 4;
 
-export function JobCard({ job, t, locale, now, distance, selected, pending, preparing, onSelect, onFavorite, onStatus, onPrepare, onDelete, onVerify }: Props) {
+export function JobCard({ job, t, locale, now, distance, selected, pending, preparing, onSelect, onFavorite, onStatus, onPrepare, onDelete, onRestore, onVerify }: Props) {
   const [confirming, setConfirming] = useState(false);
   const unverified = job.matchState === "unverified";
   const level = matchLevel(job.score);
@@ -86,82 +94,96 @@ export function JobCard({ job, t, locale, now, distance, selected, pending, prep
   const inAppDays = daysSince(new Date(job.firstSeenAt).getTime(), now);
   const postedDays = job.datePosted ? daysSince(new Date(`${job.datePosted}T12:00:00`).getTime(), now) : null;
   const titleId = `job-${job.id}-title`;
+  const meta = [
+    job.location + (distance !== null ? ` · ≈ ${distance} km` : ""),
+    job.workload ?? t("Pensum no indicado"),
+    job.workMode === "remote" ? t("Remoto") : job.workMode === "hybrid" ? t("Híbrido") : null,
+    job.contractType,
+  ].filter(Boolean);
+  const extraSkills = job.skills.length - SKILLS_SHOWN;
 
   return (
-    <article aria-labelledby={titleId} className={`group relative flex flex-col rounded-2xl border border-l-4 bg-white p-4 shadow-sm transition duration-200 motion-safe:hover:-translate-y-0.5 hover:shadow-md sm:p-5 ${style.accent} ${selected ? "border-blue-400 ring-2 ring-blue-200" : "border-slate-200"}`}>
+    <article aria-labelledby={titleId} className={cn("group relative flex flex-col rounded-2xl border border-l-4 bg-white p-4 shadow-sm transition-shadow duration-200 hover:shadow-md sm:p-5", style.accent, selected ? "border-blue-400 ring-2 ring-blue-100" : "border-slate-200", job.hidden && "opacity-80")}>
       <div className="flex items-start gap-3">
-        {job.deletable
-          ? <input type="checkbox" checked={selected} onChange={(e) => onSelect(job.id, e.target.checked)} aria-label={`${t("Seleccionar")}: ${job.position}`} className="mt-1 h-5 w-5 shrink-0 cursor-pointer rounded border-slate-300 accent-blue-600" />
-          : <span className="mt-1 h-5 w-5 shrink-0" aria-hidden="true" />}
+        {job.removable
+          ? <input type="checkbox" checked={selected} onChange={(e) => onSelect(job.id, e.target.checked)} aria-label={`${t("Seleccionar")}: ${job.position}`} className="mt-0.5 h-5 w-5 shrink-0 cursor-pointer rounded border-slate-300 accent-blue-600" />
+          : null}
         <div className="min-w-0 flex-1">
-          <div className="flex flex-wrap items-center gap-2">
-            <p className="truncate text-sm font-semibold text-blue-700">{job.company}</p>
+          <div className="flex items-center gap-2">
+            <p className="truncate text-sm font-medium text-slate-600">{job.company}</p>
             {job.isFavorite && <span className="text-amber-500" aria-label={t("Favorita")}>★</span>}
-            <span className={`rounded-full px-2 py-0.5 text-[11px] font-semibold ${STATUS_TONE[job.applicationStatus] ?? STATUS_TONE.not_applied}`}>{t(STATUS_LABELS[job.applicationStatus] ?? job.applicationStatus)}</span>
+            {job.applicationStatus !== "not_applied" && <span className={`shrink-0 rounded-full px-2 py-0.5 text-[11px] font-semibold ${STATUS_TONE[job.applicationStatus] ?? STATUS_TONE.not_applied}`}>{t(STATUS_LABELS[job.applicationStatus] ?? job.applicationStatus)}</span>}
           </div>
-          <h3 id={titleId} className="mt-1 text-lg font-semibold leading-snug tracking-tight text-slate-950">
+          <h3 id={titleId} className="mt-0.5 text-base font-semibold leading-snug text-slate-950 sm:text-lg">
             <a href={job.directJobUrl} target="_blank" rel="noreferrer" className="hover:text-blue-700 hover:underline focus-visible:outline-2 focus-visible:outline-blue-600">{job.position}</a>
           </h3>
-          <p className="mt-1 text-sm text-slate-500">
-            {job.location}{distance !== null ? ` · ≈ ${distance} km` : ""} · {job.workload ?? t("Pensum no indicado")}{job.contractType ? ` · ${job.contractType}` : ""}
-          </p>
+          <p className="mt-1 text-[13px] leading-5 text-slate-500">{meta.join(" · ")}</p>
+          <p className={cn("mt-0.5 text-xs", inAppDays >= 7 ? "text-amber-700" : "text-slate-400")}>{t("En JobPilot")} {ago(inAppDays, locale)}</p>
         </div>
-        <MatchFlag score={job.score} t={t} unverified={unverified} />
+        <MatchFlag score={job.score} t={t} unverified={unverified} size="sm" />
       </div>
 
-      <div className="mt-3 flex flex-wrap gap-1.5 pl-8 text-xs">
-        <span title={new Intl.DateTimeFormat(locale, { dateStyle: "full", timeStyle: "short" }).format(new Date(job.firstSeenAt))} className={`rounded-full px-2.5 py-1 font-semibold ${inAppDays >= 7 ? "bg-amber-50 text-amber-800" : "bg-blue-50 text-blue-700"}`}>
-          {t("En JobPilot desde")} {shortDate(job.firstSeenAt, locale)} · {ago(inAppDays, locale)}
-        </span>
-        {postedDays !== null && <span className={`rounded-full px-2.5 py-1 ${postedDays > 30 ? "bg-amber-50 text-amber-800" : "bg-slate-100 text-slate-700"}`}>{t("Publicada")} {ago(postedDays, locale)}</span>}
-        {job.workMode === "remote" && <span className="rounded-full bg-indigo-50 px-2.5 py-1 font-medium text-indigo-700">{t("Remoto")}</span>}
-        {job.workMode === "hybrid" && <span className="rounded-full bg-indigo-50 px-2.5 py-1 font-medium text-indigo-700">{t("Híbrido")}</span>}
-        {job.matchProfile && <span title={t("Perfil con el mejor encaje")} className="rounded-full bg-violet-50 px-2.5 py-1 font-medium text-violet-700">{t("Perfil")}: {job.matchProfile}</span>}
-        {job.area && <span className="rounded-full bg-slate-100 px-2.5 py-1 text-slate-700">{t(job.area)}</span>}
-        <span className="rounded-full bg-slate-100 px-2.5 py-1 text-slate-700">{job.sourceName}</span>
-        {job.salary && <span className="rounded-full bg-emerald-50 px-2.5 py-1 font-medium text-emerald-700">{job.salary}</span>}
-      </div>
-
-      {job.summary && <p className="mt-3 line-clamp-3 pl-8 text-sm leading-6 text-slate-600">{job.summary}</p>}
-      {job.whyMatch && (
-        <details className="mt-3 ml-8 rounded-xl bg-slate-50 px-3 py-2 text-sm text-slate-700">
-          <summary className={`cursor-pointer font-semibold ${style.text}`}>{t("¿Por qué este encaje?")}</summary>
-          <p className="mt-1">{job.whyMatch}</p>
-        </details>
+      {job.summary && <p className="mt-3 line-clamp-2 text-sm leading-6 text-slate-600">{job.summary}</p>}
+      {job.skills.length > 0 && (
+        <ul aria-label={t("Habilidades")} className="mt-3 flex flex-wrap gap-1.5">
+          {job.skills.slice(0, SKILLS_SHOWN).map((skill) => <li key={skill} className="rounded-md bg-slate-100 px-2 py-0.5 text-xs font-medium text-slate-700">{skill}</li>)}
+          {extraSkills > 0 && <li className="rounded-md px-1.5 py-0.5 text-xs text-slate-500">+{extraSkills}</li>}
+        </ul>
       )}
       {unverified && <VerifyFit job={job} t={t} pending={pending} onVerify={onVerify} />}
-      {job.skills.length > 0 && (
-        <div className="mt-3 flex flex-wrap gap-1.5 pl-8">
-          {job.skills.slice(0, 6).map((skill) => <span key={skill} className="rounded-lg border border-slate-200 px-2 py-0.5 text-xs text-slate-600">{skill}</span>)}
-        </div>
-      )}
+
+      <details className="group/details mt-3 text-sm">
+        <summary className="inline-flex cursor-pointer list-none items-center gap-1 rounded-md text-xs font-semibold text-slate-500 hover:text-slate-800 [&::-webkit-details-marker]:hidden">
+          <svg viewBox="0 0 24 24" aria-hidden="true" className="h-3.5 w-3.5 transition-transform group-open/details:rotate-90" fill="none" stroke="currentColor" strokeWidth={2.5} strokeLinecap="round" strokeLinejoin="round"><path d="M9 6l6 6-6 6" /></svg>
+          {t("Detalles")}
+        </summary>
+        <dl className="mt-2 grid gap-x-4 gap-y-1.5 rounded-xl bg-slate-50 p-3 text-xs text-slate-600 sm:grid-cols-2">
+          {job.matchProfile && <Row term={t("Perfil")} value={job.matchProfile} />}
+          {job.area && <Row term={t("Área profesional")} value={t(job.area)} />}
+          <Row term={t("Fuente")} value={job.sourceName} />
+          <Row term={t("En JobPilot desde")} value={new Intl.DateTimeFormat(locale, { dateStyle: "medium" }).format(new Date(job.firstSeenAt))} />
+          {postedDays !== null && <Row term={t("Publicada")} value={`${shortDate(`${job.datePosted}T12:00:00`, locale)} · ${ago(postedDays, locale)}`} />}
+          {job.salary && <Row term={t("Salario")} value={job.salary} />}
+          {job.whyMatch && <div className="sm:col-span-2"><dt className="font-semibold text-slate-700">{t("¿Por qué este encaje?")}</dt><dd className="mt-0.5">{job.whyMatch}</dd></div>}
+        </dl>
+      </details>
 
       <div className="flex-1" aria-hidden="true" />
       <div className="mt-4 flex flex-wrap items-center gap-2 border-t border-slate-100 pt-3">
-        <div className="flex flex-wrap items-center gap-2">
-          <button disabled={pending} type="button" onClick={() => onFavorite(job)} aria-pressed={job.isFavorite} className="rounded-xl border border-slate-200 px-3 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-50">{job.isFavorite ? t("★ Guardada") : t("☆ Guardar")}</button>
-          <select aria-label={`${t("Estado")}: ${job.position}`} disabled={pending} value={job.applicationStatus} onChange={(e) => onStatus(job, e.target.value)} className="rounded-xl border border-slate-200 px-3 py-2 text-sm font-medium text-slate-700 disabled:opacity-50">
+        <div className="flex items-center gap-1.5">
+          <button disabled={pending} type="button" onClick={() => onFavorite(job)} aria-pressed={job.isFavorite} aria-label={t(job.isFavorite ? "Quitar de favoritas" : "Guardar en favoritas")} title={t(job.isFavorite ? "Quitar de favoritas" : "Guardar en favoritas")}
+            className={cn("grid h-9 w-9 place-items-center rounded-full border text-base transition disabled:cursor-not-allowed disabled:opacity-50", job.isFavorite ? "border-amber-300 bg-amber-50 text-amber-600" : "border-slate-200 text-slate-500 hover:bg-slate-50")}>{job.isFavorite ? "★" : "☆"}</button>
+          <select aria-label={`${t("Estado")}: ${job.position}`} disabled={pending} value={job.applicationStatus} onChange={(e) => onStatus(job, e.target.value)} className="h-9 min-w-0 rounded-lg border border-slate-200 bg-white px-2.5 text-sm text-slate-700 disabled:cursor-not-allowed disabled:opacity-50">
             {Object.entries(STATUS_LABELS).map(([value, label]) => <option key={value} value={value}>{t(label)}</option>)}
           </select>
-          {job.deletable && (confirming ? (
-            <span className="flex items-center gap-1 rounded-xl border border-red-200 bg-red-50 px-2 py-1 text-sm text-red-800">
-              {t("¿Eliminar?")}
-              <button type="button" disabled={pending} onClick={() => { setConfirming(false); onDelete(job); }} className="rounded-lg bg-red-600 px-2 py-1 font-semibold text-white hover:bg-red-700 disabled:opacity-50">{t("Sí")}</button>
-              <button type="button" disabled={pending} onClick={() => setConfirming(false)} className="rounded-lg px-2 py-1 font-medium hover:bg-red-100">{t("No")}</button>
+          {job.hidden ? (
+            <button type="button" disabled={pending} onClick={() => onRestore(job)} className="h-9 rounded-lg px-3 text-sm font-semibold text-blue-700 hover:bg-blue-50 disabled:cursor-not-allowed disabled:opacity-50">{t("Restaurar")}</button>
+          ) : job.removable && (confirming ? (
+            <span className="flex items-center gap-1 rounded-lg border border-red-200 bg-red-50 px-2 py-1 text-xs text-red-800">
+              {t(job.deletable ? "¿Eliminar?" : "¿Quitar de tu radar?")}
+              <button type="button" disabled={pending} onClick={() => { setConfirming(false); onDelete(job); }} className="rounded-md bg-red-600 px-2 py-1 font-semibold text-white hover:bg-red-700 disabled:opacity-50">{t("Sí")}</button>
+              <button type="button" disabled={pending} onClick={() => setConfirming(false)} className="rounded-md px-2 py-1 font-medium hover:bg-red-100">{t("No")}</button>
             </span>
           ) : (
-            <button type="button" disabled={pending} onClick={() => setConfirming(true)} aria-label={`${t("Eliminar oferta")}: ${job.position}`} className="rounded-xl px-3 py-2 text-sm font-semibold text-red-700 hover:bg-red-50 disabled:opacity-50">{t("Eliminar")}</button>
+            <button type="button" disabled={pending} onClick={() => setConfirming(true)} aria-label={`${t("Eliminar oferta")}: ${job.position}`} title={t("Eliminar")}
+              className="grid h-9 w-9 place-items-center rounded-full text-slate-400 transition hover:bg-red-50 hover:text-red-700 disabled:cursor-not-allowed disabled:opacity-50">
+              <svg viewBox="0 0 24 24" aria-hidden="true" className="h-[18px] w-[18px]" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3" /></svg>
+            </button>
           ))}
         </div>
-        <div className="ml-auto flex flex-wrap justify-end gap-2">
+        <div className="grid w-full grid-cols-[minmax(0,2fr)_minmax(0,3fr)] gap-2 sm:ml-auto sm:flex sm:w-auto">
+          <a href={job.directJobUrl} target="_blank" rel="noreferrer" className="whitespace-nowrap rounded-lg border border-slate-200 bg-white px-3 py-2 text-center text-sm font-semibold text-slate-800 transition hover:bg-slate-50">{t("Ver oferta ↗")}</a>
           {job.packageId
-            ? <Link href={`/applications/package/${job.packageId}`} className="rounded-xl bg-slate-950 px-4 py-2.5 text-center text-sm font-semibold text-white transition hover:bg-slate-800">{t("Ver candidatura")}</Link>
-            : <button type="button" disabled={pending} onClick={() => onPrepare(job)} className="rounded-xl bg-slate-950 px-4 py-2.5 text-center text-sm font-semibold text-white transition hover:bg-slate-800 disabled:opacity-50">{preparing ? t("Preparando CV y carta…") : t("Preparar candidatura")}</button>}
-          <a href={job.directJobUrl} target="_blank" rel="noreferrer" className="rounded-xl bg-blue-600 px-4 py-2.5 text-center text-sm font-semibold text-white transition hover:bg-blue-700">{t("Ver oferta ↗")}</a>
+            ? <Link href={`/applications/package/${job.packageId}`} className="whitespace-nowrap rounded-lg bg-slate-950 px-3 py-2 text-center text-sm font-semibold text-white transition hover:bg-slate-800">{t("Ver candidatura")}</Link>
+            : <button type="button" disabled={pending} onClick={() => onPrepare(job)} className="whitespace-nowrap rounded-lg bg-slate-950 px-3 py-2 text-center text-sm font-semibold text-white transition hover:bg-slate-800 disabled:cursor-not-allowed disabled:opacity-50">{preparing ? t("Preparando…") : t("Preparar candidatura")}</button>}
         </div>
       </div>
     </article>
   );
+}
+
+function Row({ term, value }: { term: string; value: string }) {
+  return <div className="flex gap-1.5"><dt className="shrink-0 font-semibold text-slate-700">{term}:</dt><dd className="min-w-0">{value}</dd></div>;
 }
 
 /**
@@ -175,7 +197,7 @@ function VerifyFit({ job, t, pending, onVerify }: { job: RadarJob; t: (key: stri
   const [error, setError] = useState("");
   const fieldId = `verify-${job.id}`;
   if (!job.owned) {
-    return <p className="mt-3 ml-8 rounded-xl bg-slate-50 px-3 py-2 text-xs text-slate-600">{t("Por verificar: el anuncio no lista habilidades suficientes. Ábrelo para comprobar los requisitos.")}</p>;
+    return <p className="mt-3 rounded-xl bg-slate-50 px-3 py-2 text-xs text-slate-600">{t("Por verificar: el anuncio no lista habilidades suficientes. Ábrelo para comprobar los requisitos.")}</p>;
   }
   const submit = async () => {
     setBusy(true); setError("");
@@ -185,7 +207,7 @@ function VerifyFit({ job, t, pending, onVerify }: { job: RadarJob; t: (key: stri
     setOpen(false); setText("");
   };
   return (
-    <div className="mt-3 ml-8 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-700">
+    <div className="mt-3 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-700">
       {!open ? (
         <div className="flex flex-wrap items-center justify-between gap-2">
           <span className="text-xs">{t("Sin habilidades suficientes en el anuncio: no damos un porcentaje inventado.")}</span>

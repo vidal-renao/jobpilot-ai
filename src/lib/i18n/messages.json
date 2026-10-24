@@ -4773,5 +4773,110 @@
     "en": "Open posting",
     "de": "Inserat öffnen",
     "es": "Abrir oferta"
+  },
+  "Detalles": {
+    "en": "Details",
+    "de": "Details",
+    "es": "Detalles"
+  },
+  "En JobPilot": {
+    "en": "In JobPilot",
+    "de": "In JobPilot",
+    "es": "En JobPilot"
+  },
+  "Guardar en favoritas": {
+    "en": "Save to favourites",
+    "de": "Zu Favoriten",
+    "es": "Guardar en favoritas"
+  },
+  "Quitar de favoritas": {
+    "en": "Remove from favourites",
+    "de": "Aus Favoriten entfernen",
+    "es": "Quitar de favoritas"
+  },
+  "Ocultas": {
+    "en": "Hidden",
+    "de": "Ausgeblendet",
+    "es": "Ocultas"
+  },
+  "Restaurando…": {
+    "en": "Restoring…",
+    "de": "Wird wiederhergestellt…",
+    "es": "Restaurando…"
+  },
+  "Restaurar": {
+    "en": "Restore",
+    "de": "Wiederherstellen",
+    "es": "Restaurar"
+  },
+  "Restaurar seleccionadas": {
+    "en": "Restore selected",
+    "de": "Auswahl wiederherstellen",
+    "es": "Restaurar seleccionadas"
+  },
+  "Salario": {
+    "en": "Salary",
+    "de": "Lohn",
+    "es": "Salario"
+  },
+  "Seleccionar todas de": {
+    "en": "Select all from",
+    "de": "Alle auswählen von",
+    "es": "Seleccionar todas de"
+  },
+  "Todas las de esta vista": {
+    "en": "All in this view",
+    "de": "Alle in dieser Ansicht",
+    "es": "Todas las de esta vista"
+  },
+  "oculta de tu radar": {
+    "en": "hidden from your radar",
+    "de": "aus deinem Radar ausgeblendet",
+    "es": "oculta de tu radar"
+  },
+  "ocultas de tu radar": {
+    "en": "hidden from your radar",
+    "de": "aus deinem Radar ausgeblendet",
+    "es": "ocultas de tu radar"
+  },
+  "oferta restaurada": {
+    "en": "job restored",
+    "de": "Stelle wiederhergestellt",
+    "es": "oferta restaurada"
+  },
+  "ofertas restauradas": {
+    "en": "jobs restored",
+    "de": "Stellen wiederhergestellt",
+    "es": "ofertas restauradas"
+  },
+  "se elimina definitivamente.": {
+    "en": "is deleted permanently.",
+    "de": "wird endgültig gelöscht.",
+    "es": "se elimina definitivamente."
+  },
+  "se eliminan definitivamente.": {
+    "en": "are deleted permanently.",
+    "de": "werden endgültig gelöscht.",
+    "es": "se eliminan definitivamente."
+  },
+  "se oculta solo para ti (puedes restaurarla).": {
+    "en": "is hidden only for you (you can restore it).",
+    "de": "wird nur für dich ausgeblendet (wiederherstellbar).",
+    "es": "se oculta solo para ti (puedes restaurarla)."
+  },
+  "se ocultan solo para ti (puedes restaurarlas).": {
+    "en": "are hidden only for you (you can restore them).",
+    "de": "werden nur für dich ausgeblendet (wiederherstellbar).",
+    "es": "se ocultan solo para ti (puedes restaurarlas)."
+  },
+  "¿Quitar de tu radar?": {
+    "en": "Remove from your radar?",
+    "de": "Aus deinem Radar entfernen?",
+    "es": "¿Quitar de tu radar?"
+  },
+  "← Volver al radar": {
+    "en": "← Back to radar",
+    "de": "← Zurück zum Radar",
+    "es": "← Volver al radar"
   }
 }
