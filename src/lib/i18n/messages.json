@@ -4683,5 +4683,95 @@
     "en": "Street 1, 8000 Town",
     "de": "Strasse 1, 8000 Ort",
     "es": "Calle 1, 8000 Ciudad"
+  },
+  "candidatura eliminada": {
+    "en": "application deleted",
+    "de": "Bewerbung gelöscht",
+    "es": "candidatura eliminada"
+  },
+  "candidaturas eliminadas": {
+    "en": "applications deleted",
+    "de": "Bewerbungen gelöscht",
+    "es": "candidaturas eliminadas"
+  },
+  "candidatura": {
+    "en": "application",
+    "de": "Bewerbung",
+    "es": "candidatura"
+  },
+  "candidaturas": {
+    "en": "applications",
+    "de": "Bewerbungen",
+    "es": "candidaturas"
+  },
+  "estado": {
+    "en": "status",
+    "de": "Status",
+    "es": "estado"
+  },
+  "estados": {
+    "en": "statuses",
+    "de": "Status",
+    "es": "estados"
+  },
+  "Cerrar todo": {
+    "en": "Collapse all",
+    "de": "Alle schliessen",
+    "es": "Cerrar todo"
+  },
+  "Abrir todo": {
+    "en": "Expand all",
+    "de": "Alle öffnen",
+    "es": "Abrir todo"
+  },
+  "Seleccionar todas en": {
+    "en": "Select all in",
+    "de": "Alle auswählen in",
+    "es": "Seleccionar todas en"
+  },
+  "Ocultar": {
+    "en": "Hide",
+    "de": "Ausblenden",
+    "es": "Ocultar"
+  },
+  "Mostrar": {
+    "en": "Show",
+    "de": "Anzeigen",
+    "es": "Mostrar"
+  },
+  "candidatura seleccionada": {
+    "en": "application selected",
+    "de": "Bewerbung ausgewählt",
+    "es": "candidatura seleccionada"
+  },
+  "candidaturas seleccionadas": {
+    "en": "applications selected",
+    "de": "Bewerbungen ausgewählt",
+    "es": "candidaturas seleccionadas"
+  },
+  "ya enviada perderá su fecha y estado.": {
+    "en": "already sent will lose its date and status.",
+    "de": "bereits gesendete verliert Datum und Status.",
+    "es": "ya enviada perderá su fecha y estado."
+  },
+  "ya enviadas perderán su fecha y estado.": {
+    "en": "already sent will lose their date and status.",
+    "de": "bereits gesendete verlieren Datum und Status.",
+    "es": "ya enviadas perderán su fecha y estado."
+  },
+  "Se borran también sus notas. No se puede deshacer.": {
+    "en": "Their notes are deleted too. This cannot be undone.",
+    "de": "Ihre Notizen werden ebenfalls gelöscht. Kann nicht rückgängig gemacht werden.",
+    "es": "Se borran también sus notas. No se puede deshacer."
+  },
+  "Estado de": {
+    "en": "Status of",
+    "de": "Status von",
+    "es": "Estado de"
+  },
+  "Abrir oferta": {
+    "en": "Open posting",
+    "de": "Inserat öffnen",
+    "es": "Abrir oferta"
   }
 }

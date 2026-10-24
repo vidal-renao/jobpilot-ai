@@ -61,3 +61,16 @@ Jobs page: compatibility (matches only / ≥ 75 / ≥ 55 / all jobs), profession
 - Tests: `src/lib/domain/applications/builders.test.ts`, `supabase/tests/application_packages.test.sql`.
 - Undo a wrong «Aplicado» (2026-10-18): «No la he enviado: volver a borrador» (two-step confirmation) reverts the package to draft and the application from `applied` to `preparing`, clearing the date and the follow-up. Refused when a real send is recorded (mailbox `sent` event or «Enviada por correo desde JobPilot» note) or the employer already answered (interview/rejected/offer). Before this fix «Volver a borrador» left the application as `applied`, so the package stayed locked.
 - Employer address (2026-10-18): the letter stores `recipient` lines (street, "CH-8005 Zürich") read literally from the job location or the posting text (`addressFrom`), editable as «Dirección de la empresa»; the address block never prints "Ubicación no indicada". Pasted postings now detect a header town ("Zurich") and a stated postal address as the location. The letter names every ad skill the profile literally has (ad spelling), and the review list shows «El anuncio pide y tu perfil no incluye: …». Catalogue adds .NET and Scrum.
+
+## Tracker (`/applications`) — 2026-10-24
+- Applications are grouped by status in pipeline order (Preparando → Aplicado → Entrevista → Oferta → Rechazado;
+  any other status after). Each group is a collapsible section, closed by default, opened with its «+» button
+  (`aria-expanded`); «Abrir todo / Cerrar todo» toggles every section. The open sections are remembered per
+  browser in `localStorage` (`jobpilot.applications.open`) — a convenience only, the page works without it.
+- Multi-select delete: a checkbox per card and one per section (select all in that status), then a confirmation
+  bar. `deleteOwnApplications` (`src/lib/domain/applications/index.ts`) removes the caller's `applications` rows
+  (any status, ≤ 100 per request) and the private `notes` of those jobs; the job, documents and any
+  application package stay. RLS (`applications_delete_own`, notes owner policy) restricts both deletes to
+  `user_id = auth.uid()`. The confirmation names how many already-sent applications lose their date and status.
+- Tests: `src/components/features/applications/applications-tracker.test.tsx`, `src/lib/domain/applications/delete.test.ts`.
+
