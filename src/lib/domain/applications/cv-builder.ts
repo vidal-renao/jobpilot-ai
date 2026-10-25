@@ -107,7 +107,7 @@ export function buildApplicationCv(src: CvSource): { cv: ApplicationCv; gaps: st
       summary: str(p?.summary) ?? src.profile.summary ?? src.person.summary ?? "",
       photoUrl: src.person.photoUrl,
       availability: str(p?.availability),
-      footer: [str(p?.residency), str(p?.license)].filter((v): v is string => Boolean(v)),
+      footer: [str(p?.residency), str(p?.license), str(p?.commitment)].filter((v): v is string => Boolean(v)),
     },
     labels: { profile: labels.profile, competencies: labels.competencies, experience: labels.experience, knowledge: labels.knowledge, certifications: labels.certifications, education: labels.education, languages: labels.languages },
     competencies: strings(p?.competencies) ?? [],

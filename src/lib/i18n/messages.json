@@ -4539,11 +4539,6 @@
     "de": "Verfügbarkeit und Engagement",
     "es": "Disponibilidad y compromiso"
   },
-  "Las cartas de presentación solo mencionan lo que marques aquí.": {
-    "en": "Cover letters only mention what you tick here.",
-    "de": "Anschreiben erwähnen nur, was du hier ankreuzt.",
-    "es": "Las cartas de presentación solo mencionan lo que marques aquí."
-  },
   "Busco un puesto fijo": {
     "en": "I am looking for a permanent position",
     "de": "Ich suche eine Festanstellung",
@@ -4888,5 +4883,10 @@
     "en": "The alert only contains the title and town. Paste the posting so the CV and letter answer exactly what the employer asks for.",
     "de": "Die Meldung enthält nur Titel und Ort. Füge das Inserat ein, damit Lebenslauf und Brief genau auf die Anforderungen eingehen.",
     "es": "La alerta solo trae el título y la ciudad. Pega el anuncio para que el CV y la carta respondan exactamente a lo que pide la empresa."
+  },
+  "Las cartas solo mencionan lo que marques aquí. Con el portfolio vinculado, estos datos se toman de él en cada sincronización.": {
+    "en": "Cover letters only mention what you tick here. With a linked portfolio, these settings are taken from it on every sync.",
+    "de": "Anschreiben erwähnen nur, was du hier ankreuzt. Mit verknüpftem Portfolio werden diese Angaben bei jeder Synchronisierung von dort übernommen.",
+    "es": "Las cartas solo mencionan lo que marques aquí. Con el portfolio vinculado, estos datos se toman de él en cada sincronización."
   }
 }

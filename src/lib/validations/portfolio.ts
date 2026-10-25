@@ -12,7 +12,9 @@ const variant = z.object({
   knowledge: z.array(knowledge).max(30),
 });
 const localeData = z.object({
-  availability: text(100),
+  availability: text(150),
+  /** Work commitment sentence as printed on the portfolio CV (optional for older portfolio deploys). */
+  commitment: text(300).optional(),
   residency: text(200).nullable(),
   license: text(200).nullable(),
   variants: z.object({ fullstack: variant, systems: variant }),
@@ -32,6 +34,10 @@ export const careerProfileSchema = z.object({
   schemaVersion: z.literal(1),
   name: text(200),
   photoPath: z.string().regex(/^\/[A-Za-z0-9._/-]{1,200}$/),
+  /** The same commitment as flags: the portfolio is the only place where the user states it. */
+  workPreferences: z.object({
+    seeksPermanent: z.boolean(), openToOnCall: z.boolean(), openToTravel: z.boolean(), flexibleHours: z.boolean(), openToRelocation: z.boolean(),
+  }).optional(),
   locales: z.object({ es: localeData, de: localeData, en: localeData }),
   contentHash: z.string().regex(/^[a-f0-9]{64}$/),
 });

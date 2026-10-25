@@ -83,9 +83,11 @@ Deterministic (no AI): only the user's facts, kept, dropped or reordered by what
   their skills (recent roles always stay; recent non-IT work keeps its one explaining line). Technical groups
   with the same area are merged, items are not repeated, groups the ad talks about come first. Passive
   languages only when the ad names them; GitHub only for development roles; the town without the country.
-- **Seeking a permanent position** (stated by the user): the current self-employed role is shown as
-  «Eigene IT-Projekte» without a freelance label, its product list keeps only products of the role's field
-  (support roles: helpdesk/ticket products), and the header adds «Gesucht: Festanstellung 80–100 %».
+- **Seeking a permanent position** (stated in the portfolio): the current role keeps exactly the title,
+  company and availability the portfolio states («Eigene IT-Projekte & Freelance», «Sofort verfügbar ·
+  Gesucht: Festanstellung 80–100 %»); for support/systems postings its product list keeps only helpdesk/
+  ticket products. Portfolio, CV and letter share one source: the generator filters and orders, it never
+  relabels or adds a fact (2026-10-25, replaces the in-code «Eigene IT-Projekte»/«80–100 %» texts).
 - **Letter:** evidence = the two experiences that best match the ad's skills and wording (own projects are
   not the lead evidence for a permanent position), with three achievements; competencies by headline only;
   own products only of the role's field. Commitment names only what the ad asks for (on-call, travel,

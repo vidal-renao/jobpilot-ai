@@ -31,6 +31,7 @@ flowchart LR
 | Item removed from the portfolio | Kept, reported under "removed" for the user to decide. |
 | Skills | Only added (knowledge rows `Área: A · B · C`), never rewritten. |
 | Translations | `portfolio_sync` translations are refreshed; manual (`user_entered`) translations are never overwritten. |
+| Availability and commitment | `availability` («Sofort verfügbar · Gesucht: …») and the `commitment` line go verbatim into the profile translations and appear on the CV exactly as on the printed portfolio CV. `workPreferences` flags overwrite `master_personal_info` (seeks permanent, on-call, travel, flexible hours, relocation); the daily language stays the in-app choice. The portfolio is the single place where the user states them (2026-10-25). |
 | Professional profiles | Variant `fullstack`/`systems` mapped by key → target role → name keywords; never created. `include=false` choices are preserved. |
 
 Values are copied verbatim; the only parsing is deterministic splitting of `detail` strings on ` · `

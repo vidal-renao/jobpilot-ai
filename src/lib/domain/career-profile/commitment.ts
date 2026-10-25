@@ -56,3 +56,21 @@ export async function saveWorkCommitment(input: unknown): Promise<WorkCommitment
   if (error) throw new DomainError(error.message.includes("Invalid daily language") ? "Elige uno de tus idiomas." : "No se pudo guardar tu disponibilidad.", "validation_failed");
   return fromRow(data as Row);
 }
+
+export type CommitmentFlags = Omit<WorkCommitment, "dailyLanguageId">;
+
+/**
+ * Portfolio sync: the portfolio is the single place where the user states how they want to work, so its
+ * flags overwrite the stored ones (the daily language stays the user's in-app choice). Runs as the user (RLS).
+ */
+export async function applyPortfolioCommitment(flags: CommitmentFlags): Promise<void> {
+  const userId = await requireUserId();
+  await ensureProfileRow(userId);
+  const client = await createClient();
+  const { error } = await client.from("master_personal_info").upsert({
+    user_id: userId,
+    seeks_permanent: flags.seeksPermanent, open_to_travel: flags.openToTravel, open_to_relocation: flags.openToRelocation,
+    open_to_on_call: flags.openToOnCall, flexible_hours: flags.flexibleHours,
+  }, { onConflict: "user_id" });
+  if (error) throw new DomainError("No se pudo sincronizar tu disponibilidad.");
+}

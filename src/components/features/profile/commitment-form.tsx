@@ -35,7 +35,7 @@ export function CommitmentForm({ initialValue, languages }: { initialValue: Work
     <section aria-labelledby="commitment-title" className="flex flex-col gap-4 rounded-xl border border-outline-variant bg-surface-container-lowest p-5">
       <div>
         <h2 id="commitment-title" className="text-title-md font-semibold text-on-surface">{t("Disponibilidad y compromiso")}</h2>
-        <p className="mt-1 text-body-sm text-on-surface-variant">{t("Las cartas de presentación solo mencionan lo que marques aquí.")}</p>
+        <p className="mt-1 text-body-sm text-on-surface-variant">{t("Las cartas solo mencionan lo que marques aquí. Con el portfolio vinculado, estos datos se toman de él en cada sincronización.")}</p>
       </div>
       <div className="grid gap-3 sm:grid-cols-2">
         {FLAGS.map(({ key, label, hint }) => (

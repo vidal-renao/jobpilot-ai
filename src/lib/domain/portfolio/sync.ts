@@ -2,6 +2,7 @@ import "server-only";
 import { randomUUID } from "node:crypto";
 import { createClient } from "@/lib/supabase/server";
 import { requireUserId } from "@/lib/domain/shared/auth-context";
+import { applyPortfolioCommitment } from "@/lib/domain/career-profile/commitment";
 import { DomainError } from "@/lib/domain/shared/errors";
 import { careerProfileSchema, portfolioUrlSchema, type CareerProfile } from "@/lib/validations/portfolio";
 import { buildSyncPlan, type CurrentState, type SyncReport } from "./plan";
@@ -96,6 +97,7 @@ export async function syncPortfolio(options: { force?: boolean } = {}): Promise<
       console.error(JSON.stringify({ event: "portfolio_sync_failed", code: error.code }));
       throw new DomainError("No se pudo aplicar la sincronización.");
     }
+    if (portfolio.workPreferences) await applyPortfolioCommitment(portfolio.workPreferences);
     return { status: "synced", report: plan.link.report };
   } catch (cause) {
     const message = cause instanceof DomainError ? cause.message : "Error inesperado al sincronizar.";

@@ -120,29 +120,26 @@ export function focusCv(cv: ApplicationCv, focus: Focus, now = new Date()): { cv
   };
 }
 
-const SELF_EMPLOYED_COMPANY = /freelance|selbstst|self-employed|aut[oó]nomo/i;
+const SELF_EMPLOYED_COMPANY = /freelance|selbstst|self-employed|aut[oó]nomo|eigene it-projekte|own it projects|proyectos it propios/i;
 const CURRENT = /heute|present|actualidad/i;
-export const OWN_PROJECTS: Record<ApplicationCv["locale"], string> = { de: "Eigene IT-Projekte", en: "Own IT projects", es: "Proyectos IT propios" };
-const SEEKING: Record<ApplicationCv["locale"], string> = { de: "Gesucht: Festanstellung 80–100 %", en: "Seeking a permanent position (80–100 %)", es: "Busco puesto fijo (80–100 %)" };
 const PORTFOLIO_LINE = /^(.*?(?:produktionsportfolio|production portfolio|portfolio de producci[oó]n)\s*:\s*)(.+)$/i;
 
 /**
- * For a user who stated they seek a permanent position: the current self-employed role is shown as
- * «Eigene IT-Projekte» (no freelance label), its product list keeps only products of the role's field,
- * and the header says the user seeks a permanent position. Facts are only relabelled or filtered.
+ * For a user who seeks a permanent position: the current own-projects role keeps exactly the title,
+ * company and availability the portfolio states; for a systems posting its product list keeps only
+ * helpdesk/service products. Facts are only filtered, never relabelled or added.
  */
 export function presentForPermanent(cv: ApplicationCv, focus: Focus): ApplicationCv {
-  const experience = cv.experience.flatMap((entry) => {
-    if (!SELF_EMPLOYED_COMPANY.test(entry.company) || !CURRENT.test(entry.period)) return [entry];
+  if (focus.family !== "systems") return cv;
+  const experience = cv.experience.map((entry) => {
+    if (!SELF_EMPLOYED_COMPANY.test(entry.company) || !CURRENT.test(entry.period)) return entry;
     const bullets = entry.bullets.flatMap((bullet) => {
       const products = bullet.match(PORTFOLIO_LINE);
-      if (!products || focus.family !== "systems") return [bullet];
+      if (!products) return [bullet];
       const kept = products[2].split(/\s*,\s*/).filter((name) => /ticket|help\s*desk|service|support/i.test(name));
       return kept.length ? [`${products[1]}${kept.join(", ")}`] : [];
     });
-    return [{ ...entry, title: OWN_PROJECTS[cv.locale], company: "", bullets }];
+    return { ...entry, bullets };
   });
-  const seeking = SEEKING[cv.locale];
-  const availability = cv.person.availability?.includes(seeking) ? cv.person.availability : [cv.person.availability, seeking].filter(Boolean).join(" · ");
-  return { ...cv, experience, person: { ...cv.person, availability } };
+  return { ...cv, experience };
 }

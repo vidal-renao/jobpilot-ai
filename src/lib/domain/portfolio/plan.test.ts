@@ -110,4 +110,19 @@ describe("buildSyncPlan", () => {
     expect(result.link.report.unmappedVariants).toEqual(["fullstack", "systems"]);
     expect(result.selections).toEqual([]);
   });
+
+  it("carries the portfolio's availability and commitment line verbatim into the profile translations", () => {
+    const state = empty();
+    state.profiles = [{ id: "p-sys", name: "IT Systems", target_role: "Ingeniero de Sistemas TI", summary: null, ...keyed }];
+    const p = careerProfileSchema.parse({
+      schemaVersion: 1, name: "V", photoPath: "/Photo.jpg", contentHash: "b".repeat(64),
+      workPreferences: { seeksPermanent: true, openToOnCall: true, openToTravel: false, flexibleHours: true, openToRelocation: false },
+      locales: { es: locale("es"), de: locale("de", { availability: "Sofort verfügbar · Gesucht: Festanstellung 80–100 %", commitment: "Bereit für Pikett" }), en: locale("en") },
+    });
+    expect(p.workPreferences?.openToTravel).toBe(false);
+    const de = plan(state, p).translations.find((t) => t.record_table === "professional_profiles" && t.locale === "de");
+    expect(de?.fields).toMatchObject({ availability: "Sofort verfügbar · Gesucht: Festanstellung 80–100 %", commitment: "Bereit für Pikett" });
+    const es = plan(state, p).translations.find((t) => t.record_table === "professional_profiles" && t.locale === "es");
+    expect(es?.fields).not.toHaveProperty("commitment");
+  });
 });
