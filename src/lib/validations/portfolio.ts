@@ -19,7 +19,8 @@ const localeData = z.object({
   license: text(200).nullable(),
   variants: z.object({ fullstack: variant, systems: variant }),
   experience: z.array(z.object({
-    id, title: text(200), company: text(200), location: text(200), period: text(100), highlights: z.array(text(500)).max(20),
+    // Own projects have a title and no employer («Eigene IT-Projekte»): company may be empty.
+    id, title: text(200), company: z.string().trim().max(200), location: text(200), period: text(100), highlights: z.array(text(500)).max(20),
   })).max(40),
   education: z.array(z.object({ id, title: text(300), detail: text(500) })).max(20),
   certifications: z.array(z.object({ id, title: text(300), detail: text(300) })).max(40),

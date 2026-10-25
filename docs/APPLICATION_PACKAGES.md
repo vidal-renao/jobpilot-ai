@@ -95,3 +95,19 @@ Deterministic (no AI): only the user's facts, kept, dropped or reordered by what
   profile) and «vergleichbar mit … EFZ» (from the education entry). No freelance sentence for a user
   seeking a permanent position.
 
+## Same facts as the portfolio — 2026-10-26
+
+The portfolio, the CV and the letter state exactly the same facts. The generator selects and orders whole
+portfolio lines; it never rewrites, shortens or adds to them.
+
+- The own-projects role is recognised by its title («Eigene IT-Projekte» / «Own IT projects» / «Proyectos IT
+  propios») even without an employer; for support/systems postings its product-list bullet is left out whole
+  instead of being cut down to some products.
+- Support/systems letters quote the own-projects helpdesk bullet verbatim («Aus meinen eigenen IT-Projekten:
+  – …»); the former fixed sentence about SLA logic, roles and a knowledge base is gone.
+- The own-role sentence uses the portfolio title as is («Meine aktuelle Tätigkeit: …»), with no freelance label.
+- Portfolio sync accepts an experience without an employer (own projects); validation of manual entries is unchanged.
+- German and English portfolio labels count like the Spanish ones in matching («M365 Admin Center» → Microsoft 365,
+  «Drucker & Peripherie» → printers/peripherals, «Entra ID und Intune (Praxislabor)» → Entra ID, Intune).
+- Long letters switch to a slightly tighter PDF layout (`letterDensity`) so the closing never spills onto a
+  second page.

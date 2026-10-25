@@ -122,18 +122,20 @@ describe("buildLetter", () => {
 
   it("cites the evidence the ad talks about; own products only those of the role's field; freelance named only when it is the evidence", () => {
     const src = source("de", german);
-    src.translations.set("w1", { title: "IT & KI Solutions Engineer", company: "Selbstständig · Freelance", location: "Schweiz", period: "2025 – Heute", achievements: ["Betreibe Plattformen", "Aktives Produktionsportfolio: Ticket System, MatchPoint AI"] });
+    src.translations.set("w1", { title: "IT & KI Solutions Engineer", company: "Selbstständig · Freelance", location: "Schweiz", period: "2025 – Heute", achievements: ["Betreibe Plattformen", "Setze Helpdesk-Systeme mit SLA um", "Aktives Produktionsportfolio: Ticket System, MatchPoint AI"] });
     const cv = buildApplicationCv(src).cv;
     const letter = buildLetter(cv, { id: "j", position: "Supporter", company: "Company not specified", location: null }, [], "de");
     expect(letter.paragraphs[0]).not.toContain("Company not specified");
     // A support ad: the support role is the evidence, not the latest freelance platforms.
     expect(letter.paragraphs[1]).toMatch(/^Besonders relevant für diese Stelle ist meine Erfahrung als IT-Support Spezialist bei Lutelco/);
     expect(letter.paragraphs.join(" ")).not.toContain("Produktionsportfolio");
-    expect(letter.paragraphs.find((p) => p.includes("Helpdesk-System"))).toContain("(Ticket System)");
+    // Own projects are quoted verbatim from the portfolio: no sentence of the generator's own.
+    expect(letter.paragraphs.find((p) => p.includes("Aus meinen eigenen IT-Projekten:"))).toContain("Aus meinen eigenen IT-Projekten:\n– Setze Helpdesk-Systeme mit SLA um");
+    expect(letter.paragraphs.join(" ")).not.toMatch(/Rollenmodell|Wissensdatenbank/);
     expect(letter.paragraphs.join(" ")).not.toContain("MatchPoint AI");
     // An AI ad: the freelance AI work is the evidence and is phrased as such; all products are named.
     const ai = buildLetter(cv, { id: "j2", position: "KI Engineer", company: "Acme", location: null }, [], "de");
-    expect(ai.paragraphs[1]).toMatch(/^Derzeit arbeite ich selbstständig als IT & KI Solutions Engineer\./);
+    expect(ai.paragraphs[1]).toMatch(/^Meine aktuelle Tätigkeit: IT & KI Solutions Engineer\./);
     expect(ai.paragraphs.find((p) => p.includes("Parallel dazu"))).toContain("darunter Ticket System, MatchPoint AI.");
     expect(letter.paragraphs.some((p) => p.includes("Schwerpunkte aus Ihrem Inserat"))).toBe(false);
     const en = buildLetter(withLanguages("en"), { id: "k", position: "Frontend Engineer - React", company: "Acme", location: null }, ["VLAN"], "en");

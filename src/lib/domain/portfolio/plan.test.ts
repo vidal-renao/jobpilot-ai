@@ -26,6 +26,16 @@ let n = 0;
 const newId = () => `00000000-0000-4000-8000-${String(++n).padStart(12, "0")}`;
 const plan = (state: CurrentState, p = portfolio()) => buildSyncPlan(p, state, "https://portfolio.example", "https://portfolio.example/api/career-profile", newId);
 
+describe("own projects without an employer", () => {
+  it("accepts an experience with an empty company and syncs it as stated", () => {
+    const own = { id: "freelance-2025", title: "Proyectos IT propios", company: "", location: "Suiza", period: "2025 – Actualidad", highlights: ["Helpdesk"] };
+    const withOwn = (tag: string, title: string) => locale(tag, { experience: [{ ...own, title }, ...locale(tag).experience] });
+    const p = careerProfileSchema.parse({ schemaVersion: 1, name: "V", photoPath: "/Photo.jpg", contentHash: "a".repeat(64), locales: { es: withOwn("es", "Proyectos IT propios"), de: withOwn("de", "Eigene IT-Projekte"), en: withOwn("en", "Own IT projects") } });
+    const result = plan(empty(), p);
+    expect(result.work[0]).toMatchObject({ external_key: "freelance-2025", values: { company: "", title: "Proyectos IT propios" } });
+  });
+});
+
 describe("portfolio detail parsers (no inference)", () => {
   it("splits education and certification details deterministically", () => {
     expect(splitEducationDetail("IES Pablo Serrano · Zaragoza · 2011")).toEqual({ institution: "IES Pablo Serrano", description: "Zaragoza · 2011" });
