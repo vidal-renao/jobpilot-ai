@@ -3,7 +3,7 @@ import { z } from "zod";
 export const BOARDS = { canonical:"Canonical", grafanalabs:"Grafana Labs", gitlab:"GitLab" } as const;
 export type Board=keyof typeof BOARDS;
 export const feedItem=z.object({id:z.number().int().positive(),internal_job_id:z.number().nullable(),title:z.string().min(2).max(500),absolute_url:z.url(),content:z.string().max(200000),location:z.object({name:z.string().max(500)})});
-export const catalogueSkills = ["TypeScript","JavaScript","React","Next.js","Node.js","Python","Java","C#","PHP","SQL","PostgreSQL","MySQL","Supabase","Azure","AWS","Docker","Kubernetes","Linux","Windows Server","Active Directory","Microsoft 365","VMware","Hyper-V","PowerShell","ServiceNow","Jira","ITSM","TCP/IP","DNS","DHCP","VLAN","VPN","Firewall","Git","CI/CD","REST","HTML","CSS","Tailwind CSS","Terraform","Intune","Entra ID","ITIL","Citrix","SCCM","Exchange","SharePoint","Teams","macOS","Jamf","Okta","Windows 11","Windows 10",".NET","Scrum","Hardware"];
+export const catalogueSkills = ["TypeScript","JavaScript","React","Next.js","Node.js","Python","Java","C#","PHP","SQL","PostgreSQL","MySQL","Supabase","Azure","AWS","Docker","Kubernetes","Linux","Windows Server","Active Directory","Microsoft 365","VMware","Hyper-V","PowerShell","ServiceNow","Jira","ITSM","TCP/IP","DNS","DHCP","VLAN","VPN","Firewall","Git","CI/CD","REST","HTML","CSS","Tailwind CSS","Terraform","Intune","Entra ID","ITIL","Citrix","SCCM","Exchange","SharePoint","Teams","macOS","Jamf","Okta","Windows 11","Windows 10",".NET","Scrum","Hardware","iOS"];
 /**
  * Skill names that are also ordinary words ("teams", "exchange", "rest", "react") only count in
  * their technical form; everything else is a whole-word, case-insensitive catalogue match.

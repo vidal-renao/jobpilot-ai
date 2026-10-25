@@ -37,6 +37,8 @@ jobs had no skills, so most percentages measured nothing. Only the active profil
    `Drucker` / `printers` (same profile label); `Hardware` is a plain catalogue skill. Equivalences live in
    `canonicalSkill` and `EVIDENCE_EXPANSIONS`; anything outside this list stays a literal match and a missing
    profile skill stays a gap — nothing is inferred from related skills.
+7. **Apple endpoints** (2026-10-25): `iOS` joined the catalogue (`macOS`, `Jamf` already there); the profile label
+   «Apple-Geräteverwaltung (Jamf, Relution)» (ES/EN equivalents) counts as `Jamf`, `Relution` and `MDM`.
 
 ## «Verificar encaje»
 For the user's **own** jobs (alerts, links, manual entries) a «Por verificar» card offers a paste box. The text

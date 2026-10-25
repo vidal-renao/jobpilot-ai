@@ -23,6 +23,10 @@ const EVIDENCE_EXPANSIONS:Record<string,string[]>={
   "windows 10":["Windows clients"],
   "windows 11":["Windows clients"],
   "impresoras y perifericos":["Printers","Peripherals"],
+  // Apple device management stated by the user: the MDM tools it names count as skills.
+  "gestion de dispositivos apple jamf relution":["Jamf","Relution","MDM"],
+  "apple gerateverwaltung jamf relution":["Jamf","Relution","MDM"],
+  "apple device management jamf relution":["Jamf","Relution","MDM"],
   "printers and peripherals":["Printers","Peripherals"],
   "drucker und peripheriegerate":["Printers","Peripherals"],
   "entra id e intune laboratorio propio":["Entra ID","Intune"],

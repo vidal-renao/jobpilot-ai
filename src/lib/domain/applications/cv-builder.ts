@@ -102,7 +102,8 @@ export function buildApplicationCv(src: CvSource): { cv: ApplicationCv; gaps: st
       name: src.person.fullName,
       title: str(p?.target_role) ?? src.profile.targetRole ?? src.person.headline ?? "",
       subtitle: str(p?.specialties) ?? "",
-      contact: [src.person.location, src.person.phone, src.person.contactEmail, display(src.person.linkedinUrl), display(src.person.githubUrl)].filter((v): v is string => Boolean(v)),
+      // Swiss applications: the town is enough ("Basel, Switzerland" → "Basel").
+      contact: [src.person.location?.replace(/,\s*(Switzerland|Schweiz|Suisse|Svizzera|Suiza)\s*$/i, "") ?? null, src.person.phone, src.person.contactEmail, display(src.person.linkedinUrl), display(src.person.githubUrl)].filter((v): v is string => Boolean(v)),
       summary: str(p?.summary) ?? src.profile.summary ?? src.person.summary ?? "",
       photoUrl: src.person.photoUrl,
       availability: str(p?.availability),
