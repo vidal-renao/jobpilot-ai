@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { FAMILY_WORDS, OWN_PROJECTS, adOverlap, jobFocus, type Family, type Focus } from "./relevance";
+import { FAMILY_WORDS, adOverlap, jobFocus, type Family, type Focus } from "./relevance";
 import type { ApplicationCv } from "./cv-builder";
 import type { DocumentLocale } from "./language";
 
@@ -39,7 +39,7 @@ export interface LetterJob { id?: string; position: string; company: string | nu
 const joinList = (items: string[], and: string) => (items.length <= 1 ? items.join("") : `${items.slice(0, -1).join(", ")} ${and} ${items.at(-1)}`);
 const cap = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
 const companyKnown = (company: string | null) => Boolean(company && !/not specified|no indicada|nicht angegeben/i.test(company));
-const SELF_EMPLOYED = /freelance|selbstst|self-employed|aut[oó]nomo/i;
+const SELF_EMPLOYED = /freelance|selbstst|self-employed|aut[oó]nomo|eigene it-projekte|own it projects|proyectos it propios/i;
 const PASSIVE = /pasiv|passive|passiv|verständnis|comprensi/i;
 const PORTFOLIO_BULLET = /(produktionsportfolio|production portfolio|portfolio de producci[oó]n)\s*:\s*(.+)$/i;
 const LICENSE = /führerschein|fahrausweis|driving licen[cs]e|permis de conduire|carn[eé] de conducir|permiso de conducir/i;
@@ -147,7 +147,7 @@ export function salutationFor(locale: DocumentLocale, contact: Contact | null) {
 }
 
 /** Own projects / self-employment: not the evidence a permanent-position letter leads with. */
-const isOwnWork = (item: { title: string; company: string }) => SELF_EMPLOYED.test(item.company) || Object.values(OWN_PROJECTS).includes(item.title);
+const isOwnWork = (item: { title: string; company: string }) => SELF_EMPLOYED.test(item.company);
 
 /**
  * Experiences ranked by evidence for this ad: matched skills (×2), then the role words the posting itself

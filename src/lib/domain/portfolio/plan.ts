@@ -235,6 +235,7 @@ export function buildSyncPlan(portfolio: CareerProfile, state: CurrentState, ori
     translate("professional_profiles", profile.id, (data) => {
       const d = data.variants[variant];
       return { target_role: d.role, specialties: d.specialties, summary: d.profile, competencies: d.competencies, availability: data.availability,
+        ...(data.commitment ? { commitment: data.commitment } : {}),
         ...(variant === "systems" ? { residency: data.residency, license: data.license } : {}) };
     }, ["es", ...TRANSLATED]);
     (Object.keys(ids) as Kind[]).forEach((kind) => ids[kind].forEach((master_id, index) => plan.selections.push({ kind, profile_id: profile.id, master_id, display_order: index })));

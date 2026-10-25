@@ -104,13 +104,16 @@ describe("precise CV for the posting", () => {
     expect(focusCv(base(), jobFocus("Servicedesk", [], "", `${ad}. Italienisch von Vorteil`), new Date("2026-10-25")).cv.languages).toHaveLength(2);
   });
 
-  it("seeking a permanent position: current freelance work shown as own IT projects, field-relevant products only", () => {
+  it("seeking a permanent position: role and availability exactly as in the portfolio, field-relevant products only", () => {
     const focus = jobFocus("Mitarbeiter Servicedesk", [], "", ad);
-    const out = presentForPermanent(focusCv(base(), focus, new Date("2026-10-25")).cv, focus);
-    expect(out.experience[0]).toMatchObject({ title: "Eigene IT-Projekte", company: "" });
+    const focused = focusCv(base(), focus, new Date("2026-10-25")).cv;
+    const out = presentForPermanent(focused, focus);
+    expect(out.experience[0].title).toBe(focused.experience[0].title);
+    expect(out.experience[0].company).toBe(focused.experience[0].company);
     expect(out.experience[0].bullets).toEqual(["Setze Helpdesk-Systeme mit SLA um", "Aktives Produktionsportfolio: Ticket System"]);
-    expect(out.person.availability).toBe("Sofort verfügbar · Gesucht: Festanstellung 80–100 %");
-    expect(presentForPermanent(out, focus).person.availability).toBe(out.person.availability);
+    expect(out.person.availability).toBe(focused.person.availability);
+    const web = jobFocus("Full-Stack Developer", ["TypeScript"], "", "Next.js TypeScript");
+    expect(presentForPermanent(focused, web)).toBe(focused);
   });
 });
 
