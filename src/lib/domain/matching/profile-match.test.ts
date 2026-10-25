@@ -82,10 +82,19 @@ describe("matching v3: no inflated scores, both profiles, coherent offers",()=>{
   const r=profileMatch({position:"IT Supporter",key_skills:["Exchange","Intune","Windows 11"],location:"Basel"},systems,[{id:"x",display_name:"Exchange/Outlook"},{id:"y",display_name:"Entra ID e Intune (laboratorio propio)"},{id:"z",display_name:"Windows 10/11"}]);
   expect(r?.match_score).toBe(100);
  });
- it("reads macOS, iOS and the Apple MDM tools from the profile labels",()=>{
-  const own=[{id:"m",display_name:"macOS"},{id:"i",display_name:"iOS"},{id:"a",display_name:"Gestión de dispositivos Apple (Jamf, Relution)"}];
+ it("reads the German and English portfolio labels like the Spanish ones",()=>{
+  const de=[{id:"m",display_name:"M365 Admin Center"},{id:"d",display_name:"Drucker & Peripherie"},{id:"e",display_name:"Entra ID und Intune (Praxislabor)"}];
+  const en=[{id:"m",display_name:"M365 admin center"},{id:"d",display_name:"Printers & peripherals"},{id:"e",display_name:"Entra ID and Intune (personal lab)"}];
+  for(const own of [de,en]){
+   const r=profileMatch({position:"IT Supporter",key_skills:["Microsoft 365","Peripheriegeräte","Intune"],location:"Basel"},systems,own);
+   expect(r?.gaps).toEqual([]);
+  }
+ });
+ it("macOS and iOS experience does not count as an MDM tool the profile never names",()=>{
+  const own=[{id:"m",display_name:"macOS"},{id:"i",display_name:"iOS"}];
   const r=profileMatch({position:"IT Supporter",key_skills:["macOS","iOS","Jamf"],location:"Basel"},systems,own);
-  expect(r?.match_score).toBe(100);
+  expect(r?.match_score).toBeLessThan(100);
+  expect(r?.gaps.join(" ")).toMatch(/jamf/i);
  });
  it("matches sentence-level workplace skills only through the closed equivalence list",()=>{
   const own=[{id:"h",display_name:"Hardware"},{id:"w",display_name:"Windows 10/11"},{id:"p",display_name:"Impresoras y periféricos"}];

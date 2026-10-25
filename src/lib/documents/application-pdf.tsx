@@ -102,13 +102,28 @@ const l = StyleSheet.create({
   footer: { position: "absolute", bottom: 24, left: 58, right: 58, borderTopWidth: 0.75, borderTopColor: "#d6e4f5", paddingTop: 6, fontSize: 7.5, color: COLORS.muted, textAlign: "center" },
 });
 
+/**
+ * A Swiss cover letter fits on one page: longer letters (text plus one line per paragraph and bullet)
+ * get a slightly tighter type and spacing instead of spilling the closing onto a second page.
+ */
+export function letterDensity(letter: Letter): "normal" | "compact" | "tight" {
+  const weight = letter.paragraphs.reduce((sum, p) => sum + p.length + 80 * (1 + (p.match(/\n/g)?.length ?? 0)), 0);
+  return weight > 2900 ? "tight" : weight > 2200 ? "compact" : "normal";
+}
+const DENSE = {
+  compact: StyleSheet.create({ page: { fontSize: 10, lineHeight: 1.42 }, body: { paddingTop: 22 }, meta: { marginBottom: 18 }, subject: { marginBottom: 12 }, paragraph: { marginBottom: 7 }, signature: { marginTop: 20 } }),
+  tight: StyleSheet.create({ page: { fontSize: 9.6, lineHeight: 1.36 }, body: { paddingTop: 18 }, meta: { marginBottom: 14 }, subject: { marginBottom: 10 }, paragraph: { marginBottom: 5 }, signature: { marginTop: 16 } }),
+};
+
 /** Letterhead in the CV's corporate band (name, role, contact, photo), address block, accent subject and footer. */
 export async function renderLetterPdf(letter: Letter, cv: ApplicationCv, job: LetterRecipient, photo: Photo | null = null) {
   const place = cv.person.contact[0] ?? "";
   const recipient = recipientLines(cv.locale, job, letter.recipient);
+  const density = letterDensity(letter);
+  const d = density === "normal" ? null : DENSE[density];
   return renderToBuffer(
     <Document title={letter.subject} author={cv.person.name} language={cv.locale}>
-      <Page size="A4" style={l.page}>
+      <Page size="A4" style={d ? [l.page, d.page] : l.page}>
         <View style={l.head}>
           <View style={l.headText}>
             <Text style={l.name}>{cv.person.name}</Text>
@@ -120,17 +135,17 @@ export async function renderLetterPdf(letter: Letter, cv: ApplicationCv, job: Le
           {photo && <Image style={l.photo} src={{ data: photo.data, format: photo.type }} />}
         </View>
         <View style={l.strip} />
-        <View style={l.body}>
-          <View style={l.meta}>
+        <View style={d ? [l.body, d.body] : l.body}>
+          <View style={d ? [l.meta, d.meta] : l.meta}>
             <View style={l.recipient}>{recipient.map((line, i) => <Text key={i} style={i === 0 ? l.recipientFirst : undefined}>{line}</Text>)}</View>
             <Text style={l.date}>{letterDate(cv.locale, place)}</Text>
           </View>
-          <Text style={l.subject}>{letter.subject}</Text>
-          <Text style={l.paragraph}>{letter.salutation}{cv.locale === "de" ? "," : ""}</Text>
-          {letter.paragraphs.map((p, i) => <Text key={i} style={l.paragraph}>{p}</Text>)}
+          <Text style={d ? [l.subject, d.subject] : l.subject}>{letter.subject}</Text>
+          <Text style={d ? [l.paragraph, d.paragraph] : l.paragraph}>{letter.salutation}{cv.locale === "de" ? "," : ""}</Text>
+          {letter.paragraphs.map((p, i) => <Text key={i} style={d ? [l.paragraph, d.paragraph] : l.paragraph}>{p}</Text>)}
           <View wrap={false}>
             <Text style={l.closing}>{letter.closing}</Text>
-            <Text style={l.signature}>{letter.signature}</Text>
+            <Text style={d ? [l.signature, d.signature] : l.signature}>{letter.signature}</Text>
             {cv.person.title ? <Text style={l.signatureRole}>{cv.person.title}</Text> : null}
           </View>
         </View>

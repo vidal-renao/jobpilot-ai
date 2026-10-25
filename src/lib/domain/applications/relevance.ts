@@ -132,14 +132,10 @@ const PORTFOLIO_LINE = /^(.*?(?:produktionsportfolio|production portfolio|portfo
 export function presentForPermanent(cv: ApplicationCv, focus: Focus): ApplicationCv {
   if (focus.family !== "systems") return cv;
   const experience = cv.experience.map((entry) => {
-    if (!SELF_EMPLOYED_COMPANY.test(entry.company) || !CURRENT.test(entry.period)) return entry;
-    const bullets = entry.bullets.flatMap((bullet) => {
-      const products = bullet.match(PORTFOLIO_LINE);
-      if (!products) return [bullet];
-      const kept = products[2].split(/\s*,\s*/).filter((name) => /ticket|help\s*desk|service|support/i.test(name));
-      return kept.length ? [`${products[1]}${kept.join(", ")}`] : [];
-    });
-    return { ...entry, bullets };
+    if (!SELF_EMPLOYED_COMPANY.test(`${entry.title} ${entry.company}`) || !CURRENT.test(entry.period)) return entry;
+    // The product list also names development products: a support posting leaves that bullet out whole.
+    // Bullets are only selected, never rewritten, so the CV says exactly what the portfolio says.
+    return { ...entry, bullets: entry.bullets.filter((bullet) => !PORTFOLIO_LINE.test(bullet)) };
   });
   return { ...cv, experience };
 }
