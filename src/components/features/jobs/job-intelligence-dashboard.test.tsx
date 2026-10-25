@@ -1,10 +1,10 @@
 import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-const mocks = vi.hoisted(() => ({ deleteJobs: vi.fn(), restoreJobs: vi.fn(), enrichJob: vi.fn(), refresh: vi.fn(), push: vi.fn() }));
+const mocks = vi.hoisted(() => ({ prepareApplication: vi.fn(), deleteJobs: vi.fn(), restoreJobs: vi.fn(), enrichJob: vi.fn(), refresh: vi.fn(), push: vi.fn() }));
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push: mocks.push, refresh: mocks.refresh }) }));
 vi.mock("@/app/(dashboard)/jobs/actions", () => ({ deleteJobs: mocks.deleteJobs, restoreJobs: mocks.restoreJobs, enrichJob: mocks.enrichJob, setApplicationStatus: vi.fn(), toggleFavorite: vi.fn() }));
-vi.mock("@/app/(dashboard)/applications/package-actions", () => ({ prepareApplication: vi.fn() }));
+vi.mock("@/app/(dashboard)/applications/package-actions", () => ({ prepareApplication: mocks.prepareApplication }));
 const previewText = vi.hoisted(() => vi.fn());
 vi.mock("@/app/(dashboard)/jobs/import-actions", () => ({ previewLink: vi.fn(), previewText, saveLinkedJob: vi.fn() }));
 import { JobIntelligenceDashboard } from "./job-intelligence-dashboard";
@@ -119,6 +119,23 @@ describe("job radar", () => {
     await waitFor(() => expect(mocks.enrichJob).toHaveBeenCalledWith("own", text));
     expect(await screen.findByText(/3 habilidades detectadas · encaje recalculado/)).toBeInTheDocument();
     expect(mocks.refresh).toHaveBeenCalled();
+  });
+
+  it("an own alert without the posting asks for the ad first, then prepares the application", async () => {
+    const { NEEDS_POSTING } = await import("@/lib/domain/applications/needs-posting");
+    mocks.prepareApplication.mockResolvedValueOnce({ success: false, error: NEEDS_POSTING }).mockResolvedValueOnce({ success: true, data: "pkg-1" });
+    mocks.enrichJob.mockResolvedValue({ success: true, data: { skills: ["Windows 10", "macOS", "ITIL"], verified: true } });
+    render_([job({ id: "own", position: "Mitarbeiter Servicedesk", score: null, matchState: "unverified", owned: true })]);
+    fireEvent.click(screen.getByRole("button", { name: "Preparar candidatura" }));
+    expect(await screen.findByText(/La alerta solo trae el título y la ciudad/)).toBeInTheDocument();
+    expect(screen.queryByRole("alert")).toBeNull();
+    const text = "Mitarbeiter Servicedesk ".repeat(20);
+    fireEvent.change(screen.getByLabelText(/Pega aquí el texto completo del anuncio/), { target: { value: text } });
+    const buttons = screen.getAllByRole("button", { name: "Preparar candidatura" });
+    fireEvent.click(buttons[0]);
+    await waitFor(() => expect(mocks.enrichJob).toHaveBeenCalledWith("own", text));
+    await waitFor(() => expect(mocks.push).toHaveBeenCalledWith("/applications/package/pkg-1"));
+    expect(mocks.prepareApplication).toHaveBeenCalledTimes(2);
   });
 
   it("keeps the panel open with the reason when the text belongs to another posting", async () => {

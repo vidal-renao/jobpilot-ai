@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { FAMILY_WORDS, jobFocus, type Family } from "./relevance";
+import { FAMILY_WORDS, OWN_PROJECTS, adOverlap, jobFocus, type Family, type Focus } from "./relevance";
 import type { ApplicationCv } from "./cv-builder";
 import type { DocumentLocale } from "./language";
 
@@ -42,6 +42,10 @@ const companyKnown = (company: string | null) => Boolean(company && !/not specif
 const SELF_EMPLOYED = /freelance|selbstst|self-employed|aut[oó]nomo/i;
 const PASSIVE = /pasiv|passive|passiv|verständnis|comprensi/i;
 const PORTFOLIO_BULLET = /(produktionsportfolio|production portfolio|portfolio de producci[oó]n)\s*:\s*(.+)$/i;
+const LICENSE = /führerschein|fahrausweis|driving licen[cs]e|permis de conduire|carn[eé] de conducir|permiso de conducir/i;
+const LICENSE_IN_AD = LICENSE;
+const EFZ_IN_AD = /\bEFZ\b|berufslehre|abgeschlossene lehre|apprenticeship|formación profesional/i;
+const RELOCATION_IN_AD = /umzug|relocat|reubica|traslado|wohnsitz/i;
 
 /** Stable 0..n-1 choice per job, so letters differ between jobs but never change on a rebuild. */
 function variant(seed: string, n: number) {
@@ -142,14 +146,29 @@ export function salutationFor(locale: DocumentLocale, contact: Contact | null) {
   return !contact ? "Estimado equipo de selección:" : contact.gender === "f" ? `Estimada Sra. ${last}:` : contact.gender === "m" ? `Estimado Sr. ${last}:` : `Estimado/a ${contact.name}:`;
 }
 
+/** Own projects / self-employment: not the evidence a permanent-position letter leads with. */
+const isOwnWork = (item: { title: string; company: string }) => SELF_EMPLOYED.test(item.company) || Object.values(OWN_PROJECTS).includes(item.title);
+
+/**
+ * Experiences ranked by evidence for this ad: matched skills (×2), then the role words the posting itself
+ * uses; ties keep CV order (most recent first). `skipOwn` leaves out own projects / self-employment.
+ */
+export function rankedExperiences(cv: ApplicationCv, matchedSkills: string[], focus: Focus | null = null, skipOwn = false) {
+  return cv.experience
+    .map((item, index) => {
+      const text = `${item.title} ${item.bullets.join(" ")}`;
+      const skills = matchedSkills.filter((skill) => text.toLowerCase().includes(skill.toLowerCase())).length;
+      return { item, index, score: skills * 2 + (focus ? adOverlap(text, focus) : 0) };
+    })
+    .filter(({ item }) => item.bullets.length > 0 && !(skipOwn && isOwnWork(item)))
+    .sort((a, b) => b.score - a.score || a.index - b.index)
+    .map(({ item, index, score }) => ({ ...item, latest: index === 0, score }));
+}
+
 /** The experience whose own text mentions most of the matched job skills; ties keep CV order (most recent first). */
-export function mostRelevantExperience(cv: ApplicationCv, matchedSkills: string[]) {
-  const scored = cv.experience.map((item, index) => {
-    const text = `${item.title} ${item.bullets.join(" ")}`.toLowerCase();
-    return { item, index, score: matchedSkills.filter((skill) => text.includes(skill.toLowerCase())).length };
-  });
-  scored.sort((a, b) => b.score - a.score || a.index - b.index);
-  return scored[0] ? { ...scored[0].item, latest: scored[0].index === 0 } : null;
+export type RankedExperience = ReturnType<typeof rankedExperiences>[number];
+export function mostRelevantExperience(cv: ApplicationCv, matchedSkills: string[], focus: Focus | null = null, skipOwn = false): RankedExperience | null {
+  return rankedExperiences(cv, matchedSkills, focus, skipOwn).at(0) ?? null;
 }
 
 /** Number of distinct role-family terms in a line (a bullet about SaaS and automation beats one about a single platform). */
@@ -157,20 +176,21 @@ const familyHits = (text: string, family: Family) =>
   new Set((text.match(new RegExp(FAMILY_WORDS[family].source, "gi")) ?? []).map((word) => word.toLowerCase())).size;
 
 /** Two achievements of the chosen experience: literal skill mentions first, then words of the role family; ties keep the user's order. */
-function pickProof(bullets: string[], skills: string[], family: Family) {
+function pickProof(bullets: string[], skills: string[], family: Family, focus: Focus | null = null, count = 2) {
   return bullets
-    .map((text, index) => ({ text, index, score: skills.filter((s) => text.toLowerCase().includes(s.toLowerCase())).length * 2 + familyHits(text, family) }))
+    .map((text, index) => ({ text, index, score: skills.filter((s) => text.toLowerCase().includes(s.toLowerCase())).length * 2 + familyHits(text, family) + (focus ? adOverlap(text, focus) * 2 : 0) }))
     .sort((a, b) => b.score - a.score || a.index - b.index)
-    .slice(0, 2).sort((a, b) => a.index - b.index).map((b) => b.text);
+    .slice(0, count).sort((a, b) => a.index - b.index).map((b) => b.text);
 }
 
 const levelOf = (level: string) => level.match(/\b([ABC][12])\b/)?.[1] ?? level.split(/\s+[—–(]/)[0];
 
 interface Facts {
   position: string; at: string | null; role: string; skills: string[]; family: Family; pick: (n: number) => number;
-  relevant: ReturnType<typeof mostRelevantExperience>; proof: string[]; extras: string[]; products: string | null;
+  relevant: RankedExperience | null; second: RankedExperience | null; proof: string[]; extras: string[]; products: string | null;
   active: string[]; passive: string[]; availability: string | null;
   permanent: boolean; currentOwn: string | null; inAd: Flex[]; otherFlex: Flex[]; relocation: boolean; daily: { name: string; level: string } | null;
+  license: string | null; equivalence: string | null;
 }
 
 /** All sentences per language. Every placeholder is a fact from the CV, the ad or the match. */
@@ -180,6 +200,7 @@ const COPY: Record<DocumentLocale, {
   lead: { own: (f: Facts) => string; latest: (f: Facts) => string; other: (f: Facts) => string; examples: string };
   extras: (f: Facts) => string; products: (f: Facts) => string; languages: (f: Facts) => string; finale: ((f: Facts) => string)[];
   permanent: (f: Facts) => string; flex: Record<Flex, string>; commitment: (f: Facts, list: (items: Flex[]) => string) => string;
+  license: (f: Facts) => string; equivalence: (f: Facts) => string;
 }> = {
   de: {
     subject: (f) => `Bewerbung als ${f.position}`, and: "und", closing: "Freundliche Grüsse",
@@ -204,19 +225,22 @@ const COPY: Record<DocumentLocale, {
     lead: {
       own: (f) => `Derzeit arbeite ich selbstständig als ${f.relevant!.title}.`,
       latest: (f) => `Zuletzt war ich als ${f.relevant!.title} bei ${f.relevant!.company} tätig.`,
-      other: (f) => `Besonders relevant für diese Stelle ist meine Erfahrung als ${f.relevant!.title} bei ${f.relevant!.company}.`,
-      examples: "Zwei Beispiele, die zeigen, wie ich arbeite:",
+      other: (f) => `Besonders relevant für diese Stelle ist meine Erfahrung als ${f.relevant!.title} bei ${f.relevant!.company}${f.second ? ` sowie als ${f.second.title} bei ${f.second.company}` : ""}.`,
+      examples: "Einige Beispiele:",
     },
-    extras: (f) => `Dazu bringe ich mit: ${f.extras.join("; ")}.`,
-    permanent: (f) => `${f.currentOwn ? `Derzeit arbeite ich selbstständig als ${f.currentOwn}. ` : ""}Mein nächster Schritt ist bewusst eine Festanstellung: Ich möchte mich langfristig in ein Team einbringen, Verantwortung übernehmen und ${f.at ? `gemeinsam mit ${f.at}` : "mit dem Unternehmen"} wachsen.`,
+    extras: (f) => `Dazu bringe ich fundierte Praxis in ${joinList(f.extras, "und")} mit.`,
+    permanent: (f) => `${f.currentOwn ? `Derzeit arbeite ich selbstständig als ${f.currentOwn}. ` : ""}Ich suche bewusst eine Festanstellung: Ich möchte mich langfristig in ein Team einbringen, Verantwortung übernehmen und ${f.at ? `gemeinsam mit ${f.at}` : "mit dem Unternehmen"} wachsen.`,
+    license: (f) => `Den ${f.license} besitze ich, wie in Ihrem Inserat gefordert.`,
+    equivalence: (f) => `Meine höhere Berufsausbildung ist ${f.equivalence}.`,
     flex: { onCall: "Pikettdienst", travel: "Reisetätigkeit", hours: "flexible Arbeitszeiten" },
     commitment: (f, list) => [
-      "Ich will arbeiten – und ich bin bereit, mich vom ersten Tag an voll einzubringen.",
       f.inAd.length ? `${cap(list(f.inAd))} ${f.inAd.length > 1 || f.inAd[0] === "hours" ? "sind" : "ist"}, wie in Ihrem Inserat beschrieben, für mich kein Hindernis, sondern Teil der Aufgabe.` : null,
-      f.otherFlex.length ? `${f.inAd.length ? `Auch ${list(f.otherFlex)}` : cap(list(f.otherFlex))} ${f.otherFlex.length > 1 || f.otherFlex[0] === "hours" ? "sind" : "ist"} für mich selbstverständlich.` : null,
-      f.relocation ? "Für die richtige Stelle ziehe ich auch um." : null,
+      f.license ? COPY.de.license(f) : null,
+      f.relocation ? "Für diese Stelle ziehe ich auch um." : null,
     ].filter(Boolean).join(" "),
-    products: (f) => `Parallel dazu entwickle und betreibe ich eigene Anwendungen, die heute in Produktion laufen – darunter ${f.products}. ${f.family === "systems" ? "So verbinde ich Betriebserfahrung mit dem Blick für moderne Lösungen." : "Dabei verantworte ich den gesamten Weg – von der Architektur bis zum laufenden Betrieb."}`,
+    products: (f) => f.family === "systems"
+      ? `Daneben betreibe ich ein eigenes Helpdesk-System in Produktion (${f.products}) – mit SLA-Logik, Rollenmodell und Wissensdatenbank.`
+      : `Parallel dazu entwickle und betreibe ich eigene Anwendungen, die heute in Produktion laufen – darunter ${f.products}. Dabei verantworte ich den gesamten Weg – von der Architektur bis zum laufenden Betrieb.`,
     languages: (f) => `Sprachlich bin ich breit aufgestellt: ${joinList(f.active, "und")}${f.passive.length ? `; ${joinList(f.passive, "und")} verstehe ich dank meiner Muttersprache gut` : ""}.${f.daily ? ` Mein ${f.daily.name} nutze ich täglich – im Beruf wie im Alltag –, verständige mich gut und bilde mich laufend weiter.` : ""}`,
     finale: [
       (f) => `${f.availability ? `${f.availability}. ` : ""}Ich freue mich auf ein persönliches Gespräch – und darauf, in Ihrem Team schnell einen echten Beitrag zu leisten.`,
@@ -246,19 +270,22 @@ const COPY: Record<DocumentLocale, {
     lead: {
       own: (f) => `I currently work as a freelance ${f.relevant!.title}.`,
       latest: (f) => `Most recently I worked as ${f.relevant!.title} at ${f.relevant!.company}.`,
-      other: (f) => `Particularly relevant to this role is my experience as ${f.relevant!.title} at ${f.relevant!.company}.`,
-      examples: "Two examples of how I work:",
+      other: (f) => `Particularly relevant to this role is my experience as ${f.relevant!.title} at ${f.relevant!.company}${f.second ? ` and as ${f.second.title} at ${f.second.company}` : ""}.`,
+      examples: "A few examples:",
     },
-    extras: (f) => `I also bring: ${f.extras.join("; ")}.`,
-    permanent: (f) => `${f.currentOwn ? `I currently work as a freelance ${f.currentOwn}. ` : ""}My next step is a deliberate one: a permanent position. I want to commit long term to one team, take ownership and grow ${f.at ? `with ${f.at}` : "with the company"}.`,
+    extras: (f) => `I also bring solid hands-on experience in ${joinList(f.extras, "and")}.`,
+    permanent: (f) => `${f.currentOwn ? `I currently work as a freelance ${f.currentOwn}. ` : ""}I am deliberately looking for a permanent position: I want to commit long term to one team, take ownership and grow ${f.at ? `with ${f.at}` : "with the company"}.`,
+    license: (f) => `As your ad requires, I hold a ${f.license}.`,
+    equivalence: (f) => `My higher vocational qualification is ${f.equivalence}.`,
     flex: { onCall: "on-call duty", travel: "travel", hours: "flexible working hours" },
     commitment: (f, list) => [
-      "I want to work, and I am ready to give my full commitment from day one.",
       f.inAd.length ? `${cap(list(f.inAd))} – as described in your ad – ${f.inAd.length > 1 || f.inAd[0] === "hours" ? "are" : "is"} part of the job for me, not an obstacle.` : null,
-      f.otherFlex.length ? `${f.inAd.length ? `${cap(list(f.otherFlex))} ${f.otherFlex.length > 1 || f.otherFlex[0] === "hours" ? "are" : "is"} equally a matter of course.` : `${cap(list(f.otherFlex))} ${f.otherFlex.length > 1 || f.otherFlex[0] === "hours" ? "are" : "is"} a matter of course for me.`}` : null,
-      f.relocation ? "For the right role I am also willing to relocate." : null,
+      f.license ? COPY.en.license(f) : null,
+      f.relocation ? "I am willing to relocate for this role." : null,
     ].filter(Boolean).join(" "),
-    products: (f) => `Alongside this I build and run my own applications in production, including ${f.products}${f.family === "systems" ? ", which keeps operational experience and modern solutions in one hand" : ", owning the whole path from architecture to live operation"}.`,
+    products: (f) => f.family === "systems"
+      ? `I also run my own helpdesk system in production (${f.products}), with SLA logic, roles and a knowledge base.`
+      : `Alongside this I build and run my own applications in production, including ${f.products}, owning the whole path from architecture to live operation.`,
     languages: (f) => `I work across languages: ${joinList(f.active, "and")}${f.passive.length ? `; thanks to my native Spanish I also understand ${joinList(f.passive, "and")} well` : ""}.${f.daily ? ` I use my ${f.daily.name} every day, at work and in daily life, communicate well and keep improving it.` : ""}`,
     finale: [
       (f) => `${f.availability ? `${f.availability}. ` : ""}I look forward to a personal conversation – and to making a real contribution to your team quickly.`,
@@ -288,19 +315,22 @@ const COPY: Record<DocumentLocale, {
     lead: {
       own: (f) => `Actualmente trabajo como autónomo: ${f.relevant!.title}.`,
       latest: (f) => `Mi experiencia más reciente es como ${f.relevant!.title} en ${f.relevant!.company}.`,
-      other: (f) => `Especialmente relevante para este puesto es mi experiencia como ${f.relevant!.title} en ${f.relevant!.company}.`,
-      examples: "Dos ejemplos de cómo trabajo:",
+      other: (f) => `Especialmente relevante para este puesto es mi experiencia como ${f.relevant!.title} en ${f.relevant!.company}${f.second ? ` y como ${f.second.title} en ${f.second.company}` : ""}.`,
+      examples: "Algunos ejemplos:",
     },
-    extras: (f) => `Además aporto: ${f.extras.join("; ")}.`,
-    permanent: (f) => `${f.currentOwn ? `Actualmente trabajo como autónomo: ${f.currentOwn}. ` : ""}Mi siguiente paso es, de forma consciente, un puesto fijo: quiero comprometerme a largo plazo con un equipo, asumir responsabilidad y crecer ${f.at ? `con ${f.at}` : "con la empresa"}.`,
+    extras: (f) => `Además aporto experiencia práctica sólida en ${joinList(f.extras, "y")}.`,
+    permanent: (f) => `${f.currentOwn ? `Actualmente trabajo como autónomo: ${f.currentOwn}. ` : ""}Busco de forma consciente un puesto fijo: quiero comprometerme a largo plazo con un equipo, asumir responsabilidad y crecer ${f.at ? `con ${f.at}` : "con la empresa"}.`,
+    license: (f) => `Tengo el ${f.license}, tal como pide su anuncio.`,
+    equivalence: (f) => `Mi formación profesional superior es ${f.equivalence}.`,
     flex: { onCall: "las guardias", travel: "los viajes", hours: "la flexibilidad horaria" },
     commitment: (f, list) => [
-      "Quiero trabajar y estoy preparado para implicarme al cien por cien desde el primer día.",
       f.inAd.length ? `${cap(list(f.inAd))}, como indica su anuncio, ${f.inAd.length > 1 || f.inAd[0] !== "hours" ? "son" : "es"} para mí parte del trabajo, no un obstáculo.` : null,
-      f.otherFlex.length ? `${f.inAd.length ? "También " + list(f.otherFlex) : cap(list(f.otherFlex))} ${f.otherFlex.length > 1 || f.otherFlex[0] !== "hours" ? "son" : "es"} algo natural para mí.` : null,
-      f.relocation ? "Por el puesto adecuado también estoy dispuesto a mudarme." : null,
+      f.license ? COPY.es.license(f) : null,
+      f.relocation ? "Por este puesto estoy dispuesto a mudarme." : null,
     ].filter(Boolean).join(" "),
-    products: (f) => `En paralelo desarrollo y mantengo aplicaciones propias en producción, entre ellas ${f.products}${f.family === "systems" ? ", lo que me permite unir experiencia operativa y soluciones modernas" : ", y me encargo de todo el recorrido, de la arquitectura a la operación en vivo"}.`,
+    products: (f) => f.family === "systems"
+      ? `Además mantengo un sistema de helpdesk propio en producción (${f.products}), con lógica de SLA, roles y base de conocimiento.`
+      : `En paralelo desarrollo y mantengo aplicaciones propias en producción, entre ellas ${f.products}, y me encargo de todo el recorrido, de la arquitectura a la operación en vivo.`,
     languages: (f) => `Trabajo en varios idiomas: ${joinList(f.active, "y")}${f.passive.length ? `; gracias al español también entiendo bien ${joinList(f.passive, "y")}` : ""}.${f.daily ? ` Uso el ${f.daily.name.toLowerCase()} a diario, en el trabajo y en el día a día, me comunico bien y sigo formándome.` : ""}`,
     finale: [
       (f) => `${f.availability ? `${f.availability}. ` : ""}Me encantaría tener una entrevista personal y empezar pronto a aportar valor real a su equipo.`,
@@ -318,15 +348,31 @@ const COPY: Record<DocumentLocale, {
 export function buildLetter(cv: ApplicationCv, job: LetterJob, matchedSkills: string[], locale: DocumentLocale, contact: Contact | null = null, commitment: LetterCommitment | null = null): Letter {
   const copy = COPY[locale];
   const seed = job.id ?? `${job.position}|${job.company ?? ""}`;
-  const relevant = mostRelevantExperience(cv, matchedSkills);
+  const adText = `${job.position} ${job.summary ?? ""}`;
+  // Same role family as the focused CV: title plus the ad's own skills; the ad text ranks the evidence.
+  const focus = jobFocus(job.position, job.skills ?? matchedSkills, cv.person.title, job.summary ?? "");
+  const family = focus.family;
+  const seeksPermanent = Boolean(commitment?.seeksPermanent);
+  // A permanent-position letter leads with employment evidence, not with own projects.
+  const ranked = rankedExperiences(cv, matchedSkills, focus, seeksPermanent);
+  const relevant = ranked.at(0) ?? null;
+  const runnerUp = ranked.at(1);
+  const second = runnerUp && runnerUp.score > 0 ? runnerUp : null;
   const skillsLower = matchedSkills.map((s) => s.toLowerCase());
-  const productsBullet = cv.experience.flatMap((e) => e.bullets).map((b) => b.match(PORTFOLIO_BULLET)?.[2]?.trim()).find(Boolean) ?? null;
-  // Same role family as the focused CV: title plus the ad's own skills.
-  const family = jobFocus(job.position, job.skills ?? matchedSkills, cv.person.title).family;
+  const productsLine = cv.experience.flatMap((e) => e.bullets).map((b) => b.match(PORTFOLIO_BULLET)?.[2]?.trim()).find(Boolean) ?? null;
+  // Service/support roles only cite the user's own helpdesk products; development roles cite all of them.
+  const products = family === "systems"
+    ? productsLine?.split(/\s*,\s*/).filter((name) => /ticket|help\s*desk|service|support/i.test(name)).join(", ") || null
+    : productsLine;
   const current = cv.experience[0] ?? null;
   const offered = (["onCall", "travel", "hours"] as const).filter((flex) =>
     flex === "onCall" ? commitment?.openToOnCall : flex === "travel" ? commitment?.openToTravel : commitment?.flexibleHours);
-  const adText = `${job.position} ${job.summary ?? ""}`;
+  // Requirements the ad states and the user's CV answers: driving licence, Swiss vocational equivalence.
+  const license = LICENSE_IN_AD.test(adText) ? cv.person.footer.find((item) => LICENSE.test(item)) ?? null : null;
+  const equivalence = EFZ_IN_AD.test(adText) ? cv.education.map((e) => e.detail.split(/\s*·\s*/).find((part) => /EFZ/.test(part))).find(Boolean) ?? null : null;
+  const competencyHead = (c: string) => c.split(/\s+[–—-]\s+/)[0].trim();
+  const proof = relevant ? pickProof(relevant.bullets.filter((b) => !PORTFOLIO_BULLET.test(b)), matchedSkills, family, focus, second ? 2 : 3) : [];
+  const secondProof = second ? pickProof(second.bullets.filter((b) => !PORTFOLIO_BULLET.test(b)), matchedSkills, family, focus, 1) : [];
   const facts: Facts = {
     position: cleanPosition(job.position),
     at: companyKnown(job.company) ? job.company : null,
@@ -335,24 +381,31 @@ export function buildLetter(cv: ApplicationCv, job: LetterJob, matchedSkills: st
     family,
     pick: (n) => variant(seed, n),
     relevant,
-    proof: relevant ? pickProof(relevant.bullets.filter((b) => !PORTFOLIO_BULLET.test(b)), matchedSkills, family) : [],
-    // Up to two further competencies of the user that fit the kind of role and do not repeat the skills already named.
-    extras: cv.competencies.filter((c) => FAMILY_WORDS[family].test(c) && !skillsLower.slice(0, 4).some((s) => c.toLowerCase().includes(s))).slice(0, 2),
-    products: productsBullet,
+    second,
+    proof: [...proof, ...secondProof],
+    // Up to two further competencies the ad talks about (their headline only), not repeating the skills already named.
+    extras: cv.competencies
+      .filter((c) => (adOverlap(c, focus) > 0 || FAMILY_WORDS[family].test(c)) && !skillsLower.slice(0, 4).some((s) => c.toLowerCase().includes(s)))
+      .sort((a, b) => adOverlap(b, focus) - adOverlap(a, focus))
+      .slice(0, 2).map(competencyHead),
+    products,
     active: cv.languages.filter((l) => !PASSIVE.test(l.level)).map((l) => `${l.name} (${levelOf(l.level)})`),
     passive: cv.languages.filter((l) => PASSIVE.test(l.level)).map((l) => l.name),
-    availability: cv.person.availability,
-    // Commitment facts the user stated; the ad decides which of them are named first.
-    permanent: Boolean(commitment?.seeksPermanent && current && SELF_EMPLOYED.test(current.company)),
-    // The letter cites another experience: say first that the user works self-employed today.
-    currentOwn: commitment?.seeksPermanent && current && SELF_EMPLOYED.test(current.company) && !relevant?.latest ? current.title : null,
+    availability: cv.person.availability?.split(" · ")[0] ?? null,
+    // The user said they seek a permanent position: say it plainly, without a freelance label.
+    permanent: seeksPermanent,
+    // Self-employment is named only for users who did not ask for a permanent position.
+    currentOwn: !seeksPermanent && current && SELF_EMPLOYED.test(current.company) && !relevant?.latest ? current.title : null,
+    // Flexibility the ad itself asks for (and the user offers); relocation only when the ad mentions it.
     inAd: offered.filter((flex) => FLEX_IN_AD[flex].test(adText)),
     otherFlex: offered.filter((flex) => !FLEX_IN_AD[flex].test(adText)),
-    relocation: Boolean(commitment?.openToRelocation),
+    relocation: Boolean(commitment?.openToRelocation) && RELOCATION_IN_AD.test(adText),
     daily: (() => {
       const language = commitment?.dailyLanguageId ? cv.languages.find((l) => l.sourceId === commitment.dailyLanguageId && !PASSIVE.test(l.level)) : null;
       return language ? { name: language.name, level: levelOf(language.level) } : null;
     })(),
+    license,
+    equivalence,
   };
   const hooks = copy.hook[facts.family];
   const salutation = salutationFor(locale, contact);
@@ -360,16 +413,16 @@ export function buildLetter(cv: ApplicationCv, job: LetterJob, matchedSkills: st
   const opening = hooks[facts.pick(hooks.length)](facts) + (facts.skills.length ? copy.skills(facts) : "");
   const first = locale === "de" ? opening : opening.charAt(0).toUpperCase() + opening.slice(1);
   const experience = relevant
-    ? `${SELF_EMPLOYED.test(relevant.company) && relevant.latest ? copy.lead.own(facts) : relevant.latest ? copy.lead.latest(facts) : copy.lead.other(facts)}${facts.proof.length ? ` ${copy.lead.examples}\n${facts.proof.map((b) => `– ${b}`).join("\n")}` : ""}`
+    ? `${SELF_EMPLOYED.test(relevant.company) && relevant.latest ? copy.lead.own(facts) : relevant.latest && !second ? copy.lead.latest(facts) : copy.lead.other(facts)}${facts.proof.length ? ` ${copy.lead.examples}\n${facts.proof.map((b) => `– ${b}`).join("\n")}` : ""}`
     : null;
   const list = (items: Flex[]) => joinList(items.map((flex) => copy.flex[flex]), copy.and);
-  const strengths = [facts.extras.length ? copy.extras(facts) : null, facts.products ? copy.products(facts) : null].filter(Boolean).join(" ");
+  const strengths = [facts.extras.length ? copy.extras(facts) : null, facts.equivalence ? copy.equivalence(facts) : null, facts.products ? copy.products(facts) : null].filter(Boolean).join(" ");
   const paragraphs = [
     first,
     experience,
-    facts.permanent ? copy.permanent(facts) : null,
     strengths || null,
-    facts.inAd.length || facts.otherFlex.length || facts.relocation ? copy.commitment(facts, list) : null,
+    facts.inAd.length || facts.relocation || facts.license ? copy.commitment(facts, list) : null,
+    facts.permanent ? copy.permanent(facts) : null,
     facts.active.length ? copy.languages(facts) : null,
     copy.finale[facts.pick(copy.finale.length)](facts),
   ].filter((p): p is string => Boolean(p));

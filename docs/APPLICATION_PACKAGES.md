@@ -74,3 +74,22 @@ Jobs page: compatibility (matches only / ≥ 75 / ≥ 55 / all jobs), profession
   `user_id = auth.uid()`. The confirmation names how many already-sent applications lose their date and status.
 - Tests: `src/components/features/applications/applications-tracker.test.tsx`, `src/lib/domain/applications/delete.test.ts`.
 
+## Precise documents for the posting — 2026-10-25
+Deterministic (no AI): only the user's facts, kept, dropped or reordered by what the ad asks for.
+- **Posting text first:** preparing one of the user's own jobs known only from an alert (no description, fewer
+  than 3 skills) is refused with `NEEDS_POSTING`; the radar opens the paste box («Verificar encaje») and
+  prepares the application right after the text is stored.
+- **CV:** roles of another field and roles that ended more than 12 years ago are left out unless the ad names
+  their skills (recent roles always stay; recent non-IT work keeps its one explaining line). Technical groups
+  with the same area are merged, items are not repeated, groups the ad talks about come first. Passive
+  languages only when the ad names them; GitHub only for development roles; the town without the country.
+- **Seeking a permanent position** (stated by the user): the current self-employed role is shown as
+  «Eigene IT-Projekte» without a freelance label, its product list keeps only products of the role's field
+  (support roles: helpdesk/ticket products), and the header adds «Gesucht: Festanstellung 80–100 %».
+- **Letter:** evidence = the two experiences that best match the ad's skills and wording (own projects are
+  not the lead evidence for a permanent position), with three achievements; competencies by headline only;
+  own products only of the role's field. Commitment names only what the ad asks for (on-call, travel,
+  shifts, relocation) and answers mandatory requirements the CV can prove: driving licence (from the
+  profile) and «vergleichbar mit … EFZ» (from the education entry). No freelance sentence for a user
+  seeking a permanent position.
+

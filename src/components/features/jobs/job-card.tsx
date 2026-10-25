@@ -71,6 +71,8 @@ type Props = {
   selected: boolean;
   pending: boolean;
   preparing: boolean;
+  /** «Preparar candidatura» needs the posting text first: open the paste box with that reason. */
+  askPosting?: boolean;
   onSelect: (id: string, value: boolean) => void;
   onFavorite: (job: RadarJob) => void;
   onStatus: (job: RadarJob, status: string) => void;
@@ -86,7 +88,7 @@ const ago = (days: number, locale: string) => new Intl.RelativeTimeFormat(locale
 const daysSince = (value: number, now: number) => Math.max(0, Math.floor((now - value) / 86_400_000));
 const SKILLS_SHOWN = 4;
 
-export function JobCard({ job, t, locale, now, distance, selected, pending, preparing, onSelect, onFavorite, onStatus, onPrepare, onDelete, onRestore, onVerify }: Props) {
+export function JobCard({ job, t, locale, now, distance, selected, pending, preparing, askPosting = false, onSelect, onFavorite, onStatus, onPrepare, onDelete, onRestore, onVerify }: Props) {
   const [confirming, setConfirming] = useState(false);
   const unverified = job.matchState === "unverified";
   const level = matchLevel(job.score);
@@ -130,7 +132,7 @@ export function JobCard({ job, t, locale, now, distance, selected, pending, prep
           {extraSkills > 0 && <li className="rounded-md px-1.5 py-0.5 text-xs text-slate-500">+{extraSkills}</li>}
         </ul>
       )}
-      {unverified && <VerifyFit job={job} t={t} pending={pending} onVerify={onVerify} />}
+      {(unverified || askPosting) && <VerifyFit key={askPosting ? "ask" : "idle"} job={job} t={t} pending={pending} onVerify={onVerify} forPrepare={askPosting} />}
 
       <details className="group/details mt-3 text-sm">
         <summary className="inline-flex cursor-pointer list-none items-center gap-1 rounded-md text-xs font-semibold text-slate-500 hover:text-slate-800 [&::-webkit-details-marker]:hidden">
@@ -190,8 +192,8 @@ function Row({ term, value }: { term: string; value: string }) {
  * «Verificar encaje»: the alert has no description, so the user pastes the posting text to get a real,
  * skill-based percentage. Shared catalogue jobs cannot be edited; the user opens the offer instead.
  */
-function VerifyFit({ job, t, pending, onVerify }: { job: RadarJob; t: (key: string) => string; pending: boolean; onVerify: Props["onVerify"] }) {
-  const [open, setOpen] = useState(false);
+function VerifyFit({ job, t, pending, onVerify, forPrepare = false }: { job: RadarJob; t: (key: string) => string; pending: boolean; onVerify: Props["onVerify"]; forPrepare?: boolean }) {
+  const [open, setOpen] = useState(forPrepare);
   const [text, setText] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -215,11 +217,12 @@ function VerifyFit({ job, t, pending, onVerify }: { job: RadarJob; t: (key: stri
         </div>
       ) : (
         <div className="flex flex-col gap-2">
+          {forPrepare && <p role="status" className="text-xs font-medium text-blue-800">{t("La alerta solo trae el título y la ciudad. Pega el anuncio para que el CV y la carta respondan exactamente a lo que pide la empresa.")}</p>}
           <label htmlFor={fieldId} className="text-xs font-semibold text-slate-700">{t("Pega aquí el texto completo del anuncio (abre la oferta, selecciona todo y copia)")}</label>
           <textarea id={fieldId} value={text} onChange={(e) => setText(e.target.value)} rows={5} maxLength={30000} className="w-full rounded-lg border border-slate-300 bg-white p-2 text-sm outline-none ring-blue-500 focus:ring-2" />
           {error && <p role="alert" className="text-xs text-red-700">{t(error)}</p>}
           <div className="flex flex-wrap gap-2">
-            <button type="button" disabled={busy || text.trim().length < 200} onClick={submit} className="rounded-lg bg-slate-950 px-3 py-1.5 text-xs font-semibold text-white hover:bg-slate-800 disabled:opacity-50">{busy ? t("Comprobando…") : t("Calcular encaje")}</button>
+            <button type="button" disabled={busy || text.trim().length < 200} onClick={submit} className="rounded-lg bg-slate-950 px-3 py-1.5 text-xs font-semibold text-white hover:bg-slate-800 disabled:opacity-50">{busy ? t("Comprobando…") : t(forPrepare ? "Preparar candidatura" : "Calcular encaje")}</button>
             <button type="button" disabled={busy} onClick={() => { setOpen(false); setError(""); }} className="rounded-lg px-3 py-1.5 text-xs font-medium hover:bg-slate-200">{t("Cancelar")}</button>
             <a href={job.directJobUrl} target="_blank" rel="noreferrer" className="rounded-lg px-3 py-1.5 text-xs font-medium text-blue-700 hover:bg-blue-50">{t("Abrir oferta ↗")}</a>
           </div>

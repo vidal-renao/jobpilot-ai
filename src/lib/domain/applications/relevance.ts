@@ -6,7 +6,7 @@ export type Family = "ai" | "software" | "systems" | "general";
 /** Vocabulary that ties a CV line to a kind of IT role, in the three document languages. */
 export const FAMILY_WORDS: Record<Family, RegExp> = {
   software: /\b(apps?|web\w*|saas|software|plattform\w*|platform\w*|plataforma\w*|entwickl\w*|develop\w*|desarroll\w*|frontend|backend|fullstack|api\w*|rest|automati\w*|next\.?js|react\w*|typescript|javascript|node\.?js|tailwind\w*|framer|supabase|postgre\w*|sql|mysql|zod|claude|chatbots?|ocr|vercel|github|ci\/cd|pwa|ki|ia|ai|agent\w*|daten|data|datos)\b/i,
-  systems: /\b(support\w*|soporte|helpdesk|help desk|service desk|benutzer\w*|users?|usuarios?|ticket\w*|incident\w*|incidencias?|active directory|microsoft 365|m365|exchange|outlook|teams|sharepoint|mfa|group policy|gpo|entra|intune|windows\w*|systemadmin\w*|systems? admin\w*|sysadmin\w*|administra\w* de sistemas|vmware|vsphere|hyper-v|virtuali\w*|linux|server\w*|servidor\w*|tcp\/ip|dns|dhcp|vlan|vpn|firewall|netzwerk\w*|network\w*|redes?|servicenow|jira|itil|itsm|sla|backup\w*|patch\w*|parches|hardware|drucker|printers?|impresoras?|peripher\w*|powershell|ccna|cisco|infrastru\w*|rechenzentr\w*|datacenters?|centros? de datos|monitor\w*|diagnos\w*|st[öo]rung\w*|fehlerbehebung|troubleshooting)\b/i,
+  systems: /\b(support\w*|soporte|helpdesk|help desk|service desk|benutzer\w*|users?|usuarios?|ticket\w*|incident\w*|incidencias?|active directory|microsoft 365|m365|exchange|outlook|teams|sharepoint|mfa|group policy|gpo|entra|intune|windows\w*|systemadmin\w*|systems? admin\w*|sysadmin\w*|administra\w* de sistemas|vmware|vsphere|hyper-v|virtuali\w*|linux|server\w*|servidor\w*|tcp\/ip|dns|dhcp|vlan|vpn|firewall|netzwerk\w*|network\w*|redes?|servicenow|jira|itil|itsm|sla|backup\w*|patch\w*|parches|hardware|drucker|printers?|impresoras?|peripher\w*|powershell|ccna|cisco|infrastru\w*|rechenzentr\w*|datacenters?|centros? de datos|monitor\w*|diagnos\w*|st[öo]rung\w*|fehlerbehebung|troubleshooting|servicedesk|macos|ios|apple|jamf|mdm|endger[äa]t\w*|endpoints?|wissensdatenbank|knowledge base|base de conocimiento|dokumentation\w*|documentation)\b/i,
   // AI roles: models, agents and automation plus the engineering that ships them (APIs, backend, data, delivery).
   ai: /\b(ki|ia|ai|artificial intelligence|künstliche intelligenz|inteligencia artificial|llms?|gpt\w*|claude|openai|anthropic|agent\w*|agenten\w*|chatbots?|automati\w*|workflow\w*|machine learning|ml|rag|prompt\w*|ocr|nlp|python|api\w*|rest|backend|node\.?js|typescript|supabase|postgre\w*|sql|zod|daten|data|datos|saas|plattform\w*|platform\w*|plataforma\w*|vercel|ci\/cd|github)\b/i,
   general: /$^/,
@@ -16,31 +16,49 @@ const AI_TERMS = /\b(ki|ai|ia|artificial intelligence|künstliche intelligenz|in
 /** Network and Windows/server administration: never part of an AI application unless the ad names it. */
 const INFRA = /\b(netzwerk\w*|network\w*|redes?|vlan|vpn|tcp\/ip|dns|dhcp|firewall|ccna|cisco|windows\w*|active directory|group policy|gpo|systemadmin\w*|systems? admin\w*|sysadmin\w*|server\w*|servidor\w*|hardware|rechenzentr\w*|datacenters?)\b/i;
 
-export interface Focus { family: Family; skills: string[] }
+/** `text`: the posting itself (title + description) — used to rank and keep what the ad actually talks about. */
+export interface Focus { family: Family; skills: string[]; text: string }
 
-/** Kind of role from the job title (fallback: the profile's role) plus the ad's literal skills. */
-export function jobFocus(position: string, jobSkills: string[], profileRole: string): Focus {
+/** Kind of role from the job title (fallback: the profile's role) plus the ad's literal skills and text. */
+export function jobFocus(position: string, jobSkills: string[], profileRole: string, adText = ""): Focus {
   const group = roleGroup(position) ?? roleGroup(profileRole);
   // AI in the title or among the ad's skills makes it an AI application, whatever the base role.
   const family: Family = group === "ai" || AI_TERMS.test(position) || jobSkills.some((skill) => AI_TERMS.test(skill)) ? "ai"
     : group === "software" || group === "data" ? "software"
     : group && ["systems", "network", "cloud", "security"].includes(group) ? "systems" : "general";
-  return { family, skills: jobSkills.map((skill) => skill.toLowerCase()).filter(Boolean) };
+  return { family, skills: jobSkills.map((skill) => skill.toLowerCase()).filter(Boolean), text: `${position} ${adText}`.toLowerCase() };
 }
+
+/** Role-family words a line shares with the posting (all families): how much the ad talks about this line. */
+export function adOverlap(text: string, focus: Focus) {
+  if (!focus.text.trim()) return 0;
+  const words = new Set<string>();
+  for (const family of ["systems", "software", "ai"] as const) {
+    for (const word of text.match(new RegExp(FAMILY_WORDS[family].source, "gi")) ?? []) words.add(word.toLowerCase());
+  }
+  return [...words].filter((word) => focus.text.includes(word)).length + focus.skills.filter((skill) => text.toLowerCase().includes(skill)).length;
+}
+const lastYear = (period: string, now: Date) => /heute|present|actualidad|seit|since|desde/i.test(period)
+  ? now.getFullYear() : Math.max(0, ...(period.match(/\b(19|20)\d{2}\b/g) ?? []).map(Number));
+/** Experience older than this (years since it ended) only stays when the posting names one of its skills. */
+const MAX_AGE_YEARS = 12;
 
 const mentionsSkill = (text: string, focus: Focus) => focus.skills.some((skill) => text.toLowerCase().includes(skill));
 /** Literal ad skill or the family's vocabulary. AI roles also count software work, as long as it is not systems/network content. */
 export const relevantTo = (text: string, focus: Focus) =>
   mentionsSkill(text, focus) || FAMILY_WORDS[focus.family].test(text)
   || (focus.family === "ai" && FAMILY_WORDS.software.test(text) && !INFRA.test(text));
+const PASSIVE_LEVEL = /pasiv|passive|passiv|verständnis|comprensi/i;
 const isIt = (text: string) => FAMILY_WORDS.software.test(text) || FAMILY_WORDS.systems.test(text);
 const firstYear = (period: string) => Number(period.match(/\b(19|20)\d{2}\b/)?.[0] ?? 0);
 
 /**
  * Keeps only what supports this application. Experiences: relevant ones with their relevant
  * achievements; other IT roles and recent non-IT work as a single line (no unexplained gaps);
- * older unrelated roles are left out. Skills, competencies and certifications: only relevant ones.
- * Education and languages always stay. Nothing is rewritten — lines are kept or dropped.
+ * older unrelated roles, roles of another field and long-past roles (unless the ad names their skills)
+ * are left out. Skills, competencies and certifications: only relevant ones, technical groups merged,
+ * without repeats and ordered by what the ad talks about. Education stays; passive languages only when
+ * the ad names them. Nothing is rewritten — lines are kept, dropped or reordered.
  */
 export function focusCv(cv: ApplicationCv, focus: Focus, now = new Date()): { cv: ApplicationCv; omitted: string[] } {
   if (focus.family === "general") return { cv, omitted: [] };
@@ -48,20 +66,35 @@ export function focusCv(cv: ApplicationCv, focus: Focus, now = new Date()): { cv
   const recentFrom = now.getFullYear() - 5;
   const experience = cv.experience.flatMap((entry) => {
     const text = `${entry.title} ${entry.bullets.join(" ")}`;
+    const namesAdSkill = mentionsSkill(text, focus);
+    // A role of another field (a web developer for a service desk) or a long-past one only stays if the ad names its skills.
+    const otherField = !relevantTo(entry.title, focus) && (focus.family === "systems" ? [FAMILY_WORDS.software] : [FAMILY_WORDS.systems]).some((re) => re.test(entry.title));
+    const tooOld = now.getFullYear() - lastYear(entry.period, now) > MAX_AGE_YEARS;
+    // Recent roles always stay (no unexplained gaps); older ones of another field go.
+    const older = firstYear(entry.period) < recentFrom && !/heute|present|actualidad|seit|since|desde/i.test(entry.period);
+    if (((otherField && older) || tooOld) && !namesAdSkill && isIt(text)) { omitted.push(`${entry.title} · ${entry.company}`); return []; }
     if (relevantTo(text, focus)) {
       const bullets = entry.bullets.filter((bullet) => relevantTo(bullet, focus));
       return [{ ...entry, bullets: bullets.length ? bullets : entry.bullets.slice(0, 1) }];
     }
     // AI applications show other IT roles only when recent (one line, no gap); older ones are left out.
-    if ((isIt(text) && focus.family !== "ai") || firstYear(entry.period) >= recentFrom) return [{ ...entry, bullets: [] }];
+    // Recent work outside IT keeps its one explaining line (never an empty entry).
+    if (!isIt(text) && firstYear(entry.period) >= recentFrom) return [{ ...entry, bullets: entry.bullets.slice(0, 1) }];
+    // Other IT roles as one line; AI applications only show the recent ones.
+    if (isIt(text) && (focus.family !== "ai" || firstYear(entry.period) >= recentFrom)) return [{ ...entry, bullets: [] }];
     omitted.push(`${entry.title} · ${entry.company}`);
     return [];
   });
-  const knowledge = cv.knowledge.flatMap((group) => {
-    const items = group.items.filter((item) => relevantTo(item, focus));
-    if (!items.length) omitted.push(group.area);
-    return items.length ? [{ ...group, items }] : [];
-  });
+  // Same area name once; an item already listed in another group is not repeated; groups the ad talks about come first.
+  const seen = new Set<string>();
+  const merged = new Map<string, string[]>();
+  for (const group of cv.knowledge) merged.set(group.area, [...(merged.get(group.area) ?? []), ...group.items]);
+  const knowledge = [...merged].flatMap(([area, all], index) => {
+    const items = all.filter((item) => relevantTo(item, focus) && !seen.has(item.toLowerCase()));
+    items.forEach((item) => seen.add(item.toLowerCase()));
+    if (!items.length) omitted.push(area);
+    return items.length ? [{ area, items, index, score: items.reduce((sum, item) => sum + adOverlap(item, focus), 0) }] : [];
+  }).sort((a, b) => b.score - a.score || a.index - b.index).map(({ area, items }) => ({ area, items }));
   const certifications = cv.certifications.filter((c) => relevantTo(`${c.title} ${c.detail}`, focus));
   cv.certifications.filter((c) => !certifications.includes(c)).forEach((c) => omitted.push(c.title));
   const competencies = cv.competencies.filter((c) => relevantTo(c, focus));
@@ -78,8 +111,38 @@ export function focusCv(cv: ApplicationCv, focus: Focus, now = new Date()): { cv
     const joined = parts.filter((part) => !offTopic(part)).join(" — ").trim();
     return joined && !/[.!?]$/.test(joined) ? `${joined}.` : joined;
   }).filter(Boolean).join(" ");
+  // Passive languages only when the ad names them; a public code profile only for development roles.
+  const languages = cv.languages.filter((l) => !PASSIVE_LEVEL.test(l.level) || focus.text.includes(l.name.toLowerCase()));
+  const contact = cv.person.contact.filter((item) => focus.family !== "systems" || !/github\.com/i.test(item));
   return {
-    cv: { ...cv, person: { ...cv.person, subtitle, summary: summary || cv.person.summary }, experience, knowledge, certifications, competencies: competencies.length ? competencies : cv.competencies },
+    cv: { ...cv, person: { ...cv.person, subtitle, summary: summary || cv.person.summary, contact }, experience, knowledge, certifications, competencies: competencies.length ? competencies : cv.competencies, languages },
     omitted,
   };
+}
+
+const SELF_EMPLOYED_COMPANY = /freelance|selbstst|self-employed|aut[oó]nomo/i;
+const CURRENT = /heute|present|actualidad/i;
+export const OWN_PROJECTS: Record<ApplicationCv["locale"], string> = { de: "Eigene IT-Projekte", en: "Own IT projects", es: "Proyectos IT propios" };
+const SEEKING: Record<ApplicationCv["locale"], string> = { de: "Gesucht: Festanstellung 80–100 %", en: "Seeking a permanent position (80–100 %)", es: "Busco puesto fijo (80–100 %)" };
+const PORTFOLIO_LINE = /^(.*?(?:produktionsportfolio|production portfolio|portfolio de producci[oó]n)\s*:\s*)(.+)$/i;
+
+/**
+ * For a user who stated they seek a permanent position: the current self-employed role is shown as
+ * «Eigene IT-Projekte» (no freelance label), its product list keeps only products of the role's field,
+ * and the header says the user seeks a permanent position. Facts are only relabelled or filtered.
+ */
+export function presentForPermanent(cv: ApplicationCv, focus: Focus): ApplicationCv {
+  const experience = cv.experience.flatMap((entry) => {
+    if (!SELF_EMPLOYED_COMPANY.test(entry.company) || !CURRENT.test(entry.period)) return [entry];
+    const bullets = entry.bullets.flatMap((bullet) => {
+      const products = bullet.match(PORTFOLIO_LINE);
+      if (!products || focus.family !== "systems") return [bullet];
+      const kept = products[2].split(/\s*,\s*/).filter((name) => /ticket|help\s*desk|service|support/i.test(name));
+      return kept.length ? [`${products[1]}${kept.join(", ")}`] : [];
+    });
+    return [{ ...entry, title: OWN_PROJECTS[cv.locale], company: "", bullets }];
+  });
+  const seeking = SEEKING[cv.locale];
+  const availability = cv.person.availability?.includes(seeking) ? cv.person.availability : [cv.person.availability, seeking].filter(Boolean).join(" · ");
+  return { ...cv, experience, person: { ...cv.person, availability } };
 }

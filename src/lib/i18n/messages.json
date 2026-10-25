@@ -4878,5 +4878,15 @@
     "en": "← Back to radar",
     "de": "← Zurück zum Radar",
     "es": "← Volver al radar"
+  },
+  "Para una candidatura precisa, pega primero el texto completo del anuncio.": {
+    "en": "For a precise application, first paste the full job posting.",
+    "de": "Für eine präzise Bewerbung füge zuerst den vollständigen Inseratstext ein.",
+    "es": "Para una candidatura precisa, pega primero el texto completo del anuncio."
+  },
+  "La alerta solo trae el título y la ciudad. Pega el anuncio para que el CV y la carta respondan exactamente a lo que pide la empresa.": {
+    "en": "The alert only contains the title and town. Paste the posting so the CV and letter answer exactly what the employer asks for.",
+    "de": "Die Meldung enthält nur Titel und Ort. Füge das Inserat ein, damit Lebenslauf und Brief genau auf die Anforderungen eingehen.",
+    "es": "La alerta solo trae el título y la ciudad. Pega el anuncio para que el CV y la carta respondan exactamente a lo que pide la empresa."
   }
 }

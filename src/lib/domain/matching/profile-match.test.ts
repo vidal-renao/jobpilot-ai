@@ -82,6 +82,11 @@ describe("matching v3: no inflated scores, both profiles, coherent offers",()=>{
   const r=profileMatch({position:"IT Supporter",key_skills:["Exchange","Intune","Windows 11"],location:"Basel"},systems,[{id:"x",display_name:"Exchange/Outlook"},{id:"y",display_name:"Entra ID e Intune (laboratorio propio)"},{id:"z",display_name:"Windows 10/11"}]);
   expect(r?.match_score).toBe(100);
  });
+ it("reads macOS, iOS and the Apple MDM tools from the profile labels",()=>{
+  const own=[{id:"m",display_name:"macOS"},{id:"i",display_name:"iOS"},{id:"a",display_name:"Gestión de dispositivos Apple (Jamf, Relution)"}];
+  const r=profileMatch({position:"IT Supporter",key_skills:["macOS","iOS","Jamf"],location:"Basel"},systems,own);
+  expect(r?.match_score).toBe(100);
+ });
  it("matches sentence-level workplace skills only through the closed equivalence list",()=>{
   const own=[{id:"h",display_name:"Hardware"},{id:"w",display_name:"Windows 10/11"},{id:"p",display_name:"Impresoras y periféricos"}];
   const r=profileMatch({position:"IT Supporter",key_skills:["Hardware","Windows-Clients","Peripheriegeräte"],location:"Basel"},systems,own);

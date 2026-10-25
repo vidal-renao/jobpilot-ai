@@ -10,26 +10,28 @@ import { listCertifications } from "@/lib/domain/career-profile/certifications";
 import { listSkills } from "@/lib/domain/career-profile/skills";
 import { listLanguages } from "@/lib/domain/career-profile/languages";
 import { getProfessionalProfile, listSelections } from "@/lib/domain/professional-profile";
-import { canonicalSkill, expandEvidence, isBetterMatch, profileMatch, type ProfileMatch } from "@/lib/domain/matching/profile-match";
+import { MIN_VERIFIABLE_SKILLS, canonicalSkill, expandEvidence, isBetterMatch, profileMatch, type ProfileMatch } from "@/lib/domain/matching/profile-match";
 import { getWorkCommitment } from "@/lib/domain/career-profile/commitment";
 import { applicationCvSchema, buildApplicationCv, type ApplicationCv } from "./cv-builder";
 import { buildLetter, contactFromPosting, contactSchema, letterSchema, salutationFor, type Contact, type Letter } from "./letter";
-import { focusCv, jobFocus } from "./relevance";
+import { focusCv, jobFocus, presentForPermanent } from "./relevance";
+import { NEEDS_POSTING } from "./needs-posting";
 import { detectJobLanguage, documentLocaleFor, type DocumentLocale, type DetectedLocale } from "./language";
 
 const localeSchema = z.enum(["de", "en", "es"]);
 const ordered = (rows: { masterId: string; included: boolean; displayOrder: number }[]) =>
   rows.filter((row) => row.included).sort((a, b) => a.displayOrder - b.displayOrder).map((row) => row.masterId);
 
-export interface PackageJob { id: string; position: string; company: string | null; location: string | null; companyAddress: string | null; key_skills: string[]; summary: string | null; url: string | null }
+export interface PackageJob { id: string; owned: boolean; position: string; company: string | null; location: string | null; companyAddress: string | null; key_skills: string[]; summary: string | null; url: string | null }
 
 async function loadJob(jobId: string): Promise<PackageJob> {
   const client = await createClient();
-  const { data, error } = await client.from("jobs").select("id,position,location,company_address,key_skills,description_summary,verified_url,direct_job_url,company_id").eq("id", jobId).maybeSingle();
+  const { data, error } = await client.from("jobs").select("id,position,location,company_address,key_skills,description_summary,verified_url,direct_job_url,company_id,owner_user_id").eq("id", jobId).maybeSingle();
   if (error) throw new DomainError("No se pudo leer la oferta.");
   if (!data) throw new DomainError("Oferta no disponible.", "not_found");
   const company = data.company_id ? (await client.from("companies").select("name").eq("id", data.company_id).maybeSingle()).data?.name ?? null : null;
-  return { id: data.id, position: data.position, company, location: data.location, companyAddress: data.company_address ?? null, key_skills: data.key_skills ?? [], summary: data.description_summary, url: data.verified_url ?? data.direct_job_url };
+  const userId = await requireUserId();
+  return { id: data.id, owned: data.owner_user_id === userId, position: data.position, company, location: data.location, companyAddress: data.company_address ?? null, key_skills: data.key_skills ?? [], summary: data.description_summary, url: data.verified_url ?? data.direct_job_url };
 }
 
 /** Best owned profile for the job: the highest explainable match, else the active/default one. */
@@ -86,7 +88,11 @@ async function buildDocuments(userId: string, job: PackageJob, profileId: string
   if (missing.length) gaps.push(`El anuncio pide y tu perfil no incluye: ${missing.join(" · ")}`);
   if (!job.key_skills.length) gaps.push("El anuncio no lista habilidades: la carta no menciona habilidades concretas");
   // The CV keeps only what supports this job; what was left out is listed for the user to check.
-  const { cv, omitted } = focusCv(fullCv, jobFocus(job.position, job.key_skills, fullCv.person.title));
+  const focus = jobFocus(job.position, job.key_skills, fullCv.person.title, job.summary ?? "");
+  const focused = focusCv(fullCv, focus);
+  const omitted = focused.omitted;
+  // Seeking a permanent position (stated by the user): current self-employment shown as own IT projects.
+  const cv = commitment?.seeksPermanent ? presentForPermanent(focused.cv, focus) : focused.cv;
   if (omitted.length) gaps.push(`Omitido por no ser relevante para esta oferta: ${omitted.slice(0, 10).join(" · ")}${omitted.length > 10 ? " …" : ""}`);
   const letter = buildLetter(cv, { id: job.id, position: job.position, company: job.company, location: job.location, companyAddress: job.companyAddress, summary: job.summary, skills: job.key_skills }, matched, locale, contact, commitment);
   return { cv, letter, gaps };
@@ -106,6 +112,8 @@ export async function preparePackage(jobId: string, options: { locale?: string; 
   const userId = await requireUserId();
   const client = await createClient();
   const job = await loadJob(jobId);
+  // An own job known only from an alert (no posting text, too few skills): ask for the ad first.
+  if (job.owned && !job.summary?.trim() && job.key_skills.length < MIN_VERIFIABLE_SKILLS) throw new DomainError(NEEDS_POSTING, "validation_failed");
   const { data: existing } = await client.from("application_packages").select("id,cv_id,locale,professional_profile_id,letter,letter_edited,status,contact").eq("user_id", userId).eq("job_id", jobId).maybeSingle();
   const detected: DetectedLocale = detectJobLanguage({ position: job.position, summary: job.summary, location: job.location }).locale;
   const locale = options.locale ? localeSchema.parse(options.locale) : (existing?.locale as DocumentLocale | undefined) ?? documentLocaleFor(detected);

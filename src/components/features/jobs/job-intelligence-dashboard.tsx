@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { deleteJobs, enrichJob, restoreJobs, setApplicationStatus, toggleFavorite } from "@/app/(dashboard)/jobs/actions";
 import { prepareApplication } from "@/app/(dashboard)/applications/package-actions";
+import { NEEDS_POSTING } from "@/lib/domain/applications/needs-posting";
 import { ORIGIN_PLACES, distanceKm } from "@/lib/catalogue/places";
 import { AddJobLink } from "./add-job-link";
 import { JobCard, STATUS_LABELS, type RadarJob } from "./job-card";
@@ -78,6 +79,8 @@ export function JobIntelligenceDashboard({ homePlace, matchingReady, jobs: allJo
   const distanceOf = (job: RadarJob) => (originPlace && job.coords ? distanceKm(originPlace, job.coords) : null);
   const [pending, startTransition] = useTransition();
   const [preparing, setPreparing] = useState<string | null>(null);
+  // Own alert without the posting text: the card asks for the ad, then prepares the application.
+  const [askPosting, setAskPosting] = useState<string | null>(null);
   const today = dayKey(now, timezone);
 
   // ── Selection (only the user's own, not-yet-sent jobs can be deleted) ──
@@ -120,13 +123,19 @@ export function JobIntelligenceDashboard({ homePlace, matchingReady, jobs: allJo
     setError(""); setPreparing(job.id);
     const result = await prepareApplication(job.id);
     setPreparing(null);
-    if (!result.success) { setError(result.error); return; }
+    if (!result.success) {
+      if (result.error === NEEDS_POSTING && job.owned) { setAskPosting(job.id); return; }
+      setError(result.error); return;
+    }
+    setAskPosting(null);
     router.push(`/applications/package/${result.data}`);
   });
   // Returns an error message for the card, or null when the job was updated.
   const verify = async (job: RadarJob, text: string) => {
     const result = await enrichJob(job.id, text);
     if (!result.success) return result.error;
+    // The user was preparing this application: continue with the documents now that the ad is known.
+    if (askPosting === job.id) { prepare(job); return null; }
     const found = result.data.skills.length;
     setNotice(result.data.verified
       ? `${job.position}: ${found} ${t("habilidades detectadas · encaje recalculado")}`
@@ -325,7 +334,7 @@ export function JobIntelligenceDashboard({ homePlace, matchingReady, jobs: allJo
             )}
             <div className="grid gap-4 xl:grid-cols-2">
               {group.items.map((job) => (
-                <JobCard key={job.id} job={job} t={t} locale={locale} now={now} distance={distanceOf(job)} selected={selected.has(job.id)} pending={pending} preparing={preparing === job.id}
+                <JobCard key={job.id} job={job} t={t} locale={locale} now={now} distance={distanceOf(job)} selected={selected.has(job.id)} pending={pending} preparing={preparing === job.id} askPosting={askPosting === job.id}
                   onSelect={(id, value) => setMany([id], value)}
                   onFavorite={(item) => run(() => toggleFavorite(item.id, !item.isFavorite))}
                   onStatus={(item, status) => run(() => setApplicationStatus(item.id, status))}
