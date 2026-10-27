@@ -119,3 +119,29 @@ portfolio lines; it never rewrites, shortens or adds to them.
   «Drucker & Peripherie» → printers/peripherals, «Entra ID und Intune (Praxislabor)» → Entra ID, Intune).
 - Long letters switch to a slightly tighter PDF layout (`letterDensity`) so the closing never spills onto a
   second page.
+
+## What the posting states — 2026-10-27
+
+`posting-requirements.ts`. Deterministic: these rules only warn («Revisa antes de enviar») or select existing
+portfolio facts; nothing is claimed on the user's behalf.
+
+- **Contract type:** a fixed-term ad («befristet», «temporary», «für 12 Monate»; never «unbefristet») or a
+  part-time one (workload maximum below 80 %, «Teilzeit», «part-time») gets no permanent-position paragraph, and
+  the CV drops the availability segment about a permanent / 80–100 % search (segments are kept or dropped
+  whole: «Sofort verfügbar»). The review list says so and asks the user; phrases such as «open to extension»
+  or «open to a higher workload» must first be added to the portfolio.
+- **Languages:** languages the ad asks for with a level (CEFR or words: «fliessend» ≈ C1, «gute Kenntnisse»
+  ≈ B2, «native»…; «von Vorteil» = optional) are compared with the portfolio; a lower level produces a review
+  line quoting the portfolio's own wording. The letter states passive languages with the portfolio's level
+  text («Italian and Portuguese: Passive understanding (via Spanish).»), never «understand … well».
+- **Environment:** a sector the ad names (banking/insurance, pharma, health, telecom, public sector, retail,
+  logistics) keeps the role that literally states it in the CV and cites it in the letter after the
+  best-matching role (e.g. Nationale Nederlanden Bank for a bank). «Datenbank» is not a bank.
+- **Unscored tools:** a closed list (imaging/OS deployment, MDT, USMT, SCCM/MECM, asset management/CMDB,
+  antivirus/endpoint protection, Citrix, SAP, VoIP, Jamf, Relution, software distribution, Veeam) is
+  reported as «solo aviso» when the profile text does not mention it. It never changes the match score or
+  the skills the letter names.
+- **Casing:** portfolio competencies are quoted whole after a colon in English and Spanish letters
+  («…experience in these areas: Trilingual support; …»), and the detector's common-noun labels stay lower
+  case inside a sentence («Windows clients, peripherals and printers»).
+- Tests: `src/lib/domain/applications/posting-requirements.test.ts`.

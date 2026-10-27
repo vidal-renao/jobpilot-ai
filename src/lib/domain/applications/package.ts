@@ -16,22 +16,23 @@ import { applicationCvSchema, buildApplicationCv, type ApplicationCv } from "./c
 import { buildLetter, contactFromPosting, contactSchema, letterSchema, salutationFor, type Contact, type Letter } from "./letter";
 import { focusCv, jobFocus, presentForPermanent, forEngagement } from "./relevance";
 import { NEEDS_POSTING } from "./needs-posting";
+import { availabilityFor, contractTerms, languageRequirements, languageWarnings, unscoredGaps } from "./posting-requirements";
 import { detectJobLanguage, documentLocaleFor, type DocumentLocale, type DetectedLocale } from "./language";
 
 const localeSchema = z.enum(["de", "en", "es"]);
 const ordered = (rows: { masterId: string; included: boolean; displayOrder: number }[]) =>
   rows.filter((row) => row.included).sort((a, b) => a.displayOrder - b.displayOrder).map((row) => row.masterId);
 
-export interface PackageJob { id: string; owned: boolean; position: string; company: string | null; location: string | null; companyAddress: string | null; key_skills: string[]; summary: string | null; url: string | null }
+export interface PackageJob { id: string; owned: boolean; position: string; company: string | null; location: string | null; companyAddress: string | null; key_skills: string[]; summary: string | null; url: string | null; workload?: string | null }
 
 async function loadJob(jobId: string): Promise<PackageJob> {
   const client = await createClient();
-  const { data, error } = await client.from("jobs").select("id,position,location,company_address,key_skills,description_summary,verified_url,direct_job_url,company_id,owner_user_id").eq("id", jobId).maybeSingle();
+  const { data, error } = await client.from("jobs").select("id,position,location,company_address,workload,key_skills,description_summary,verified_url,direct_job_url,company_id,owner_user_id").eq("id", jobId).maybeSingle();
   if (error) throw new DomainError("No se pudo leer la oferta.");
   if (!data) throw new DomainError("Oferta no disponible.", "not_found");
   const company = data.company_id ? (await client.from("companies").select("name").eq("id", data.company_id).maybeSingle()).data?.name ?? null : null;
   const userId = await requireUserId();
-  return { id: data.id, owned: data.owner_user_id === userId, position: data.position, company, location: data.location, companyAddress: data.company_address ?? null, key_skills: data.key_skills ?? [], summary: data.description_summary, url: data.verified_url ?? data.direct_job_url };
+  return { id: data.id, owned: data.owner_user_id === userId, position: data.position, company, location: data.location, companyAddress: data.company_address ?? null, key_skills: data.key_skills ?? [], summary: data.description_summary, url: data.verified_url ?? data.direct_job_url, workload: (data.workload as string | null) ?? null };
 }
 
 /** Best owned profile for the job: the highest explainable match, else the active/default one. */
@@ -87,15 +88,30 @@ async function buildDocuments(userId: string, job: PackageJob, profileId: string
   const missing = job.key_skills.filter((skill) => !own.has(canonicalSkill(skill)));
   if (missing.length) gaps.push(`El anuncio pide y tu perfil no incluye: ${missing.join(" · ")}`);
   if (!job.key_skills.length) gaps.push("El anuncio no lista habilidades: la carta no menciona habilidades concretas");
+  const adText = `${job.position} ${job.summary ?? ""}`;
+  // Tools the ad names outside the scored catalogue: a warning only, never a claim in the CV or letter.
+  const fullText = JSON.stringify(fullCv);
+  const unscored = unscoredGaps(adText, fullText);
+  if (unscored.length) gaps.push(`El anuncio también menciona y tu perfil no incluye (solo aviso): ${unscored.join(" · ")}`);
+  // Required languages the portfolio does not reach.
+  gaps.push(...languageWarnings(languageRequirements(adText), fullCv.languages));
   // The CV keeps only what supports this job; what was left out is listed for the user to check.
   const focus = jobFocus(job.position, job.key_skills, fullCv.person.title, job.summary ?? "");
   const focused = focusCv(fullCv, focus);
   const omitted = focused.omitted;
   // Seeking a permanent position (stated by the user): current self-employment shown as own IT projects.
   const presented = commitment?.seeksPermanent ? presentForPermanent(focused.cv, focus) : focused.cv;
-  const cv = forEngagement(presented, `${job.position} ${job.summary ?? ""}`);
+  // Project / fixed-term or part-time ad: the CV does not state "permanent position 80–100 %"; the user decides how to answer.
+  const engaged = forEngagement(presented, adText);
+  const contract = contractTerms(adText, job.workload ?? null);
+  const availability = availabilityFor(engaged.person.availability, contract);
+  const cv = availability === engaged.person.availability ? engaged : { ...engaged, person: { ...engaged.person, availability } };
+  if (contract.temporary || contract.partTime) {
+    const kind = [contract.temporary ? `temporal («${contract.temporary}»)` : null, contract.partTime ? `a tiempo parcial («${contract.partTime}»)` : null].filter(Boolean).join(" y ");
+    gaps.push(`Contrato: la oferta es ${kind}. Se ha quitado «busco puesto fijo / 80–100 %» del CV y de la carta. Si quieres decir «abierto a extensión» o «abierto a ampliar el porcentaje», añádelo al portfolio y regenera.`);
+  }
   if (omitted.length) gaps.push(`Omitido por no ser relevante para esta oferta: ${omitted.slice(0, 10).join(" · ")}${omitted.length > 10 ? " …" : ""}`);
-  const letter = buildLetter(cv, { id: job.id, position: job.position, company: job.company, location: job.location, companyAddress: job.companyAddress, summary: job.summary, skills: job.key_skills }, matched, locale, contact, commitment);
+  const letter = buildLetter(cv, { id: job.id, position: job.position, company: job.company, location: job.location, companyAddress: job.companyAddress, summary: job.summary, skills: job.key_skills, contract }, matched, locale, contact, commitment);
   return { cv, letter, gaps };
 }
 

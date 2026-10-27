@@ -1,5 +1,6 @@
 import { roleGroup } from "@/lib/catalogue/roles";
 import type { ApplicationCv } from "./cv-builder";
+import { adSectors, statesSector, type Sector } from "./posting-requirements";
 
 // Fixed-term / project work: the letter offers the engagement the ad describes, not a permanent position.
 const PROJECT_IN_AD = /\bprojekt(?:einsatz|stelle|mitarbeit)\b|\b\d{1,2}[\s-]*(?:monatig\w*|monate\b|months?\b|meses\b|mois\b)|(?<!un)befrist|temporär|temporaer|temporary|fixed[- ]term|contract (?:role|position)|\ban hour\b|\bper hour\b|pro stunde|stundenlohn|par heure|por hora|duración determinada|contrato temporal/i;
@@ -21,13 +22,14 @@ export const FAMILY_WORDS: Record<Family, RegExp> = {
   ai: /\b(ki|ia|ai|artificial intelligence|künstliche intelligenz|inteligencia artificial|llms?|gpt\w*|claude|openai|anthropic|agent\w*|agenten\w*|chatbots?|automati\w*|workflow\w*|machine learning|ml|rag|prompt\w*|ocr|nlp|python|api\w*|rest|backend|node\.?js|typescript|supabase|postgre\w*|sql|zod|daten|data|datos|saas|plattform\w*|platform\w*|plataforma\w*|vercel|ci\/cd|github)\b/i,
   general: /$^/,
 };
-const AI_TERMS = /\b(ki|ai|ia|artificial intelligence|künstliche intelligenz|inteligencia artificial|machine learning|ml|llms?|genai|gen ai|agent\w*|prompt\w*|nlp|data scien\w*)\b/i;
+// "Agent" alone is a support role ("Service Desk Agent"); only AI agents count.
+const AI_TERMS = /\b(ki|ai|ia|artificial intelligence|künstliche intelligenz|inteligencia artificial|machine learning|ml|llms?|genai|gen ai|(?:ai|ki|llm)[\s-]agent\w*|agentic|multi-agent\w*|prompt\w*|nlp|data scien\w*)\b/i;
 
 /** Network and Windows/server administration: never part of an AI application unless the ad names it. */
 const INFRA = /\b(netzwerk\w*|network\w*|redes?|vlan|vpn|tcp\/ip|dns|dhcp|firewall|ccna|cisco|windows\w*|active directory|group policy|gpo|systemadmin\w*|systems? admin\w*|sysadmin\w*|server\w*|servidor\w*|hardware|rechenzentr\w*|datacenters?)\b/i;
 
 /** `text`: the posting itself (title + description) — used to rank and keep what the ad actually talks about. */
-export interface Focus { family: Family; skills: string[]; text: string }
+export interface Focus { family: Family; skills: string[]; text: string; /** Environments the ad names (banking, pharma…). */ sectors?: Sector[] }
 
 /** Kind of role from the job title (fallback: the profile's role) plus the ad's literal skills and text. */
 export function jobFocus(position: string, jobSkills: string[], profileRole: string, adText = ""): Focus {
@@ -36,7 +38,7 @@ export function jobFocus(position: string, jobSkills: string[], profileRole: str
   const family: Family = group === "ai" || AI_TERMS.test(position) || jobSkills.some((skill) => AI_TERMS.test(skill)) ? "ai"
     : group === "software" || group === "data" ? "software"
     : group && ["systems", "network", "cloud", "security"].includes(group) ? "systems" : "general";
-  return { family, skills: jobSkills.map((skill) => skill.toLowerCase()).filter(Boolean), text: `${position} ${adText}`.toLowerCase() };
+  return { family, skills: jobSkills.map((skill) => skill.toLowerCase()).filter(Boolean), text: `${position} ${adText}`.toLowerCase(), sectors: adSectors(`${position} ${adText}`) };
 }
 
 /** Role-family words a line shares with the posting (all families): how much the ad talks about this line. */
@@ -77,6 +79,11 @@ export function focusCv(cv: ApplicationCv, focus: Focus, now = new Date()): { cv
   const experience = cv.experience.flatMap((entry) => {
     const text = `${entry.title} ${entry.bullets.join(" ")}`;
     const namesAdSkill = mentionsSkill(text, focus);
+    // The ad values an environment (banking…) this role literally states: it stays, so the letter can cite it.
+    if (statesSector(`${entry.company} ${text}`, focus.sectors ?? [])) {
+      const bullets = entry.bullets.filter((bullet) => relevantTo(bullet, focus));
+      return [{ ...entry, bullets: bullets.length ? bullets : entry.bullets.slice(0, 1) }];
+    }
     // A role of another field (a web developer for a service desk) or a long-past one only stays if the ad names its skills.
     const otherField = !relevantTo(entry.title, focus) && (focus.family === "systems" ? [FAMILY_WORDS.software] : [FAMILY_WORDS.systems]).some((re) => re.test(entry.title));
     const tooOld = now.getFullYear() - lastYear(entry.period, now) > MAX_AGE_YEARS;
