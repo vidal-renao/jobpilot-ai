@@ -15,10 +15,20 @@ export const letterSchema = z.object({
 });
 export type Letter = z.infer<typeof letterSchema>;
 
+const personName = z.string().trim().min(2).max(120).regex(/^[\p{L}][\p{L}' .-]*$/u);
+const personRole = z.string().trim().min(1).max(120);
+const personPhone = z.string().trim().min(6).max(30).regex(/^\+?[\d ()/.-]+$/);
+/** Another person named in the ad, e.g. the line manager "for questions about the position". */
+export const contactPersonSchema = z.object({ name: personName, role: personRole.optional(), phone: personPhone.optional() });
+export type ContactPerson = z.infer<typeof contactPersonSchema>;
 export const contactSchema = z.object({
   gender: z.enum(["f", "m", "x"]),
-  name: z.string().trim().min(2).max(120).regex(/^[\p{L}][\p{L}' .-]*$/u),
+  name: personName,
   source: z.enum(["ad", "user"]),
+  role: personRole.optional(),
+  phone: personPhone.optional(),
+  /** Contact for questions about the position itself, when the ad names a different person (call before applying). */
+  jobContact: contactPersonSchema.optional(),
 });
 export type Contact = z.infer<typeof contactSchema>;
 
@@ -75,16 +85,69 @@ const HR = /\b(human\s*res?sources|HR\b|personal(abteilung|dienst|wesen)?\b|recr
 // Words that look like a name in a heading but are not a person.
 const NOT_A_PERSON = new Set(["frau", "herr", "mr", "mrs", "ms", "sra", "sr", "mme", "human", "resources", "ressources", "recruiting", "recruiter", "team", "talent", "acquisition", "people", "culture", "personal", "personalabteilung", "abteilung", "bewerbung", "bewerbungen", "telefon", "tel", "mail", "kontakt", "contact", "ag", "gmbh", "sa", "sàrl", "ltd", "inc", "schweiz", "switzerland", "suisse", "damen", "herren", "geehrte", "geehrter", "jobs", "job", "stellenangebote", "karriere", "career", "careers", "online", "jetzt", "bewerben", "apply", "now", "leiter", "leiterin", "head", "manager", "partner", "partnerin", "business", "service", "support", "it"]);
 
+// Job-title words: a line such as "HR Bereichsverantwortliche" or "ICT Manager Infrastruktur" is a role, not a person.
+const ROLE_WORD = /^(?:hr|ict|it|ceo|cto|cio|cfo|coo)$|verantwortlich|leiter|leitung|manager|spezialist|beauftragt|berater|assistent|fachfrau|fachmann|referent|koordinator|officer|recruiter|infrastruktur|bereich/i;
+const PHONE = /(?:\+|00)\d{2}[\d \t/.()-]{7,16}\d|\b0\d{2}[ \t/.-]?\d{3}[ \t.-]?\d{2}[ \t.-]?\d{2}\b/;
+// "Bei Fragen zur Stelle / zur Bewerbung" blocks (Ihre Kontakte): name, role and phone of each person.
+const TOPIC = /(?:bei\s+)?fragen\s+zu[rm]\s+(stelle|bewerbung|bewerbungsprozess|rekrutierung|funktion|position)|questions?\s+(?:about|regarding|on)\s+the\s+(position|role|job|application|recruitment(?:\s+process)?)|questions?\s+(?:sur|concernant)\s+(?:le|la)\s+(poste|candidature)/gi;
+const PARTICLE = "(?:von|van|de|del|della|di|da|der|zu|le|la)";
+
 const genderOf = (title: string | undefined) => {
   const value = (title ?? "").toLowerCase();
   return /^(frau|ms|mrs|sra|mme)/.test(value) ? "f" : /^(herr|mr|sr)/.test(value) ? "m" : "x";
 };
 
-function toContact(title: string | undefined, name: string): Contact | null {
-  const clean = name.trim().replace(/\s+/g, " ");
-  if (clean.split(" ").some((word) => NOT_A_PERSON.has(word.toLowerCase()))) return null;
-  const parsed = contactSchema.safeParse({ gender: genderOf(title), name: clean, source: "ad" });
+/** Grammatical gender of a German job title on its own line ("Bereichsverantwortliche", "Leiterin"); "x" when neutral or English. */
+export function genderFromRole(role: string | undefined): "f" | "m" | "x" {
+  const value = role ?? "";
+  if (/(?:erin|istin|antin|entin|orin|eurin|frau|liche|ierte)\b/i.test(value)) return "f";
+  if (/(?:leiter|spezialist|berater|assistent|referent|koordinator|licher|ierter|fachmann)\b/i.test(value)) return "m";
+  return "x";
+}
+
+const notAPerson = (word: string) => NOT_A_PERSON.has(word.toLowerCase()) || ROLE_WORD.test(word);
+
+function toContact(title: string | undefined, name: string, gender?: "f" | "m" | "x"): Contact | null {
+  // "Daniel Mundschin ICT" (role run into the name on a flat line): trailing role words are dropped.
+  const words = name.trim().split(/\s+/);
+  while (words.length > 2 && notAPerson(words.at(-1) ?? "")) words.pop();
+  if (words.some(notAPerson)) return null;
+  const parsed = contactSchema.safeParse({ gender: title ? genderOf(title) : gender ?? "x", name: words.join(" "), source: "ad" });
   return parsed.success ? parsed.data : null;
+}
+
+interface ContactBlock { topic: "application" | "position"; contact: Contact }
+
+/** Persons listed under "Bei Fragen zur Stelle / zur Bewerbung" (one block per person), in posting order. */
+function contactBlocks(text: string): ContactBlock[] {
+  const topics = [...text.matchAll(TOPIC)];
+  const blocks: ContactBlock[] = [];
+  topics.forEach((match, index) => {
+    const start = (match.index ?? 0) + match[0].length;
+    const end = Math.min(topics[index + 1]?.index ?? text.length, start + 250);
+    const segment = text.slice(start, end).replace(/^[\s:–-]+/, "");
+    const phone = segment.match(PHONE);
+    const head = (phone ? segment.slice(0, phone.index) : segment.split(/\n\s*\n/)[0]).split(/\b(?:Ihr Arbeitsort|Arbeitsort|Your workplace|Jetzt bewerben|Apply now)\b/i)[0].replace(/\b(?:tel(?:efon)?|phone|t)\.?\s*:?\s*$/i, "");
+    const lines = head.split(/\r?\n/).map((line) => line.trim()).filter(Boolean);
+    if (!lines.length) return;
+    // Lines kept: name, then role. Flattened text: first name + surname, the rest up to the phone is the role.
+    const pattern = lines.length >= 2
+      ? new RegExp(`^(?:(${TITLE})[ \\t]+)?(${NAME})$`, "u")
+      : new RegExp(`^(?:(${TITLE})\\s+)?([A-ZÄÖÜÉÈÀÂÇ][\\p{L}'-]+\\s+(?:${PARTICLE}\\s+)?[A-ZÄÖÜÉÈÀÂÇ][\\p{L}'-]+)(?:\\s+(.{2,120}?))?[\\s,]*$`, "u");
+    const found = lines[0].match(pattern);
+    if (!found) return;
+    const role = (lines.length >= 2 ? lines[1] : found[3])?.replace(/[\s,;]+$/, "").trim();
+    const contact = toContact(found[1], found[2], genderFromRole(role));
+    if (!contact) return;
+    const extra = {
+      ...(role && role.length <= 120 && !PHONE.test(role) ? { role } : {}),
+      ...(phone ? { phone: phone[0].replace(/\s+/g, " ").trim() } : {}),
+    };
+    const parsed = contactSchema.safeParse({ ...contact, ...extra });
+    const topic = /bewerb|rekrut|appli|recruit|candidature/i.test(match[0]) ? "application" : "position";
+    if (parsed.success) blocks.push({ topic, contact: parsed.data });
+  });
+  return blocks;
 }
 
 /**
@@ -95,6 +158,13 @@ function toContact(title: string | undefined, name: string): Contact | null {
  */
 export function contactFromPosting(text: string | null | undefined): Contact | null {
   if (!text) return null;
+  // "Ihre Kontakte": the letter goes to the application contact (HR); the position contact is kept for a call.
+  const blocks = contactBlocks(text);
+  if (blocks.length) {
+    const primary = (blocks.find((block) => block.topic === "application") ?? blocks[0]).contact;
+    const other = blocks.map((block) => block.contact).find((contact) => contact.name !== primary.name);
+    return other ? { ...primary, jobContact: { name: other.name, ...(other.role ? { role: other.role } : {}), ...(other.phone ? { phone: other.phone } : {}) } } : primary;
+  }
   const labelled = text.match(new RegExp(`(?:${LABEL})\\s*[:\\-–]?\\s*(?:(${TITLE})[ \\t]+)?(${NAME})`, "u"));
   const fromLabel = labelled ? toContact(labelled[1], labelled[2]) : null;
   if (fromLabel) return fromLabel;
@@ -108,7 +178,8 @@ export function contactFromPosting(text: string | null | undefined): Contact | n
     if (!HR.test(lines[index])) continue;
     for (const neighbour of [lines[index], lines[index + 1], lines[index - 1]]) {
       const match = neighbour?.match(nameLine);
-      const contact = match ? toContact(match[1], match[2]) : null;
+      // Signature "Ursula Hofmeier / HR Bereichsverantwortliche": the separate role line gives the gender.
+      const contact = match ? toContact(match[1], match[2], neighbour === lines[index] ? "x" : genderFromRole(lines[index])) : null;
       if (contact) return contact;
     }
   }
@@ -121,6 +192,7 @@ export const contactFromAd = contactFromPosting;
 const STREET = /\b([A-ZÄÖÜ][\p{L}.'-]*(?:strasse|straße|str\.|weg|gasse|platz|allee|ring|rain|matte|quai|hof|halde|feld)(?:\s+[A-ZÄÖÜ][\p{L}-]*)?\s+\d{1,4}\s?[a-zA-Z]?)\b/u;
 const POSTAL = /(?:\b(?:CH|FL|LI)\s?-\s?)?\b([1-9]\d{3})\s+([A-ZÄÖÜÉÈ][\p{L}.'-]+(?:[ -][A-ZÄÖÜÉÈ][\p{L}.'-]+)?)/u;
 const UNKNOWN_PLACE = /not specified|no indicada|nicht angegeben/i;
+const PO_BOX = /\b(?:Postfach|Case postale|Casella postale|P\.?\s?O\.?\s?Box)(?:\s+\d{1,6})?/i;
 
 /**
  * Postal address of the employer as written in the posting or the job location:
@@ -134,7 +206,9 @@ export function addressFrom(...texts: (string | null | undefined)[]): string[] |
     const postal = after.match(POSTAL);
     if (street && postal) {
       const liechtenstein = /\b(FL|LI)\s?-/.test(after) || /^9(4[89]|49)\d$/.test(postal[1]);
-      return [street[1].trim(), `${liechtenstein ? "FL" : "CH"}-${postal[1]} ${postal[2].trim()}`];
+      // "Bienentalstrasse 7 / Postfach 599 / 4410 Liestal": the P.O. box stays a line of its own.
+      const box = after.slice(0, postal.index).match(PO_BOX)?.[0].replace(/\s+/g, " ").trim();
+      return [street[1].trim(), ...(box ? [box] : []), `${liechtenstein ? "FL" : "CH"}-${postal[1]} ${postal[2].trim()}`];
     }
   }
   return null;

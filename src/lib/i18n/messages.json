@@ -4888,5 +4888,10 @@
     "en": "Cover letters only mention what you tick here. With a linked portfolio, these settings are taken from it on every sync.",
     "de": "Anschreiben erwähnen nur, was du hier ankreuzt. Mit verknüpftem Portfolio werden diese Angaben bei jeder Synchronisierung von dort übernommen.",
     "es": "Las cartas solo mencionan lo que marques aquí. Con el portfolio vinculado, estos datos se toman de él en cada sincronización."
+  },
+  "Preguntas sobre el puesto": {
+    "en": "Questions about the role",
+    "de": "Fragen zur Stelle",
+    "es": "Preguntas sobre el puesto"
   }
 }

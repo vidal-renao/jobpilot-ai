@@ -60,7 +60,10 @@ export function AddJobLink({ initialUrl = "", initialText = "", autoRead = false
       if (!current) return current;
       const name = patch.name ?? current.contact?.name ?? "";
       if (!name.trim()) return { ...current, contact: null };
-      return { ...current, contact: { name, gender: patch.gender ?? current.contact?.gender ?? "x", source: "user" } };
+      const saved = current.contact;
+      // Role and phone describe the detected person: kept while the name stays; the position contact always stays.
+      const same = saved && saved.name === name ? { role: saved.role, phone: saved.phone } : {};
+      return { ...current, contact: { ...same, ...(saved?.jobContact ? { jobContact: saved.jobContact } : {}), name, gender: patch.gender ?? saved?.gender ?? "x", source: "user" } };
     });
 
   return (
@@ -114,6 +117,12 @@ export function AddJobLink({ initialUrl = "", initialText = "", autoRead = false
                 <option value="f">{t("Sra. / Frau / Ms")}</option><option value="m">{t("Sr. / Herr / Mr")}</option><option value="x">{t("Sin tratamiento")}</option>
               </select>
             </label>
+            {draft.contact && (draft.contact.role || draft.contact.phone || draft.contact.jobContact) && (
+              <div className="text-xs text-slate-500 sm:col-span-2">
+                {(draft.contact.role || draft.contact.phone) && <p>{[draft.contact.role, draft.contact.phone].filter(Boolean).join(" · ")}</p>}
+                {draft.contact.jobContact && <p>{t("Preguntas sobre el puesto")}: {[draft.contact.jobContact.name, draft.contact.jobContact.role, draft.contact.jobContact.phone].filter(Boolean).join(" · ")}</p>}
+              </div>
+            )}
           </div>
           <label className="text-xs font-medium text-slate-600 sm:col-span-2">{t("Resumen")}<textarea rows={3} value={draft.summary ?? ""} onChange={set("summary")} className={`mt-1 ${field}`} /></label>
 
