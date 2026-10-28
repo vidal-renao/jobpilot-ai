@@ -22,7 +22,12 @@ export interface JobDraft {
   contact?: Contact | null;
   /** "structured" = schema.org JobPosting found; "basic" = page title only; "none" = nothing readable. */
   quality: "structured" | "basic" | "none";
+  /** Preview only: the user's own jobs of the same employer (e.g. the alert of this vacancy), best first. */
+  matches?: OwnJobMatch[];
 }
+
+/** One of the user's own jobs that the pasted text may describe. */
+export interface OwnJobMatch { id: string; title: string; company: string; location: string; workload: string | null; url: string | null; source: string; score: number }
 
 export const jobDraftSchema = z.object({
   url: z.url({ protocol: /^https$/ }).max(2000).nullable(),

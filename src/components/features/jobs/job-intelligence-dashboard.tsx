@@ -1,6 +1,6 @@
 "use client";
 import { useI18n, useLocale } from "@/lib/i18n/provider";
-import { useEffect, useMemo, useRef, useState, useTransition } from "react";
+import { useEffect, useMemo, useRef, useState, useSyncExternalStore, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { deleteJobs, enrichJob, restoreJobs, setApplicationStatus, toggleFavorite } from "@/app/(dashboard)/jobs/actions";
@@ -12,8 +12,27 @@ import { JobCard, STATUS_LABELS, type RadarJob } from "./job-card";
 import { MatchLegend } from "./match-flag";
 import { RadarHero } from "./radar-hero";
 import { dayKey, groupByDay } from "./job-days";
+import type { SourceKind } from "@/lib/domain/jobs/freshness";
 
 const PAGE_SIZE = 40;
+const KINDS: SourceKind[] = ["email", "own", "catalogue"];
+const KIND_LABELS: Record<SourceKind, string> = { email: "Alertas por email", own: "Añadidas por ti", catalogue: "Catálogo" };
+const VIEW_KEY = "jobpilot.jobs.view";
+const VIEW_EVENT = "jobpilot:jobs-view";
+// Without browser storage (private mode) the choice lives in memory until reload.
+const memory = { view: "list" as "list" | "cards" };
+const readView = (): "list" | "cards" => {
+  try { const saved = localStorage.getItem(VIEW_KEY); return saved === "cards" || saved === "list" ? saved : memory.view; } catch { return memory.view; }
+};
+const saveView = (next: "list" | "cards") => {
+  memory.view = next;
+  try { localStorage.setItem(VIEW_KEY, next); } catch { /* storage unavailable */ }
+  window.dispatchEvent(new Event(VIEW_EVENT));
+};
+const subscribeView = (notify: () => void) => {
+  window.addEventListener(VIEW_EVENT, notify); window.addEventListener("storage", notify);
+  return () => { window.removeEventListener(VIEW_EVENT, notify); window.removeEventListener("storage", notify); };
+};
 const ACTIVE_STATUSES = ["applied", "interview", "offer"];
 
 type Source = { slug: string; name: string; ingestion_mode: string; status: string; last_ingested_at: string | null };
@@ -69,12 +88,19 @@ export function JobIntelligenceDashboard({ homePlace, matchingReady, jobs: allJo
   const [pensum, setPensum] = useState("all");
   const [sort, setSort] = useState<"recent" | "skills" | "distance">(jobSort);
   const [groupDays, setGroupDays] = useState(true);
-  const filtersKey = [query, source, area, freshness, workflow, favoriteOnly, minScore, roleArea, origin, radius, workMode, pensum, sort].join("|");
+  // Origin of the offers: e-mail alerts, added by the user (link / pasted text) or the shared catalogue.
+  const [kind, setKind] = useState<"all" | SourceKind>("all");
+  // List (compact rows) or cards; remembered per browser as a convenience only.
+  const view = useSyncExternalStore(subscribeView, readView, () => "list" as const);
+  const chooseView = saveView;
+  // Day sections: the newest one starts open; the user opens or closes any of them.
+  const [toggledDays, setToggledDays] = useState<Set<string>>(new Set());
+  const filtersKey = [query, source, area, freshness, workflow, favoriteOnly, minScore, roleArea, origin, radius, workMode, pensum, sort, kind].join("|");
   const [page, setPage] = useState({ key: "", count: PAGE_SIZE });
   const visible = page.key === filtersKey ? page.count : PAGE_SIZE;
   const [showFilters, setShowFilters] = useState(false);
   const activeFilters = [source !== "all", area !== "all", freshness !== "all", workflow !== "all", favoriteOnly, minScore !== defaultScore, roleArea !== "all", radius !== "all", workMode !== "all", pensum !== "all"].filter(Boolean).length;
-  const resetFilters = () => { setQuery(""); setSource("all"); setArea("all"); setFreshness("all"); setWorkflow("all"); setFavoriteOnly(false); setMinScore(defaultScore); setRoleArea("all"); setRadius("all"); setWorkMode("all"); setPensum("all"); setSort(jobSort); setGroupDays(true); };
+  const resetFilters = () => { setQuery(""); setSource("all"); setArea("all"); setFreshness("all"); setWorkflow("all"); setFavoriteOnly(false); setMinScore(defaultScore); setRoleArea("all"); setRadius("all"); setWorkMode("all"); setPensum("all"); setSort(jobSort); setGroupDays(true); setKind("all"); };
   const originPlace = ORIGIN_PLACES.find((place) => place.name === origin) ?? null;
   const distanceOf = (job: RadarJob) => (originPlace && job.coords ? distanceKm(originPlace, job.coords) : null);
   const [pending, startTransition] = useTransition();
@@ -149,7 +175,7 @@ export function JobIntelligenceDashboard({ homePlace, matchingReady, jobs: allJo
   const sourceNames = useMemo(() => Array.from(new Set(jobs.map((j) => j.sourceName))).sort(), [jobs]);
   const roleAreas = useMemo(() => Array.from(new Set(jobs.map((j) => j.area).filter((a): a is string => Boolean(a)))).sort(), [jobs]);
 
-  const filtered = useMemo(() => {
+  const filteredBase = useMemo(() => {
     return jobs
       .filter((job) => {
         const haystack = `${job.position} ${job.company} ${job.location} ${job.skills.join(" ")}`.toLowerCase();
@@ -190,6 +216,8 @@ export function JobIntelligenceDashboard({ homePlace, matchingReady, jobs: allJo
       });
   // eslint-disable-next-line react-hooks/exhaustive-deps -- distanceOf derives from originPlace
   }, [jobs, query, source, area, freshness, workflow, favoriteOnly, now, sort, minScore, roleArea, workMode, pensum, radius, originPlace, timezone, today]);
+  const kindCounts = useMemo(() => Object.fromEntries(KINDS.map((k) => [k, filteredBase.filter((job) => job.sourceKind === k).length])) as Record<SourceKind, number>, [filteredBase]);
+  const filtered = useMemo(() => (kind === "all" ? filteredBase : filteredBase.filter((job) => job.sourceKind === kind)), [filteredBase, kind]);
 
   const shown = filtered.slice(0, visible);
   const groups = groupDays ? groupByDay(shown, timezone, now) : [{ key: "all", daysAgo: -1, items: shown }];
@@ -208,6 +236,12 @@ export function JobIntelligenceDashboard({ homePlace, matchingReady, jobs: allJo
     resetFilters(); apply();
     requestAnimationFrame(() => resultsRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }));
   };
+  // Real counters of what the radar holds per origin (pasted and linked offers included), with today's arrivals. (pasted and linked offers included), with today's arrivals.
+  const origins = KINDS.map((k) => {
+    const items = jobs.filter((job) => job.sourceKind === k);
+    return { key: k, label: t(KIND_LABELS[k]), count: items.length, today: items.filter((job) => dayKey(job.firstSeenAt, timezone) === today).length,
+      onClick: () => focus(() => { setKind(k); setMinScore("all"); }) };
+  });
   const metrics = [
     { key: "compatible", value: matchingReady ? compatible : jobs.length, label: t(matchingReady ? "Compatibles con tus perfiles" : "Ofertas disponibles"), hint: matchingReady ? `${scored.length} ${t("con porcentaje")} · ${compatible - scored.length} ${t("por verificar")}` : t("Ver ofertas"), onClick: () => focus(() => setMinScore(matchingReady ? "match" : "all")) },
     { key: "best", value: bestScore === null ? "—" : `${bestScore}%`, label: t("Mejor encaje"), hint: t("Ver las de mayor encaje"), onClick: () => focus(() => { setMinScore("all"); setSort("skills"); setGroupDays(false); }), disabled: bestScore === null },
@@ -228,7 +262,7 @@ export function JobIntelligenceDashboard({ homePlace, matchingReady, jobs: allJo
       {notice && <p role="status" className="rounded-xl border border-emerald-200 bg-emerald-50 p-3 text-sm text-emerald-800">{notice}</p>}
 
       <RadarHero t={t} live={live} profileName={profileName} lastRunLabel={dateTime(lastRun?.completed_at ?? lastRun?.started_at ?? null, timezone, locale)}
-        discovered={lastRun?.jobs_discovered ?? 0} validated={lastRun?.jobs_validated ?? 0} addedToday={addedToday} metrics={metrics}
+        addedToday={addedToday} origins={origins} metrics={metrics}
         onShowToday={() => focus(() => { setFreshness("added_today"); setMinScore("all"); })} />
 
       {!matchingReady && <section aria-label={t("Personaliza tu búsqueda")} className="rounded-2xl border border-blue-200 bg-blue-50 p-5 text-sm text-slate-700">
@@ -277,73 +311,116 @@ export function JobIntelligenceDashboard({ homePlace, matchingReady, jobs: allJo
         </section>
       </div>
 
-      <div ref={resultsRef} className="flex scroll-mt-4 flex-col gap-3 rounded-2xl border border-slate-200 bg-white/70 p-3 text-sm text-slate-600 sm:flex-row sm:items-center sm:justify-between">
-        <div className="flex flex-col gap-2">
+      <div ref={resultsRef} className="flex scroll-mt-4 flex-col gap-2">
+        <div role="group" aria-label={t("Origen de las ofertas")} className="-mx-1 flex gap-1.5 overflow-x-auto px-1 pb-1">
+          {(["all", ...KINDS] as const).map((value) => {
+            const count = value === "all" ? filteredBase.length : kindCounts[value];
+            const active = kind === value;
+            return (
+              <button key={value} type="button" aria-pressed={active} onClick={() => setKind(value)}
+                className={`shrink-0 rounded-full border px-3 py-1.5 text-sm font-medium transition ${active ? "border-slate-950 bg-slate-950 text-white" : "border-slate-200 bg-white text-slate-700 hover:bg-slate-50"}`}>
+                {value === "all" ? t("Todas") : t(KIND_LABELS[value])} <span className={`tabular-nums ${active ? "text-slate-300" : "text-slate-500"}`}>{count}</span>
+              </button>
+            );
+          })}
+        </div>
+        <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-slate-200 bg-white/70 px-3 py-2 text-sm text-slate-600">
           <span><strong className="text-slate-950">{filtered.length}</strong> {t("ofertas encontradas")}{radius !== "all" || sort === "distance" ? ` · ${t("distancia aproximada en línea recta desde")} ${origin}` : ""}</span>
-          <MatchLegend t={t} />
+          <div className="flex flex-wrap items-center gap-2">
+            <div role="group" aria-label={t("Vista")} className="inline-flex rounded-lg bg-slate-100 p-0.5 text-xs">
+              {(["list", "cards"] as const).map((value) => (
+                <button key={value} type="button" aria-pressed={view === value} onClick={() => chooseView(value)}
+                  className={`rounded-md px-2.5 py-1 font-semibold ${view === value ? "bg-white text-slate-950 shadow-sm" : "text-slate-600"}`}>{value === "list" ? t("Lista") : t("Tarjetas")}</button>
+              ))}
+            </div>
+            <label className="flex items-center gap-1.5 text-xs font-medium text-slate-700">
+              <input type="checkbox" checked={groupDays} onChange={(e) => setGroupDays(e.target.checked)} className="h-4 w-4 accent-blue-600" />{t("Agrupar por día")}
+            </label>
+            <label className="flex items-center gap-2 font-medium text-slate-700">
+              <span className="sr-only">{t("Selección rápida")}</span>
+              <select value="" disabled={!filteredRemovable.length} onChange={(e) => {
+                const choice = e.target.value;
+                if (choice === "all") setMany(filteredRemovable.map((job) => job.id), true);
+                if (choice === "7") setMany(olderThan(7), true);
+                if (choice === "14") setMany(olderThan(14), true);
+                if (choice === "none") clearSelection();
+              }} className="rounded-lg border border-slate-200 bg-white px-2 py-1 text-xs disabled:opacity-50">
+                <option value="" disabled>{t("Seleccionar…")}</option>
+                <option value="all">{t("Todas las de esta vista")} ({filteredRemovable.length})</option>
+                <option value="7">{t("Con 7+ días en JobPilot")} ({olderThan(7).length})</option>
+                <option value="14">{t("Con 14+ días en JobPilot")} ({olderThan(14).length})</option>
+                <option value="none">{t("Quitar selección")}</option>
+              </select>
+            </label>
+            {(hiddenCount > 0 || viewHidden) && (
+              <button type="button" aria-pressed={viewHidden} onClick={() => { clearSelection(); setShowHidden((value) => !value); }}
+                className={`rounded-lg border px-2 py-1 text-xs font-medium ${viewHidden ? "border-blue-200 bg-blue-50 text-blue-800" : "border-slate-200 bg-white text-slate-700 hover:bg-slate-50"}`}>
+                {viewHidden ? t("← Volver al radar") : `${t("Ocultas")} (${hiddenCount})`}
+              </button>
+            )}
+            <button type="button" onClick={resetFilters} className="text-xs font-medium text-blue-700 underline">{t("Limpiar filtros")}</button>
+          </div>
         </div>
-        <div className="flex flex-wrap items-center gap-2">
-          <label className="flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-3 py-2 font-medium text-slate-700">
-            <input type="checkbox" checked={groupDays} onChange={(e) => setGroupDays(e.target.checked)} className="h-4 w-4 accent-blue-600" />{t("Agrupar por día")}
-          </label>
-          <label className="flex items-center gap-2 font-medium text-slate-700">
-            <span className="sr-only">{t("Selección rápida")}</span>
-            <select value="" disabled={!filteredRemovable.length} onChange={(e) => {
-              const choice = e.target.value;
-              if (choice === "all") setMany(filteredRemovable.map((job) => job.id), true);
-              if (choice === "7") setMany(olderThan(7), true);
-              if (choice === "14") setMany(olderThan(14), true);
-              if (choice === "none") clearSelection();
-            }} className="rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm disabled:opacity-50">
-              <option value="" disabled>{t("Seleccionar…")}</option>
-              <option value="all">{t("Todas las de esta vista")} ({filteredRemovable.length})</option>
-              <option value="7">{t("Con 7+ días en JobPilot")} ({olderThan(7).length})</option>
-              <option value="14">{t("Con 14+ días en JobPilot")} ({olderThan(14).length})</option>
-              <option value="none">{t("Quitar selección")}</option>
-            </select>
-          </label>
-          {(hiddenCount > 0 || viewHidden) && (
-            <button type="button" aria-pressed={viewHidden} onClick={() => { clearSelection(); setShowHidden((value) => !value); }}
-              className={`rounded-xl border px-3 py-2 font-medium ${viewHidden ? "border-blue-200 bg-blue-50 text-blue-800" : "border-slate-200 bg-white text-slate-700 hover:bg-slate-50"}`}>
-              {viewHidden ? t("← Volver al radar") : `${t("Ocultas")} (${hiddenCount})`}
-            </button>
-          )}
-          <button type="button" onClick={resetFilters} className="font-medium text-blue-700 underline">{t("Limpiar filtros")}</button>
-        </div>
+        <details className="text-xs text-slate-500">
+          <summary className="cursor-pointer font-medium text-slate-600">{t("¿Cómo se calcula el encaje?")}</summary>
+          <div className="mt-2 flex flex-col gap-2">
+            <MatchLegend t={t} />
+            <p>{t("La coincidencia compara el puesto objetivo y las habilidades; no estima la probabilidad de contratación. Consulta los idiomas, la experiencia y la ubicación en el anuncio original.")}{" "}<Link href="/profile/professional-profiles" className="font-medium text-blue-700 underline">{t("Revisar mi perfil")}</Link></p>
+          </div>
+        </details>
       </div>
-      <p className="-mt-3 text-xs text-slate-500">{t("La coincidencia compara el puesto objetivo y las habilidades; no estima la probabilidad de contratación. Consulta los idiomas, la experiencia y la ubicación en el anuncio original.")}{" "}<Link href="/profile/professional-profiles" className="font-medium text-blue-700 underline">{t("Revisar mi perfil")}</Link></p>
 
-      {groups.map((group) => {
+      {groups.map((group, index) => {
         const groupDeletable = group.items.filter((job) => job.removable).map((job) => job.id);
         const groupSelected = groupDeletable.filter((id) => selected.has(id)).length;
         const label = groupDays ? dayLabel(group.key, group.daysAgo) : t("Resultados");
+        // Newest day open by default; a click flips any day.
+        const open = !groupDays || (index === 0) !== toggledDays.has(group.key);
+        const flip = () => setToggledDays((current) => { const next = new Set(current); if (next.has(group.key)) next.delete(group.key); else next.add(group.key); return next; });
+        // Inside a day, offers are sorted into their origin when several origins are shown.
+        const sections = kind === "all" ? KINDS.map((k) => ({ k, items: group.items.filter((job) => job.sourceKind === k) })).filter((section) => section.items.length) : [{ k: kind, items: group.items }];
+        const bySource = sections.length > 1;
+        const cards = (items: RadarJob[]) => (
+          <div className={view === "list" ? "flex flex-col gap-2" : "grid gap-4 xl:grid-cols-2"}>
+            {items.map((job) => (
+              <JobCard key={job.id} job={job} t={t} locale={locale} now={now} distance={distanceOf(job)} selected={selected.has(job.id)} pending={pending} preparing={preparing === job.id} askPosting={askPosting === job.id} compact={view === "list"}
+                onSelect={(id, value) => setMany([id], value)}
+                onFavorite={(item) => run(() => toggleFavorite(item.id, !item.isFavorite))}
+                onStatus={(item, status) => run(() => setApplicationStatus(item.id, status))}
+                onPrepare={prepare}
+                onDelete={(item) => remove([item.id])}
+                onRestore={(item) => restore([item.id])}
+                onVerify={verify} />
+            ))}
+          </div>
+        );
         return (
-          <section key={group.key} aria-label={label} className="flex flex-col gap-3">
+          <section key={group.key} aria-label={label} className="flex flex-col gap-2">
             {groupDays && (
-              <header className="flex flex-wrap items-center gap-3 border-b border-slate-200 pb-2">
+              <header className="flex items-center gap-2 border-b border-slate-200 pb-1.5">
                 {groupDeletable.length > 0 && (
                   <input type="checkbox" aria-label={`${t("Seleccionar todas de")} ${label}`}
                     checked={groupSelected === groupDeletable.length}
                     ref={(el) => { if (el) el.indeterminate = groupSelected > 0 && groupSelected < groupDeletable.length; }}
                     onChange={(e) => setMany(groupDeletable, e.target.checked)} className="h-5 w-5 cursor-pointer accent-blue-600" />
                 )}
-                <h2 className="text-base font-semibold text-slate-950">{label}</h2>
-                <span className="rounded-full bg-slate-100 px-2.5 py-0.5 text-xs font-semibold text-slate-600">{group.items.length} {t(group.items.length === 1 ? "oferta" : "ofertas")}</span>
-                {group.daysAgo >= 7 && <span className="rounded-full bg-amber-50 px-2.5 py-0.5 text-xs font-semibold text-amber-800">{t("Llevan una semana o más en JobPilot")}</span>}
+                <button type="button" onClick={flip} aria-expanded={open} className="flex min-w-0 flex-1 flex-wrap items-center gap-2 text-left">
+                  <h2 className="text-base font-semibold text-slate-950">{label}</h2>
+                  <span className="rounded-full bg-slate-100 px-2.5 py-0.5 text-xs font-semibold text-slate-600">{group.items.length} {t(group.items.length === 1 ? "oferta" : "ofertas")}</span>
+                  {bySource && !open && <span className="text-xs text-slate-500">{sections.map((section) => `${t(KIND_LABELS[section.k])} ${section.items.length}`).join(" · ")}</span>}
+                  {group.daysAgo >= 7 && <span className="rounded-full bg-amber-50 px-2.5 py-0.5 text-xs font-semibold text-amber-800">{t("Llevan una semana o más en JobPilot")}</span>}
+                  <svg viewBox="0 0 24 24" aria-hidden="true" className={`ml-auto h-4 w-4 shrink-0 text-slate-500 transition-transform ${open ? "rotate-180" : ""}`} fill="none" stroke="currentColor" strokeWidth={2.5} strokeLinecap="round" strokeLinejoin="round"><path d="M6 9l6 6 6-6" /></svg>
+                </button>
               </header>
             )}
-            <div className="grid gap-4 xl:grid-cols-2">
-              {group.items.map((job) => (
-                <JobCard key={job.id} job={job} t={t} locale={locale} now={now} distance={distanceOf(job)} selected={selected.has(job.id)} pending={pending} preparing={preparing === job.id} askPosting={askPosting === job.id}
-                  onSelect={(id, value) => setMany([id], value)}
-                  onFavorite={(item) => run(() => toggleFavorite(item.id, !item.isFavorite))}
-                  onStatus={(item, status) => run(() => setApplicationStatus(item.id, status))}
-                  onPrepare={prepare}
-                  onDelete={(item) => remove([item.id])}
-                  onRestore={(item) => restore([item.id])}
-                  onVerify={verify} />
-              ))}
-            </div>
+            {open && (bySource
+              ? sections.map((section) => (
+                <div key={section.k} className="flex flex-col gap-2">
+                  <h3 className="mt-1 text-xs font-semibold uppercase tracking-wide text-slate-500">{t(KIND_LABELS[section.k])} · {section.items.length}</h3>
+                  {cards(section.items)}
+                </div>
+              ))
+              : cards(group.items))}
           </section>
         );
       })}

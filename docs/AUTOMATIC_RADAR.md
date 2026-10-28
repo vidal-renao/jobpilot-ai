@@ -32,3 +32,28 @@ Reference: https://developers.smartrecruiters.com/reference/v1listpostings
 Verification: offline PostgreSQL replay including two-user visibility and client ingestion denial; opt-in `JOBPILOT_SOURCE_SMOKE=1` live source test mocks all database writes. Ordinary CI skips network smoke.
 
 The existing authenticated cron route supports `?catalogue=regional` for an operator refresh of public jobs only, without mailbox access or notifications. It retains the same CRON_SECRET check.
+
+## Compact radar, origins and pasted offers — 2026-10-28
+
+- **Pasted offers count.** The radar and the home page read `radarJobsFilter()` (`src/lib/domain/jobs/freshness.ts`):
+  a verified link *or* one of the caller's own jobs (RLS limits owned rows to the caller), and fresh. Before, an
+  offer pasted without a link (`verification_method = user_manual`, `verified_url` null) was saved but never shown
+  or counted, and user-added offers vanished after 48 h. Offers the user adds (link or text) now stay until removed.
+- **Origins.** Every job has a `sourceKind`: `email` (e-mail alert), `own` (added by the user: link, pasted text,
+  manual) or `catalogue` (shared feeds). The hero shows real counters per origin with today's arrivals
+  (clickable, replacing the catalogue-only «Descubiertas / Validadas»); the list has origin tabs with counts, and
+  each day is split into «Alertas por email / Añadidas por ti / Catálogo» when several origins are shown.
+- **Compact list.** Default view «Lista»: one row per offer (title, company · place · pensum, days in JobPilot,
+  match flag); the chevron opens summary, skills, details and actions. «Tarjetas» keeps the full cards. The choice
+  is remembered per browser (`jobpilot.jobs.view`, convenience only). Day sections are collapsible; the newest day
+  starts open. The matching explanation and legend sit in «¿Cómo se calcula el encaje?».
+- **Pasted text fills the form.** Section headings («Über die Bell Food Group und deine neue Rolle», «Deine
+  Aufgaben») and sentences are never the title; a title stated in the body with a gender marker («… eine/n OT
+  Engineer (m/w/d)») is used; the employer comes from «Über die X …» when nothing better exists; the town from the
+  body («Team in Basel»); the workload only when labelled or a range («Arbeitspensum von 80-100%», never «SLA
+  95%»). The user's own jobs of the same employer are offered («¿Es una de tus ofertas de esta empresa?»); a clear
+  title match (acronyms spelled out: OT ↔ Operational Technology) is preselected and fills title, link, place and
+  workload, and saving stores the posting's text, skills and places on that job (`enrich_user_job`) instead of
+  creating a duplicate. Fields the text does not state stay empty and are marked «no aparece en el texto».
+- Limit: the workload of an existing alert cannot be changed through `enrich_user_job` (no parameter yet).
+- Tests: `freshness.test.ts`, `posting-text.test.ts`, `job-intelligence-dashboard.test.tsx`.
