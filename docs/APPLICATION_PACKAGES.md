@@ -98,6 +98,8 @@ Deterministic (no AI): only the user's facts, kept, dropped or reordered by what
   ("12-monatiges Projekt", hourly rate, befristet, temporary), the permanent-position paragraph is replaced by
   «Für einen Projekteinsatz von N Monaten bin ich offen und kann sofort starten» (`projectEngagement`;
   "unbefristet" does not count). The letter cites at most two achievements (one per experience when two are cited).
+  For such postings the CV header keeps only the availability («Sofort verfügbar») and drops «Gesucht: Festanstellung …»
+  (`forEngagement`); language competencies («Dreisprachiger Support») are never listed as fields of practice.
 
 ## Same facts as the portfolio — 2026-10-26
 

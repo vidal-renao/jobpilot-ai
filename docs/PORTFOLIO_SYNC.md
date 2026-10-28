@@ -29,7 +29,7 @@ flowchart LR
 | Row edited by the user in the app | Kept as is, reported as a conflict. |
 | Synced row deleted by the user in the app | Never re-added (`dismissed`). |
 | Item removed from the portfolio | Kept, reported under "removed" for the user to decide. |
-| Skills | Only added (knowledge rows `Área: A · B · C`), never rewritten. |
+| Skills | Added (knowledge rows `Área: A · B · C`), never rewritten. A skill the sync created that a variant no longer lists (renamed or removed in the portfolio, e.g. «Entra ID e Intune (laboratorio propio)» → «Azure AD / Entra ID e Intune») is switched off (`include=false`) in that mapped profile and reported under «removed» (2026-10-28). Skills the user added by hand are never touched. |
 | Translations | `portfolio_sync` translations are refreshed; manual (`user_entered`) translations are never overwritten. |
 | Availability and commitment | `availability` («Sofort verfügbar · Gesucht: …») and the `commitment` line go verbatim into the profile translations and appear on the CV exactly as on the printed portfolio CV. `workPreferences` flags overwrite `master_personal_info` (seeks permanent, on-call, travel, flexible hours, relocation); the daily language stays the in-app choice. The portfolio is the single place where the user states them (2026-10-25). |
 | Professional profiles | Variant `fullstack`/`systems` mapped by key → target role → name keywords; never created. `include=false` choices are preserved. |

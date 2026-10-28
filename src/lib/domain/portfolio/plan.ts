@@ -250,3 +250,20 @@ export function buildSyncPlan(portfolio: CareerProfile, state: CurrentState, ori
   report.translations = plan.translations.length;
   return plan;
 }
+
+/**
+ * Portfolio skills the portfolio no longer lists for a profile it maps (renamed or removed there, e.g.
+ * "Entra ID e Intune (laboratorio propio)" → "Azure AD / Entra ID e Intune"). They are switched off in that
+ * profile so CV and portfolio never disagree. Only skills the sync created are touched; skills the user
+ * added by hand stay as they are.
+ */
+export function retiredPortfolioSkills(plan: SyncPlan, portfolioSkillIds: string[]): { profile_id: string; master_id: string }[] {
+  const keep = new Map<string, Set<string>>();
+  for (const selection of plan.selections) {
+    if (selection.kind !== "skills") continue;
+    if (!keep.has(selection.profile_id)) keep.set(selection.profile_id, new Set());
+    keep.get(selection.profile_id)!.add(selection.master_id);
+  }
+  return [...keep.entries()].flatMap(([profile_id, kept]) =>
+    portfolioSkillIds.filter((id) => !kept.has(id)).map((master_id) => ({ profile_id, master_id })));
+}

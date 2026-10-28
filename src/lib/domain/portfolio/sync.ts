@@ -5,7 +5,7 @@ import { requireUserId } from "@/lib/domain/shared/auth-context";
 import { applyPortfolioCommitment } from "@/lib/domain/career-profile/commitment";
 import { DomainError } from "@/lib/domain/shared/errors";
 import { careerProfileSchema, portfolioUrlSchema, type CareerProfile } from "@/lib/validations/portfolio";
-import { buildSyncPlan, type CurrentState, type SyncReport } from "./plan";
+import { buildSyncPlan, retiredPortfolioSkills, type CurrentState, type SyncPlan, type SyncReport } from "./plan";
 
 const MAX_BYTES = 1_000_000;
 const AUTO_SYNC_INTERVAL_MS = 30 * 60 * 1000;
@@ -77,6 +77,26 @@ async function recordFailure(userId: string, message: string) {
   await client.from("portfolio_links").update({ last_error: message.slice(0, 100), last_checked_at: new Date().toISOString() }).eq("user_id", userId);
 }
 
+/** Skills the sync created that the portfolio no longer lists are switched off in the mapped profiles (RLS-scoped). */
+async function switchOffRetiredSkills(userId: string, plan: SyncPlan) {
+  const client = await createClient();
+  const { data, error } = await client.from("master_skills").select("id,display_name").eq("user_id", userId).eq("source", "portfolio_sync").is("deleted_at", null);
+  if (error) throw new DomainError("No se pudieron revisar las habilidades del portfolio.");
+  const names = new Map((data ?? []).map((row) => [row.id as string, row.display_name as string]));
+  const retired = retiredPortfolioSkills(plan, [...names.keys()]);
+  const byProfile = new Map<string, string[]>();
+  retired.forEach(({ profile_id, master_id }) => byProfile.set(profile_id, [...(byProfile.get(profile_id) ?? []), master_id]));
+  for (const [profileId, ids] of byProfile) {
+    const { data: off, error: updateError } = await client.from("pp_skills").update({ include: false })
+      .eq("professional_profile_id", profileId).in("master_skill_id", ids).eq("include", true).select("master_skill_id");
+    if (updateError) throw new DomainError("No se pudieron actualizar las habilidades del perfil.");
+    (off ?? []).forEach((row) => plan.link.report.removed.push({ kind: "Habilidad", label: names.get(row.master_skill_id as string) ?? "" }));
+  }
+  if (plan.link.report.removed.some((item) => item.kind === "Habilidad")) {
+    await client.from("portfolio_links").update({ last_report: plan.link.report }).eq("user_id", userId);
+  }
+}
+
 export type SyncOutcome = { status: "not_configured" } | { status: "unchanged" } | { status: "synced"; report: SyncReport };
 
 /** Pull the portfolio and apply the plan atomically as the session user (RLS, security-invoker RPC). */
@@ -97,6 +117,7 @@ export async function syncPortfolio(options: { force?: boolean } = {}): Promise<
       console.error(JSON.stringify({ event: "portfolio_sync_failed", code: error.code }));
       throw new DomainError("No se pudo aplicar la sincronización.");
     }
+    await switchOffRetiredSkills(userId, plan);
     if (portfolio.workPreferences) await applyPortfolioCommitment(portfolio.workPreferences);
     return { status: "synced", report: plan.link.report };
   } catch (cause) {
