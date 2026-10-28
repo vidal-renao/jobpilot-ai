@@ -339,3 +339,12 @@ Every inconsistency or gap identified in `STITCH_DESIGN_INVENTORY.md`, classifie
 ---
 
 **Status**: Plan complete. Stitch project untouched. Canonical sidebar IA (§2/checklist #2) is now **confirmed** — see above. The general mobile functional-parity principle is also confirmed (`ROADMAP.md` Phase 0), but the specific screen-level question in issue #8 (whether Profile Editor / Apply wizard mobile screens should be redesigned to mirror desktop more closely, or the current divergent mobile layouts are acceptable) remains open and should be settled before or during the `components/ui` build in Phase 1B.
+
+## Public-entry creator introduction (2026-10-28)
+
+Owner-requested introduction on `/`, `/login` and `/install`: reuse the canonical
+Modal (§15), button treatments (§5), existing typography/tokens and responsive
+stacking. No new visual system or Stitch edit. Show once per browser after a short
+hydration delay, with immediate dismissal, keyboard focus handling and English
+portfolio/contact links. Keep auth callbacks and recovery flows uninterrupted.
+English is the first-visit locale; the public install page offers EN/DE/ES selection.
