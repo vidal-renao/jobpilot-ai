@@ -94,6 +94,10 @@ Deterministic (no AI): only the user's facts, kept, dropped or reordered by what
   shifts, relocation) and answers mandatory requirements the CV can prove: driving licence (from the
   profile) and «vergleichbar mit … EFZ» (from the education entry). No freelance sentence for a user
   seeking a permanent position.
+- **Project / fixed-term postings (2026-10-28):** when the ad describes a project or fixed-term engagement
+  ("12-monatiges Projekt", hourly rate, befristet, temporary), the permanent-position paragraph is replaced by
+  «Für einen Projekteinsatz von N Monaten bin ich offen und kann sofort starten» (`projectEngagement`;
+  "unbefristet" does not count). The letter cites at most two achievements (one per experience when two are cited).
 
 ## Same facts as the portfolio — 2026-10-26
 

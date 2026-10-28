@@ -10,7 +10,7 @@ import { listCertifications } from "@/lib/domain/career-profile/certifications";
 import { listSkills } from "@/lib/domain/career-profile/skills";
 import { listLanguages } from "@/lib/domain/career-profile/languages";
 import { getProfessionalProfile, listSelections } from "@/lib/domain/professional-profile";
-import { MIN_VERIFIABLE_SKILLS, canonicalSkill, expandEvidence, isBetterMatch, profileMatch, type ProfileMatch } from "@/lib/domain/matching/profile-match";
+import { MIN_VERIFIABLE_SKILLS, canonicalSkill, expandEvidence, isBetterMatch, profileForTitle, profileMatch, type ProfileMatch } from "@/lib/domain/matching/profile-match";
 import { getWorkCommitment } from "@/lib/domain/career-profile/commitment";
 import { applicationCvSchema, buildApplicationCv, type ApplicationCv } from "./cv-builder";
 import { buildLetter, contactFromPosting, contactSchema, letterSchema, salutationFor, type Contact, type Letter } from "./letter";
@@ -53,7 +53,7 @@ async function chooseProfile(userId: string, job: PackageJob, requested?: string
     const match = profileMatch({ position: job.position, key_skills: job.key_skills, location: job.location }, profile, skills);
     if (match && isBetterMatch(match, best?.match ?? null)) best = { profile, match };
   }
-  return best?.profile ?? profiles[0];
+  return best?.profile ?? profileForTitle(job.position, profiles) ?? profiles[0];
 }
 
 async function buildDocuments(userId: string, job: PackageJob, profileId: string, locale: DocumentLocale, contact: Contact | null) {

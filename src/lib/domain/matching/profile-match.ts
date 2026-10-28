@@ -6,7 +6,8 @@ const skillAliases:Record<string,string>={"next js":"nextjs","node js":"nodejs",
   // Closed phrase list (PHRASE_SKILLS): each language's wording counts as the same skill.
   "windows clients":"windows client","windows client":"windows client",
   "peripheriegerate":"peripherals","peripherie":"peripherals","peripherals":"peripherals",
-  "drucker":"printers","printers":"printers"};
+  "drucker":"printers","printers":"printers",
+  "ticketsystem":"itsm","ticketing system":"itsm"};
 export function canonicalSkill(value:string) {
   const normalized=normalizeText(value).replace(/^(react|next js|node js|windows server) \d+(?: \d+)*$/,"$1");
   return skillAliases[normalized] ?? normalized;
@@ -34,6 +35,10 @@ const EVIDENCE_EXPANSIONS:Record<string,string[]>={
   "entra id und intune praxislabor":["Entra ID","Intune"],
   "entra id and intune personal lab":["Entra ID","Intune"],
   "group policy":["Group Policy","GPO"],
+  // Work experience with Azure AD (renamed Entra ID in 2023) and Intune, as the portfolio states it.
+  "azure ad entra id e intune":["Entra ID","Intune","Azure AD"],
+  "azure ad entra id und intune":["Entra ID","Intune","Azure AD"],
+  "azure ad entra id and intune":["Entra ID","Intune","Azure AD"],
 };
 export function expandEvidence(skills:SkillEvidence[]):SkillEvidence[] {
   return skills.flatMap(skill=>[skill,...(EVIDENCE_EXPANSIONS[normalizeText(skill.display_name)] ?? []).map(display_name=>({...skill,display_name}))]);
@@ -113,6 +118,17 @@ export function profileMatch(job:{position:string;key_skills:string[];location?:
 }
 
 export interface ProfileCandidate { profile: MatchProfile; skills: SkillEvidence[] }
+
+/**
+ * When no profile passes the gates (e.g. a posting with too little text), the profile whose role
+ * family matches the posting title is the safer default than simply the first one.
+ */
+export function profileForTitle<T extends MatchProfile>(position:string,profiles:T[]):T|null {
+  const offered=roleGroup(position);
+  if(!offered)return null;
+  const family=(group:string|null)=>group==="systems"||group==="network"||group==="cloud"?"systems":group==="software"||group==="ai"?"software":group;
+  return profiles.find(profile=>family(roleGroup(profile.target_role || profile.name) ?? roleGroup(profile.name))===family(offered)) ?? null;
+}
 
 /** Verified beats unverified, then the higher score; ties keep the first (default) profile. */
 export function isBetterMatch(next:ProfileMatch,current:ProfileMatch|null) {

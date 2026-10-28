@@ -46,6 +46,15 @@ const LICENSE = /führerschein|fahrausweis|driving licen[cs]e|permis de conduire
 const LICENSE_IN_AD = LICENSE;
 const EFZ_IN_AD = /\bEFZ\b|berufslehre|abgeschlossene lehre|apprenticeship|formación profesional/i;
 const RELOCATION_IN_AD = /umzug|relocat|reubica|traslado|wohnsitz/i;
+// Fixed-term / project work: the letter offers the engagement the ad describes, not a permanent position.
+const PROJECT_IN_AD = /\bprojekt(?:einsatz|stelle|mitarbeit)\b|\b\d{1,2}[\s-]*(?:monatig\w*|monate\b|months?\b|meses\b|mois\b)|(?<!un)befrist|temporär|temporaer|temporary|fixed[- ]term|contract (?:role|position)|\ban hour\b|\bper hour\b|pro stunde|stundenlohn|par heure|por hora|duración determinada|contrato temporal/i;
+const PROJECT_MONTHS = /\b(\d{1,2})[\s-]*(?:monatig\w*|monate\b|months?\b|meses\b|mois\b)/i;
+/** Fixed-term engagement stated in the ad: null when the ad does not describe one; months when it says how long. */
+export function projectEngagement(adText: string): { months: number | null } | null {
+  if (!PROJECT_IN_AD.test(adText)) return null;
+  const months = Number(adText.match(PROJECT_MONTHS)?.[1] ?? NaN);
+  return { months: Number.isFinite(months) && months > 0 && months <= 36 ? months : null };
+}
 
 /** Stable 0..n-1 choice per job, so letters differ between jobs but never change on a rebuild. */
 function variant(seed: string, n: number) {
@@ -189,7 +198,7 @@ interface Facts {
   position: string; at: string | null; role: string; skills: string[]; family: Family; pick: (n: number) => number;
   relevant: RankedExperience | null; second: RankedExperience | null; proof: string[]; extras: string[]; products: string | null;
   active: string[]; passive: string[]; availability: string | null;
-  permanent: boolean; currentOwn: string | null; inAd: Flex[]; otherFlex: Flex[]; relocation: boolean; daily: { name: string; level: string } | null;
+  permanent: boolean; project: { months: number | null } | null; currentOwn: string | null; inAd: Flex[]; otherFlex: Flex[]; relocation: boolean; daily: { name: string; level: string } | null;
   license: string | null; equivalence: string | null;
 }
 
@@ -199,7 +208,7 @@ const COPY: Record<DocumentLocale, {
   hook: Record<Family, ((f: Facts) => string)[]>; skills: (f: Facts) => string;
   lead: { own: (f: Facts) => string; latest: (f: Facts) => string; other: (f: Facts) => string; examples: string };
   extras: (f: Facts) => string; products: (f: Facts) => string; languages: (f: Facts) => string; finale: ((f: Facts) => string)[];
-  permanent: (f: Facts) => string; flex: Record<Flex, string>; commitment: (f: Facts, list: (items: Flex[]) => string) => string;
+  permanent: (f: Facts) => string; project: (f: Facts) => string; flex: Record<Flex, string>; commitment: (f: Facts, list: (items: Flex[]) => string) => string;
   license: (f: Facts) => string; equivalence: (f: Facts) => string;
 }> = {
   de: {
@@ -230,6 +239,7 @@ const COPY: Record<DocumentLocale, {
     },
     extras: (f) => `Dazu bringe ich fundierte Praxis in ${joinList(f.extras, "und")} mit.`,
     permanent: (f) => `${f.currentOwn ? `Meine aktuelle Tätigkeit: ${f.currentOwn}. ` : ""}Ich suche bewusst eine Festanstellung: Ich möchte mich langfristig in ein Team einbringen, Verantwortung übernehmen und ${f.at ? `gemeinsam mit ${f.at}` : "mit dem Unternehmen"} wachsen.`,
+    project: (f) => `Für einen Projekteinsatz${f.project?.months ? ` von ${f.project.months} Monaten` : ""} bin ich offen und kann sofort starten.`,
     license: (f) => `Den ${f.license} besitze ich, wie in Ihrem Inserat gefordert.`,
     equivalence: (f) => `Meine höhere Berufsausbildung ist ${f.equivalence}.`,
     flex: { onCall: "Pikettdienst", travel: "Reisetätigkeit", hours: "flexible Arbeitszeiten" },
@@ -275,6 +285,7 @@ const COPY: Record<DocumentLocale, {
     },
     extras: (f) => `I also bring solid hands-on experience in ${joinList(f.extras, "and")}.`,
     permanent: (f) => `${f.currentOwn ? `My current work: ${f.currentOwn}. ` : ""}I am deliberately looking for a permanent position: I want to commit long term to one team, take ownership and grow ${f.at ? `with ${f.at}` : "with the company"}.`,
+    project: (f) => `I am open to a ${f.project?.months ? `${f.project.months}-month ` : ""}project engagement and can start right away.`,
     license: (f) => `As your ad requires, I hold a ${f.license}.`,
     equivalence: (f) => `My higher vocational qualification is ${f.equivalence}.`,
     flex: { onCall: "on-call duty", travel: "travel", hours: "flexible working hours" },
@@ -320,6 +331,7 @@ const COPY: Record<DocumentLocale, {
     },
     extras: (f) => `Además aporto experiencia práctica sólida en ${joinList(f.extras, "y")}.`,
     permanent: (f) => `${f.currentOwn ? `Mi actividad actual: ${f.currentOwn}. ` : ""}Busco de forma consciente un puesto fijo: quiero comprometerme a largo plazo con un equipo, asumir responsabilidad y crecer ${f.at ? `con ${f.at}` : "con la empresa"}.`,
+    project: (f) => `Estoy abierto a un proyecto${f.project?.months ? ` de ${f.project.months} meses` : ""} y puedo empezar de inmediato.`,
     license: (f) => `Tengo el ${f.license}, tal como pide su anuncio.`,
     equivalence: (f) => `Mi formación profesional superior es ${f.equivalence}.`,
     flex: { onCall: "las guardias", travel: "los viajes", hours: "la flexibilidad horaria" },
@@ -353,6 +365,7 @@ export function buildLetter(cv: ApplicationCv, job: LetterJob, matchedSkills: st
   const focus = jobFocus(job.position, job.skills ?? matchedSkills, cv.person.title, job.summary ?? "");
   const family = focus.family;
   const seeksPermanent = Boolean(commitment?.seeksPermanent);
+  const project = projectEngagement(adText);
   // A permanent-position letter leads with employment evidence, not with own projects.
   const ranked = rankedExperiences(cv, matchedSkills, focus, seeksPermanent);
   const relevant = ranked.at(0) ?? null;
@@ -374,7 +387,7 @@ export function buildLetter(cv: ApplicationCv, job: LetterJob, matchedSkills: st
   const license = LICENSE_IN_AD.test(adText) ? cv.person.footer.find((item) => LICENSE.test(item)) ?? null : null;
   const equivalence = EFZ_IN_AD.test(adText) ? cv.education.map((e) => e.detail.split(/\s*·\s*/).find((part) => /EFZ/.test(part))).find(Boolean) ?? null : null;
   const competencyHead = (c: string) => c.split(/\s+[–—-]\s+/)[0].trim();
-  const proof = relevant ? pickProof(relevant.bullets.filter((b) => !PORTFOLIO_BULLET.test(b)), matchedSkills, family, focus, second ? 2 : 3) : [];
+  const proof = relevant ? pickProof(relevant.bullets.filter((b) => !PORTFOLIO_BULLET.test(b)), matchedSkills, family, focus, second ? 1 : 2) : [];
   const secondProof = second ? pickProof(second.bullets.filter((b) => !PORTFOLIO_BULLET.test(b)), matchedSkills, family, focus, 1) : [];
   const facts: Facts = {
     position: cleanPosition(job.position),
@@ -396,7 +409,8 @@ export function buildLetter(cv: ApplicationCv, job: LetterJob, matchedSkills: st
     passive: cv.languages.filter((l) => PASSIVE.test(l.level)).map((l) => l.name),
     availability: cv.person.availability?.split(" · ")[0] ?? null,
     // The user said they seek a permanent position: say it plainly, without a freelance label.
-    permanent: seeksPermanent,
+    permanent: seeksPermanent && !project,
+    project,
     // Self-employment is named only for users who did not ask for a permanent position.
     currentOwn: !seeksPermanent && current && isOwnWork(current) && !relevant?.latest ? current.title : null,
     // Flexibility the ad itself asks for (and the user offers); relocation only when the ad mentions it.
@@ -425,7 +439,7 @@ export function buildLetter(cv: ApplicationCv, job: LetterJob, matchedSkills: st
     experience,
     strengths || null,
     facts.inAd.length || facts.relocation || facts.license ? copy.commitment(facts, list) : null,
-    facts.permanent ? copy.permanent(facts) : null,
+    facts.project ? copy.project(facts) : facts.permanent ? copy.permanent(facts) : null,
     facts.active.length ? copy.languages(facts) : null,
     copy.finale[facts.pick(copy.finale.length)](facts),
   ].filter((p): p is string => Boolean(p));
