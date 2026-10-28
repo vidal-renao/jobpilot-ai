@@ -3,6 +3,7 @@ import { FAMILY_WORDS, adOverlap, jobFocus, projectEngagement, type Family, type
 export { projectEngagement } from "./relevance";
 import type { ApplicationCv } from "./cv-builder";
 import type { DocumentLocale } from "./language";
+import { statesSector, type ContractTerms } from "./posting-requirements";
 
 export const letterSchema = z.object({
   subject: z.string().trim().min(1).max(300),
@@ -45,10 +46,23 @@ const FLEX_IN_AD: Record<Flex, RegExp> = {
   hours: /schicht|shift|wochenend|weekend|abendeins|turnos|flexible arbeitszeit/i,
 };
 
-export interface LetterJob { id?: string; position: string; company: string | null; location: string | null; companyAddress?: string | null; summary?: string | null; skills?: string[] }
+export interface LetterJob { id?: string; position: string; company: string | null; location: string | null; companyAddress?: string | null; summary?: string | null; skills?: string[]; /** Fixed-term / part-time wording found in the ad. */ contract?: ContractTerms }
 
 const joinList = (items: string[], and: string) => (items.length <= 1 ? items.join("") : `${items.slice(0, -1).join(", ")} ${and} ${items.at(-1)}`);
 const cap = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
+/** Passive languages exactly as the portfolio states them: "Italian, Portuguese: Passive understanding (via Spanish)." */
+const passiveLine = (f: { passive: { names: string[]; level: string }[] }, and: string) =>
+  f.passive.map((g) => ` ${joinList(g.names, and)}: ${g.level}.`).join("");
+/**
+ * Detector labels that are ordinary nouns (not product names) stay lower case inside an English or
+ * Spanish sentence: "Windows clients, peripherals and printers". German capitalises nouns anyway.
+ */
+const COMMON_NOUN_LABELS = new Set(["peripherals", "printers"]);
+const inSentence = (skills: string[], locale: DocumentLocale) => locale === "de" ? skills
+  : skills.map((skill, index) => {
+    if (!COMMON_NOUN_LABELS.has(skill.toLowerCase())) return skill;
+    return index === 0 ? cap(skill.toLowerCase()) : skill.toLowerCase();
+  });
 const companyKnown = (company: string | null) => Boolean(company && !/not specified|no indicada|nicht angegeben/i.test(company));
 const SELF_EMPLOYED = /freelance|selbstst|self-employed|aut[oó]nomo|eigene it-projekte|own it projects|proyectos it propios/i;
 const PASSIVE = /pasiv|passive|passiv|verständnis|comprensi/i;
@@ -264,7 +278,7 @@ const levelOf = (level: string) => level.match(/\b([ABC][12])\b/)?.[1] ?? level.
 interface Facts {
   position: string; at: string | null; role: string; skills: string[]; family: Family; pick: (n: number) => number;
   relevant: RankedExperience | null; second: RankedExperience | null; proof: string[]; extras: string[]; products: string | null;
-  active: string[]; passive: string[]; availability: string | null;
+  active: string[]; passive: { names: string[]; level: string }[]; availability: string | null;
   permanent: boolean; project: { months: number | null } | null; currentOwn: string | null; inAd: Flex[]; otherFlex: Flex[]; relocation: boolean; daily: { name: string; level: string } | null;
   license: string | null; equivalence: string | null;
 }
@@ -318,7 +332,7 @@ const COPY: Record<DocumentLocale, {
     products: (f) => f.family === "systems"
       ? `Aus meinen eigenen IT-Projekten:\n– ${f.products}`
       : `Parallel dazu entwickle und betreibe ich eigene Anwendungen, die heute in Produktion laufen – darunter ${f.products}. Dabei verantworte ich den gesamten Weg – von der Architektur bis zum laufenden Betrieb.`,
-    languages: (f) => `Sprachlich bin ich breit aufgestellt: ${joinList(f.active, "und")}${f.passive.length ? `; ${joinList(f.passive, "und")} verstehe ich dank meiner Muttersprache gut` : ""}.${f.daily ? ` Mein ${f.daily.name} nutze ich täglich – im Beruf wie im Alltag –, verständige mich gut und bilde mich laufend weiter.` : ""}`,
+    languages: (f) => `Sprachlich bin ich breit aufgestellt: ${joinList(f.active, "und")}.${passiveLine(f, "und")}${f.daily ? ` Mein ${f.daily.name} nutze ich täglich – im Beruf wie im Alltag –, verständige mich gut und bilde mich laufend weiter.` : ""}`,
     finale: [
       (f) => `${f.availability ? `${f.availability}. ` : ""}Ich freue mich auf ein persönliches Gespräch – und darauf, in Ihrem Team schnell einen echten Beitrag zu leisten.`,
       (f) => `${f.availability ? `${f.availability} – ` : ""}gerne überzeuge ich Sie in einem persönlichen Gespräch davon, was ich Ihrem Team bringe.`,
@@ -350,7 +364,7 @@ const COPY: Record<DocumentLocale, {
       other: (f) => `Particularly relevant to this role is my experience as ${f.relevant!.title} at ${f.relevant!.company}${f.second ? ` and as ${f.second.title} at ${f.second.company}` : ""}.`,
       examples: "A few examples:",
     },
-    extras: (f) => `I also bring solid hands-on experience in ${joinList(f.extras, "and")}.`,
+    extras: (f) => `I also bring solid hands-on experience in ${f.extras.length > 1 ? "these areas" : "this area"}: ${f.extras.join("; ")}.`,
     permanent: (f) => `${f.currentOwn ? `My current work: ${f.currentOwn}. ` : ""}I am deliberately looking for a permanent position: I want to commit long term to one team, take ownership and grow ${f.at ? `with ${f.at}` : "with the company"}.`,
     project: (f) => `I am open to a ${f.project?.months ? `${f.project.months}-month ` : ""}project engagement and can start right away.`,
     license: (f) => `As your ad requires, I hold a ${f.license}.`,
@@ -364,7 +378,7 @@ const COPY: Record<DocumentLocale, {
     products: (f) => f.family === "systems"
       ? `From my own IT projects:\n– ${f.products}`
       : `Alongside this I build and run my own applications in production, including ${f.products}, owning the whole path from architecture to live operation.`,
-    languages: (f) => `I work across languages: ${joinList(f.active, "and")}${f.passive.length ? `; thanks to my native Spanish I also understand ${joinList(f.passive, "and")} well` : ""}.${f.daily ? ` I use my ${f.daily.name} every day, at work and in daily life, communicate well and keep improving it.` : ""}`,
+    languages: (f) => `I work across languages: ${joinList(f.active, "and")}.${passiveLine(f, "and")}${f.daily ? ` I use my ${f.daily.name} every day, at work and in daily life, communicate well and keep improving it.` : ""}`,
     finale: [
       (f) => `${f.availability ? `${f.availability}. ` : ""}I look forward to a personal conversation – and to making a real contribution to your team quickly.`,
       (f) => `${f.availability ? `${f.availability} – ` : ""}I would be glad to show you in person what I bring to your team.`,
@@ -396,7 +410,7 @@ const COPY: Record<DocumentLocale, {
       other: (f) => `Especialmente relevante para este puesto es mi experiencia como ${f.relevant!.title} en ${f.relevant!.company}${f.second ? ` y como ${f.second.title} en ${f.second.company}` : ""}.`,
       examples: "Algunos ejemplos:",
     },
-    extras: (f) => `Además aporto experiencia práctica sólida en ${joinList(f.extras, "y")}.`,
+    extras: (f) => `Además aporto experiencia práctica sólida en ${f.extras.length > 1 ? "estos ámbitos" : "este ámbito"}: ${f.extras.join("; ")}.`,
     permanent: (f) => `${f.currentOwn ? `Mi actividad actual: ${f.currentOwn}. ` : ""}Busco de forma consciente un puesto fijo: quiero comprometerme a largo plazo con un equipo, asumir responsabilidad y crecer ${f.at ? `con ${f.at}` : "con la empresa"}.`,
     project: (f) => `Estoy abierto a un proyecto${f.project?.months ? ` de ${f.project.months} meses` : ""} y puedo empezar de inmediato.`,
     license: (f) => `Tengo el ${f.license}, tal como pide su anuncio.`,
@@ -410,7 +424,7 @@ const COPY: Record<DocumentLocale, {
     products: (f) => f.family === "systems"
       ? `De mis proyectos IT propios:\n– ${f.products}`
       : `En paralelo desarrollo y mantengo aplicaciones propias en producción, entre ellas ${f.products}, y me encargo de todo el recorrido, de la arquitectura a la operación en vivo.`,
-    languages: (f) => `Trabajo en varios idiomas: ${joinList(f.active, "y")}${f.passive.length ? `; gracias al español también entiendo bien ${joinList(f.passive, "y")}` : ""}.${f.daily ? ` Uso el ${f.daily.name.toLowerCase()} a diario, en el trabajo y en el día a día, me comunico bien y sigo formándome.` : ""}`,
+    languages: (f) => `Trabajo en varios idiomas: ${joinList(f.active, "y")}.${passiveLine(f, "y")}${f.daily ? ` Uso el ${f.daily.name.toLowerCase()} a diario, en el trabajo y en el día a día, me comunico bien y sigo formándome.` : ""}`,
     finale: [
       (f) => `${f.availability ? `${f.availability}. ` : ""}Me encantaría tener una entrevista personal y empezar pronto a aportar valor real a su equipo.`,
       (f) => `${f.availability ? `${f.availability}; ` : ""}con gusto les demostraré en una entrevista lo que puedo aportar a su equipo.`,
@@ -437,7 +451,10 @@ export function buildLetter(cv: ApplicationCv, job: LetterJob, matchedSkills: st
   const ranked = rankedExperiences(cv, matchedSkills, focus, seeksPermanent);
   const relevant = ranked.at(0) ?? null;
   const runnerUp = ranked.at(1);
-  const second = runnerUp && runnerUp.score > 0 ? runnerUp : null;
+  let second = runnerUp && runnerUp.score > 0 ? runnerUp : null;
+  // The ad values an environment (banking…): cite the role that literally states it, after the best evidence.
+  const inSector = (e: RankedExperience) => statesSector(`${e.company} ${e.title} ${e.bullets.join(" ")}`, focus.sectors ?? []);
+  if (relevant && !inSector(relevant) && !(second && inSector(second))) second = ranked.find((e) => e !== relevant && inSector(e)) ?? second;
   const skillsLower = matchedSkills.map((s) => s.toLowerCase());
   const productsLine = cv.experience.flatMap((e) => e.bullets).map((b) => b.match(PORTFOLIO_BULLET)?.[2]?.trim()).find(Boolean) ?? null;
   // Service/support roles cite the own-projects helpdesk bullet verbatim (unless it already leads the letter);
@@ -460,7 +477,7 @@ export function buildLetter(cv: ApplicationCv, job: LetterJob, matchedSkills: st
     position: cleanPosition(job.position),
     at: companyKnown(job.company) ? job.company : null,
     role: cv.person.title,
-    skills: matchedSkills.slice(0, 4),
+    skills: inSentence(matchedSkills.slice(0, 4), locale),
     family,
     pick: (n) => variant(seed, n),
     relevant,
@@ -474,10 +491,16 @@ export function buildLetter(cv: ApplicationCv, job: LetterJob, matchedSkills: st
       .slice(0, 2).map(competencyHead),
     products,
     active: cv.languages.filter((l) => !PASSIVE.test(l.level)).map((l) => `${l.name} (${levelOf(l.level)})`),
-    passive: cv.languages.filter((l) => PASSIVE.test(l.level)).map((l) => l.name),
+    // Passive languages with the portfolio's own level wording, grouped when the wording is the same.
+    passive: cv.languages.filter((l) => PASSIVE.test(l.level)).reduce<{ names: string[]; level: string }[]>((groups, l) => {
+      const group = groups.find((g) => g.level === l.level);
+      if (group) group.names.push(l.name); else groups.push({ names: [l.name], level: l.level });
+      return groups;
+    }, []),
     availability: cv.person.availability?.split(" · ")[0] ?? null,
     // The user said they seek a permanent position: say it plainly, without a freelance label.
-    permanent: seeksPermanent && !project,
+    // A project / fixed-term or part-time ad gets no "permanent position" paragraph (the review list asks the user).
+    permanent: seeksPermanent && !project && !job.contract?.temporary && !job.contract?.partTime,
     project,
     // Self-employment is named only for users who did not ask for a permanent position.
     currentOwn: !seeksPermanent && current && isOwnWork(current) && !relevant?.latest ? current.title : null,
