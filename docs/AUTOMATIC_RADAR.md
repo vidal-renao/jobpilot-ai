@@ -55,5 +55,7 @@ The existing authenticated cron route supports `?catalogue=regional` for an oper
   title match (acronyms spelled out: OT ↔ Operational Technology) is preselected and fills title, link, place and
   workload, and saving stores the posting's text, skills and places on that job (`enrich_user_job`) instead of
   creating a duplicate. Fields the text does not state stay empty and are marked «no aparece en el texto».
-- Limit: the workload of an existing alert cannot be changed through `enrich_user_job` (no parameter yet).
+- Workload: migration `20261028220000_enrich_user_job_workload` adds an optional `p_workload` to `enrich_user_job`
+  (null keeps the stored value; owner only; anon denied; test `enrich_user_job_workload.test.sql`). Until it is
+  applied the app retries without it (PGRST202), so the job is still completed, only without the workload.
 - Tests: `freshness.test.ts`, `posting-text.test.ts`, `job-intelligence-dashboard.test.tsx`.

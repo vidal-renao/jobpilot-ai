@@ -146,10 +146,14 @@ export async function saveUserJob(input: unknown): Promise<SavedJob> {
       const userId = await requireUserId();
       if (job.owner_user_id === userId && (parsed.data.summary || parsed.data.skills.length)) {
         const skills = parsed.data.skills.length ? parsed.data.skills : ((job.key_skills as string[] | null) ?? []);
-        const { error } = await client.rpc("enrich_user_job", {
+        const args = {
           p_job: job.id, p_skills: skills, p_summary: parsed.data.summary ?? "",
           p_location: parsed.data.location || null, p_address: parsed.data.companyAddress ?? null,
-        });
+        };
+        // The workload needs migration 20261028220000; until it is applied (PGRST202: no such signature)
+        // the job is completed without it rather than failing.
+        let { error } = await client.rpc("enrich_user_job", { ...args, p_workload: parsed.data.workload ?? null });
+        if (error?.code === "PGRST202") ({ error } = await client.rpc("enrich_user_job", args));
         if (error) throw new DomainError("No se pudo completar la oferta existente.");
       }
       return { jobId: job.id as string };
