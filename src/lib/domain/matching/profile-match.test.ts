@@ -1,5 +1,5 @@
 import {describe,it,expect} from "vitest";
-import {profileMatch,canonicalSkill,bestProfileMatch,expandEvidence} from "./profile-match";
+import {profileMatch,canonicalSkill,bestProfileMatch,expandEvidence,profileForTitle} from "./profile-match";
 const skills=[{id:"real-react",display_name:"React 19"},{id:"real-linux",display_name:"Linux"},{id:"real-next",display_name:"Next.js 16"},{id:"real-dns",display_name:"DNS/DHCP"}];
 const fullstack={name:"Fullstack & AI",target_role:"Desarrollador Fullstack & Especialista IT"};
 const systems={name:"IT Systems",target_role:"Ingeniero de Sistemas TI"};
@@ -105,4 +105,19 @@ describe("matching v3: no inflated scores, both profiles, coherent offers",()=>{
   const gap=profileMatch({position:"IT Supporter",key_skills:["Hardware","Windows-Clients","Peripheriegeräte"],location:"Basel"},systems,own.slice(0,2));
   expect(gap?.gaps).toEqual(["peripherals"]);
  });
+});
+
+describe("profileForTitle", () => {
+  const profiles = [
+    { id: "fs", name: "Fullstack & AI", target_role: "Desarrollador Fullstack & Especialista IT" },
+    { id: "it", name: "IT Systems", target_role: "Soporte IT y Sistemas" },
+  ];
+  it("picks the systems profile for an M365 support posting and the developer profile for a web role", () => {
+    expect(profileForTitle("2nd Level Support Engineer M365", profiles)?.id).toBe("it");
+    expect(profileForTitle("Modern Workplace Specialist (w/m/d)", profiles)?.id).toBe("it");
+    expect(profileForTitle("Fullstack Web Developer", profiles)?.id).toBe("fs");
+  });
+  it("returns null when the title names no known role family", () => {
+    expect(profileForTitle("CHF 40 - CHF 55 an hour", profiles)).toBeNull();
+  });
 });

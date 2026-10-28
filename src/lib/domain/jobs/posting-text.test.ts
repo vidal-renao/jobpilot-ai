@@ -94,3 +94,30 @@ describe("labelled workplace vs. employer address", () => {
     expect(workplaceInText("Anstellungsort: irgendwo im Ausland")).toBeNull();
   });
 });
+
+// Indeed header with the employer and the town on one line and the pay line under the title.
+const HIREX = `2nd Level Support Engineer M365
+Hirex GmbH - Basel, BS
+CHF 40 - CHF 55 an hour
+Im Rahmen eines 12-monatigen Projekts erfolgt die Sicherstellung eines stabilen Betriebs der Microsoft 365 Umgebung.
+Aufgaben
+* 2nd Level Support für Microsoft 365
+* Bearbeitung von Tickets nach SLA
+Qualifikation
+* Erfahrung mit Ticket Systemen`;
+
+describe("draftFromPostingText — pay line and 'Company - Town' header", () => {
+  it("never takes the pay line as title or company and splits 'Hirex GmbH - Basel, BS'", () => {
+    const draft = draftFromPostingText(HIREX);
+    expect(draft.title).toBe("2nd Level Support Engineer M365");
+    expect(draft.company).toBe("Hirex GmbH");
+    expect(draft.location).toBe("Basel, BS");
+    expect(draft.skills).toEqual(expect.arrayContaining(["Microsoft 365", "SLA", "Ticketsystem"]));
+  });
+
+  it("skips a pay line placed above the title", () => {
+    const draft = draftFromPostingText(`CHF 90'000 - CHF 110'000 pro Jahr\n${HIREX}`);
+    expect(draft.title).toBe("2nd Level Support Engineer M365");
+    expect(draft.company).toBe("Hirex GmbH");
+  });
+});

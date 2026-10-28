@@ -3,7 +3,7 @@ import { z } from "zod";
 export const BOARDS = { canonical:"Canonical", grafanalabs:"Grafana Labs", gitlab:"GitLab" } as const;
 export type Board=keyof typeof BOARDS;
 export const feedItem=z.object({id:z.number().int().positive(),internal_job_id:z.number().nullable(),title:z.string().min(2).max(500),absolute_url:z.url(),content:z.string().max(200000),location:z.object({name:z.string().max(500)})});
-export const catalogueSkills = ["TypeScript","JavaScript","React","Next.js","Node.js","Python","Java","C#","PHP","SQL","PostgreSQL","MySQL","Supabase","Azure","AWS","Docker","Kubernetes","Linux","Windows Server","Active Directory","Microsoft 365","VMware","Hyper-V","PowerShell","ServiceNow","Jira","ITSM","TCP/IP","DNS","DHCP","VLAN","VPN","Firewall","Git","CI/CD","REST","HTML","CSS","Tailwind CSS","Terraform","Intune","Entra ID","ITIL","Citrix","SCCM","Exchange","SharePoint","Teams","macOS","Jamf","Okta","Windows 11","Windows 10",".NET","Scrum","Hardware","iOS"];
+export const catalogueSkills = ["TypeScript","JavaScript","React","Next.js","Node.js","Python","Java","C#","PHP","SQL","PostgreSQL","MySQL","Supabase","Azure","AWS","Docker","Kubernetes","Linux","Windows Server","Active Directory","Microsoft 365","VMware","Hyper-V","PowerShell","ServiceNow","Jira","ITSM","TCP/IP","DNS","DHCP","VLAN","VPN","Firewall","Git","CI/CD","REST","HTML","CSS","Tailwind CSS","Terraform","Intune","Entra ID","ITIL","Citrix","SCCM","Exchange","SharePoint","Teams","macOS","Jamf","Okta","Windows 11","Windows 10",".NET","Scrum","Hardware","iOS","SLA"];
 /**
  * Skill names that are also ordinary words ("teams", "exchange", "rest", "react") only count in
  * their technical form; everything else is a whole-word, case-insensitive catalogue match.
@@ -13,6 +13,10 @@ const AMBIGUOUS_SKILLS: Record<string, RegExp> = {
   Exchange: /\b(?:microsoft exchange|ms exchange|exchange server|exchange online)\b/i,
   REST: /\bREST(?:ful)?\b/,
   React: /\bReact(?:\.js|JS)?\b(?!\s+(?:to|on|quickly|swiftly)\b)/,
+  // "M365" / "Office 365" are how postings usually write it.
+  "Microsoft 365": /\b(?:microsoft|ms|office)[\s-]*365\b|\bM365\b/i,
+  // Upper case only: "sla" is a word in other languages.
+  SLA: /\bSLAs?\b/,
 };
 /**
  * Workplace skills postings write inside sentences ("Windows-Arbeitsplätzen", "Peripheriegeräten").
@@ -26,6 +30,9 @@ export const PHRASE_SKILLS: { label: string; pattern: RegExp }[] = [
   { label: "Peripherals", pattern: /\bperipherals?\b/i },
   { label: "Drucker", pattern: /\bDrucker[ns]?\b/i },
   { label: "Printers", pattern: /\bprinters?\b/i },
+  // Ticket tools named generically ("Erfahrung mit Ticket Systemen"); counts as ITSM experience.
+  { label: "Ticketsystem", pattern: /\bticket[\s-]?(?:system|tool)(?:e|en|s)?\b/i },
+  { label: "Ticketing system", pattern: /\bticketing(?:\s+(?:system|tool)s?)?\b/i },
 ];
 
 export function detectSkills(input: string): string[] {

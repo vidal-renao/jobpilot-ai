@@ -27,9 +27,15 @@ jobs had no skills, so most percentages measured nothing. Only the active profil
    auto-prepared in the inbox.
 4. **Grouped profile labels** count as the skills they name only (`DNS/DHCP`, `Exchange/Outlook`,
    `Windows 10/11`, `Entra ID e Intune (laboratorio propio)`, `Centro de administración M365`).
-5. **Skill detection** (`detectSkills`, shared by feeds, alerts, links and pasted text): ordinary words are not
+5. **Fallback profile:** when no profile passes the gates (a posting with too little text), the package uses
+   the profile whose role family matches the title (`profileForTitle`: support/M365/workplace → IT Systems,
+   developer roles → Fullstack) before falling back to the default profile.
+6. **Skill detection** (`detectSkills`, shared by feeds, alerts, links and pasted text): ordinary words are not
    skills — `Teams`, `Exchange`, `REST` and `React` need their technical form (Microsoft Teams, Exchange Online,
-   REST/RESTful, React not followed by "to/quickly").
+   REST/RESTful, React not followed by "to/quickly"). `M365`/`Office 365` count as Microsoft 365, `SLA` only in
+   upper case, and generic "Ticket Systeme"/"ticketing system" count as ITSM.
+7. **Pasted postings:** pay lines ("CHF 40 - CHF 55 an hour") are never the title or the company; a header line
+   "Hirex GmbH - Basel, BS" is split into employer and workplace.
 6. **Workplace phrases** (2026-10-23, closed list `PHRASE_SKILLS`): postings write some workplace skills inside
    sentences. Only these are read, each in the posting's own language so the letter quotes it:
    `Windows-Arbeitsplätze/-Clients` → «Windows-Clients» / «Windows clients» (= profile `Windows 10`, `Windows 11`,

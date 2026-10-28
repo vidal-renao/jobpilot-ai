@@ -1,7 +1,7 @@
 import { describe, it, expect } from "vitest";
 import { detectJobLanguage, documentLocaleFor } from "./language";
 import { buildApplicationCv, type CvSource } from "./cv-builder";
-import { buildLetter, cleanPosition, contactFromAd, mostRelevantExperience, salutationFor } from "./letter";
+import { buildLetter, cleanPosition, contactFromAd, mostRelevantExperience, salutationFor, projectEngagement } from "./letter";
 import { focusCv, jobFocus } from "./relevance";
 
 const P = "11111111-1111-4111-8111-111111111111";
@@ -223,5 +223,22 @@ describe("employer address in the letter", () => {
   it("addresses the employer's office, not the workplace, when both are known", () => {
     const letter = buildLetter(buildApplicationCv(source("de", german)).cv, { position: "IT Supporter", company: "Oniko AG", location: "Basel", companyAddress: "Tägerhardstrasse 119a, 5430 Wettingen" }, [], "de");
     expect(letter.recipient).toEqual(["Tägerhardstrasse 119a", "CH-5430 Wettingen"]);
+  });
+});
+
+describe("buildLetter — project engagements", () => {
+  const committed = { seeksPermanent: true, openToTravel: true, openToRelocation: true, openToOnCall: true, flexibleHours: true, dailyLanguageId: null };
+  it("offers the fixed-term engagement the ad describes instead of a permanent position", () => {
+    const cv = buildApplicationCv(source("de", german)).cv;
+    const letter = buildLetter(cv, { position: "2nd Level Support Engineer M365", company: "Hirex GmbH", location: "Basel, BS", summary: "CHF 40 - CHF 55 an hour. Im Rahmen eines 12-monatigen Projekts …" }, ["Microsoft 365"], "de", null, committed);
+    const text = letter.paragraphs.join("\n");
+    expect(text).toContain("Für einen Projekteinsatz von 12 Monaten bin ich offen und kann sofort starten.");
+    expect(text).not.toContain("Festanstellung");
+    expect(letter.paragraphs[0]).toContain("bei Hirex GmbH");
+  });
+  it("keeps the permanent-position paragraph for an ordinary vacancy", () => {
+    expect(projectEngagement("Festanstellung 80–100 %, unbefristet")).toBeNull();
+    expect(projectEngagement("Projekt für 6 Monate")).toEqual({ months: 6 });
+    expect(projectEngagement("CHF 40 an hour")).toEqual({ months: null });
   });
 });
