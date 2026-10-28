@@ -4,6 +4,7 @@ import { Geist, Inter } from "next/font/google";
 import "./globals.css";
 import { getLocale } from "@/lib/i18n/server";
 import { I18nProvider } from "@/lib/i18n/provider";
+import { CreatorWelcome } from "@/components/features/welcome/creator-welcome";
 import { ServiceWorkerRegister } from "@/components/pwa/service-worker-register";
 
 /** Icons actually used (components/ui/icon.tsx); the font is subset to these glyphs only. */
@@ -68,7 +69,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
         />
       </head>
       <body className="min-h-full flex flex-col bg-background text-on-surface">
-        <I18nProvider locale={locale}>{children}</I18nProvider>
+        <I18nProvider locale={locale}>{children}<CreatorWelcome /></I18nProvider>
         <ServiceWorkerRegister />
       </body>
     </html>

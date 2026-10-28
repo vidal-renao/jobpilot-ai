@@ -97,3 +97,21 @@ Use `.env.example` for variable names and the relevant feature docs for optional
 ## Contributing / Working in This Repo
 
 Read [`AGENTS.md`](AGENTS.md), [`docs/PROJECT_STATUS.md`](docs/PROJECT_STATUS.md) and the appropriate role in [`docs/agents/`](docs/agents/) before changes. `AGENTS.md` owns the common rules; tool entry points/adapters load the same instructions rather than maintaining separate policies. See [`docs/AI_AGENTS.md`](docs/AI_AGENTS.md) for selection, handoffs and publication.
+## Public showcase and creator introduction (2026-10-28)
+
+New visitors default to English; existing locale cookies still apply. A browser entry URL
+with `?lang=en`, `?lang=de` or `?lang=es` saves that preference and redirects to the
+same path with the language parameter removed. Other parameters are preserved;
+API and authentication callback routes retain their existing handling.
+
+The public `/install` page includes a language switcher and describes document output
+as English, German or Spanish. It does not promise every posting language.
+
+A creator introduction appears on `/install`, `/login` and the dashboard entry `/`.
+It uses the canonical Modal, is dismissible by its close button, Escape, backdrop or
+Continue action, and remembers dismissal in the versioned localStorage key
+`jobpilot-creator-welcome-v1`. Storage contains no account or career information.
+Recovery and callback screens are excluded. Portfolio/contact links open the English
+portfolio in a separate tab and require no account information.
+
+No database, RLS, mailbox or application-submission behavior changes are involved.
