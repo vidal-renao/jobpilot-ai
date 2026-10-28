@@ -4893,5 +4893,80 @@
     "en": "Questions about the role",
     "de": "Fragen zur Stelle",
     "es": "Preguntas sobre el puesto"
+  },
+  "Alertas por email": {
+    "en": "E-mail alerts",
+    "de": "E-Mail-Alerts",
+    "es": "Alertas por email"
+  },
+  "Añadidas por ti": {
+    "en": "Added by you",
+    "de": "Von dir hinzugefügt",
+    "es": "Añadidas por ti"
+  },
+  "Catálogo": {
+    "en": "Catalogue",
+    "de": "Katalog",
+    "es": "Catálogo"
+  },
+  "Origen de las ofertas": {
+    "en": "Origin of the jobs",
+    "de": "Herkunft der Stellen",
+    "es": "Origen de las ofertas"
+  },
+  "Vista": {
+    "en": "View",
+    "de": "Ansicht",
+    "es": "Vista"
+  },
+  "Lista": {
+    "en": "List",
+    "de": "Liste",
+    "es": "Lista"
+  },
+  "Tarjetas": {
+    "en": "Cards",
+    "de": "Karten",
+    "es": "Tarjetas"
+  },
+  "¿Cómo se calcula el encaje?": {
+    "en": "How is the match calculated?",
+    "de": "Wie wird die Passung berechnet?",
+    "es": "¿Cómo se calcula el encaje?"
+  },
+  "hoy": {
+    "en": "today",
+    "de": "heute",
+    "es": "hoy"
+  },
+  "Sin enlace": {
+    "en": "No link",
+    "de": "Kein Link",
+    "es": "Sin enlace"
+  },
+  "no aparece en el texto": {
+    "en": "not in the text",
+    "de": "nicht im Text",
+    "es": "no aparece en el texto"
+  },
+  "¿Es una de tus ofertas de esta empresa?": {
+    "en": "Is it one of your jobs from this company?",
+    "de": "Ist es eine deiner Stellen dieser Firma?",
+    "es": "¿Es una de tus ofertas de esta empresa?"
+  },
+  "Ninguna: guardarla como oferta nueva": {
+    "en": "None: save it as a new job",
+    "de": "Keine: als neue Stelle speichern",
+    "es": "Ninguna: guardarla como oferta nueva"
+  },
+  "Coincide con una oferta que ya tienes: se completará con este texto en lugar de duplicarla. Revisa los datos.": {
+    "en": "Matches a job you already have: it will be completed with this text instead of being duplicated. Check the details.",
+    "de": "Entspricht einer Stelle, die du schon hast: Sie wird mit diesem Text ergänzt statt dupliziert. Prüfe die Angaben.",
+    "es": "Coincide con una oferta que ya tienes: se completará con este texto en lugar de duplicarla. Revisa los datos."
+  },
+  "No se pudo completar la oferta existente.": {
+    "en": "The existing job could not be completed.",
+    "de": "Die bestehende Stelle konnte nicht ergänzt werden.",
+    "es": "No se pudo completar la oferta existente."
   }
 }

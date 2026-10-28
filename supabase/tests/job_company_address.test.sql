@@ -32,7 +32,7 @@ reset role;
 do $$ begin
   if (select location from jobpilot.jobs where id=(select job from t_addr)) <> 'Basel, BS' then raise exception 'workplace not stored'; end if;
   if (select company_address from jobpilot.jobs where id=(select job from t_addr)) <> 'Bahnhofstrasse 1, 4051 Basel' then raise exception 'address not stored'; end if;
-  if has_function_privilege('anon','jobpilot.enrich_user_job(uuid,jsonb,text,text,text)','execute') then raise exception 'anon can execute enrich'; end if;
+  if has_function_privilege('anon','jobpilot.enrich_user_job(uuid,jsonb,text,text,text,text)','execute') then raise exception 'anon can execute enrich'; end if;
   if exists(select 1 from pg_proc p join pg_namespace n on n.oid=p.pronamespace where n.nspname='jobpilot' and p.proname='enrich_user_job' and pg_get_function_identity_arguments(p.oid)='p_job uuid, p_skills jsonb, p_summary text') then raise exception 'old enrich overload still exists'; end if;
 end $$;
 select 'ALL_PASSED' as result;

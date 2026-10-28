@@ -12,7 +12,7 @@ import { JobIntelligenceDashboard } from "./job-intelligence-dashboard";
 const NOW = new Date("2026-10-17T12:00:00Z").getTime();
 const job = (over: Record<string, unknown>) => ({
   id: "j", position: "IT Supporter", company: "Acme", location: "Basel", contractType: null, workload: "100%", skills: [],
-  datePosted: null, firstSeenAt: "2026-10-17T05:54:00Z", salary: null, sourceName: "Jobs.ch", directJobUrl: "https://example.ch/j",
+  datePosted: null, firstSeenAt: "2026-10-17T05:54:00Z", salary: null, sourceName: "Jobs.ch", sourceKind: "email" as "email" | "own" | "catalogue", directJobUrl: "https://example.ch/j",
   verifiedAt: "2026-10-17T05:54:00Z", summary: null, score: 85, matchState: "verified" as "verified" | "unverified" | null, matchProfile: "IT Systems" as string | null, recommendation: null, whyMatch: null, isFavorite: false,
   applicationStatus: "not_applied", packageId: null, deletable: false, removable: true, hidden: false, owned: false, area: null, coords: null, workMode: "onsite" as const, workloadMax: 100, ...over,
 });
@@ -20,13 +20,17 @@ const render_ = (jobs: ReturnType<typeof job>[]) => render(
   <JobIntelligenceDashboard homePlace="Basel" matchingReady ingestionStatus="success" profileName="IT Systems" timezone="Europe/Zurich" jobSort="recent" now={NOW} jobs={jobs} sources={[]} lastRun={null} />);
 
 describe("job radar", () => {
-  beforeEach(() => { vi.clearAllMocks(); Element.prototype.scrollIntoView = vi.fn(); });
+  // Card view: these tests exercise the full card; the compact list has its own tests below.
+  beforeEach(() => { vi.clearAllMocks(); Element.prototype.scrollIntoView = vi.fn(); localStorage.setItem("jobpilot.jobs.view", "cards"); });
 
   it("groups jobs by the day they reached JobPilot and shows how long they have been there", () => {
     render_([job({ id: "a", position: "Today role" }), job({ id: "b", position: "Old role", firstSeenAt: "2026-10-09T05:54:00Z", datePosted: "2026-10-07" })]);
     const today = screen.getByRole("region", { name: /Hoy/ });
     expect(within(today).getByText("Today role")).toBeInTheDocument();
     const old = screen.getByRole("region", { name: /9 de octubre/ });
+    // Older days start closed: the header opens them.
+    expect(within(old).queryByText("Old role")).toBeNull();
+    fireEvent.click(within(old).getByRole("button", { expanded: false }));
     expect(within(old).getByText("Llevan una semana o más en JobPilot")).toBeInTheDocument();
     expect(within(old).getByText("En JobPilot hace 8 días")).toBeInTheDocument();
     expect(within(old).getByText(/7 oct\.? · hace 10 días/)).toBeInTheDocument();
@@ -145,5 +149,41 @@ describe("job radar", () => {
     fireEvent.change(screen.getByLabelText(/Pega aquí el texto completo del anuncio/), { target: { value: "x".repeat(250) } });
     fireEvent.click(screen.getByRole("button", { name: "Calcular encaje" }));
     expect(await screen.findByRole("alert")).toHaveTextContent("no parece de esta oferta");
+  });
+
+  describe("compact list and origins", () => {
+    beforeEach(() => localStorage.setItem("jobpilot.jobs.view", "list"));
+
+    it("shows one compact row per offer and opens the actions on demand", () => {
+      render_([job({ id: "a", position: "Row role" })]);
+      expect(screen.getByText("Row role")).toBeInTheDocument();
+      expect(screen.queryByRole("button", { name: "Preparar candidatura" })).toBeNull();
+      fireEvent.click(screen.getByRole("button", { name: "Abrir: Row role" }));
+      expect(screen.getByRole("button", { name: "Preparar candidatura" })).toBeInTheDocument();
+    });
+
+    it("sorts a day into its origins and filters by origin with real counts (pasted offers included)", () => {
+      render_([
+        job({ id: "e", position: "Alert role", sourceKind: "email" }),
+        job({ id: "o", position: "Pasted role", sourceKind: "own", owned: true, directJobUrl: "" }),
+        job({ id: "c", position: "Catalogue role", sourceKind: "catalogue" }),
+      ]);
+      const today = screen.getByRole("region", { name: /Hoy/ });
+      expect(within(today).getByRole("heading", { name: "Alertas por email · 1" })).toBeInTheDocument();
+      expect(within(today).getByRole("heading", { name: "Añadidas por ti · 1" })).toBeInTheDocument();
+      const tabs = screen.getByRole("group", { name: "Origen de las ofertas" });
+      fireEvent.click(within(tabs).getByRole("button", { name: /Añadidas por ti 1/ }));
+      expect(screen.getByText("Pasted role")).toBeInTheDocument();
+      expect(screen.queryByText("Alert role")).toBeNull();
+      // Hero counter counts the pasted offer too.
+      expect(screen.getByRole("button", { name: /^Añadidas por ti: 1 \(\+1 hoy\)/ })).toBeInTheDocument();
+    });
+
+    it("an offer pasted without a link has no broken «Ver oferta» link", () => {
+      render_([job({ id: "o", position: "Pasted role", sourceKind: "own", owned: true, directJobUrl: "" })]);
+      fireEvent.click(screen.getByRole("button", { name: "Abrir: Pasted role" }));
+      expect(screen.queryByRole("link", { name: "Ver oferta ↗" })).toBeNull();
+      expect(screen.getByText("Sin enlace")).toBeInTheDocument();
+    });
   });
 });

@@ -1,6 +1,6 @@
 import { plainText } from "@/lib/domain/ingestion/feed";
 import { fetchAllRows } from "@/lib/supabase/fetch-all";
-import { freshJobsFilter } from "@/lib/domain/jobs/freshness";
+import { radarJobsFilter, sourceKindOf } from "@/lib/domain/jobs/freshness";
 import { getSettings } from "@/lib/domain/settings";
 import { getActiveProfile, getMatchCandidates } from "@/lib/domain/professional-profile/active";
 import { bestProfileMatch, type ProfileMatch } from "@/lib/domain/matching/profile-match";
@@ -41,10 +41,9 @@ export default async function JobsPage({ searchParams }: { searchParams: Promise
     withTransientSupabaseRetry(() => fetchAllRows((from, to) =>
       supabase
       .from("jobs")
-      .select("id,company_id,position,location,contract_type,workload,work_model,key_skills,date_posted,first_seen_at,salary,source_name,description_summary,last_verified,verified_url,owner_user_id")
+      .select("id,company_id,position,location,contract_type,workload,work_model,key_skills,date_posted,first_seen_at,salary,source_name,description_summary,last_verified,verified_url,owner_user_id,verification_method")
       .eq("status", "active")
-      .not("verified_url", "is", null)
-      .or(freshJobsFilter())
+      .or(radarJobsFilter())
       .order("date_posted", { ascending: false, nullsFirst: false })
       .order("first_seen_at", { ascending: false })
       .order("id")
@@ -100,7 +99,9 @@ export default async function JobsPage({ searchParams }: { searchParams: Promise
       firstSeenAt: job.first_seen_at,
       salary: job.salary,
       sourceName: job.source_name,
-      directJobUrl: job.verified_url,
+      // A pasted posting may have no link: the card then hides «Ver oferta».
+      directJobUrl: job.verified_url ?? "",
+      sourceKind: sourceKindOf(job.verification_method as string | null, Boolean(user && job.owner_user_id === user.id)),
       verifiedAt: job.last_verified,
       // Card preview only: the first ~240 characters keep the page light on phones.
       summary: preview(job.description_summary ? plainText(job.description_summary) : null),

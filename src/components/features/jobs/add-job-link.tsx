@@ -3,7 +3,7 @@ import { useEffect, useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { useI18n } from "@/lib/i18n/provider";
 import { previewLink, previewText, saveLinkedJob } from "@/app/(dashboard)/jobs/import-actions";
-import type { JobDraft } from "@/lib/domain/jobs/link-import";
+import type { JobDraft, OwnJobMatch } from "@/lib/domain/jobs/link-import";
 
 const today = () => new Date().toISOString().slice(0, 10);
 const field = "w-full rounded-xl border border-slate-200 px-3 py-2 text-sm text-slate-900 focus:border-blue-500 focus:outline-none";
@@ -30,7 +30,8 @@ export function AddJobLink({ initialUrl = "", initialText = "", autoRead = false
     const result = from === "text" ? await previewText(text) : await previewLink(url);
     if (!result.success) { setMessage({ tone: "error", text: result.error }); return; }
     setDraft(result.data);
-    if (result.data.existingJobId) setMessage({ tone: "ok", text: "Esta oferta ya está en JobPilot: se usará la existente." });
+    if (result.data.existingJobId && result.data.matches?.length) setMessage({ tone: "ok", text: "Coincide con una oferta que ya tienes: se completará con este texto en lugar de duplicarla. Revisa los datos." });
+    else if (result.data.existingJobId) setMessage({ tone: "ok", text: "Esta oferta ya está en JobPilot: se usará la existente." });
     else if (from === "text") setMessage({ tone: "ok", text: "Datos rellenados a partir del texto. Revísalos antes de guardar." });
     else if (result.data.quality === "none") setMessage({ tone: "error", text: "Este portal no deja leer la oferta. Pega el texto de la oferta o completa los datos a mano." });
   });
@@ -50,6 +51,14 @@ export function AddJobLink({ initialUrl = "", initialText = "", autoRead = false
     setMessage({ tone: "ok", text: "Candidatura registrada." });
     router.refresh();
   });
+
+  // The posting belongs to one of the user's own jobs (e.g. its alert): fill the empty fields from it.
+  const pick = (match: OwnJobMatch | null) => setDraft((current) => current && (match
+    ? { ...current, existingJobId: match.id, title: match.title, url: current.url ?? match.url, location: current.location || match.location, workload: current.workload ?? match.workload }
+    : { ...current, existingJobId: null }));
+  // Fields the text did not state stay visibly empty: the user completes them, nothing is invented.
+  const missing = (value: string | null | undefined) => (value ?? "").trim() ? "" : "border-amber-300 bg-amber-50/60";
+  const missingHint = <span className="ml-1 font-normal text-amber-700">· {t("no aparece en el texto")}</span>;
 
   const set = (key: keyof JobDraft) => (event: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) =>
     setDraft((current) => current && ({ ...current, [key]: key === "skills" ? event.target.value.split(",").map((s) => s.trim()).filter(Boolean) : (event.target.value || (key === "title" || key === "company" || key === "location" ? "" : null)) }));
@@ -100,12 +109,26 @@ export function AddJobLink({ initialUrl = "", initialText = "", autoRead = false
 
       {draft && (
         <div className="mt-4 grid gap-3 border-t border-slate-100 pt-4 sm:grid-cols-2">
-          <label className="text-xs font-medium text-slate-600 sm:col-span-2">{t("Puesto")} *<input required value={draft.title} onChange={set("title")} className={`mt-1 ${field}`} /></label>
-          <label className="text-xs font-medium text-slate-600 sm:col-span-2">{t("Enlace de la oferta")}<input type="url" value={draft.url ?? ""} onChange={set("url")} placeholder="https://…" className={`mt-1 ${field}`} /></label>
-          <label className="text-xs font-medium text-slate-600">{t("Empresa")}<input value={draft.company} onChange={set("company")} className={`mt-1 ${field}`} /></label>
-          <label className="text-xs font-medium text-slate-600">{t("Lugar de trabajo")}<input value={draft.location} onChange={set("location")} className={`mt-1 ${field}`} /></label>
+          {draft.matches && draft.matches.length > 0 && (
+            <fieldset className="flex flex-col gap-1.5 rounded-xl border border-blue-100 bg-blue-50/60 p-3 sm:col-span-2">
+              <legend className="px-1 text-xs font-semibold text-blue-900">{t("¿Es una de tus ofertas de esta empresa?")}</legend>
+              {draft.matches.map((match) => (
+                <label key={match.id} className="flex items-start gap-2 text-sm text-slate-800">
+                  <input type="radio" name="own-job" className="mt-1" checked={draft.existingJobId === match.id} onChange={() => pick(match)} />
+                  <span><span className="font-semibold">{match.title}</span><span className="text-slate-500"> · {[match.company, match.location, match.source].filter(Boolean).join(" · ")}</span></span>
+                </label>
+              ))}
+              <label className="flex items-center gap-2 text-sm text-slate-800">
+                <input type="radio" name="own-job" checked={!draft.existingJobId} onChange={() => pick(null)} />{t("Ninguna: guardarla como oferta nueva")}
+              </label>
+            </fieldset>
+          )}
+          <label className="text-xs font-medium text-slate-600 sm:col-span-2">{t("Puesto")} *{!draft.title.trim() && missingHint}<input required value={draft.title} onChange={set("title")} className={`mt-1 ${field} ${missing(draft.title)}`} /></label>
+          <label className="text-xs font-medium text-slate-600 sm:col-span-2">{t("Enlace de la oferta")}{!draft.url && missingHint}<input type="url" value={draft.url ?? ""} onChange={set("url")} placeholder="https://…" className={`mt-1 ${field} ${missing(draft.url)}`} /></label>
+          <label className="text-xs font-medium text-slate-600">{t("Empresa")}{!draft.company.trim() && missingHint}<input value={draft.company} onChange={set("company")} className={`mt-1 ${field} ${missing(draft.company)}`} /></label>
+          <label className="text-xs font-medium text-slate-600">{t("Lugar de trabajo")}{!draft.location.trim() && missingHint}<input value={draft.location} onChange={set("location")} className={`mt-1 ${field} ${missing(draft.location)}`} /></label>
           <label className="text-xs font-medium text-slate-600">{t("Dirección de la empresa")}<input value={draft.companyAddress ?? ""} onChange={set("companyAddress")} placeholder={t("Calle 1, 8000 Ciudad")} className={`mt-1 ${field}`} /></label>
-          <label className="text-xs font-medium text-slate-600">{t("Carga de trabajo")}<input value={draft.workload ?? ""} onChange={set("workload")} placeholder="80-100%" className={`mt-1 ${field}`} /></label>
+          <label className="text-xs font-medium text-slate-600">{t("Carga de trabajo")}{!draft.workload && missingHint}<input value={draft.workload ?? ""} onChange={set("workload")} placeholder="80-100%" className={`mt-1 ${field} ${missing(draft.workload)}`} /></label>
           <label className="text-xs font-medium text-slate-600">{t("Competencias (separadas por comas)")}<input value={draft.skills.join(", ")} onChange={set("skills")} className={`mt-1 ${field}`} /></label>
           <div className="grid gap-2 sm:col-span-2 sm:grid-cols-[1fr_auto]">
             <label className="text-xs font-medium text-slate-600">

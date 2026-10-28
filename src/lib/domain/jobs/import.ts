@@ -5,7 +5,7 @@ import { requireUserId } from "@/lib/domain/shared/auth-context";
 import { DomainError } from "@/lib/domain/shared/errors";
 import { boundedText } from "@/lib/domain/ingestion/feed";
 import { contactFromPosting } from "@/lib/domain/applications/letter";
-import { draftFromPostingText, MAX_POSTING_TEXT } from "./posting-text";
+import { companyKey, draftFromPostingText, MAX_POSTING_TEXT, rankOwnJobs } from "./posting-text";
 import { canonicalPortalUrl, emptyDraft, extractJobDraft, isPortalSearchWithoutJob, isPrivateAddress, jobDraftSchema, parseJobUrl, type JobDraft } from "./link-import";
 
 const MAX_BYTES = 2_000_000;
@@ -98,7 +98,36 @@ export async function previewJobFromText(input: string): Promise<JobDraft> {
     const existing = await findExistingJob(draft.url, portal?.externalId ?? null).catch(() => null);
     if (existing) return { ...existing, contact: existing.contact ?? draft.contact };
   }
-  return draft;
+  return withOwnJobs(text, draft).catch(() => draft);
+}
+
+/**
+ * The pasted posting often describes a vacancy the user already has (an e-mail alert with title, town
+ * and link but no text). Its employer's own jobs are offered; a clear title match is preselected and the
+ * empty fields are completed from it, so the posting enriches that job instead of creating a duplicate.
+ */
+async function withOwnJobs(text: string, draft: JobDraft): Promise<JobDraft> {
+  const key = companyKey(draft.company);
+  if (key.length < 3) return draft;
+  const userId = await requireUserId();
+  const client = await createClient();
+  const { data: companies } = await client.from("companies").select("id,name").ilike("name", `%${draft.company.trim().replace(/[%_,]/g, " ").replace(/\s+(?:AG|GmbH|SA|Ltd)\.?$/i, "")}%`).limit(20);
+  if (!companies?.length) return draft;
+  const names = new Map(companies.map((company) => [company.id as string, company.name as string]));
+  const { data: jobs } = await client.from("jobs").select("id,position,location,workload,verified_url,company_id,source_name,first_seen_at")
+    .eq("owner_user_id", userId).eq("status", "active").in("company_id", [...names.keys()]).order("first_seen_at", { ascending: false }).limit(30);
+  if (!jobs?.length) return draft;
+  const { matches, best } = rankOwnJobs(text, draft, jobs.map((job) => ({
+    id: job.id as string, title: job.position as string, company: names.get(job.company_id as string) ?? "",
+    location: (job.location as string) ?? "", workload: (job.workload as string | null) ?? null,
+    url: (job.verified_url as string | null) || null, source: (job.source_name as string) ?? "",
+  })));
+  if (!best) return { ...draft, matches };
+  return {
+    ...draft, matches, existingJobId: best.id,
+    title: best.title, url: draft.url ?? best.url,
+    location: draft.location || best.location, workload: draft.workload ?? best.workload,
+  };
 }
 
 export interface SavedJob { jobId: string }
@@ -111,8 +140,24 @@ export async function saveUserJob(input: unknown): Promise<SavedJob> {
   const client = await createClient();
   if (parsed.data.existingJobId) {
     // Reuse the vacancy already in JobPilot; RLS guarantees it is visible to this user.
-    const { data: job } = await client.from("jobs").select("id").eq("id", parsed.data.existingJobId).maybeSingle();
-    if (job) return { jobId: job.id as string };
+    const { data: job } = await client.from("jobs").select("id,owner_user_id,key_skills").eq("id", parsed.data.existingJobId).maybeSingle();
+    if (job) {
+      // One of the user's own jobs (e.g. an alert without text): store the posting's text, skills and places on it.
+      const userId = await requireUserId();
+      if (job.owner_user_id === userId && (parsed.data.summary || parsed.data.skills.length)) {
+        const skills = parsed.data.skills.length ? parsed.data.skills : ((job.key_skills as string[] | null) ?? []);
+        const args = {
+          p_job: job.id, p_skills: skills, p_summary: parsed.data.summary ?? "",
+          p_location: parsed.data.location || null, p_address: parsed.data.companyAddress ?? null,
+        };
+        // The workload needs migration 20261028220000; until it is applied (PGRST202: no such signature)
+        // the job is completed without it rather than failing.
+        let { error } = await client.rpc("enrich_user_job", { ...args, p_workload: parsed.data.workload ?? null });
+        if (error?.code === "PGRST202") ({ error } = await client.rpc("enrich_user_job", args));
+        if (error) throw new DomainError("No se pudo completar la oferta existente.");
+      }
+      return { jobId: job.id as string };
+    }
   }
   // The contact belongs to the application package, not to the job row.
   const { existingJobId: _ignored, contact: _contact, ...payload } = parsed.data;

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { draftFromPostingText, portalUrlInText, titleAppearsInText, workplaceInText } from "./posting-text";
+import { companyKey, draftFromPostingText, portalUrlInText, rankOwnJobs, titleAppearsInText, titleCoverage, workplaceInText } from "./posting-text";
 
 // Copied from an Indeed job page on a phone (links kept as Markdown by the browser).
 const INDEED = `IT Support Engineer
@@ -143,5 +143,66 @@ describe("draftFromPostingText — logo alt text and 'Ihre Kontakte' (jobs.ch co
     expect(draft.companyAddress).toBe("Bienentalstrasse 7, Postfach 599, 4410 Liestal");
     expect(draft.location).toBe("Liestal");
     expect(draft.contact).toMatchObject({ name: "Ursula Hofmeier", gender: "f", phone: "+41 61 553 50 53", jobContact: { name: "Daniel Mundschin", phone: "+41 61 553 61 63" } });
+  });
+});
+
+describe("draftFromPostingText — text copied from the employer's page (section headings first)", () => {
+  const bell = [
+    "Über die Bell Food Group und deine neue Rolle",
+    "Du begeisterst dich für Automatisierung, industrielle IT-Systeme und moderne Produktionstechnologien? Dann bist du bei uns genau richtig!",
+    "Für unser Operational Technology Engineering Team in Basel suchen wir per sofort eine/n OT Engineer (m/w/d) mit einem Arbeitspensum von 80-100%.",
+    "Deine Aufgaben",
+    "Betreuung der OT-Netzwerke (VLAN, Firewall) und Windows Server in der Produktion",
+    "Dein Profil",
+    "Erfahrung mit Active Directory und VMware",
+  ].join("\n");
+
+  it("never takes a section heading as title; reads title, employer, town and workload from the body", () => {
+    const draft = draftFromPostingText(bell);
+    expect(draft.title).toBe("OT Engineer");
+    expect(draft.company).toBe("Bell Food Group");
+    expect(draft.location).toBe("Basel");
+    expect(draft.workload).toBe("80-100%");
+    expect(draft.skills).toEqual(expect.arrayContaining(["VLAN", "Firewall", "Windows Server", "Active Directory", "VMware"]));
+    expect(draft.summary).toContain("Du begeisterst dich");
+  });
+
+  it("a percentage inside the text is not a workload unless labelled or a range", () => {
+    expect(draftFromPostingText("IT Supporter\nMuster AG\nWir halten SLA über 95% ein.").workload).toBeNull();
+  });
+
+  it("without a title in the text the field stays empty (never a heading)", () => {
+    const draft = draftFromPostingText(bell.replace(" eine/n OT Engineer (m/w/d) mit einem Arbeitspensum von 80-100%", " eine engagierte Persönlichkeit"));
+    expect(draft.title).toBe("");
+    expect(draft.company).toBe("Bell Food Group");
+  });
+});
+
+describe("rankOwnJobs — the pasted posting completes the user's own alert", () => {
+  const text = "Für unser Operational Technology Engineering Team in Basel betreust du industrielle IT-Systeme.";
+  const own = [
+    { id: "a", title: "ICT System Engineer", company: "Bell Food Group", location: "Basel, BS", workload: null, url: "https://ch.indeed.com/viewjob?jk=1", source: "Indeed" },
+    { id: "b", title: "OT Engineer", company: "Bell Food Group", location: "Basel, BS", workload: null, url: "https://ch.indeed.com/viewjob?jk=2", source: "Indeed" },
+    { id: "c", title: "OT Engineer", company: "Bell Food Group AG", location: "Basel, BS", workload: null, url: "https://ch.indeed.com/viewjob?jk=3", source: "Indeed" },
+    { id: "d", title: "Lagermitarbeiter", company: "Bell Schweiz AG", location: "Basel", workload: null, url: null, source: "LinkedIn" },
+  ];
+
+  it("spells out acronyms and ignores legal forms", () => {
+    expect(titleCoverage("OT Engineer", text)).toBe(1);
+    expect(titleCoverage("ICT System Engineer", text)).toBeLessThan(0.75);
+    expect(companyKey("Bell Food Group AG")).toBe(companyKey("Bell Food Group"));
+  });
+
+  it("preselects the clear title match of the same employer; other employers are not offered", () => {
+    const { best, matches } = rankOwnJobs(text, { title: "", company: "Bell Food Group" }, own);
+    expect(best?.id).toBe("b");
+    expect(matches.map((m) => m.id)).not.toContain("d");
+    expect(matches).toHaveLength(3);
+  });
+
+  it("offers the employer's jobs without choosing when no title clearly matches", () => {
+    const { best, matches } = rankOwnJobs("Wir suchen Verstärkung in Basel.", { title: "", company: "Bell Food Group" }, own);
+    expect(best).toBeNull();
+    expect(matches.length).toBeGreaterThan(0);
   });
 });
