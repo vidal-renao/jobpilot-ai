@@ -110,6 +110,8 @@ export function PackageWorkspace({ pkg, profiles, sendOptions }: { pkg: Applicat
               {draft && <Button variant="secondary" disabled={pending || contactName.trim().length < 2} onClick={() => run(() => updateContact(pkg.id, { gender: contactGender, name: contactName.trim() }), t("Saludo actualizado."))}>{t("Aplicar al saludo")}</Button>}
               {draft && pkg.contact && <Button variant="ghost" disabled={pending} onClick={() => { setContactName(""); run(() => updateContact(pkg.id, null), t("Saludo genérico restaurado.")); }}>{t("Quitar")}</Button>}
             </div>
+            {pkg.contact && (pkg.contact.role || pkg.contact.phone) && <p className="text-xs text-on-surface-variant">{[pkg.contact.name, pkg.contact.role, pkg.contact.phone].filter(Boolean).join(" · ")}</p>}
+            {pkg.contact?.jobContact && <p className="text-xs text-on-surface-variant">{t("Preguntas sobre el puesto")}: {[pkg.contact.jobContact.name, pkg.contact.jobContact.role, pkg.contact.jobContact.phone].filter(Boolean).join(" · ")}</p>}
           </div>
           <label className="mt-3 flex flex-col gap-1 text-body-sm font-medium text-on-surface">
             {t("Dirección de la empresa")}

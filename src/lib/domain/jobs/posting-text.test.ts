@@ -121,3 +121,27 @@ describe("draftFromPostingText — pay line and 'Company - Town' header", () => 
     expect(draft.company).toBe("Hirex GmbH");
   });
 });
+
+describe("draftFromPostingText — logo alt text and 'Ihre Kontakte' (jobs.ch copy)", () => {
+  // Synthetic fixture shaped like a jobs.ch page copy; contacts and address as published by Psychiatrie Baselland.
+  const page = [
+    "Company logo for, Psychiatrie Baselland.",
+    "ICT System Engineer 80-100%",
+    "Psychiatrie Baselland",
+    "Ihre Aufgaben",
+    "Betrieb und Weiterentwicklung der Server- und Netzwerkinfrastruktur",
+    "Ihre Kontakte",
+    "Bei Fragen zur Stelle", "Daniel Mundschin", "ICT Manager Infrastruktur", "+41 61 553 61 63",
+    "Bei Fragen zur Bewerbung", "Ursula Hofmeier", "HR Bereichsverantwortliche", "+41 61 553 50 53",
+    "Ihr Arbeitsort", "Psychiatrie Baselland", "Bienentalstrasse 7", "Postfach 599", "4410 Liestal",
+  ].join("\n");
+
+  it("skips the logo line for the title, keeps the employer and the P.O. box, and reads both contacts", () => {
+    const draft = draftFromPostingText(page);
+    expect(draft.title).toBe("ICT System Engineer 80-100%");
+    expect(draft.company).toBe("Psychiatrie Baselland");
+    expect(draft.companyAddress).toBe("Bienentalstrasse 7, Postfach 599, 4410 Liestal");
+    expect(draft.location).toBe("Liestal");
+    expect(draft.contact).toMatchObject({ name: "Ursula Hofmeier", gender: "f", phone: "+41 61 553 50 53", jobContact: { name: "Daniel Mundschin", phone: "+41 61 553 61 63" } });
+  });
+});

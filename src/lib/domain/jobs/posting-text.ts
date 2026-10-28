@@ -22,6 +22,9 @@ const DESCRIPTION_HEADINGS = /^(vollständige stellenbeschreibung|stellenbeschre
 // Portal chrome copied with the page: buttons, ratings, salary placeholders, separators.
 const NOISE = /^(jetzt bewerben|apply now|bewerben|postuler|solicitar|·|•|\d(?:[.,]\d)?|\d+(?:[.,]\d+)?\s*(?:sterne|stars)?|keine gehaltsinformationen angegeben|no salary information|homeoffice|home office|hybrid|remote|vor ort|vollzeit|teilzeit|festanstellung|full-time|part-time|stellenbeschreibung|job details|details zum job|\d{2,3}\s*%)$/i;
 
+// Image alt text copied with the page ("Company logo for, Psychiatrie Baselland."): names the employer, never the title.
+const LOGO = /^(?:company logo(?:\s+(?:for|of))?|logo\s+(?:von|of|for|de|der|des)|firmenlogo|unternehmenslogo|arbeitgeberlogo)\b[\s,:]*(.*?)[\s.]*$/i;
+
 function cleanLines(text: string) {
   return text.replace(MD_LINK, "$1").split(/\r?\n/).map((line) => line.replace(/\s+/g, " ").trim()).filter(Boolean);
 }
@@ -63,7 +66,7 @@ export function portalUrlInText(text: string): string | null {
 export function draftFromPostingText(input: string): JobDraft {
   const text = input.slice(0, MAX_POSTING_TEXT);
   const lines = cleanLines(text);
-  const titleIndex = lines.findIndex((line) => !NOISE.test(line) && !SALARY.test(line) && !COMPANY_PLACE.test(line) && !/^https?:/i.test(line) && line.length <= 160);
+  const titleIndex = lines.findIndex((line) => !NOISE.test(line) && !LOGO.test(line) && !SALARY.test(line) && !COMPANY_PLACE.test(line) && !/^https?:/i.test(line) && line.length <= 160);
   const title = titleIndex >= 0 ? lines[titleIndex] : "";
 
   // Company: a portal company link (Indeed /cmp/), else the first plain line after the title.
@@ -71,14 +74,16 @@ export function draftFromPostingText(input: string): JobDraft {
   const header = lines.slice(titleIndex + 1, titleIndex + 6);
   const companyPlace = header.map((line) => line.match(COMPANY_PLACE)).find(Boolean) ?? null;
   const after = header.filter((line) => !NOISE.test(line) && !SALARY.test(line) && !PLACE.test(line) && !WORKLOAD.test(line) && line.length <= 80);
-  const company = (cmp?.[1].trim() || companyPlace?.[1].trim() || after[0] || "").slice(0, 300);
+  const logoCompany = lines.slice(0, Math.max(titleIndex, 0) + 6).map((line) => line.match(LOGO)?.[1]?.trim()).find(Boolean);
+  const company = (cmp?.[1].trim() || companyPlace?.[1].trim() || logoCompany || after.filter((line) => !LOGO.test(line))[0] || "").slice(0, 300);
 
   // Header town: a known Swiss/Liechtenstein town on its own line ("Zurich"; a trailing "AG"/"ZH" is
   // ignored so "Muster AG" is never Aarau). The full postal address is kept apart for the letter.
   const address = addressFrom(text);
   const headerTown = lines.slice(0, 15).filter((line) => line.length <= 40).map((line) => placeOf(line.replace(/\b\d{2,3}\s*%.*$/, "").replace(/[\s,]+[A-Z]{2}\s*$/, ""))?.name).find(Boolean);
-  const companyAddress = address ? `${address[0]}, ${address[1].replace(/^(CH|FL)-/, "")}` : null;
-  const addressTown = address ? placeOf(address[1].replace(/^(CH|FL)-\d{4}\s+/, ""))?.name : undefined;
+  const postalLine = address?.at(-1) ?? "";
+  const companyAddress = address ? [...address.slice(0, -1), postalLine.replace(/^(CH|FL)-/, "")].join(", ") : null;
+  const addressTown = address ? placeOf(postalLine.replace(/^(CH|FL)-\d{4}\s+/, ""))?.name : undefined;
   // Workplace: the labelled one first, then a "Basel, BS" line, the header town, and only then the postal address town.
   const place = statedWorkplace(lines) ?? companyPlace?.[2] ?? lines.map((line) => line.match(PLACE)?.[1]).find(Boolean) ?? headerTown ?? addressTown ?? "";
   const headerText = lines.slice(0, 15).join(" ");
@@ -87,7 +92,7 @@ export function draftFromPostingText(input: string): JobDraft {
   // Prefer the "full description" heading; portals repeat a short "Stellenbeschreibung" tab label above it.
   const full = lines.findIndex((line) => /^(vollständige stellenbeschreibung|full job description)\s*:?$/i.test(line));
   const descStart = full >= 0 ? full : lines.findIndex((line, index) => index > titleIndex && DESCRIPTION_HEADINGS.test(line));
-  const bodyLines = (descStart >= 0 ? lines.slice(descStart + 1) : lines.slice(titleIndex + 1)).filter((line) => !NOISE.test(line) && !DESCRIPTION_HEADINGS.test(line) && !PLACE.test(line) && !COMPANY_PLACE.test(line));
+  const bodyLines = (descStart >= 0 ? lines.slice(descStart + 1) : lines.slice(titleIndex + 1)).filter((line) => !NOISE.test(line) && !DESCRIPTION_HEADINGS.test(line) && !PLACE.test(line) && !COMPANY_PLACE.test(line) && !LOGO.test(line));
   const description = bodyLines.join("\n");
   const flat = description.replace(/\s+/g, " ").trim();
 

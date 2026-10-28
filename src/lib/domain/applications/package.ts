@@ -242,11 +242,19 @@ export async function decidePackage(id: string, decision: "sent" | "discarded" |
 /** Set (or clear) the contact person; only the salutation of the letter changes. */
 export async function setPackageContact(id: string, input: unknown) {
   z.uuid().parse(id);
-  const contact = input === null ? null : contactSchema.parse({ ...(input as object), source: "user" });
+  const typed = input === null ? null : contactSchema.pick({ gender: true, name: true }).parse(input);
   const userId = await requireUserId();
   const client = await createClient();
-  const { data, error } = await client.from("application_packages").select("letter,locale").eq("id", id).eq("user_id", userId).eq("status", "draft").maybeSingle();
+  const { data, error } = await client.from("application_packages").select("letter,locale,contact").eq("id", id).eq("user_id", userId).eq("status", "draft").maybeSingle();
   if (error || !data) throw new DomainError("Candidatura no disponible o ya decidida.");
+  // Role/phone from the ad stay while the name is unchanged; the position contact is independent of the salutation.
+  const saved = contactSchema.safeParse(data.contact);
+  const previous = saved.success ? saved.data : null;
+  const contact = typed === null ? null : contactSchema.parse({
+    ...(previous && previous.name === typed.name ? { role: previous.role, phone: previous.phone } : {}),
+    ...(previous?.jobContact ? { jobContact: previous.jobContact } : {}),
+    ...typed, source: "user",
+  });
   const letter = { ...letterSchema.parse(data.letter), salutation: salutationFor(data.locale as DocumentLocale, contact) };
   const result = await client.from("application_packages").update({ contact, letter }).eq("id", id).eq("user_id", userId).select("id").maybeSingle();
   if (result.error || !result.data) throw new DomainError("No se pudo guardar la persona de contacto.");
