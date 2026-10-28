@@ -14,7 +14,7 @@ import { MIN_VERIFIABLE_SKILLS, canonicalSkill, expandEvidence, isBetterMatch, p
 import { getWorkCommitment } from "@/lib/domain/career-profile/commitment";
 import { applicationCvSchema, buildApplicationCv, type ApplicationCv } from "./cv-builder";
 import { buildLetter, contactFromPosting, contactSchema, letterSchema, salutationFor, type Contact, type Letter } from "./letter";
-import { focusCv, jobFocus, presentForPermanent } from "./relevance";
+import { focusCv, jobFocus, presentForPermanent, forEngagement } from "./relevance";
 import { NEEDS_POSTING } from "./needs-posting";
 import { detectJobLanguage, documentLocaleFor, type DocumentLocale, type DetectedLocale } from "./language";
 
@@ -92,7 +92,8 @@ async function buildDocuments(userId: string, job: PackageJob, profileId: string
   const focused = focusCv(fullCv, focus);
   const omitted = focused.omitted;
   // Seeking a permanent position (stated by the user): current self-employment shown as own IT projects.
-  const cv = commitment?.seeksPermanent ? presentForPermanent(focused.cv, focus) : focused.cv;
+  const presented = commitment?.seeksPermanent ? presentForPermanent(focused.cv, focus) : focused.cv;
+  const cv = forEngagement(presented, `${job.position} ${job.summary ?? ""}`);
   if (omitted.length) gaps.push(`Omitido por no ser relevante para esta oferta: ${omitted.slice(0, 10).join(" · ")}${omitted.length > 10 ? " …" : ""}`);
   const letter = buildLetter(cv, { id: job.id, position: job.position, company: job.company, location: job.location, companyAddress: job.companyAddress, summary: job.summary, skills: job.key_skills }, matched, locale, contact, commitment);
   return { cv, letter, gaps };

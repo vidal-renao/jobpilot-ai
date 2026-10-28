@@ -1,6 +1,16 @@
 import { roleGroup } from "@/lib/catalogue/roles";
 import type { ApplicationCv } from "./cv-builder";
 
+// Fixed-term / project work: the letter offers the engagement the ad describes, not a permanent position.
+const PROJECT_IN_AD = /\bprojekt(?:einsatz|stelle|mitarbeit)\b|\b\d{1,2}[\s-]*(?:monatig\w*|monate\b|months?\b|meses\b|mois\b)|(?<!un)befrist|temporär|temporaer|temporary|fixed[- ]term|contract (?:role|position)|\ban hour\b|\bper hour\b|pro stunde|stundenlohn|par heure|por hora|duración determinada|contrato temporal/i;
+const PROJECT_MONTHS = /\b(\d{1,2})[\s-]*(?:monatig\w*|monate\b|months?\b|meses\b|mois\b)/i;
+/** Fixed-term engagement stated in the ad: null when the ad does not describe one; months when it says how long. */
+export function projectEngagement(adText: string): { months: number | null } | null {
+  if (!PROJECT_IN_AD.test(adText)) return null;
+  const months = Number(adText.match(PROJECT_MONTHS)?.[1] ?? NaN);
+  return { months: Number.isFinite(months) && months > 0 && months <= 36 ? months : null };
+}
+
 export type Family = "ai" | "software" | "systems" | "general";
 
 /** Vocabulary that ties a CV line to a kind of IT role, in the three document languages. */
@@ -138,4 +148,13 @@ export function presentForPermanent(cv: ApplicationCv, focus: Focus): Applicatio
     return { ...entry, bullets: entry.bullets.filter((bullet) => !PORTFOLIO_LINE.test(bullet)) };
   });
   return { ...cv, experience };
+}
+
+/**
+ * A project / fixed-term posting: the CV header keeps only the availability ("Sofort verfügbar") and drops
+ * the sought contract type ("Gesucht: Festanstellung 80–100 %"), so CV and letter say the same thing.
+ */
+export function forEngagement(cv: ApplicationCv, adText: string): ApplicationCv {
+  if (!projectEngagement(adText) || !cv.person.availability) return cv;
+  return { ...cv, person: { ...cv.person, availability: cv.person.availability.split(" · ")[0] } };
 }

@@ -2,7 +2,7 @@ import { describe, it, expect } from "vitest";
 import { detectJobLanguage, documentLocaleFor } from "./language";
 import { buildApplicationCv, type CvSource } from "./cv-builder";
 import { buildLetter, cleanPosition, contactFromAd, mostRelevantExperience, salutationFor, projectEngagement } from "./letter";
-import { focusCv, jobFocus } from "./relevance";
+import { focusCv, forEngagement, jobFocus } from "./relevance";
 
 const P = "11111111-1111-4111-8111-111111111111";
 const source = (locale: CvSource["locale"], translations: [string, Record<string, unknown>][] = []): CvSource => ({
@@ -240,5 +240,20 @@ describe("buildLetter — project engagements", () => {
     expect(projectEngagement("Festanstellung 80–100 %, unbefristet")).toBeNull();
     expect(projectEngagement("Projekt für 6 Monate")).toEqual({ months: 6 });
     expect(projectEngagement("CHF 40 an hour")).toEqual({ months: null });
+  });
+});
+
+describe("forEngagement and language competencies", () => {
+  it("drops the sought contract type from the CV header for a project posting only", () => {
+    const cv = buildApplicationCv(source("de", german)).cv;
+    const withAvailability = { ...cv, person: { ...cv.person, availability: "Sofort verfügbar · Gesucht: Festanstellung 80–100 %" } };
+    expect(forEngagement(withAvailability, "Projekt für 12 Monate, CHF 50 an hour").person.availability).toBe("Sofort verfügbar");
+    expect(forEngagement(withAvailability, "Festanstellung, unbefristet").person.availability).toBe("Sofort verfügbar · Gesucht: Festanstellung 80–100 %");
+  });
+  it("never lists a language competency among the fields of practice", () => {
+    const cv = buildApplicationCv(source("de", german)).cv;
+    const multilingual = { ...cv, competencies: [...cv.competencies, "Dreisprachiger Support – DE / EN / ES"] };
+    const letter = buildLetter(multilingual, { position: "IT Support", company: "X AG", location: "Basel", summary: "Support auf Deutsch und Englisch, dreisprachiger Support" }, [], "de");
+    expect(letter.paragraphs.join(" ")).not.toContain("Dreisprachiger Support mit");
   });
 });

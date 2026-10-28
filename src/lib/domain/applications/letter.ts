@@ -1,5 +1,6 @@
 import { z } from "zod";
-import { FAMILY_WORDS, adOverlap, jobFocus, type Family, type Focus } from "./relevance";
+import { FAMILY_WORDS, adOverlap, jobFocus, projectEngagement, type Family, type Focus } from "./relevance";
+export { projectEngagement } from "./relevance";
 import type { ApplicationCv } from "./cv-builder";
 import type { DocumentLocale } from "./language";
 
@@ -46,15 +47,7 @@ const LICENSE = /führerschein|fahrausweis|driving licen[cs]e|permis de conduire
 const LICENSE_IN_AD = LICENSE;
 const EFZ_IN_AD = /\bEFZ\b|berufslehre|abgeschlossene lehre|apprenticeship|formación profesional/i;
 const RELOCATION_IN_AD = /umzug|relocat|reubica|traslado|wohnsitz/i;
-// Fixed-term / project work: the letter offers the engagement the ad describes, not a permanent position.
-const PROJECT_IN_AD = /\bprojekt(?:einsatz|stelle|mitarbeit)\b|\b\d{1,2}[\s-]*(?:monatig\w*|monate\b|months?\b|meses\b|mois\b)|(?<!un)befrist|temporär|temporaer|temporary|fixed[- ]term|contract (?:role|position)|\ban hour\b|\bper hour\b|pro stunde|stundenlohn|par heure|por hora|duración determinada|contrato temporal/i;
-const PROJECT_MONTHS = /\b(\d{1,2})[\s-]*(?:monatig\w*|monate\b|months?\b|meses\b|mois\b)/i;
-/** Fixed-term engagement stated in the ad: null when the ad does not describe one; months when it says how long. */
-export function projectEngagement(adText: string): { months: number | null } | null {
-  if (!PROJECT_IN_AD.test(adText)) return null;
-  const months = Number(adText.match(PROJECT_MONTHS)?.[1] ?? NaN);
-  return { months: Number.isFinite(months) && months > 0 && months <= 36 ? months : null };
-}
+const LANGUAGE_COMPETENCY = /sprach|lingu|idioma|language|DE\s*\/\s*EN/i;
 
 /** Stable 0..n-1 choice per job, so letters differ between jobs but never change on a rebuild. */
 function variant(seed: string, n: number) {
@@ -401,7 +394,8 @@ export function buildLetter(cv: ApplicationCv, job: LetterJob, matchedSkills: st
     proof: [...proof, ...secondProof],
     // Up to two further competencies the ad talks about (their headline only), not repeating the skills already named.
     extras: cv.competencies
-      .filter((c) => (adOverlap(c, focus) > 0 || FAMILY_WORDS[family].test(c)) && !skillsLower.slice(0, 4).some((s) => c.toLowerCase().includes(s)))
+      // Languages have their own paragraph; a competency like "Dreisprachiger Support" is not a field of practice.
+      .filter((c) => !LANGUAGE_COMPETENCY.test(c) && (adOverlap(c, focus) > 0 || FAMILY_WORDS[family].test(c)) && !skillsLower.slice(0, 4).some((s) => c.toLowerCase().includes(s)))
       .sort((a, b) => adOverlap(b, focus) - adOverlap(a, focus))
       .slice(0, 2).map(competencyHead),
     products,

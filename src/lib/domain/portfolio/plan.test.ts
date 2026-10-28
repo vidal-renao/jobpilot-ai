@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { buildSyncPlan, hashValues, proficiencyOf, splitCertificationDetail, splitEducationDetail, type CurrentState, type WorkRow } from "./plan";
+import { buildSyncPlan, hashValues, retiredPortfolioSkills, type SyncPlan, proficiencyOf, splitCertificationDetail, splitEducationDetail, type CurrentState, type WorkRow } from "./plan";
 import { careerProfileSchema, type CareerLocaleData } from "@/lib/validations/portfolio";
 
 const variant = (role: string, knowledge: { area: string; detail: string }[]) => ({ role, specialties: "S", profile: `${role} profile`, competencies: ["C1"], knowledge });
@@ -134,5 +134,23 @@ describe("buildSyncPlan", () => {
     expect(de?.fields).toMatchObject({ availability: "Sofort verfügbar · Gesucht: Festanstellung 80–100 %", commitment: "Bereit für Pikett" });
     const es = plan(state, p).translations.find((t) => t.record_table === "professional_profiles" && t.locale === "es");
     expect(es?.fields).not.toHaveProperty("commitment");
+  });
+});
+
+describe("retiredPortfolioSkills", () => {
+  const planWith = (selections: SyncPlan["selections"]): SyncPlan => ({
+    work: [], education: [], certifications: [], languages: [], skills: [], profiles: [], selections, translations: [], photo_url: null,
+    link: { source_url: "https://example.test/api/career-profile", content_hash: "h", report: { added: 0, updated: 0, unchanged: 0, translations: 0, skillsAdded: 0, conflicts: [], removed: [], unmappedVariants: [], dismissed: 0 } },
+  });
+  it("switches off, per mapped profile, the portfolio skills its variant no longer lists", () => {
+    const plan = planWith([
+      { kind: "skills", profile_id: "it", master_id: "azure-ad-intune", display_order: 0 },
+      { kind: "skills", profile_id: "it", master_id: "defender", display_order: 1 },
+      { kind: "work", profile_id: "it", master_id: "lutelco", display_order: 0 },
+    ]);
+    expect(retiredPortfolioSkills(plan, ["azure-ad-intune", "defender", "lab-intune"])).toEqual([{ profile_id: "it", master_id: "lab-intune" }]);
+  });
+  it("touches no profile the plan does not map", () => {
+    expect(retiredPortfolioSkills(planWith([]), ["a", "b"])).toEqual([]);
   });
 });
