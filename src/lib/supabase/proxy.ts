@@ -7,6 +7,7 @@ import { APP_SCHEMA } from "./schema";
 /** Routes reachable without an authenticated session. */
 const PUBLIC_PATHS = [
   "/about",
+  "/welcome",
   "/privacy",
   "/terms",
   "/login",
@@ -54,7 +55,7 @@ export async function updateSession(request: NextRequest) {
 
   if (!isAuthenticated && !isPublicPath) {
     const url = request.nextUrl.clone();
-    url.pathname = "/login";
+    url.pathname = pathname === "/" ? "/welcome" : "/login";
     const redirect=NextResponse.redirect(url);
     for(const cookie of supabaseResponse.cookies.getAll())redirect.cookies.set(cookie);
     redirect.headers.set("Cache-Control","private, no-store");

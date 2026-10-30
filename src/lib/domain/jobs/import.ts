@@ -1,4 +1,6 @@
 import "server-only";
+import { postingIssues } from "./quality";
+import { correctJobIdentity } from "./correct";
 import { lookup } from "node:dns/promises";
 import { createClient } from "@/lib/supabase/server";
 import { requireUserId } from "@/lib/domain/shared/auth-context";
@@ -96,7 +98,7 @@ export async function previewJobFromText(input: string): Promise<JobDraft> {
   if (draft.url) {
     const portal = canonicalPortalUrl(draft.url);
     const existing = await findExistingJob(draft.url, portal?.externalId ?? null).catch(() => null);
-    if (existing) return { ...existing, contact: existing.contact ?? draft.contact };
+    if (existing) return { ...existing, title: draft.title || existing.title, company: draft.company || existing.company, summary: draft.summary || existing.summary, skills: draft.skills.length ? draft.skills : existing.skills, contact: existing.contact ?? draft.contact };
   }
   return withOwnJobs(text, draft).catch(() => draft);
 }
@@ -136,6 +138,8 @@ export interface SavedJob { jobId: string }
 export async function saveUserJob(input: unknown): Promise<SavedJob> {
   const parsed = jobDraftSchema.safeParse(input);
   if (!parsed.success) throw new DomainError("Revisa los datos: el puesto es obligatorio y el enlace debe ser https.", "validation_failed");
+  const issues = postingIssues({ position: parsed.data.title, company: parsed.data.company });
+  if (issues.length) throw new DomainError(issues.join(" "), "validation_failed");
   await requireUserId();
   const client = await createClient();
   if (parsed.data.existingJobId) {
@@ -144,6 +148,7 @@ export async function saveUserJob(input: unknown): Promise<SavedJob> {
     if (job) {
       // One of the user's own jobs (e.g. an alert without text): store the posting's text, skills and places on it.
       const userId = await requireUserId();
+      if (job.owner_user_id === userId) await correctJobIdentity(job.id, parsed.data.title, parsed.data.company);
       if (job.owner_user_id === userId && (parsed.data.summary || parsed.data.skills.length)) {
         const skills = parsed.data.skills.length ? parsed.data.skills : ((job.key_skills as string[] | null) ?? []);
         const args = {

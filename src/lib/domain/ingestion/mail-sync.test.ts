@@ -5,7 +5,7 @@ let leaseFree = true;
 let failTokenSave = false;
 const rows = [{ id: "c1", user_id: "u1", account_email: "a@hotmail.com", refresh_token_enc: "enc", last_synced_at: "2026-10-10T00:00:00Z" }];
 vi.mock("@/lib/supabase/admin", () => ({ createAdminClient: () => ({ from: () => ({
-  select: () => ({ eq: () => ({ limit: async () => ({ data: rows, error: null }) }) }),
+  select: () => ({ eq: () => ({ limit: async () => ({ data: rows, error: null }), maybeSingle: async () => ({data:{mail_content_enabled:false},error:null}) }) }),
   update: (values: Record<string, unknown>) => ({
     // Lease claim: update().eq().or().select(); every other write: await update().eq().
     eq: () => Object.assign(Promise.resolve({ error: failTokenSave && "refresh_token_enc" in values ? { message: "database down" } : null }).then((r) => { updates.push(values); return r; }), {

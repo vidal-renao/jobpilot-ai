@@ -12,6 +12,12 @@ export interface GraphMessage {
   receivedAt: string;
   /** Recipient addresses (used to recognise applications sent from the connected mailbox). */
   to: string[];
+  /** Validated Outlook link; message content is never rendered as HTML. */
+  webLink?: string | null;
+}
+
+export function safeOutlookLink(value: string): string | null {
+  try { const url = new URL(value); return url.protocol === "https:" && !url.username && !url.password && ["outlook.live.com","outlook.office.com","outlook.office365.com"].includes(url.hostname) ? url.toString() : null; } catch { return null; }
 }
 
 const GRAPH = "https://graph.microsoft.com/v1.0";
@@ -24,6 +30,7 @@ interface RawMessage {
   from?: { emailAddress?: { address?: unknown } };
   toRecipients?: { emailAddress?: { address?: unknown } }[];
   body?: { content?: unknown };
+  webLink?: unknown;
 }
 
 const text = (value: unknown) => (typeof value === "string" ? value : "");
@@ -35,6 +42,7 @@ export function parseMessage(raw: unknown): GraphMessage | null {
   if (!id) return null;
   return {
     id: text(item.id).slice(0, 500),
+    webLink: safeOutlookLink(text(item.webLink)),
     internetMessageId: id,
     from: text(item.from?.emailAddress?.address),
     subject: text(item.subject).slice(0, 1000),
@@ -63,11 +71,11 @@ export async function mailboxAddress(accessToken: string): Promise<string> {
 }
 
 /** Messages received after `since` (oldest first), bounded to `max` items across pages. */
-export async function messagesSince(accessToken: string, since: string, max = 400, withBody = true): Promise<GraphMessage[]> {
+export async function messagesSince(accessToken: string, since: string, max = 400, withBody = true, newestFirst = false): Promise<GraphMessage[]> {
   const params = new URLSearchParams({
     $filter: `receivedDateTime gt ${since}`,
-    $orderby: "receivedDateTime asc",
-    $select: `id,internetMessageId,from,toRecipients,subject,${withBody ? "body," : ""}receivedDateTime`,
+    $orderby: newestFirst ? "receivedDateTime desc" : "receivedDateTime asc",
+    $select: `id,internetMessageId,from,toRecipients,subject,webLink,${withBody ? "body," : ""}receivedDateTime`,
     $top: "50",
   });
   let next: string | null = `${GRAPH}/me/messages?${params.toString()}`;

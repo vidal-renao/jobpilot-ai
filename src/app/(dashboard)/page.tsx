@@ -1,3 +1,5 @@
+import { applicationHref, isActiveApplication } from "@/lib/domain/applications/state";
+import { uniqueVacancies } from "@/lib/domain/jobs/quality";
 import { fetchAllRows } from "@/lib/supabase/fetch-all";
 import { radarJobsFilter } from "@/lib/domain/jobs/freshness";
 
@@ -9,8 +11,7 @@ import { getSettings } from "@/lib/domain/settings";
 import { getMatchCandidates } from "@/lib/domain/professional-profile/active";
 import { bestProfileMatch } from "@/lib/domain/matching/profile-match";
 import Link from "next/link";
-import { DownloadAppCard } from "@/components/pwa/download-app";
-import { installQr } from "@/lib/pwa/qr";
+
 
 import { createClient } from "@/lib/supabase/server";
 import { getSessionUser } from "@/lib/domain/shared/auth-context";
@@ -34,14 +35,14 @@ export default async function DashboardPage() {
     { data: sources, error: sourcesError },
     { data: runs, error: runsError },
     applicationsResult,
-    candidates, settings, personal, qr,
+    candidates, settings, personal,
   ] = await Promise.all([
     fetchAllRows((from, to) => supabase.from("jobs").select("id,position,location,company_id,source_name,date_posted,first_seen_at,key_skills,verified_url").eq("status", "active").or(radarJobsFilter()).order("id").range(from, to)),
     supabase.from("companies").select("id,name"),
     supabase.from("source_registry").select("slug,name,status,last_ingested_at"),
     supabase.from("search_runs").select("started_at,completed_at,jobs_discovered,jobs_validated,jobs_active").order("started_at", { ascending: false }).limit(1),
     user ? supabase.from("applications").select("id,job_id,status,follow_up_date").eq("user_id", user.id) : Promise.resolve({ data: [], error: null }),
-    getMatchCandidates(), getSettings(), getPersonalInfo(), installQr(),
+    getMatchCandidates(), getSettings(), getPersonalInfo(),
   ]);
 
   const applications = applicationsResult.data ?? [];
@@ -49,15 +50,19 @@ export default async function DashboardPage() {
     throw new Error("No se pudieron cargar los datos. Intenta de nuevo.");
   }
 
+  const missingJobIds = [...new Set(applications.map(a => a.job_id))].filter(id => !(jobs ?? []).some(job => job.id === id));
+  const extra = missingJobIds.length ? await supabase.from("jobs").select("id,position,location,company_id,source_name,date_posted,first_seen_at,verified_url").in("id", missingJobIds) : {data:[],error:null};
+  if(extra.error) throw new Error("No se pudieron cargar tus seguimientos.");
+  const visibleJobs = uniqueVacancies(jobs ?? []);
   const reminders = followUpReminders(applications, calendarDate(new Date(), settings.timezone));
   const due = reminders.filter(item => item.timing !== "upcoming");
-  const matches = (jobs ?? []).flatMap((job) => {
+  const matches = visibleJobs.flatMap((job) => {
     const match = bestProfileMatch({position:job.position,key_skills:job.key_skills ?? [],location:job.location},candidates);
     return match ? [{ job_id: job.id, first_seen_at: job.first_seen_at, ...match }] : [];
   // Verified percentages first; «Por verificar» (no percentage) after them, newest first.
   }).sort((a, b) => (b.match_score ?? -1) - (a.match_score ?? -1) || b.first_seen_at.localeCompare(a.first_seen_at));
   const companyMap = new Map((companies as Company[] | null)?.map((company) => [company.id, company.name]) ?? []);
-  const jobMap = new Map((jobs as Job[] | null)?.map((job) => [job.id, job]) ?? []);
+  const jobMap = new Map([...(jobs as Job[] | null ?? []), ...(extra.data as Job[] | null ?? [])].map(job => [job.id, job]));
   const topMatches = matches.slice(0, 5).flatMap((match) => {
     const job = jobMap.get(match.job_id);
     if (!job) return [];
@@ -65,8 +70,7 @@ export default async function DashboardPage() {
   }) ?? [];
 
   const interviewCount = applications.filter((application) => application.status === "interview").length;
-  const appliedCount = applications.filter((application) => ["applied", "interview", "offer"].includes(application.status)).length;
-  const activeSources = (sources ?? []).filter((source) => source.status === "active" && source.slug === "greenhouse").length;
+  const appliedCount = applications.filter((application) => isActiveApplication(application.status)).length;
   const verified = matches.flatMap((match) => match.match_score === null ? [] : [match.match_score]);
   const bestMatch = verified.length ? Math.max(...verified) : null;
   const lastRun = runs?.[0] ?? null;
@@ -78,20 +82,20 @@ export default async function DashboardPage() {
         <Link href="/jobs" className="inline-flex items-center justify-center gap-2 rounded-xl bg-blue-700 px-5 py-3 text-sm font-semibold text-white shadow-sm hover:bg-blue-800 sm:rounded-md"><Icon name="search" className="text-[20px]" aria-hidden />{t("Buscar ofertas")}</Link>
       </section>
 
-      <DownloadAppCard qrSvg={qr.svg} installUrl={qr.url} />
+      <nav aria-label={t("Tu búsqueda paso a paso")} className="grid grid-cols-2 gap-3 sm:grid-cols-4">{[{href:"/jobs",label:"1. Busca ofertas"},{href:"/applications/inbox",label:"2. Prepara tu candidatura"},{href:"/applications",label:"3. Sigue tus candidaturas"},{href:"/responses",label:"4. Revisa las respuestas"}].map(step=><Link key={step.href} href={step.href} className="rounded-xl border border-slate-200 bg-white p-4 text-sm font-semibold text-blue-700 hover:bg-blue-50">{t(step.label)}</Link>)}</nav>
 
       <section className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-8">
         <div className="flex flex-wrap items-center justify-between gap-3"><h2 className="text-lg font-semibold sm:text-xl">{t("Mis tareas")}</h2><Link href="/alerts" className="text-sm font-semibold text-blue-700 hover:underline">{t("Todos mis avisos →")}</Link></div>
-        {due.length ? <ul className="mt-5 divide-y divide-slate-100">{due.slice(0, 5).map(item => <li key={item.id} className="flex flex-wrap items-center justify-between gap-3 py-4"><div><p className="font-medium">{t("Revisar seguimiento:")}{jobMap.get(item.job_id)?.position ?? t("Candidatura")}</p><p className="mt-1 text-sm text-slate-500">{item.timing === "today" ? t("Programado para hoy") : t("Fecha de seguimiento pasada")}</p></div><Link href="/applications" className="text-sm font-semibold text-blue-700 hover:underline">{t("Revisar →")}</Link></li>)}</ul> : <div className="flex flex-col items-center gap-3 py-10 text-center"><span className="flex h-16 w-16 items-center justify-center rounded-full bg-blue-50 text-blue-700"><Icon name="assignment" className="text-[32px]" aria-hidden /></span><h3 className="font-semibold">{t("No tienes seguimientos pendientes para hoy")}</h3><p className="max-w-lg text-sm leading-6 text-slate-500">{reminders.length ? `${reminders.length} · ${t("Seguimientos próximos en Avisos")}` : t("Cuando programes una fecha en Candidaturas, te mostraremos aquí los próximos pasos.")}</p></div>}
+        {due.length ? <ul className="mt-5 divide-y divide-slate-100">{due.slice(0, 5).map(item => <li key={item.id} className="flex flex-wrap items-center justify-between gap-3 py-4"><div><p className="font-medium">{t("Revisar seguimiento:")} {jobMap.get(item.job_id)?.position ?? t("Candidatura")}</p><p className="mt-1 text-sm text-slate-500">{item.timing === "today" ? t("Programado para hoy") : t("Fecha de seguimiento pasada")}</p></div><Link href={applicationHref(item.job_id)} className="text-sm font-semibold text-blue-700 hover:underline">{t("Revisar →")}</Link></li>)}</ul> : <div className="flex flex-col items-center gap-3 py-10 text-center"><span className="flex h-16 w-16 items-center justify-center rounded-full bg-blue-50 text-blue-700"><Icon name="assignment" className="text-[32px]" aria-hidden /></span><h3 className="font-semibold">{t("No tienes seguimientos pendientes para hoy")}</h3><p className="max-w-lg text-sm leading-6 text-slate-500">{reminders.length ? `${reminders.length} · ${t("Seguimientos próximos en Avisos")}` : t("Cuando programes una fecha en Candidaturas, te mostraremos aquí los próximos pasos.")}</p></div>}
         <div className="mt-5 grid grid-cols-2 gap-2 border-t border-slate-100 pt-5 sm:gap-3 xl:grid-cols-4">
           {[{href:"/profile/professional-profiles",label:"Mis perfiles",text:"Elige cómo presentarte a cada oferta",icon:"badge"},{href:"/profile/resumes",label:"Mis CVs",text:"Prepara y descarga tus versiones",icon:"description"},{href:"/applications",label:"Mis candidaturas",text:"Actualiza estados, fechas y notas",icon:"assignment"},{href:"/applications/inbox",label:"Bandeja de candidaturas",text:"CV y carta en el idioma de cada oferta, listos para aprobar",icon:"auto_awesome"}].map(item => <Link key={item.href} href={item.href} className="group flex flex-col gap-1 rounded-xl border border-slate-100 p-3 hover:border-blue-100 hover:bg-blue-50/40 sm:flex-row sm:items-start sm:gap-3 sm:border-transparent"><Icon name={item.icon} className="text-[22px] text-blue-700 sm:mt-1" aria-hidden /><span className="min-w-0"><span className="block text-sm font-semibold group-hover:text-blue-700">{t(item.label)}</span><span className="mt-1 hidden text-xs leading-5 text-slate-500 sm:block">{t(item.text)}</span></span></Link>)}
         </div>
       </section>
 
       <section className="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-5 [&>*:last-child]:col-span-2 sm:[&>*:last-child]:col-span-1">
-        <Metric value={matches.length} label={t("Compatibles verificadas")} />
+        <Metric value={verified.length} label={t("Con encaje calculado")} />
         <Metric value={bestMatch === null ? "—" : `${bestMatch}%`} label={t("Coincidencia de habilidades")} />
-        <Metric value={activeSources} label={t("Fuentes habilitadas")} />
+        <Metric value={matches.length - verified.length} label={t("Pendientes de analizar")} />
         <Metric value={appliedCount} label={t("En proceso")} />
         <Metric value={interviewCount} label={t("Entrevistas")} />
       </section>

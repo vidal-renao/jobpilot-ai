@@ -1,5 +1,6 @@
 "use server";
 import { revalidatePath } from "next/cache";
+import { correctJobIdentity } from "@/lib/domain/jobs/correct";
 import { decidePackage, preparePackage, saveLetter, setPackageContact } from "@/lib/domain/applications/package";
 import { actionErrorFromUnknown, actionOk, type ActionResult } from "@/lib/domain/shared/action-result";
 import { sendApplicationEmail } from "@/lib/domain/applications/send";
@@ -59,4 +60,9 @@ export async function updateContact(id: string, contact: { gender: "f" | "m" | "
 export async function sendApplication(id: string, input: { accountId: string; to: string; subject: string; body: string }): Promise<ActionResult<{ to: string; from: string }>> {
   try { const result = await sendApplicationEmail(id, input); refresh(id); return actionOk(result); }
   catch (error) { return actionErrorFromUnknown(error, "No se pudo enviar el correo."); }
+}
+
+export async function correctOffer(jobId: string, position: string, company: string): Promise<ActionResult<null>> {
+ try { await correctJobIdentity(jobId,position,company); revalidatePath("/applications/package", "layout"); refresh(); return actionOk(null); }
+ catch(error) { return actionErrorFromUnknown(error,"No se pudo corregir la oferta."); }
 }

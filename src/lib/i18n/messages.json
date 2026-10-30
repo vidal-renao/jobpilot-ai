@@ -1035,9 +1035,9 @@
     "es": "Revisar CV"
   },
   "Revisar candidatura": {
+    "es": "Revisar candidatura",
     "en": "Review application",
-    "de": "Bewerbung prüfen",
-    "es": "Revisar candidatura"
+    "de": "Bewerbung prüfen"
   },
   "Revisar los datos incluidos en este perfil": {
     "en": "Review data included in this profile",
@@ -2155,9 +2155,9 @@
     "es": "Microsoft no completó la conexión. Inténtalo de nuevo en unos minutos."
   },
   "Autorización caducada: vuelve a conectar": {
-    "en": "Authorisation expired: reconnect",
-    "de": "Autorisierung abgelaufen: erneut verbinden",
-    "es": "Autorización caducada: vuelve a conectar"
+    "es": "Autorización caducada: vuelve a conectar",
+    "en": "Authorization expired: reconnect",
+    "de": "Berechtigung abgelaufen: erneut verbinden"
   },
   "Última lectura": {
     "en": "Last read",
@@ -4968,5 +4968,385 @@
     "en": "The existing job could not be completed.",
     "de": "Die bestehende Stelle konnte nicht ergänzt werden.",
     "es": "No se pudo completar la oferta existente."
+  },
+  "Respuestas": {
+    "es": "Respuestas",
+    "en": "Replies",
+    "de": "Antworten"
+  },
+  "Tu búsqueda de empleo, organizada": {
+    "es": "Tu búsqueda de empleo, organizada",
+    "en": "Your job search, organised",
+    "de": "Deine Jobsuche, übersichtlich organisiert"
+  },
+  "Navegación pública": {
+    "es": "Navegación pública",
+    "en": "Public navigation",
+    "de": "Öffentliche Navigation"
+  },
+  "Encuentra oportunidades. Prepara tu candidatura. Sigue cada respuesta.": {
+    "es": "Encuentra oportunidades. Prepara tu candidatura. Sigue cada respuesta.",
+    "en": "Find opportunities. Prepare your application. Follow every reply.",
+    "de": "Finde Chancen. Bereite deine Bewerbung vor. Behalte jede Antwort im Blick."
+  },
+  "Tu experiencia, tus documentos y tus correos de empleo en un solo lugar. Tú revisas y decides qué enviar.": {
+    "es": "Tu experiencia, tus documentos y tus correos de empleo en un solo lugar. Tú revisas y decides qué enviar.",
+    "en": "Your experience, documents and job emails in one place. You review and decide what to send.",
+    "de": "Deine Erfahrung, Unterlagen und Bewerbungs-E-Mails an einem Ort. Du prüfst und entscheidest, was du sendest."
+  },
+  "Empezar con mi perfil": {
+    "es": "Empezar con mi perfil",
+    "en": "Start with my profile",
+    "de": "Mit meinem Profil beginnen"
+  },
+  "Outlook y Hotmail son opcionales. Ninguna candidatura se envía sin tu confirmación.": {
+    "es": "Outlook y Hotmail son opcionales. Ninguna candidatura se envía sin tu confirmación.",
+    "en": "Outlook and Hotmail are optional. Applications require your confirmation before sending.",
+    "de": "Outlook und Hotmail sind optional. Bewerbungen werden erst nach deiner Bestätigung gesendet."
+  },
+  "Ejemplo del recorrido": {
+    "es": "Ejemplo del recorrido",
+    "en": "Example journey",
+    "de": "Beispielablauf"
+  },
+  "1. Busca ofertas": {
+    "es": "1. Busca ofertas",
+    "en": "1. Find jobs",
+    "de": "1. Stellen finden"
+  },
+  "2. Prepara tu candidatura": {
+    "es": "2. Prepara tu candidatura",
+    "en": "2. Prepare your application",
+    "de": "2. Bewerbung vorbereiten"
+  },
+  "3. Sigue tus candidaturas": {
+    "es": "3. Sigue tus candidaturas",
+    "en": "3. Track applications",
+    "de": "3. Bewerbungen verfolgen"
+  },
+  "4. Revisa las respuestas": {
+    "es": "4. Revisa las respuestas",
+    "en": "4. Read replies",
+    "de": "4. Antworten lesen"
+  },
+  "Compara las ofertas con tus perfiles y revisa los requisitos pendientes.": {
+    "es": "Compara las ofertas con tus perfiles y revisa los requisitos pendientes.",
+    "en": "Compare jobs with your profiles and review missing requirements.",
+    "de": "Vergleiche Stellen mit deinen Profilen und prüfe fehlende Anforderungen."
+  },
+  "Revisa el CV, adapta la carta y confirma los datos antes de enviar.": {
+    "es": "Revisa el CV, adapta la carta y confirma los datos antes de enviar.",
+    "en": "Review your CV, adapt the letter and confirm the details before sending.",
+    "de": "Prüfe deinen Lebenslauf, passe das Anschreiben an und bestätige die Angaben vor dem Versand."
+  },
+  "Guarda el envío, consulta las respuestas y prepara el siguiente paso.": {
+    "es": "Guarda el envío, consulta las respuestas y prepara el siguiente paso.",
+    "en": "Record the application, read replies and plan the next step.",
+    "de": "Erfasse den Versand, lies Antworten und plane den nächsten Schritt."
+  },
+  "Una trayectoria, varios perfiles": {
+    "es": "Una trayectoria, varios perfiles",
+    "en": "One career, several profiles",
+    "de": "Eine Laufbahn, mehrere Profile"
+  },
+  "Usa los mismos datos profesionales para presentarte a distintos puestos.": {
+    "es": "Usa los mismos datos profesionales para presentarte a distintos puestos.",
+    "en": "Use the same career facts to apply for different roles.",
+    "de": "Verwende dieselben beruflichen Angaben für verschiedene Stellen."
+  },
+  "Documentos que puedes revisar": {
+    "es": "Documentos que puedes revisar",
+    "en": "Documents you can review",
+    "de": "Unterlagen zum Prüfen"
+  },
+  "CV y carta en alemán, inglés o español, basados en los datos que has aportado.": {
+    "es": "CV y carta en alemán, inglés o español, basados en los datos que has aportado.",
+    "en": "CV and cover letter in German, English or Spanish, based on your own information.",
+    "de": "Lebenslauf und Anschreiben auf Deutsch, Englisch oder Spanisch, basierend auf deinen Angaben."
+  },
+  "Conecta Outlook o Hotmail para reunir invitaciones, rechazos y confirmaciones.": {
+    "es": "Conecta Outlook o Hotmail para reunir invitaciones, rechazos y confirmaciones.",
+    "en": "Connect Outlook or Hotmail to collect invitations, rejections and confirmations.",
+    "de": "Verbinde Outlook oder Hotmail, um Einladungen, Absagen und Bestätigungen zu sammeln."
+  },
+  "Tú mantienes el control": {
+    "es": "Tú mantienes el control",
+    "en": "You stay in control",
+    "de": "Du behältst die Kontrolle"
+  },
+  "Las coincidencias de habilidades orientan tu búsqueda; no garantizan una entrevista. Revisa los documentos y confirma la vigencia de cada oferta en su fuente original.": {
+    "es": "Las coincidencias de habilidades orientan tu búsqueda; no garantizan una entrevista. Revisa los documentos y confirma la vigencia de cada oferta en su fuente original.",
+    "en": "Skill matches guide your search; they do not guarantee an interview. Review documents and check each vacancy at its original source.",
+    "de": "Kompetenzabgleiche helfen bei der Suche, garantieren aber kein Vorstellungsgespräch. Prüfe die Unterlagen und die Aktualität jeder Stelle an der Originalquelle."
+  },
+  "Contacto": {
+    "es": "Contacto",
+    "en": "Contact",
+    "de": "Kontakt"
+  },
+  "Tu búsqueda / Respuestas": {
+    "es": "Tu búsqueda / Respuestas",
+    "en": "Your search / Replies",
+    "de": "Deine Suche / Antworten"
+  },
+  "Las empresas te responden aquí": {
+    "es": "Las empresas te responden aquí",
+    "en": "Employer replies, all here",
+    "de": "Hier antworten dir Unternehmen"
+  },
+  "Invitaciones, rechazos y confirmaciones, junto a la candidatura a la que pertenecen.": {
+    "es": "Invitaciones, rechazos y confirmaciones, junto a la candidatura a la que pertenecen.",
+    "en": "Invitations, rejections and confirmations, linked to the relevant application.",
+    "de": "Einladungen, Absagen und Bestätigungen, der jeweiligen Bewerbung zugeordnet."
+  },
+  "Cuentas conectadas": {
+    "es": "Cuentas conectadas",
+    "en": "Connected accounts",
+    "de": "Verbundene Konten"
+  },
+  "La última lectura tuvo un error": {
+    "es": "La última lectura tuvo un error",
+    "en": "The last sync encountered an error",
+    "de": "Bei der letzten Synchronisierung ist ein Fehler aufgetreten"
+  },
+  "Conectada": {
+    "es": "Conectada",
+    "en": "Connected",
+    "de": "Verbunden"
+  },
+  "Invitación a entrevista": {
+    "es": "Invitación a entrevista",
+    "en": "Interview invitation",
+    "de": "Einladung zum Vorstellungsgespräch"
+  },
+  "Candidatura recibida": {
+    "es": "Candidatura recibida",
+    "en": "Application received",
+    "de": "Bewerbung eingegangen"
+  },
+  "Respuesta negativa": {
+    "es": "Respuesta negativa",
+    "en": "Rejection",
+    "de": "Absage"
+  },
+  "Candidatura enviada": {
+    "es": "Candidatura enviada",
+    "en": "Application sent",
+    "de": "Bewerbung versendet"
+  },
+  "Se muestran hasta 200 mensajes detectados. Si no podemos identificar la candidatura con claridad, no cambiamos su estado. Revisa también tu correo original.": {
+    "es": "Se muestran hasta 200 mensajes detectados. Si no podemos identificar la candidatura con claridad, no cambiamos su estado. Revisa también tu correo original.",
+    "en": "Up to 200 detected messages are shown. Unclear matches do not change application status. Also check your original mailbox.",
+    "de": "Bis zu 200 erkannte Nachrichten werden angezeigt. Bei unklarer Zuordnung bleibt der Bewerbungsstatus unverändert. Prüfe auch dein ursprüngliches Postfach."
+  },
+  "Tipo de respuesta": {
+    "es": "Tipo de respuesta",
+    "en": "Reply type",
+    "de": "Art der Antwort"
+  },
+  "Cuenta de origen": {
+    "es": "Cuenta de origen",
+    "en": "Source account",
+    "de": "Ursprungskonto"
+  },
+  "Filtrar": {
+    "es": "Filtrar",
+    "en": "Filter",
+    "de": "Filtern"
+  },
+  "Respuestas de empresas": {
+    "es": "Respuestas de empresas",
+    "en": "Employer replies",
+    "de": "Antworten von Unternehmen"
+  },
+  "Leer mensaje": {
+    "es": "Leer mensaje",
+    "en": "Read message",
+    "de": "Nachricht lesen"
+  },
+  "Este registro solo conserva el tipo de respuesta. Activa la copia de texto para importar los mensajes disponibles.": {
+    "es": "Este registro solo conserva el tipo de respuesta. Activa la copia de texto para importar los mensajes disponibles.",
+    "en": "This record only stores the reply type. Enable text copies to import available messages.",
+    "de": "Dieser Eintrag enthält nur die Art der Antwort. Aktiviere Textkopien, um verfügbare Nachrichten zu importieren."
+  },
+  "Abrir correo original": {
+    "es": "Abrir correo original",
+    "en": "Open original email",
+    "de": "Original-E-Mail öffnen"
+  },
+  "Todavía no hay respuestas detectadas": {
+    "es": "Todavía no hay respuestas detectadas",
+    "en": "No replies detected yet",
+    "de": "Noch keine Antworten erkannt"
+  },
+  "Conecta tu correo y actualiza la lectura. Las respuestas se vinculan solo a las candidaturas que has registrado.": {
+    "es": "Conecta tu correo y actualiza la lectura. Las respuestas se vinculan solo a las candidaturas que has registrado.",
+    "en": "Connect your mailbox and refresh. Replies are linked only to applications you have recorded.",
+    "de": "Verbinde dein Postfach und aktualisiere es. Antworten werden nur erfassten Bewerbungen zugeordnet."
+  },
+  "Alguna cuenta no se ha podido leer. Revisa su conexión.": {
+    "es": "Alguna cuenta no se ha podido leer. Revisa su conexión.",
+    "en": "An account could not be read. Check its connection.",
+    "de": "Ein Konto konnte nicht gelesen werden. Prüfe die Verbindung."
+  },
+  "respuestas nuevas": {
+    "es": "respuestas nuevas",
+    "en": "new replies",
+    "de": "neue Antworten"
+  },
+  "No se pudo guardar la preferencia.": {
+    "es": "No se pudo guardar la preferencia.",
+    "en": "Could not save the preference.",
+    "de": "Die Einstellung konnte nicht gespeichert werden."
+  },
+  "Tus respuestas de Outlook y Hotmail": {
+    "es": "Tus respuestas de Outlook y Hotmail",
+    "en": "Your Outlook and Hotmail replies",
+    "de": "Deine Antworten aus Outlook und Hotmail"
+  },
+  "Importa el asunto y el texto de los correos relacionados con tus candidaturas. Solo tú puedes consultarlos. No se copian adjuntos ni se envían respuestas automáticamente.": {
+    "es": "Importa el asunto y el texto de los correos relacionados con tus candidaturas. Solo tú puedes consultarlos. No se copian adjuntos ni se envían respuestas automáticamente.",
+    "en": "Import the subject and text of emails related to your applications. Only you can read them. Attachments are not copied and replies are not sent automatically.",
+    "de": "Importiere Betreff und Text von E-Mails zu deinen Bewerbungen. Nur du kannst sie lesen. Anhänge werden nicht kopiert und Antworten nicht automatisch gesendet."
+  },
+  "Lectura diaria y cada cinco minutos mientras esta pantalla esté abierta. No es una conexión en tiempo real.": {
+    "es": "Lectura diaria y cada cinco minutos mientras esta pantalla esté abierta. No es una conexión en tiempo real.",
+    "en": "Checked daily and every five minutes while this screen is open. This is not a real-time connection.",
+    "de": "Tägliche Prüfung und alle fünf Minuten, solange diese Seite geöffnet ist. Keine Echtzeitverbindung."
+  },
+  "Dejar de copiar contenido nuevo": {
+    "es": "Dejar de copiar contenido nuevo",
+    "en": "Stop copying new content",
+    "de": "Neue Textkopien deaktivieren"
+  },
+  "Activar respuestas con texto": {
+    "es": "Activar respuestas con texto",
+    "en": "Enable replies with text",
+    "de": "Antworten mit Text aktivieren"
+  },
+  "Actualizar respuestas": {
+    "es": "Actualizar respuestas",
+    "en": "Refresh replies",
+    "de": "Antworten aktualisieren"
+  },
+  "Gestionar cuentas": {
+    "es": "Gestionar cuentas",
+    "en": "Manage accounts",
+    "de": "Konten verwalten"
+  },
+  "Pasos de la candidatura": {
+    "es": "Pasos de la candidatura",
+    "en": "Application steps",
+    "de": "Bewerbungsschritte"
+  },
+  "1. Revisa la oferta": {
+    "es": "1. Revisa la oferta",
+    "en": "1. Review the job",
+    "de": "1. Stelle prüfen"
+  },
+  "2. Revisa tus documentos": {
+    "es": "2. Revisa tus documentos",
+    "en": "2. Review your documents",
+    "de": "2. Unterlagen prüfen"
+  },
+  "3. Confirma el envío": {
+    "es": "3. Confirma el envío",
+    "en": "3. Confirm sending",
+    "de": "3. Versand bestätigen"
+  },
+  "Corrige los datos de esta oferta": {
+    "es": "Corrige los datos de esta oferta",
+    "en": "Correct this vacancy's details",
+    "de": "Angaben dieser Stelle korrigieren"
+  },
+  "El título o la empresa parecen un encabezado de la página. Revisa el anuncio original antes de usar estos documentos.": {
+    "es": "El título o la empresa parecen un encabezado de la página. Revisa el anuncio original antes de usar estos documentos.",
+    "en": "The title or employer appears to be a page heading. Check the original ad before using these documents.",
+    "de": "Der Titel oder Arbeitgeber scheint eine Seitenüberschrift zu sein. Prüfe die Originalanzeige, bevor du diese Unterlagen verwendest."
+  },
+  "Datos corregidos. Regenera los documentos para actualizar el puesto y la empresa.": {
+    "es": "Datos corregidos. Regenera los documentos para actualizar el puesto y la empresa.",
+    "en": "Details corrected. Regenerate the documents to update the role and employer.",
+    "de": "Angaben korrigiert. Erstelle die Unterlagen neu, um Stelle und Arbeitgeber zu aktualisieren."
+  },
+  "Guardar datos de la oferta": {
+    "es": "Guardar datos de la oferta",
+    "en": "Save vacancy details",
+    "de": "Stellenangaben speichern"
+  },
+  "Volver a las ofertas": {
+    "es": "Volver a las ofertas",
+    "en": "Back to jobs",
+    "de": "Zurück zu den Stellen"
+  },
+  "Corrige la oferta y regenera los documentos antes de enviar.": {
+    "es": "Corrige la oferta y regenera los documentos antes de enviar.",
+    "en": "Correct the vacancy and regenerate documents before sending.",
+    "de": "Korrigiere die Stelle und erstelle die Unterlagen vor dem Versand neu."
+  },
+  "Regenera los documentos tras corregir la oferta.": {
+    "es": "Regenera los documentos tras corregir la oferta.",
+    "en": "Regenerate documents after correcting the vacancy.",
+    "de": "Erstelle nach der Stellenkorrektur die Unterlagen neu."
+  },
+  "Tu búsqueda paso a paso": {
+    "es": "Tu búsqueda paso a paso",
+    "en": "Your search step by step",
+    "de": "Deine Suche Schritt für Schritt"
+  },
+  "Con encaje calculado": {
+    "es": "Con encaje calculado",
+    "en": "With calculated match",
+    "de": "Mit berechnetem Abgleich"
+  },
+  "Pendientes de analizar": {
+    "es": "Pendientes de analizar",
+    "en": "Awaiting analysis",
+    "de": "Noch zu analysieren"
+  },
+  "En proceso en este radar": {
+    "es": "En proceso en este radar",
+    "en": "In progress in this radar",
+    "de": "In Bearbeitung in diesem Radar"
+  },
+  "Ofertas para revisar": {
+    "es": "Ofertas para revisar",
+    "en": "Jobs to review",
+    "de": "Stellen zum Prüfen"
+  },
+  "Coinciden o están por analizar": {
+    "es": "Coinciden o están por analizar",
+    "en": "Matched or awaiting analysis",
+    "de": "Passend oder noch zu analysieren"
+  },
+  "Outlook y Hotmail": {
+    "es": "Outlook y Hotmail",
+    "en": "Outlook and Hotmail",
+    "de": "Outlook und Hotmail"
+  },
+  "Ver respuestas de empresas": {
+    "es": "Ver respuestas de empresas",
+    "en": "View employer replies",
+    "de": "Unternehmensantworten ansehen"
+  },
+  "Prepara tu próxima candidatura": {
+    "es": "Prepara tu próxima candidatura",
+    "en": "Prepare your next application",
+    "de": "Bereite deine nächste Bewerbung vor"
+  },
+  "Perfiles comparados": {
+    "es": "Perfiles comparados",
+    "en": "Profiles compared",
+    "de": "Verglichene Profile"
+  },
+  "punto": {
+    "es": "punto",
+    "en": "point",
+    "de": "Punkt"
+  },
+  "Volver al acceso con Google, GitHub o contraseña": {
+    "es": "Volver al acceso con Google, GitHub o contraseña",
+    "en": "Back to Google, GitHub or password sign-in",
+    "de": "Zurück zur Anmeldung mit Google, GitHub oder Passwort"
   }
 }

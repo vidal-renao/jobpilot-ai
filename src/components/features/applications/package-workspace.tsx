@@ -9,7 +9,8 @@ import type { ApplicationPackage } from "@/lib/domain/applications/package";
 import type { Letter } from "@/lib/domain/applications/letter";
 import type { SendOptions } from "@/lib/domain/applications/send";
 import { SendPanel } from "./send-panel";
-import { rebuildApplication, restoreApplication, updateContact, updateLetter } from "@/app/(dashboard)/applications/package-actions";
+import { STALE_DOCUMENTS, postingIssues } from "@/lib/domain/jobs/quality";
+import { correctOffer, rebuildApplication, restoreApplication, updateContact, updateLetter } from "@/app/(dashboard)/applications/package-actions";
 
 const LOCALES = [{ value: "de", label: "Deutsch" }, { value: "en", label: "English" }, { value: "es", label: "Español" }] as const;
 const DETECTED: Record<string, string> = { de: "alemán", en: "inglés", es: "español", fr: "francés (documentos en inglés)", it: "italiano (documentos en inglés)" };
@@ -30,6 +31,9 @@ export function PackageWorkspace({ pkg, profiles, sendOptions }: { pkg: Applicat
   const draft = pkg.status === "draft";
   // Sent outside this package (tracker, mailbox, portal): nothing left to confirm or discard.
   const applied = ["applied", "interview", "rejected", "offer"].includes(pkg.application?.status ?? "");
+  const [position, setPosition] = useState(pkg.job.position);
+  const [company, setCompany] = useState(pkg.job.company ?? "");
+  const identityIssues = postingIssues(pkg.job);
   const dirty = JSON.stringify(letter) !== JSON.stringify(pkg.letter);
   const optionsChanged = locale !== pkg.locale || profileId !== pkg.profileId;
 
@@ -59,6 +63,10 @@ export function PackageWorkspace({ pkg, profiles, sendOptions }: { pkg: Applicat
         </div>
       </header>
 
+      <ol aria-label={t("Pasos de la candidatura")} className="grid grid-cols-3 gap-2 text-center text-sm"><li className="rounded-xl bg-blue-50 p-3 font-semibold text-blue-800">{t("1. Revisa la oferta")}</li><li className="rounded-xl bg-blue-50 p-3 font-semibold text-blue-800">{t("2. Revisa tus documentos")}</li><li className="rounded-xl bg-blue-50 p-3 font-semibold text-blue-800">{t("3. Confirma el envío")}</li></ol>
+      {identityIssues.length > 0 && <Card><h2 className="font-semibold text-amber-900">{t("Corrige los datos de esta oferta")}</h2><p className="mt-2 text-sm">{t("El título o la empresa parecen un encabezado de la página. Revisa el anuncio original antes de usar estos documentos.")}</p>
+      {pkg.job.owned && draft && !applied ? <div className="mt-4 flex flex-col gap-3"><label className="text-sm">{t("Puesto")}<input className="mt-1 block w-full rounded-lg border p-3" value={position} maxLength={200} onChange={e=>setPosition(e.target.value)}/></label><label className="text-sm">{t("Empresa")}<input className="mt-1 block w-full rounded-lg border p-3" value={company} maxLength={300} onChange={e=>setCompany(e.target.value)}/></label><Button disabled={pending || postingIssues({position,company}).length>0} onClick={()=>run(()=>correctOffer(pkg.jobId,position,company),t("Datos corregidos. Regenera los documentos para actualizar el puesto y la empresa."))}>{t("Guardar datos de la oferta")}</Button></div> : <Link href="/jobs" className="mt-3 inline-block underline">{t("Volver a las ofertas")}</Link>}</Card>}
+
       {pkg.gaps.length > 0 && (
         <Card>
           <p className="font-semibold text-on-surface">{t("Revisa antes de enviar")}</p>
@@ -78,7 +86,7 @@ export function PackageWorkspace({ pkg, profiles, sendOptions }: { pkg: Applicat
               {profiles.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
             </select>
           </label>
-          <Button variant="secondary" disabled={!draft || pending} onClick={() => run(() => rebuildApplication(pkg.jobId, { locale, profileId, resetLetter: optionsChanged }), t("Documentos regenerados con tus datos actuales."))}>
+          <Button variant="secondary" disabled={!draft || pending || identityIssues.length > 0} onClick={() => run(() => rebuildApplication(pkg.jobId, { locale, profileId, resetLetter: optionsChanged }), t("Documentos regenerados con tus datos actuales."))}>
             {optionsChanged ? t("Aplicar y regenerar") : t("Regenerar con mis datos actuales")}
           </Button>
         </div>
@@ -182,7 +190,7 @@ export function PackageWorkspace({ pkg, profiles, sendOptions }: { pkg: Applicat
                 {pkg.application?.status === "applied" && <ReopenControl pending={pending} t={t} onConfirm={reopen} />}
               </div>
             ) : (
-              <SendPanel packageId={pkg.id} jobUrl={pkg.job.url} options={sendOptions} letterDirty={dirty} />
+              identityIssues.length || pkg.gaps.includes(STALE_DOCUMENTS) ? <p role="alert" className="text-amber-800">{t("Corrige la oferta y regenera los documentos antes de enviar.")}</p> : <SendPanel packageId={pkg.id} jobUrl={pkg.job.url} options={sendOptions} letterDirty={dirty} />
             )}
           </div>
         ) : (

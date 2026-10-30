@@ -51,7 +51,7 @@ export default function ForgotPasswordPage() {
         <h1 className="text-headline-md font-semibold text-on-surface">{t("Recover JobPilot AI")}</h1>
         <p className="mt-1 text-body-sm text-on-surface-variant">{t("Send a secure recovery link to your email.")}</p>
         <p className="mt-4 text-body-sm">{t("Esta contraseña pertenece a una cuenta compartida. Cambiarla también afecta a otras aplicaciones que usan la misma cuenta.")}</p>
-        <Link href="/login" className="mt-3 block text-secondary underline">{t("Entrar con enlace por correo sin cambiar la contraseña")}</Link>
+        <Link href="/login" className="mt-3 block text-secondary underline">{t("Volver al acceso con Google, GitHub o contraseña")}</Link>
         <form onSubmit={submit} className="mt-6 flex flex-col gap-4">
           <Input
             id="email"

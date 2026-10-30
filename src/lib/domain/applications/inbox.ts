@@ -1,4 +1,6 @@
 import "server-only";
+import { postingIssues } from "@/lib/domain/jobs/quality";
+import { effectivePackageStatus } from "./state";
 import { createClient } from "@/lib/supabase/server";
 import { requireUserId } from "@/lib/domain/shared/auth-context";
 import { DomainError } from "@/lib/domain/shared/errors";
@@ -51,7 +53,7 @@ export async function loadInbox(now = Date.now()) {
   const unique = scored.filter(({ job }) => { const key = sameVacancy(job); if (seen.has(key)) return false; seen.add(key); return true; }).slice(0, 25);
 
   let autoLeft: number = AUTO_PREPARE.perVisit;
-  const candidates: InboxCandidate[] = unique.map(({ job, match, score }) => {
+  const candidates: InboxCandidate[] = unique.filter(({job}) => postingIssues({position:job.position,company:companyName(job.company_id)}).length === 0).map(({ job, match, score }) => {
     const fresh = now - new Date(job.first_seen_at).getTime() <= AUTO_PREPARE.maxAgeHours * 3_600_000;
     const auto = fresh && score >= AUTO_PREPARE.minScore && autoLeft > 0;
     if (auto) autoLeft--;
@@ -61,11 +63,13 @@ export async function loadInbox(now = Date.now()) {
     const job = jobById.get(p.job_id);
     return { id: p.id, jobId: p.job_id, position: job?.position ?? "Oferta", company: companyName(job?.company_id), locale: p.locale, gaps: Array.isArray(p.gaps) ? p.gaps.length : 0, status: p.status, updatedAt: p.updated_at, url: job?.verified_url ?? null };
   };
+  const appStatus = new Map((applicationsResult.data ?? []).map(a => [a.job_id as string, a.status as string]));
+  const resolved = packages.map(p => ({...p, status: effectivePackageStatus(p.status, appStatus.get(p.job_id))}));
   const recentCutoff = now - 14 * 86_400_000;
   return {
     profileName: candidatesByProfile.map((candidate) => candidate.profile.name).join(" + ") || null,
-    drafts: packages.filter((p) => p.status === "draft").map(toPackage),
-    decided: packages.filter((p) => p.status !== "draft" && new Date(p.updated_at).getTime() >= recentCutoff).map(toPackage),
+    drafts: resolved.filter((p) => p.status === "draft").map(toPackage),
+    decided: resolved.filter((p) => p.status !== "draft" && new Date(p.updated_at).getTime() >= recentCutoff).map(toPackage),
     candidates,
   };
 }

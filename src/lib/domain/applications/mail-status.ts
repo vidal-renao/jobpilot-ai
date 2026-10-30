@@ -12,6 +12,7 @@ export interface TrackedApplication {
   status: string;
   company: string;
   jobUrl: string | null;
+  position?: string;
 }
 
 export interface MailInput {
@@ -25,13 +26,16 @@ export interface MailInput {
 const REJECTED = [
   /\babsage\b/i, /leider (?:müssen|können|haben) wir/i, /nicht (?:weiter )?berücksichtig/i, /anderen? (?:kandidat|bewerber)/i,
   /für (?:eine?n? )?andere[nr]? (?:kandidat|bewerber|person)/i, /nicht in die engere auswahl/i, /(?:stelle|position) (?:wurde |ist )?(?:bereits )?(?:anderweitig )?besetzt/i,
-  /\bunfortunately\b/i, /not (?:to )?(?:move|moving|proceed|proceeding) forward/i, /decided to (?:pursue|proceed with) other/i, /position has been filled/i,
-  /\blamentablemente\b/i, /no (?:podemos|vamos a) (?:continuar|seguir)/i, /\bmalheureusement\b/i,
+  /unfortunately.{0,100}(?:application|candidate|position|proceed|offer)/i, /not (?:to )?(?:move|moving|proceed|proceeding) forward/i, /decided to (?:pursue|proceed with) other/i, /position has been filled/i,
+  /lamentablemente.{0,100}(?:candidatura|selecci[oó]n|puesto|continuar)/i, /no (?:podemos|vamos a) (?:continuar|seguir)/i, /no ha(?:s)? sido seleccionad[oa]|hemos (?:elegido|seleccionado) (?:a )?otr[oa]/i, /malheureusement.{0,100}(?:candidature|poste|retenu|suite)/i,
 ];
 const INTERVIEW = [
   /einladung (?:zu(?:m)? )?(?:einem |einem persönlichen )?(?:vorstellungs)?gespräch/i, /\bvorstellungsgespräch\b/i, /\binterview\b.{0,40}\b(?:einladen|einladung|termin|invite|invitation|schedule)/i,
   /(?:invite|invitation) you to (?:an? )?(?:interview|call|meeting)/i, /schedule (?:an? )?(?:interview|call)/i, /persönlich kennen ?(?:zu )?lernen/i,
-  /\bentrevista\b/i, /\bentretien\b/i,
+  /(?:invit|concert|agend|program|coordinar|propon).{0,80}entrevista|entrevista.{0,60}(?:invitaci[oó]n|fecha|disponibilidad)/i,
+  /(?:invit|propos|organis).{0,70}entretien/i,
+  /(?:have|having|reviewed|seen).{0,30}(?:cv|resume).{0,80}(?:invite|meet|discuss)/i,
+  /(?:he|hemos) (?:visto|revisado).{0,30}(?:cv|curr[ií]culum).{0,120}(?:invit|entrevista|conocerte)/i,
 ];
 const RECEIVED = [
   /eingangsbestätigung/i, /bewerbung (?:ist )?(?:bei uns )?(?:gut )?(?:erhalten|eingegangen)/i, /(?:vielen )?dank für (?:ihre|deine) bewerbung/i,
@@ -41,7 +45,9 @@ const APPLICATION_SUBJECT = /\b(bewerbung|application|candidatura|candidature|mo
 
 /** Classifies a reply from an employer. Returns null when it is not clearly one of the three kinds. */
 export function classifyReply(subject: string, html: string): Exclude<MailEventKind, "sent"> | null {
-  const body = `${subject}\n${plainText(html).slice(0, 8000)}`;
+  const current = html.split(/<blockquote\b|<div[^>]+(?:id|class)=["'][^"']*(?:divRplyFwdMsg|gmail_quote)/i)[0];
+  const visible = plainText(current.split(/(?:\r?\n)(?:From:|Von:|De:|On .+wrote:|Am .+schrieb)/i)[0]);
+  const body = `${subject}\n${visible.slice(0, 8000)}`;
   if (REJECTED.some((pattern) => pattern.test(body))) return "rejected";
   if (INTERVIEW.some((pattern) => pattern.test(body))) return "interview";
   if (RECEIVED.some((pattern) => pattern.test(body))) return "received";
@@ -55,6 +61,8 @@ export function companyTokens(company: string): string[] {
   const normalized = company.toLowerCase().normalize("NFKD").replace(/[̀-ͯ]/g, "").replace(/\(.*?\)/g, " ").replace(LEGAL, " ");
   return [...new Set(normalized.split(/[^a-z0-9]+/).filter((token) => token.length >= 4))];
 }
+
+const normalizeMailText = (value: string) => value.toLowerCase().normalize("NFKD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9]+/g," ").trim();
 
 const domainOf = (address: string) => address.split("@")[1]?.toLowerCase() ?? "";
 const hostOf = (url: string | null) => { try { return url ? new URL(url).hostname.replace(/^www\./, "").toLowerCase() : ""; } catch { return ""; } };
@@ -76,7 +84,15 @@ export function matchApplication(message: MailInput, applications: TrackedApplic
     const subjectHit = tokens.some((token) => new RegExp(`(?:^|[^a-z0-9])${token}(?:$|[^a-z0-9])`).test(subject));
     return domainHit || subjectHit;
   });
-  return hits.length === 1 ? hits[0] : null;
+  if (hits.length === 1) return hits[0];
+  if (!hits.length) return null;
+  const content = normalizeMailText(message.subject + " " + plainText(message.html).slice(0, 4000));
+  const ranked = hits.map(application => {
+    const tokens = normalizeMailText(application.position ?? "").split(" ").filter(token => token.length >= 3 && !["the","and","und","der","die","das","all","with","for"].includes(token));
+    const found = tokens.filter(token => content.split(" ").includes(token)).length;
+    return {application, score: tokens.length >= 2 && found >= 2 ? found / tokens.length : 0};
+  }).sort((a,b) => b.score-a.score);
+  return ranked[0].score >= 0.6 && ranked[0].score > (ranked[1]?.score ?? 0) ? ranked[0].application : null;
 }
 
 /** Detects one event in a message: an application the user sent, or an employer reply. */

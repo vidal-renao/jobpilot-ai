@@ -22,8 +22,9 @@ export async function POST() {
     const totals = result.connections.reduce((acc, c) => ({
       alerts: acc.alerts + ("alerts" in c ? c.alerts ?? 0 : 0),
       written: acc.written + ("written" in c ? c.written ?? 0 : 0),
+      events: acc.events + ("events" in c ? (c.events ?? 0) + (c.backfilled ?? 0) : 0),
       errors: acc.errors + ("error" in c ? 1 : 0),
-    }), { alerts: 0, written: 0, errors: 0 });
+    }), { alerts: 0, written: 0, errors: 0, events: 0 });
     return NextResponse.json(totals, { headers: { "Cache-Control": "no-store" } });
   } catch {
     return NextResponse.json({ error: "No se pudo leer el correo. Inténtalo más tarde." }, { status: 503 });

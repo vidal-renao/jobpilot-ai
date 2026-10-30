@@ -1,4 +1,5 @@
 import "server-only";
+import { STALE_DOCUMENTS, postingIssues } from "@/lib/domain/jobs/quality";
 import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
@@ -66,6 +67,9 @@ export async function sendApplicationEmail(packageId: string, input: unknown) {
   if (!pkg) throw validation("Candidatura no disponible.");
   if (pkg.status !== "draft") throw validation("Esta candidatura ya está enviada o descartada.");
   if (isSentApplication(pkg.application?.status)) throw validation("Esta oferta ya está aplicada.");
+  if (pkg.gaps.includes(STALE_DOCUMENTS)) throw validation(STALE_DOCUMENTS);
+  const issues = postingIssues(pkg.job);
+  if (issues.length) throw validation(issues.join(" "));
 
   const photo = await loadPhoto(pkg.cv.person.photoUrl);
   const recipient = { company: pkg.job.company, location: pkg.job.location, contact: pkg.contact };

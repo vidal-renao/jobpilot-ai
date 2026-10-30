@@ -10,7 +10,8 @@ type Job = { id: string; company_id: string; position: string; location: string;
 
 export const revalidate = 60;
 
-export default async function ApplicationsPage() {
+export default async function ApplicationsPage({ searchParams }: { searchParams: Promise<{application?: string}> }) {
+  const focusJobId = (await searchParams).application;
   const supabase = await createClient();
   const user = await getSessionUser();
 
@@ -61,6 +62,6 @@ export default async function ApplicationsPage() {
   return <div className="flex flex-col gap-4">
     <Link href="/applications/inbox" className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-blue-200 bg-blue-50 p-4 text-sm text-blue-900 hover:bg-blue-100"><span className="font-semibold">{t("Bandeja de candidaturas")}</span><span>{t("CV y carta en el idioma de cada oferta, listos para aprobar")} →</span></Link>
     <AddJobLink />
-    <ApplicationsTracker items={items} />
+    <ApplicationsTracker items={items} focusJobId={focusJobId} />
   </div>;
 }

@@ -25,3 +25,6 @@ Avisos reads only the authenticated user's saved follow-up dates. It distinguish
 ## Verification
 
 Navigation destination parity; follow-up timezone and status tests; keyboard account disclosure and profile selection tests; full lint, type check, unit suite and production build. Desktop/mobile browser verification after deployment. The independent pending PDF entry-pagination and timezone refinements are retained in this release.
+
+## Revised candidate journey (2026-10-30)
+Home → job radar → application preparation → tracker → /responses. Home reminders and response cards link to /applications?application=<job UUID>; the tracker opens the corresponding status group and scrolls to that application. Sent tracker records override stale draft package labels in the preparation inbox. Exact canonical vacancy URLs are deduplicated for display without deleting stored history. Radar counts are explicitly scoped to that radar. Missing calculated matches are labelled pending analysis, not compatible.

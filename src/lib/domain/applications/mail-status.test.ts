@@ -70,3 +70,21 @@ describe("nextStatus", () => {
     expect(nextStatus("rejected", "interview")).toBeNull();
   });
 });
+
+describe("reply precision",()=>{
+ it("recognises the requested CV invitation wording",()=>{expect(classifyReply("Tu candidatura","He visto tu CV y nos gustaría enviarte una invitación para conocerte.")).toBe("interview");});
+ it("does not turn a delayed interview into a rejection",()=>{
+  expect(classifyReply("Interview invitation","Unfortunately the interviewer is unavailable. We invite you to an interview on Friday.")).toBe("interview");
+ });
+ it("ignores hypothetical interviews in acknowledgements",()=>{
+  expect(classifyReply("Candidatura recibida","Hemos recibido tu candidatura. Si avanzas, te contactaremos para una entrevista.")).toBe("received");
+ });
+ it("resolves two jobs at one employer only when the role is clear",()=>{
+  const roles=[{jobId:"a",status:"applied",company:"Example Tech AG",jobUrl:null,position:"IT Support Engineer"},{jobId:"b",status:"applied",company:"Example Tech AG",jobUrl:null,position:"Software Developer"}];
+  expect(matchApplication({from:"hr@example-tech.test",to:[],subject:"IT Support Engineer – application update",html:""},roles,"from")?.jobId).toBe("a");
+  expect(matchApplication({from:"hr@example-tech.test",to:[],subject:"Application update",html:""},roles,"from")).toBeNull();
+ });
+ it("does not classify a quoted old rejection as the current reply",()=>{
+  expect(classifyReply("Interview invitation",'<p>We invite you to an interview.</p><blockquote>Unfortunately we rejected your application.</blockquote>')).toBe("interview");
+ });
+});
