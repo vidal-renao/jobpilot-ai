@@ -5418,5 +5418,15 @@
     "es": "Si falta la candidatura, añádela en Candidaturas",
     "en": "If the application is missing, add it in Applications",
     "de": "Fehlt die Bewerbung, erfasse sie unter Bewerbungen"
+  },
+  "Revisar vinculación": {
+    "es": "Revisar vinculación",
+    "en": "Review link",
+    "de": "Zuordnung prüfen"
+  },
+  "Puedes confirmar o corregir la candidatura y el tipo de respuesta después de leer el mensaje. El estado se revisa por separado en Candidaturas.": {
+    "es": "Puedes confirmar o corregir la candidatura y el tipo de respuesta después de leer el mensaje. El estado se revisa por separado en Candidaturas.",
+    "en": "After reading the message, you can confirm or correct its application and reply type. Review the application status separately.",
+    "de": "Nach dem Lesen kannst du die Bewerbung und Art der Antwort bestätigen oder korrigieren. Prüfe den Bewerbungsstatus separat."
   }
 }
