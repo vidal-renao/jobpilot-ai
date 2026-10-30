@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { classifyReply, companyTokens, detectMailEvent, matchApplication, nextStatus, type TrackedApplication } from "./mail-status";
+import { classifyReply, companyTokens, detectMailEvent, matchApplication, needsLinkReview, nextStatus, type TrackedApplication } from "./mail-status";
 
 const apps: TrackedApplication[] = [
   { jobId: "egli", status: "applied", company: "Gebrüder Egli Maschinen AG", jobUrl: "https://ch.indeed.com/viewjob?jk=6ff3c380fb9d928e" },
@@ -86,5 +86,35 @@ describe("reply precision",()=>{
  });
  it("does not classify a quoted old rejection as the current reply",()=>{
   expect(classifyReply("Interview invitation",'<p>We invite you to an interview.</p><blockquote>Unfortunately we rejected your application.</blockquote>')).toBe("interview");
+ });
+});
+
+describe("employer identity safety",()=>{
+ it("does not match a Swiss TLD or another Swiss employer to Swiss AviationSoftware",()=>{
+  const roles=[{jobId:"swiss",status:"applied",company:"Swiss AviationSoftware Ltd.",jobUrl:"https://www.swiss-as.com/jobs",position:"Product Lead"}];
+  expect(companyTokens(roles[0].company)).not.toContain("swiss");
+  expect(matchApplication({from:"hr@nws.swiss",to:[],subject:"Your Application for Full-Stack AI Engineer",html:"Thanks for applying to NWS"},roles,"from")).toBeNull();
+  expect(matchApplication({from:"noreply@join.com",to:[],subject:"Thank you for your application to BCIC Swiss GmBH",html:""},roles,"from")).toBeNull();
+  expect(matchApplication({from:"hr@swiss-as.com",to:[],subject:"Application update",html:""},roles,"from")?.jobId).toBe("swiss");
+ });
+ it("can match explicit employer identity in an ATS body",()=>{
+  expect(matchApplication({from:"noreply@join.com",to:[],subject:"Application received",html:"Your application to Callista has been received."},apps,"from")?.jobId).toBe("callista");
+ });
+ it("keeps hypothetical German interviews as acknowledgements",()=>{
+  expect(classifyReply("Eingangsbestätigung","Vielen Dank für Ihre Bewerbung. Wenn Sie in die engere Auswahl kommen, folgt ein Vorstellungsgespräch.")).toBe("received");
+  expect(classifyReply("Einladung zum Vorstellungsgespräch","Leider können wir den ersten Termin nicht bestätigen. Wir laden Sie am Freitag ein.")).toBe("interview");
+ });
+});
+
+describe("historical link verification",()=>{
+ it("flags an incorrect legacy association without presenting it as confirmed",()=>{
+  expect(needsLinkReview({job_id:"wrong",kind:"rejected",sender:"hr@nws.swiss",subject:"Your application",body_text:"Update"},[{jobId:"wrong",company:"Swiss AviationSoftware Ltd.",status:"rejected",jobUrl:null}])).toBe(true);
+ });
+ it("respects an explicit owner review and requires review when evidence is absent",()=>{
+  expect(needsLinkReview({job_id:"a",kind:"received",reviewed_at:"2026-10-30T00:00:00Z"},[])).toBe(false);
+  expect(needsLinkReview({job_id:"a",kind:"received"},[])).toBe(true);
+ });
+ it("accepts clear source identity for the correct registered application",()=>{
+  expect(needsLinkReview({job_id:"callista",kind:"received",sender:"hr@callista.ch",subject:"Application received"},apps)).toBe(false);
  });
 });
