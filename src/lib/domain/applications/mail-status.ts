@@ -24,13 +24,13 @@ export interface MailInput {
 
 // Order matters: rejections usually also thank you for applying, so they are checked first.
 const REJECTED = [
-  /\babsage\b/i, /leider (?:müssen|können|haben) wir/i, /nicht (?:weiter )?berücksichtig/i, /anderen? (?:kandidat|bewerber)/i,
+  /\babsage\b/i, /nicht (?:weiter )?berücksichtig/i, /anderen? (?:kandidat|bewerber)/i,
   /für (?:eine?n? )?andere[nr]? (?:kandidat|bewerber|person)/i, /nicht in die engere auswahl/i, /(?:stelle|position) (?:wurde |ist )?(?:bereits )?(?:anderweitig )?besetzt/i,
   /unfortunately.{0,100}(?:application|candidate|position|proceed|offer)/i, /not (?:to )?(?:move|moving|proceed|proceeding) forward/i, /decided to (?:pursue|proceed with) other/i, /position has been filled/i,
   /lamentablemente.{0,100}(?:candidatura|selecci[oó]n|puesto|continuar)/i, /no (?:podemos|vamos a) (?:continuar|seguir)/i, /no ha(?:s)? sido seleccionad[oa]|hemos (?:elegido|seleccionado) (?:a )?otr[oa]/i, /malheureusement.{0,100}(?:candidature|poste|retenu|suite)/i,
 ];
 const INTERVIEW = [
-  /einladung (?:zu(?:m)? )?(?:einem |einem persönlichen )?(?:vorstellungs)?gespräch/i, /\bvorstellungsgespräch\b/i, /\binterview\b.{0,40}\b(?:einladen|einladung|termin|invite|invitation|schedule)/i,
+  /einladung (?:zu(?:m)? )?(?:einem |einem persönlichen )?(?:vorstellungs)?gespräch/i, /(?:wir|ich).{0,40}(?:laden|möchten).{0,60}vorstellungsgespräch/i, /\binterview\b.{0,40}\b(?:einladen|einladung|termin|invite|invitation|schedule)/i,
   /(?:invite|invitation) you to (?:an? )?(?:interview|call|meeting)/i, /schedule (?:an? )?(?:interview|call)/i, /persönlich kennen ?(?:zu )?lernen/i,
   /(?:invit|concert|agend|program|coordinar|propon).{0,80}entrevista|entrevista.{0,60}(?:invitaci[oó]n|fecha|disponibilidad)/i,
   /(?:invit|propos|organis).{0,70}entretien/i,
@@ -54,7 +54,7 @@ export function classifyReply(subject: string, html: string): Exclude<MailEventK
   return null;
 }
 
-const LEGAL = /\b(ag|gmbh|sa|sàrl|sarl|ltd|llc|inc|kg|se|plc|group|holding|schweiz|switzerland|suisse|svizzera|international)\b/g;
+const LEGAL = /\b(ag|gmbh|sa|sàrl|sarl|ltd|llc|inc|kg|se|plc|group|holding|swiss|schweiz|switzerland|suisse|svizzera|international)\b/g;
 
 /** Distinctive company tokens (legal forms and short words dropped), e.g. "Gebrüder Egli Maschinen AG" → [gebrüder, egli, maschinen]. */
 export function companyTokens(company: string): string[] {
@@ -82,7 +82,10 @@ export function matchApplication(message: MailInput, applications: TrackedApplic
     const jobHost = hostOf(application.jobUrl);
     const domainHit = domains.some((domain) => tokens.some((token) => domain.includes(token)) || (jobHost && !GENERIC_DOMAINS.test(jobHost) && (domain === jobHost || domain.endsWith(`.${jobHost}`))));
     const subjectHit = tokens.some((token) => new RegExp(`(?:^|[^a-z0-9])${token}(?:$|[^a-z0-9])`).test(subject));
-    return domainHit || subjectHit;
+    const body = normalizeMailText(plainText(message.html).slice(0,4000));
+    const bodyHits = tokens.filter(token => body.split(" ").includes(token)).length;
+    const bodyHit = tokens.length >= 2 ? bodyHits >= 2 : tokens[0]?.length >= 6 && bodyHits === 1;
+    return domainHit || subjectHit || bodyHit;
   });
   if (hits.length === 1) return hits[0];
   if (!hits.length) return null;
@@ -124,3 +127,11 @@ export const EVENT_NOTE: Record<MailEventKind, string> = {
   interview: "Detectado en tu correo: invitación a entrevista.",
   rejected: "Detectado en tu correo: respuesta negativa.",
 };
+
+/** Legacy associations remain provisional until the current evidence or the owner confirms them. */
+export function needsLinkReview(event:{job_id:string;kind:string;sender?:string|null;subject?:string|null;body_text?:string|null;reviewed_at?:string|null},tracked:TrackedApplication[]):boolean {
+ if(event.reviewed_at) return false;
+ if(!event.sender || !event.subject) return true;
+ const match=matchApplication({from:event.sender,to:[],subject:event.subject,html:event.body_text ?? ""},tracked,event.kind==="sent" ? "to" : "from");
+ return match?.jobId!==event.job_id;
+}

@@ -5363,5 +5363,60 @@
     "es": "Confirma el nombre de la empresa antes de preparar o enviar.",
     "en": "Confirm the employer before preparing or sending.",
     "de": "Bestätige vor der Vorbereitung oder dem Versand den Arbeitgeber."
+  },
+  "Vinculación por revisar": {
+    "es": "Vinculación por revisar",
+    "en": "Link needs review",
+    "de": "Zuordnung prüfen"
+  },
+  "No podemos confirmar que este correo pertenezca a la candidatura indicada. Lee el mensaje original y elige la candidatura correcta. El estado se revisa por separado en Candidaturas.": {
+    "es": "No podemos confirmar que este correo pertenezca a la candidatura indicada. Lee el mensaje original y elige la candidatura correcta. El estado se revisa por separado en Candidaturas.",
+    "en": "We cannot confirm this email belongs to the previously linked application. Read the original message and choose the correct application. Review its status separately in Applications.",
+    "de": "Wir können die bisherige Zuordnung nicht bestätigen. Lies die Originalnachricht und wähle die richtige Bewerbung. Prüfe den Status separat unter Bewerbungen."
+  },
+  "Candidatura correcta": {
+    "es": "Candidatura correcta",
+    "en": "Correct application",
+    "de": "Richtige Bewerbung"
+  },
+  "Selecciona una candidatura": {
+    "es": "Selecciona una candidatura",
+    "en": "Select an application",
+    "de": "Bewerbung auswählen"
+  },
+  "Confirmar vinculación": {
+    "es": "Confirmar vinculación",
+    "en": "Confirm link",
+    "de": "Zuordnung bestätigen"
+  },
+  "No se pudo confirmar la vinculación.": {
+    "es": "No se pudo confirmar la vinculación.",
+    "en": "Could not confirm the link.",
+    "de": "Die Zuordnung konnte nicht bestätigt werden."
+  },
+  "Asociación anterior sin confirmar": {
+    "es": "Asociación anterior sin confirmar",
+    "en": "Previous link unconfirmed",
+    "de": "Bisherige Zuordnung unbestätigt"
+  },
+  "Correo pendiente de revisar": {
+    "es": "Correo pendiente de revisar",
+    "en": "Email awaiting review",
+    "de": "E-Mail zur Prüfung"
+  },
+  "Los contadores excluyen los vínculos pendientes de revisión.": {
+    "es": "Los contadores excluyen los vínculos pendientes de revisión.",
+    "en": "Counts exclude links awaiting review.",
+    "de": "Zuordnungen zur Prüfung werden nicht mitgezählt."
+  },
+  "Revisar últimos 120 días": {
+    "es": "Revisar últimos 120 días",
+    "en": "Review the last 120 days",
+    "de": "Letzte 120 Tage prüfen"
+  },
+  "Si falta la candidatura, añádela en Candidaturas": {
+    "es": "Si falta la candidatura, añádela en Candidaturas",
+    "en": "If the application is missing, add it in Applications",
+    "de": "Fehlt die Bewerbung, erfasse sie unter Bewerbungen"
   }
 }

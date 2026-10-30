@@ -57,7 +57,8 @@ export async function processMailEvents(admin: SupabaseClient, userId: string, m
 export async function backfillMailEvents(admin: SupabaseClient, userId: string, mailbox: string, headers: GraphMessage[], tracked: TrackedApplication[], fetchBody: (id: string) => Promise<string>) {
   const candidates = headers.filter((message) => {
     const fromMe = message.from.toLowerCase() === mailbox.toLowerCase();
-    return matchApplication(message, tracked, fromMe ? "to" : "from") !== null
+    return /bewerbung|application|candidatur|interview|einladung/i.test(message.subject)
+      || matchApplication(message, tracked, fromMe ? "to" : "from") !== null
       || (!fromMe && tracked.some(application => matchApplication(message, [application], "from") !== null));
   }).slice(0, 80);
   const withBodies: GraphMessage[] = [];

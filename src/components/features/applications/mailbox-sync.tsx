@@ -6,11 +6,11 @@ import { enableResponseContent } from "@/app/(dashboard)/responses/actions";
 export function MailboxSync({enabled,connected}:{enabled:boolean;connected:boolean}) {
  const t=useI18n(); const router=useRouter(); const busy=useRef(false);
  const [pending,setPending]=useState(false); const [notice,setNotice]=useState(""); const [error,setError]=useState("");
- const sync=useCallback(async (manual=false)=>{
+ const sync=useCallback(async (manual=false,history=false)=>{
   if(busy.current || !connected) return;
   busy.current=true; setPending(true);
   try {
-   const response=await fetch("/api/integrations/microsoft/sync",{method:"POST"});
+   const response=await fetch("/api/integrations/microsoft/sync" + (history ? "?history=1" : ""),{method:"POST"});
    const result=await response.json() as {error?:string;events?:number;errors?:number};
    if(!response.ok) {
     if(response.status!==429 || manual) setError(result.error ?? t("No se pudo leer el correo."));
@@ -44,6 +44,7 @@ export function MailboxSync({enabled,connected}:{enabled:boolean;connected:boole
     <button type="button" disabled={pending} onClick={()=>void toggle()} className="rounded-lg border border-slate-300 px-4 py-2 text-sm font-semibold disabled:opacity-50">{t(enabled ? "Dejar de copiar contenido nuevo" : "Activar respuestas con texto")}</button>
     <button type="button" disabled={pending} onClick={()=>void sync(true)} className="rounded-lg bg-blue-700 px-4 py-2 text-sm font-semibold text-white disabled:opacity-50">{t(pending ? "Leyendo…" : "Actualizar respuestas")}</button>
    </> : <a href="/api/integrations/microsoft/connect" className="rounded-lg bg-blue-700 px-4 py-2 text-sm font-semibold text-white">{t("Conectar Outlook / Hotmail")}</a>}
+   {connected && <button type="button" disabled={pending} onClick={()=>void sync(true,true)} className="rounded-lg border border-slate-300 px-4 py-2 text-sm font-semibold disabled:opacity-50">{t("Revisar últimos 120 días")}</button>}
    <a href="/settings" className="rounded-lg px-3 py-2 text-sm text-blue-700 underline">{t("Gestionar cuentas")}</a>
   </div>
   {notice && <p role="status" className="mt-3 text-sm text-emerald-800">{notice}</p>}

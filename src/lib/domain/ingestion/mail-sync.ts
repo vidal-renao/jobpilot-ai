@@ -23,7 +23,7 @@ interface ConnectionRow { id: string; user_id: string; account_email: string; re
  * - replies from companies the user applied to, and applications sent from the mailbox → status
  *   events (authorised by the account owner 2026-10-14). Content is stored only after the owner enables the response-copy preference.
  */
-export async function syncMailConnections(options: { userId?: string } = {}) {
+export async function syncMailConnections(options: { userId?: string; rescan?: boolean } = {}) {
   let config;
   try { config = microsoftConfig(); } catch { return { skipped: true as const, reason: "NOT_CONFIGURED" }; }
   const admin = createAdminClient();
@@ -73,7 +73,7 @@ export async function syncMailConnections(options: { userId?: string } = {}) {
         const tracked = await loadTrackedApplications(admin, row.user_id);
         if (tracked.length) {
           events = await processMailEvents(admin, row.user_id, row.account_email, messages, tracked);
-          if (!statusScan) {
+          if (!statusScan || options.rescan) {
             const headers = await messagesSince(tokens.accessToken, new Date(Date.now() - STATUS_BACKFILL_MS).toISOString(), 3000, false, true);
             backfilled = await backfillMailEvents(admin, row.user_id, row.account_email, headers, tracked, (id) => messageBody(tokens.accessToken, id));
             scanned = true;
