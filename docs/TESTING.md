@@ -144,3 +144,7 @@ The AI system is non-deterministic by nature; tests target the **contract** (sha
 - Fixtures for career data are synthetic (fake names, fake companies) but realistic enough to exercise parsing/matching logic meaningfully.
 - AI contract tests that hit a real provider use a dedicated non-production API key with usage/budget limits and run on a schedule, not per-commit, to control cost.
 - Local/CI test runs always target a local or ephemeral Supabase instance — never a shared staging or production project (`ARCHITECTURE.md` §8).
+
+## Candidate journey / replies checks (2026-10-30)
+Unit checks cover malformed job headings, canonical deduplication, locations containing email prose, status consistency, multilingual invitation/rejection recognition, quoted messages, ambiguous same-employer roles, RPC idempotency/error propagation and plain-text sanitisation. candidate_mail_responses.test.sql runs in the disposable replay only and covers opt-in, legacy enrichment, chronological state updates, cross-user isolation, denied client RPC access and private vacancy corrections. Windows local Vitest may require a workspace TEMP/TMP directory and --pool=threads; do not treat worker/cache permission failures as passing tests.
+Production verification must separately establish CI success, exact deployed commit, applied migration and authenticated browser behaviour. Local SQL replay is not Microsoft OAuth or live mailbox end-to-end evidence. No actual employer mail should be sent merely to test the redesign.

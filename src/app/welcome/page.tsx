@@ -1,0 +1,20 @@
+import Link from "next/link";
+import { getTranslator } from "@/lib/i18n/server";
+import { LanguageSwitcher } from "@/components/sections/language-switcher";
+import { LogoMark } from "@/components/ui/logo";
+export const metadata={title:"JobPilot AI — Tu búsqueda de empleo, paso a paso"};
+export default async function WelcomePage(){
+ const t=await getTranslator();
+ return <div className="min-h-screen bg-slate-50 text-slate-950">
+  <header className="border-b border-slate-200 bg-white"><nav aria-label={t("Navegación pública")} className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-5 py-5"><Link href="/welcome" className="flex items-center gap-2 text-xl font-bold"><LogoMark className="h-9 w-9"/>JobPilot AI</Link><div className="flex flex-wrap items-center gap-4"><LanguageSwitcher/><Link href="/login" className="rounded-lg border border-slate-300 px-4 py-2 text-sm font-semibold">{t("Iniciar sesión")}</Link></div></nav></header>
+  <main className="mx-auto max-w-6xl space-y-16 px-5 py-14 sm:py-20">
+   <section className="grid items-center gap-10 lg:grid-cols-2">
+    <div><p className="text-sm font-semibold text-blue-700">{t("Tu búsqueda de empleo, organizada")}</p><h1 className="mt-4 text-4xl font-semibold leading-tight tracking-tight sm:text-5xl">{t("Encuentra oportunidades. Prepara tu candidatura. Sigue cada respuesta.")}</h1><p className="mt-6 max-w-xl text-lg leading-8 text-slate-600">{t("Tu experiencia, tus documentos y tus correos de empleo en un solo lugar. Tú revisas y decides qué enviar.")}</p><Link href="/login" className="mt-7 inline-block rounded-lg bg-blue-700 px-6 py-3 font-semibold text-white hover:bg-blue-800">{t("Empezar con mi perfil")}</Link><p className="mt-3 text-sm text-slate-500">{t("Outlook y Hotmail son opcionales. Ninguna candidatura se envía sin tu confirmación.")}</p></div>
+    <aside aria-label={t("Ejemplo del recorrido")} className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm"><p className="text-xs font-semibold uppercase tracking-wide text-slate-500">{t("Ejemplo del recorrido")}</p><ol className="mt-5 space-y-5">{[{title:"1. Busca ofertas",body:"Compara las ofertas con tus perfiles y revisa los requisitos pendientes."},{title:"2. Prepara tu candidatura",body:"Revisa el CV, adapta la carta y confirma los datos antes de enviar."},{title:"3. Sigue tus candidaturas",body:"Guarda el envío, consulta las respuestas y prepara el siguiente paso."}].map(step=><li key={step.title} className="border-l-2 border-blue-200 pl-4"><h2 className="font-semibold">{t(step.title)}</h2><p className="mt-1 text-sm leading-6 text-slate-600">{t(step.body)}</p></li>)}</ol></aside>
+   </section>
+   <section className="grid gap-4 md:grid-cols-3">{[{title:"Una trayectoria, varios perfiles",body:"Usa los mismos datos profesionales para presentarte a distintos puestos."},{title:"Documentos que puedes revisar",body:"CV y carta en alemán, inglés o español, basados en los datos que has aportado."},{title:"Las empresas te responden aquí",body:"Conecta Outlook o Hotmail para reunir invitaciones, rechazos y confirmaciones."}].map(item=><article key={item.title} className="rounded-xl border border-slate-200 bg-white p-6"><h2 className="text-lg font-semibold">{t(item.title)}</h2><p className="mt-3 text-sm leading-6 text-slate-600">{t(item.body)}</p></article>)}</section>
+   <section className="rounded-xl border border-blue-100 bg-blue-50 p-6"><h2 className="text-xl font-semibold">{t("Tú mantienes el control")}</h2><p className="mt-3 max-w-3xl leading-7 text-slate-700">{t("Las coincidencias de habilidades orientan tu búsqueda; no garantizan una entrevista. Revisa los documentos y confirma la vigencia de cada oferta en su fuente original.")}</p></section>
+  </main>
+  <footer className="mx-auto flex max-w-6xl flex-wrap gap-5 border-t border-slate-200 px-5 py-7 text-sm text-slate-600"><Link href="/about">{t("Sobre JobPilot")}</Link><Link href="/privacy">{t("Privacidad")}</Link><Link href="/terms">{t("Condiciones de uso")}</Link><a href="mailto:vidalrenao.lab@outlook.com">{t("Contacto")}</a></footer>
+ </div>;
+}

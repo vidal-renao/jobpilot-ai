@@ -348,3 +348,6 @@ stacking. No new visual system or Stitch edit. Show once per browser after a sho
 hydration delay, with immediate dismissal, keyboard focus handling and English
 portfolio/contact links. Keep auth callbacks and recovery flows uninterrupted.
 English is the first-visit locale; the public install page offers EN/DE/ES selection.
+
+## Candidate journey and reply inbox (2026-10-30)
+Public /welcome explains the product with a clearly labelled example, one profile CTA and existing language controls. The signed-in home uses four numbered navigation links: find, prepare, track, read replies. Keep existing blue/slate tokens, white bordered cards and responsive grids. A package starts with a three-step orientation strip and a blocking correction panel for malformed vacancy identity. /responses uses existing card, status badge, native details, labelled GET filter and mailbox settings patterns. Show source account, detection date and original-mail link. Never imply that an example is a real result or that classification guarantees a job outcome.

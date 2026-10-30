@@ -10,7 +10,7 @@ describe("on-demand mail sync", () => {
     expect((await POST()).status).toBe(401);
     getUser.mockResolvedValue({ data: { user: { id: "u1" } } });
     const ok = await POST();
-    expect(await ok.json()).toEqual({ alerts: 2, written: 7, errors: 0 });
+    expect(await ok.json()).toEqual({ alerts: 2, written: 7, errors: 0, events: 0 });
     expect(sync).toHaveBeenCalledWith({ userId: "u1" });
     expect((await POST()).status).toBe(429);
   });

@@ -23,7 +23,7 @@ type Item = {
 const LABELS: Record<string, string> = {
   not_applied: "Sin aplicar",
   preparing: "Preparando",
-  applied: "Aplicado",
+  applied: "Enviada",
   interview: "Entrevista",
   rejected: "Rechazado",
   offer: "Oferta",
@@ -43,13 +43,14 @@ const toneOf = (status: string) => TONE[status] ?? TONE.rejected;
 const SENT = new Set(["applied", "interview", "offer", "rejected"]);
 const STORAGE_KEY = "jobpilot.applications.open";
 
-export function ApplicationsTracker({ items }: { items: Item[] }) {
+export function ApplicationsTracker({ items, focusJobId }: { items: Item[]; focusJobId?: string }) {
   const t = useI18n();
   const router = useRouter();
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
   const [pending, startTransition] = useTransition();
-  const [open, setOpen] = useState<Set<string>>(new Set());
+  const focus = items.find(item => item.jobId === focusJobId);
+  const [open, setOpen] = useState<Set<string>>(new Set(focus ? [focus.status] : ["applied"]));
   const [selected, setSelected] = useState<Set<string>>(new Set());
   const [confirm, setConfirm] = useState(false);
 
@@ -58,9 +59,12 @@ export function ApplicationsTracker({ items }: { items: Item[] }) {
     try {
       const saved = JSON.parse(window.localStorage.getItem(STORAGE_KEY) ?? "[]");
       // eslint-disable-next-line react-hooks/set-state-in-effect -- restoring a per-browser preference after hydration
-      if (Array.isArray(saved)) setOpen(new Set(saved.filter((value): value is string => typeof value === "string")));
+      if (Array.isArray(saved) && saved.length) setOpen(new Set([...saved.filter((value): value is string => typeof value === "string"), ...(focus ? [focus.status] : [])]));
     } catch { /* storage blocked: start collapsed */ }
-  }, []);
+  }, [focus]);
+  useEffect(() => {
+    if (focusJobId) document.getElementById("application-" + focusJobId)?.scrollIntoView?.({block:"center"});
+  }, [focusJobId, open]);
   const persist = (next: Set<string>) => {
     setOpen(next);
     try { window.localStorage.setItem(STORAGE_KEY, JSON.stringify([...next])); } catch { /* ignore */ }
@@ -110,7 +114,7 @@ export function ApplicationsTracker({ items }: { items: Item[] }) {
       <section className="rounded-3xl border border-slate-200 bg-slate-950 p-6 text-white sm:p-8">
         <p className="text-xs font-semibold uppercase tracking-[0.22em] text-blue-300">{t("Application Pipeline")}</p>
         <h1 className="mt-3 text-3xl font-semibold tracking-tight">{t("Candidaturas bajo control")}</h1>
-        <p className="mt-2 max-w-2xl text-sm leading-6 text-slate-300">{t("Mueve cada oportunidad por el pipeline y vuelve al anuncio original cuando necesites preparar el siguiente paso.")}</p>
+        <p className="mt-2 max-w-2xl text-sm leading-6 text-slate-300">{t("Consulta dónde está cada candidatura, revisa las respuestas y decide el siguiente paso.")}</p>
         <div className="mt-6 grid grid-cols-3 gap-3 sm:max-w-xl">
           <Metric value={active} label={t("Activas")} />
           <Metric value={interviews} label={t("Entrevistas")} />
@@ -200,7 +204,7 @@ function ApplicationCard({ item, t, pending, selected, onSelect, onStatus }: {
 }) {
   const tone = toneOf(item.status);
   return (
-    <article className={cn("rounded-xl border bg-white p-4 shadow-sm transition", selected ? "border-blue-400 ring-2 ring-blue-100" : "border-slate-200")}>
+    <article id={"application-" + item.jobId} className={cn("scroll-mt-24","rounded-xl border bg-white p-4 shadow-sm transition", selected ? "border-blue-400 ring-2 ring-blue-100" : "border-slate-200")}>
       <div className="flex items-start gap-3">
         <input type="checkbox" aria-label={`${t("Seleccionar")} ${item.position}`} checked={selected} onChange={(e) => onSelect(e.target.checked)}
           className="mt-1 h-5 w-5 shrink-0 cursor-pointer rounded accent-blue-600" />

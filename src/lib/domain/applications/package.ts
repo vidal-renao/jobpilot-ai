@@ -1,4 +1,6 @@
 import "server-only";
+import { isSentApplication } from "./state";
+import { STALE_DOCUMENTS, postingIssues } from "@/lib/domain/jobs/quality";
 import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
 import { requireUserId } from "@/lib/domain/shared/auth-context";
@@ -129,6 +131,8 @@ export async function preparePackage(jobId: string, options: { locale?: string; 
   const userId = await requireUserId();
   const client = await createClient();
   const job = await loadJob(jobId);
+  const issues = postingIssues(job);
+  if (issues.length) throw new DomainError(issues.join(" "), "validation_failed");
   // An own job known only from an alert (no posting text, too few skills): ask for the ad first.
   if (job.owned && !job.summary?.trim() && job.key_skills.length < MIN_VERIFIABLE_SKILLS) throw new DomainError(NEEDS_POSTING, "validation_failed");
   const { data: existing } = await client.from("application_packages").select("id,cv_id,locale,professional_profile_id,letter,letter_edited,status,contact").eq("user_id", userId).eq("job_id", jobId).maybeSingle();
@@ -165,10 +169,7 @@ export interface ApplicationPackage {
   application: { status: string; date: string | null } | null;
 }
 
-/** Statuses meaning the application has actually been sent to the employer. */
-export const SENT_APPLICATION_STATUSES = ["applied", "interview", "rejected", "offer"] as const;
-export const isSentApplication = (status: string | null | undefined) =>
-  SENT_APPLICATION_STATUSES.some((value) => value === status);
+export { SENT_APPLICATION_STATUSES, isSentApplication } from "./state";
 
 export async function getPackage(id: string): Promise<ApplicationPackage | null> {
   z.uuid().parse(id);
@@ -217,9 +218,13 @@ export async function decidePackage(id: string, decision: "sent" | "discarded" |
   z.uuid().parse(id);
   const userId = await requireUserId();
   const client = await createClient();
-  const { data: pkg } = await client.from("application_packages").select("job_id").eq("id", id).eq("user_id", userId).maybeSingle();
+  const { data: pkg } = await client.from("application_packages").select("job_id,gaps").eq("id", id).eq("user_id", userId).maybeSingle();
   if (!pkg) throw new DomainError("No se pudo actualizar la candidatura.");
   const { data: current } = await client.from("applications").select("status").eq("user_id", userId).eq("job_id", pkg.job_id).maybeSingle();
+  if (decision === "sent") {
+    const issues = postingIssues(await loadJob(pkg.job_id));
+    if (issues.length || (Array.isArray(pkg.gaps) && pkg.gaps.includes(STALE_DOCUMENTS))) throw new DomainError(issues.join(" ") || STALE_DOCUMENTS, "validation_failed");
+  }
   const alreadySent = isSentApplication(current?.status as string | undefined);
   // An application already sent (recorded by hand, from the mailbox or a portal) is never discarded.
   if (decision === "discarded" && alreadySent) throw new DomainError("Esta oferta ya está aplicada: no se puede descartar.", "validation_failed");

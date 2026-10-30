@@ -90,11 +90,12 @@ describe("buildLetter", () => {
     expect(letter.paragraphs[0]).toMatch(/^(wenn die IT reibungslos läuft|stabile Systeme und schneller)/);
     expect(letter.paragraphs[0]).not.toMatch(/grossem Interesse/i);
     expect(letter.paragraphs[0]).toContain("ICT Supporter bei Muster AG");
-    expect(letter.paragraphs[0]).toContain("Microsoft 365 und VLAN – die Schwerpunkte aus Ihrem Inserat – setze ich bereits in der Praxis ein.");
+    expect(letter.paragraphs[0]).toContain("Microsoft 365 und VLAN – die Schwerpunkte aus Ihrem Inserat – gehören zu den Kenntnissen, die ich in meinem Lebenslauf beschreibe.");
     expect(letter.paragraphs[1]).toMatch(/^Besonders relevant für diese Stelle ist meine Erfahrung als IT-Support Spezialist bei Lutelco\. Einige Beispiele:\n– Betreute 500\+ Benutzer/);
     expect(letter.paragraphs.join(" ")).not.toContain("Zuletzt");
     // Further competencies fit the role family and never repeat the skills already named in the opening.
-    expect(letter.paragraphs).toContain("Dazu bringe ich fundierte Praxis in ITIL mit.");
+    expect(letter.paragraphs).toContain("Weitere Schwerpunkte meines Lebenslaufs: ITIL.");
+    expect(letter.paragraphs.join(" ")).not.toMatch(/fundierte Praxis|bereits in der Praxis/);
     expect(letter.paragraphs.find((p) => p.startsWith("Sprachlich"))).toBe("Sprachlich bin ich breit aufgestellt: Deutsch (B2) und Español (Muttersprache). Italienisch: Passives Verständnis (über Spanisch).");
     expect(letter.closing).toBe("Freundliche Grüsse");
   });
@@ -141,7 +142,7 @@ describe("buildLetter", () => {
     const en = buildLetter(withLanguages("en"), { id: "k", position: "Frontend Engineer - React", company: "Acme", location: null }, ["VLAN"], "en");
     expect(en.salutation).toBe("Dear Hiring Team,");
     expect(en.paragraphs[0]).toMatch(/^(I do not just build|Products people enjoy|Your Frontend Engineer - React vacancy at Acme describes)/);
-    expect(en.paragraphs[0]).toContain("VLAN – a focus area of your ad – is part of my hands-on work.");
+    expect(en.paragraphs[0]).toContain("VLAN – a focus area of your ad – is among the skills described in my CV.");
   });
 
   it("AI roles get an AI opening, AI-related proof and no network or Windows content", () => {

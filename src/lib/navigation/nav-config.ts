@@ -9,6 +9,7 @@ export const DESKTOP_NAV_PRIMARY: NavItem[] = [
   { label: "Mi espacio", href: "/", icon: "dashboard" },
   { label: "Buscar ofertas", href: "/jobs", icon: "work" },
   { label: "Candidaturas", href: "/applications", icon: "assignment" },
+  { label: "Respuestas", href: "/responses", icon: "inbox" },
   { label: "Avisos", href: "/alerts", icon: "notifications" },
   { label: "Documentos", href: "/documents", icon: "description" },
   { label: "Mi perfil", href: "/profile", icon: "person" },
@@ -16,7 +17,7 @@ export const DESKTOP_NAV_PRIMARY: NavItem[] = [
 
 /** Sub-destinations shown nested in the mobile/tablet drawer under their section. */
 export const NAV_CHILDREN: Record<string, NavItem[]> = {
-  "/applications": [{ label: "Bandeja de candidaturas", href: "/applications/inbox", icon: "inbox" }],
+  "/applications": [{ label: "Preparar candidatura", href: "/applications/inbox", icon: "inbox" }],
 };
 
 /** Account utilities in the header; retained export name for shared navigation. */
@@ -37,6 +38,7 @@ export const MOBILE_NAV_TABS: NavItem[] = [
 /** Destinations reachable from the mobile "More" tab — functional-parity
  * items that don't fit in the 5-tab bar. */
 export const MOBILE_MORE_ITEMS: NavItem[] = [
+  { label: "Respuestas", href: "/responses", icon: "inbox" },
   { label: "Avisos", href: "/alerts", icon: "notifications" },
   { label: "Documentos", href: "/documents", icon: "description" },
   { label: "Ayuda", href: "/help", icon: "help" },

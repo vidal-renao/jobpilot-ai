@@ -15,13 +15,13 @@ const KNOWN_ERRORS = new Set(["MS_CONSENT_REVOKED", "MS_TOKEN_REQUEST_FAILED", "
 /** Binds a ciphertext to its owner and mailbox: a token copied to another row will not decrypt. */
 export const tokenAad = (userId: string, account: string) => `mail:${userId}:${account}`;
 
-interface ConnectionRow { id: string; user_id: string; account_email: string; refresh_token_enc: string; last_synced_at: string | null; status_scan_since: string | null }
+interface ConnectionRow { id: string; user_id: string; account_email: string; refresh_token_enc: string; last_synced_at: string | null; status_scan_since: string | null; content_scan_since?: string | null }
 
 /**
  * Daily pull from connected Outlook/Hotmail mailboxes (approved service-role use):
  * - job alerts from recognised senders → private job listings;
  * - replies from companies the user applied to, and applications sent from the mailbox → status
- *   events (authorised by the account owner 2026-10-14). Only metadata is stored, never mail content.
+ *   events (authorised by the account owner 2026-10-14). Content is stored only after the owner enables the response-copy preference.
  */
 export async function syncMailConnections(options: { userId?: string } = {}) {
   let config;
@@ -29,7 +29,7 @@ export async function syncMailConnections(options: { userId?: string } = {}) {
   const admin = createAdminClient();
   let query = admin
     .from("mail_connections")
-    .select("id,user_id,account_email,refresh_token_enc,last_synced_at,status_scan_since")
+    .select("id,user_id,account_email,refresh_token_enc,last_synced_at,status_scan_since,content_scan_since")
     .eq("status", "active");
   // On-demand runs are scoped to the session user; the cron processes every active connection.
   if (options.userId) query = query.eq("user_id", options.userId);
@@ -65,20 +65,23 @@ export async function syncMailConnections(options: { userId?: string } = {}) {
       }
       // Alerts can still succeed when status processing fails, but failed work must be retried.
       let events = 0, backfilled = 0, scanned = false, statusFailed = false;
-      const statusScan = row.status_scan_since ?? null;
+      const preferences = await admin.from("account_settings").select("mail_content_enabled").eq("user_id",row.user_id).maybeSingle();
+      if(preferences.error) throw new Error("MAIL_PREFERENCES_UNAVAILABLE");
+      const contentEnabled = preferences.data?.mail_content_enabled === true;
+      const statusScan = contentEnabled ? row.content_scan_since ?? null : row.status_scan_since ?? null;
       try {
         const tracked = await loadTrackedApplications(admin, row.user_id);
         if (tracked.length) {
           events = await processMailEvents(admin, row.user_id, row.account_email, messages, tracked);
           if (!statusScan) {
-            const headers = await messagesSince(tokens.accessToken, new Date(Date.now() - STATUS_BACKFILL_MS).toISOString(), 3000, false);
+            const headers = await messagesSince(tokens.accessToken, new Date(Date.now() - STATUS_BACKFILL_MS).toISOString(), 3000, false, true);
             backfilled = await backfillMailEvents(admin, row.user_id, row.account_email, headers, tracked, (id) => messageBody(tokens.accessToken, id));
             scanned = true;
           }
         }
       } catch { statusFailed = true; console.error(JSON.stringify({ event: "mail_status_failed", connection: row.id })); }
       const retryRequired = failed > 0 || statusFailed;
-      const { error: cursorError } = await admin.from("mail_connections").update({ last_synced_at: retryRequired ? since : cursor, last_error: failed ? "ALERT_INGESTION_FAILED" : statusFailed ? "MAIL_STATUS_FAILED" : null, sync_lease_until: null, ...(scanned ? { status_scan_since: new Date().toISOString() } : {}) }).eq("id", row.id);
+      const { error: cursorError } = await admin.from("mail_connections").update({ last_synced_at: retryRequired ? since : cursor, last_error: failed ? "ALERT_INGESTION_FAILED" : statusFailed ? "MAIL_STATUS_FAILED" : null, sync_lease_until: null, ...(scanned ? { status_scan_since: new Date().toISOString(), ...(contentEnabled ? {content_scan_since:new Date().toISOString()} : {}) } : {}) }).eq("id", row.id);
       if (cursorError) throw new Error("MAIL_CURSOR_SAVE_FAILED");
       results.push({ id: row.id, scanned: messages.length, alerts, written, failed, events, backfilled, ...(retryRequired ? { error: "MAIL_RETRY_REQUIRED" } : {}) });
     } catch (cause) {

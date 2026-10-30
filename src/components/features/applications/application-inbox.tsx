@@ -41,15 +41,15 @@ export function ApplicationInbox({ profileName, drafts, decided, candidates }: P
 
   return (
     <div className="flex flex-col gap-6">
-      <section className="rounded-3xl bg-gradient-to-br from-slate-950 via-slate-900 to-blue-950 p-6 text-white sm:p-8">
-        <p className="text-xs font-semibold uppercase tracking-[0.22em] text-blue-300">{t("Bandeja diaria")}</p>
-        <h1 className="mt-2 text-3xl font-semibold tracking-tight">{t("Candidaturas listas para tu aprobación")}</h1>
-        <p className="mt-3 max-w-2xl text-sm leading-6 text-slate-300">{t("Las mejores ofertas nuevas reciben un CV y una carta en el idioma del anuncio, hechos con los datos de tu perfil. Tú revisas, descargas y aplicas: JobPilot nunca envía nada sin tu confirmación.")}</p>
-        <div className="mt-4 flex flex-wrap gap-2 text-xs text-slate-300">
-          <span className="rounded-full border border-white/10 bg-white/5 px-3 py-1.5">{t("Pendientes")}: {drafts.length}</span>
-          <span className="rounded-full border border-white/10 bg-white/5 px-3 py-1.5">{t("Nuevas con encaje")}: {candidates.length}</span>
-          {profileName && <span className="rounded-full border border-white/10 bg-white/5 px-3 py-1.5">{t("Perfil activo")}: {profileName}</span>}
-          <Link href="/applications" className="rounded-full border border-white/10 bg-white/5 px-3 py-1.5 underline">{t("Seguimiento de candidaturas →")}</Link>
+      <section className="rounded-xl border border-slate-200 bg-white p-6 text-slate-950 sm:p-8">
+        <p className="text-xs font-semibold uppercase tracking-[0.22em] text-blue-700">{t("Bandeja diaria")}</p>
+        <h1 className="mt-2 text-3xl font-semibold tracking-tight">{t("Prepara tu próxima candidatura")}</h1>
+        <p className="mt-3 max-w-2xl text-sm leading-6 text-slate-600">{t("Las mejores ofertas nuevas reciben un CV y una carta en el idioma del anuncio, hechos con los datos de tu perfil. Tú revisas, descargas y aplicas: JobPilot nunca envía nada sin tu confirmación.")}</p>
+        <div className="mt-4 flex flex-wrap gap-2 text-xs text-slate-600">
+          <span className="rounded-full border border-slate-200 bg-slate-50 px-3 py-1.5">{t("Pendientes")}: {drafts.length}</span>
+          <span className="rounded-full border border-slate-200 bg-slate-50 px-3 py-1.5">{t("Nuevas con encaje")}: {candidates.length}</span>
+          {profileName && <span className="rounded-full border border-slate-200 bg-slate-50 px-3 py-1.5">{t("Perfiles comparados")}: {profileName}</span>}
+          <Link href="/applications" className="rounded-full border border-slate-200 bg-slate-50 px-3 py-1.5 underline">{t("Seguimiento de candidaturas →")}</Link>
         </div>
       </section>
       {busy === "auto" && <p className="rounded-xl border border-blue-200 bg-blue-50 p-3 text-sm text-blue-900">{t("Preparando CV y carta para tus mejores ofertas nuevas…")}</p>}
@@ -65,11 +65,10 @@ export function ApplicationInbox({ profileName, drafts, decided, candidates }: P
               <div>
                 <p className="text-sm font-semibold text-blue-700">{pkg.company}</p>
                 <h3 className="text-lg font-semibold text-slate-950">{pkg.position}</h3>
-                <p className="mt-1 text-xs text-slate-500">{t("Documentos en")} {LOCALE_LABEL[pkg.locale] ?? pkg.locale}{pkg.gaps ? ` · ${pkg.gaps} ${t("puntos a revisar")}` : ""}</p>
+                <p className="mt-1 text-xs text-slate-500">{t("Documentos en")} {LOCALE_LABEL[pkg.locale] ?? pkg.locale}{pkg.gaps ? ` · ${pkg.gaps} ${t(pkg.gaps === 1 ? "punto a revisar" : "puntos a revisar")}` : ""}</p>
               </div>
               <div className="flex flex-wrap gap-2">
-                <Link href={`/applications/package/${pkg.id}`} className="rounded-xl bg-slate-950 px-4 py-2 text-sm font-semibold text-white">{t("Revisar y enviar")}</Link>
-                <Link href={`/applications/package/${pkg.id}`} className="rounded-xl border border-slate-200 px-4 py-2 text-sm font-semibold text-slate-700">{t("Editar")}</Link>
+                <Link href={`/applications/package/${pkg.id}`} className="rounded-xl bg-slate-950 px-4 py-2 text-sm font-semibold text-white">{t("Revisar candidatura")}</Link>
                 <Button variant="ghost" disabled={pending} onClick={() => act(pkg.id, () => discardApplication(pkg.id))}>{busy === pkg.id ? "…" : t("Descartar")}</Button>
               </div>
             </article>
@@ -80,7 +79,7 @@ export function ApplicationInbox({ profileName, drafts, decided, candidates }: P
       <section className="flex flex-col gap-3">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <h2 className="text-xl font-semibold">{t("Nuevas ofertas con encaje")}</h2>
-          {candidates.length > 0 && <Button variant="secondary" disabled={pending || busy !== null} onClick={() => act("top", () => prepareApplications(candidates.slice(0, 5).map((c) => c.jobId)), (data) => { const d = data as { prepared: number }; setNotice(`${d.prepared} ${t("candidaturas preparadas para tu revisión.")}`); router.refresh(); })}>{busy === "top" ? t("Preparando…") : t("Preparar las 5 mejores")}</Button>}
+          {candidates.length > 0 && <Button variant="secondary" disabled={pending || busy !== null} onClick={() => act("top", () => prepareApplications(candidates.slice(0, 5).map((c) => c.jobId)), (data) => { const d = data as { prepared: number }; setNotice(`${d.prepared} ${t("candidaturas preparadas para tu revisión.")}`); router.refresh(); })}>{busy === "top" ? t("Preparando…") : `${t("Preparar las mejores")} (${Math.min(5, candidates.length)})`}</Button>}
         </div>
         {!candidates.length && <p className="rounded-2xl border border-dashed border-slate-300 bg-white p-6 text-center text-sm text-slate-500">{t("No hay ofertas nuevas con encaje para tu perfil activo.")}</p>}
         <div className="grid gap-3 xl:grid-cols-2">

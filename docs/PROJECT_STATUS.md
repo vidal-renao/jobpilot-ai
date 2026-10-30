@@ -140,3 +140,9 @@ isolation check is claimed. Public `/about`, `/privacy`, `/terms` pages and logi
 links are deployed. Owner approved manual handling of deletion requests within
 30 days; this does not implement automatic purge or establish backup retention.
 See GOOGLE_AUTH.md and PRIVACY_OPERATIONS.md for verification boundaries.
+
+## Candidate journey and reply inbox — implementation 2026-10-30
+Added /welcome, four-step home navigation, focused tracker links, clearer analysis metrics, canonical display deduplication, package identity validation/correction and safer CV-grounded letter wording. Added /responses for linked Outlook/Hotmail reply text with explicit opt-in, account/type filters and original-mail links. Sync uses the existing daily job and a five-minute visible-screen refresh, not real-time push. Transactional mail-event recording prevents duplicate notes and old-message state regression.
+Validation and deployment are still in progress at this source checkpoint. Do not infer a production rollout or claim exhaustive end-to-end coverage from this entry. See the pull request and live verification record for final evidence.
+
+Database evidence: the additive candidate_mail_responses migration was applied through the Supabase migration tool at version 20261030215437. The repository filename follows that observed ledger version. Live metadata confirms the seven new columns and restricted RPC execute ACLs; the disposable PostgreSQL 17 replay and candidate response isolation test passed in CI run 41134042760. Application rollout is still pending the complete quality gate.

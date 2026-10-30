@@ -3,11 +3,11 @@ import { getTranslator } from "@/lib/i18n/server";
 import Link from "next/link";
 const steps = [
   ["1. Completa tu trayectoria", "Tus datos personales, empleos, estudios, cursos, idiomas y habilidades forman tu perfil maestro. Conserva las fechas conocidas y distingue empleo, formación y proyectos personales.", "/profile", "Abrir mi perfil"],
-  ["2. Prepara tus enfoques profesionales", "Crea perfiles para distintos puestos. Cada uno selecciona datos de tu trayectoria sin duplicarlos. El selector superior determina las habilidades que se comparan con las ofertas.", "/profile/professional-profiles", "Gestionar perfiles"],
+  ["2. Prepara tus enfoques profesionales", "Crea perfiles para distintos puestos. Cada uno selecciona datos de tu trayectoria sin duplicarlos. Las ofertas se comparan con todos tus perfiles y muestran el que mejor encaja. El selector elige el enfoque que quieres editar o utilizar.", "/profile/professional-profiles", "Gestionar perfiles"],
   ["3. Revisa tus documentos", "Sube documentos propios, revisa su extracción y acepta únicamente información correcta. Las sugerencias no se incorporan a tu trayectoria sin tu revisión.", "/documents", "Abrir documentos"],
   ["4. Crea y descarga un CV", "Elige un perfil y genera una versión con sus datos seleccionados. Revísala antes de descargar el PDF. Cada versión conserva los datos de ese momento; tras editar tu perfil, genera otra versión.", "/profile/resumes", "Crear un CV"],
   ["5. Organiza las oportunidades", "Filtra ofertas, guarda favoritas y cambia su estado. La coincidencia compara habilidades declaradas; no es una garantía de contratación. Comprueba la vigencia de cada anuncio en su web original.", "/jobs", "Buscar oportunidades"],
-  ["6. Lleva el seguimiento", "Anota las fechas reales de envío y seguimiento. Cambiar una candidatura a Aplicado no envía nada al empleador. El envío se realiza por tu cuenta desde el anuncio original.", "/applications", "Mis candidaturas"],
+  ["6. Lleva el seguimiento", "Anota las fechas reales de envío y seguimiento. Cambiar una candidatura a Aplicado no envía nada al empleador. Puedes aplicar desde el portal del empleador o enviar desde Outlook si conectaste una cuenta con permiso de envío. Cada envío requiere tu revisión y confirmación.", "/applications", "Mis candidaturas"],
   ["7. Ajusta tu cuenta", "Configura la zona horaria y el orden de las ofertas, exporta tus datos o cierra la sesión de este navegador. El correo de contacto de un CV puede ser distinto del correo con el que accedes.", "/settings", "Abrir ajustes"],
 ] as const;
 export default async function HelpPage() {

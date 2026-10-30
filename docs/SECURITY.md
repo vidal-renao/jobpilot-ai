@@ -245,3 +245,6 @@ Governing decision: **ADR-005** (soft deletion with deferred retention periods).
 | Data exfiltration via AI provider | Provider selection requires zero-retention/no-training terms (§7); provider-independent architecture allows switching if terms are unacceptable |
 
 This is a living document — update it whenever a new data type, integration, or AI capability is added.
+
+## Candidate reply content and vacancy correction (2026-10-30)
+Mail content copying defaults off and is explicitly switchable by the account owner. Existing mailbox credentials stay encrypted server-side. Text-only reply copies are owner-isolated by existing event RLS and included in account export. No new privileged HTTP endpoint or storage policy is introduced. The transactional service RPC rejects a mailbox not actively owned by the same user; client and anonymous execution is denied. Classification is deterministic, fallible and reviewable from the original email. The vacancy correction RPC derives auth.uid, checks private ownership and refuses sent applications. Disposable SQL tests cover positive and negative access paths; do not run fixtures against the shared project.

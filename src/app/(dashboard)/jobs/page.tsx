@@ -1,3 +1,4 @@
+import { cleanJobLocation, uniqueVacancies } from "@/lib/domain/jobs/quality";
 import { plainText } from "@/lib/domain/ingestion/feed";
 import { fetchAllRows } from "@/lib/supabase/fetch-all";
 import { radarJobsFilter, sourceKindOf } from "@/lib/domain/jobs/freshness";
@@ -84,14 +85,14 @@ export default async function JobsPage({ searchParams }: { searchParams: Promise
   const applicationMap = new Map((applications as ApplicationRow[] | null)?.map((application) => [application.job_id, application]) ?? []);
 
   // All verified jobs go to the client; compatibility is a filter there (default: compatible only).
-  const jobs = (jobsData ?? []).map((job) => {
+  const jobs = uniqueVacancies(jobsData ?? [], new Set([...applicationMap.keys(),...favoriteSet])).map((job) => {
     const match = matchMap.get(job.id);
     const application = applicationMap.get(job.id);
     return {
       id: job.id,
       position: job.position,
       company: companyMap.get(job.company_id) ?? "Empresa no indicada",
-      location: job.location,
+      location: cleanJobLocation(job.location) || "Ubicación no indicada",
       contractType: job.contract_type,
       workload: job.workload,
       skills: job.key_skills ?? [],

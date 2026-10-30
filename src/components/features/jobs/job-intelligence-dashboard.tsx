@@ -33,7 +33,7 @@ const subscribeView = (notify: () => void) => {
   window.addEventListener(VIEW_EVENT, notify); window.addEventListener("storage", notify);
   return () => { window.removeEventListener(VIEW_EVENT, notify); window.removeEventListener("storage", notify); };
 };
-const ACTIVE_STATUSES = ["applied", "interview", "offer"];
+const ACTIVE_STATUSES = ["preparing", "applied", "interview"];
 
 type Source = { slug: string; name: string; ingestion_mode: string; status: string; last_ingested_at: string | null };
 type LastRun = { started_at: string; completed_at: string | null; jobs_discovered: number; jobs_validated: number; jobs_active: number };
@@ -243,10 +243,10 @@ export function JobIntelligenceDashboard({ homePlace, matchingReady, jobs: allJo
       onClick: () => focus(() => { setKind(k); setMinScore("all"); }) };
   });
   const metrics = [
-    { key: "compatible", value: matchingReady ? compatible : jobs.length, label: t(matchingReady ? "Compatibles con tus perfiles" : "Ofertas disponibles"), hint: matchingReady ? `${scored.length} ${t("con porcentaje")} · ${compatible - scored.length} ${t("por verificar")}` : t("Ver ofertas"), onClick: () => focus(() => setMinScore(matchingReady ? "match" : "all")) },
+    { key: "compatible", value: matchingReady ? compatible : jobs.length, label: t(matchingReady ? "Ofertas para revisar" : "Ofertas disponibles"), hint: matchingReady ? `${scored.length} ${t("con porcentaje")} · ${compatible - scored.length} ${t("por verificar")}` : t("Ver ofertas"), onClick: () => focus(() => setMinScore(matchingReady ? "match" : "all")) },
     { key: "best", value: bestScore === null ? "—" : `${bestScore}%`, label: t("Mejor encaje"), hint: t("Ver las de mayor encaje"), onClick: () => focus(() => { setMinScore("all"); setSort("skills"); setGroupDays(false); }), disabled: bestScore === null },
     { key: "favorites", value: favoritesCount, label: t("Favoritas"), hint: t("Ver favoritas"), onClick: () => focus(() => setFavoriteOnly(true)), disabled: !favoritesCount },
-    { key: "active", value: appliedCount, label: t("En proceso"), hint: t("Ver candidaturas en curso"), onClick: () => focus(() => setWorkflow("active")), disabled: !appliedCount },
+    { key: "active", value: appliedCount, label: t("En proceso en este radar"), hint: t("Ver candidaturas en curso"), onClick: () => focus(() => setWorkflow("active")), disabled: !appliedCount },
   ];
 
   const dayLabel = (key: string, daysAgo: number) => {
@@ -295,7 +295,7 @@ export function JobIntelligenceDashboard({ homePlace, matchingReady, jobs: allJo
 
         <section aria-label={t("Más filtros")} className="grid min-w-0 grid-cols-1 gap-3 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm [&>label]:min-w-0 sm:grid-cols-2 lg:grid-cols-4 xl:grid-cols-7">
           <label className="flex flex-col gap-1 text-xs font-medium text-slate-500">{t("Compatibilidad")}
-            <select value={minScore} onChange={(e) => setMinScore(e.target.value)} className="rounded-xl border border-slate-200 px-3 py-2.5 text-sm"><option value="match">{t("Solo compatibles")}</option><option value="unverified">{t("Por verificar")}</option><option value="80">{t("Encaje alto (≥ 80 %)")}</option><option value="50">{t("Encaje medio o alto (≥ 50 %)")}</option><option value="all">{t("Todas las ofertas")}</option></select></label>
+            <select value={minScore} onChange={(e) => setMinScore(e.target.value)} className="rounded-xl border border-slate-200 px-3 py-2.5 text-sm"><option value="match">{t("Coinciden o están por analizar")}</option><option value="unverified">{t("Por verificar")}</option><option value="80">{t("Encaje alto (≥ 80 %)")}</option><option value="50">{t("Encaje medio o alto (≥ 50 %)")}</option><option value="all">{t("Todas las ofertas")}</option></select></label>
           <label className="flex flex-col gap-1 text-xs font-medium text-slate-500">{t("Área profesional")}
             <select value={roleArea} onChange={(e) => setRoleArea(e.target.value)} className="rounded-xl border border-slate-200 px-3 py-2.5 text-sm"><option value="all">{t("Todas las áreas")}</option>{roleAreas.map((x) => <option key={x} value={x}>{t(x)}</option>)}</select></label>
           <label className="flex flex-col gap-1 text-xs font-medium text-slate-500">{t("Distancia desde")}

@@ -17,23 +17,23 @@ const items = [item("01", "applied", "Service & Reparatur"), item("02", "rejecte
 describe("ApplicationsTracker", () => {
   beforeEach(() => { window.localStorage.clear(); deleteApplications.mockReset(); refresh.mockReset(); });
 
-  it("groups by status in pipeline order, collapsed until the + button opens a section", () => {
+  it("shows sent applications initially and preserves collapsible status groups", () => {
     render(<ApplicationsTracker items={items} />);
     const sections = screen.getAllByRole("region").filter((el) => el.tagName === "SECTION");
-    expect(sections.map((el) => el.getAttribute("aria-label"))).toEqual(["Preparando", "Aplicado", "Rechazado"]);
-    expect(screen.queryByText("System Engineer")).toBeNull();
-    const toggle = within(screen.getByRole("region", { name: "Aplicado" })).getByRole("button", { expanded: false });
-    fireEvent.click(toggle);
-    expect(toggle).toHaveAttribute("aria-expanded", "true");
+    expect(sections.map((el) => el.getAttribute("aria-label"))).toEqual(["Preparando", "Enviada", "Rechazado"]);
     expect(screen.getByText("System Engineer")).toBeInTheDocument();
+    const toggle = within(screen.getByRole("region", { name: "Enviada" })).getByRole("button", { expanded: true });
+    fireEvent.click(toggle);
+    expect(toggle).toHaveAttribute("aria-expanded", "false");
+    expect(screen.queryByText("System Engineer")).toBeNull();
     expect(screen.queryByText("Fullstack Web Developer")).toBeNull();
-    expect(JSON.parse(window.localStorage.getItem("jobpilot.applications.open") ?? "[]")).toEqual(["applied"]);
+    expect(JSON.parse(window.localStorage.getItem("jobpilot.applications.open") ?? "[]")).toEqual([]);
   });
 
   it("selects a whole section and deletes only after an explicit confirmation", async () => {
     deleteApplications.mockResolvedValue({ success: true, data: { deleted: 2 } });
     render(<ApplicationsTracker items={items} />);
-    fireEvent.click(screen.getByRole("checkbox", { name: "Seleccionar todas en Aplicado" }));
+    fireEvent.click(screen.getByRole("checkbox", { name: "Seleccionar todas en Enviada" }));
     const bar = screen.getByRole("region", { name: "Selección" });
     expect(within(bar).getByText("2 candidaturas seleccionadas")).toBeInTheDocument();
     fireEvent.click(within(bar).getByRole("button", { name: /Eliminar seleccionadas/ }));

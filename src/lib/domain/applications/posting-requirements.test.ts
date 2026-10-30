@@ -103,7 +103,7 @@ describe("casing inside sentences", () => {
     expect(text).toContain("Windows clients, peripherals and printers");
     expect(text).not.toMatch(/experience in Trilingual/);
     // Portfolio headline quoted whole after a colon (language competencies have their own paragraph).
-    expect(text).toMatch(/hands-on experience in (?:this area|these areas): IT service desk/);
+    expect(text).toMatch(/My CV also describes (?:this area|these areas): IT service desk/);
   });
 });
 

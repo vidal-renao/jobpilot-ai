@@ -62,7 +62,7 @@ describe("DashboardPage", () => {
 
     expect(screen.getByText("Mi espacio")).toBeInTheDocument();
     expect(screen.getByText("Bienvenido a JobPilot")).toBeInTheDocument();
-    expect(screen.getByText("Compatibles verificadas")).toBeInTheDocument();
+    expect(screen.getByText("Con encaje calculado")).toBeInTheDocument();
     expect(screen.getByText("Coincidencia de habilidades")).toBeInTheDocument();
     expect(screen.getByText("Ofertas para explorar")).toBeInTheDocument();
     expect(screen.getByText("Fuentes del catálogo")).toBeInTheDocument();

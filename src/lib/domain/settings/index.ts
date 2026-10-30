@@ -20,7 +20,7 @@ export async function saveSettings(input: AccountSettings) {
 export async function exportAccountData() {
   const userId = await requireUserId();
   const client = await createClient();
-  const tables = ["profiles", "master_personal_info", "master_work_experiences", "master_education", "master_certifications", "master_skills", "master_languages", "professional_profiles", "documents", "applications", "favorites", "notes", "user_profiles", "ai_suggestions", "account_settings", "profile_sources", "cvs"];
+  const tables = ["profiles", "master_personal_info", "master_work_experiences", "master_education", "master_certifications", "master_skills", "master_languages", "professional_profiles", "documents", "applications", "favorites", "notes", "user_profiles", "ai_suggestions", "account_settings", "profile_sources", "cvs", "application_mail_events"];
   const result: Record<string, unknown> = { exportedAt: new Date().toISOString(), schemaVersion: 1 };
   for (const table of tables) {
     const rows: unknown[] = [];

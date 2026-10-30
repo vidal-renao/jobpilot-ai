@@ -404,3 +404,7 @@ Still open (need decisions before migrations are written):
 ### Regional catalogue (2026-10-17)
 
 Forward migration `regional_public_catalogue` extends the service-only ingestion lease to `smartrecruiters` and adds invoker RPC `ingest_regional_job_batch(jsonb,integer)`. It writes the existing public catalogue tables only; no new tables, RLS changes, Auth changes or cross-schema writes. Anonymous/authenticated callers cannot execute it.
+
+## Candidate response additions (2026-10-30)
+Forward migration 20261030215437_candidate_mail_responses.sql adds account_settings.mail_content_enabled, mail_connections.content_scan_since and application_mail_events.{mailbox_email,sender,subject,body_text,web_url}. Existing owner SELECT RLS is retained and FORCE RLS is asserted. Clients cannot insert/update mail events. record_application_mail_event is service_role-only, SECURITY INVOKER and bounded/owner-checked; minimal service UPDATE column grants support enrichment and sent package consistency.
+correct_user_job_identity is an authenticated SECURITY DEFINER RPC with empty search_path and auth.uid-derived ownership. It locks a private vacancy and related application, refuses sent history, changes only role/employer, and adds a blocking regeneration gap to draft packages. It cannot edit shared vacancies. Its execute privilege is revoked from PUBLIC, anon and service_role. No shared schema or auth.users trigger is changed. Migration presence does not prove production application; see validation evidence.
