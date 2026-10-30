@@ -9,6 +9,7 @@ export function postingIssues(job: { position: string; company?: string | null }
 }
 export function cleanJobLocation(value: string | null | undefined): string {
   const location = value?.trim() ?? "";
+  if (/^(?:location not specified|location unavailable|ubicación no indicada|ubicación no especificada|ort nicht angegeben)$/i.test(location)) return "";
   return /application|bewerbung|candidatura|hiring team|received your|thank you|vielen dank/i.test(location) || location.length > 160 ? "" : location;
 }
 /** Collapse identical URLs, never roles that merely share a title. */

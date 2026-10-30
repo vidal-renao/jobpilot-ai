@@ -1,3 +1,4 @@
+import { cleanJobLocation } from "@/lib/domain/jobs/quality";
 import { ApplicationsTracker } from "@/components/features/applications/applications-tracker";
 import { AddJobLink } from "@/components/features/jobs/add-job-link";
 import { createClient } from "@/lib/supabase/server";
@@ -50,7 +51,7 @@ export default async function ApplicationsPage({ searchParams }: { searchParams:
       jobId: application.job_id,
       position: job.position,
       company: companyMap.get(job.company_id) ?? "Empresa no indicada",
-      location: job.location,
+      location: cleanJobLocation(job.location),
       status: application.status,
       applicationDate: application.application_date,
       followUpDate: application.follow_up_date,

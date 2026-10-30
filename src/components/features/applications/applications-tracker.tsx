@@ -218,7 +218,7 @@ function ApplicationCard({ item, t, pending, selected, onSelect, onStatus }: {
           <h3 className="mt-1 text-base font-semibold leading-snug text-slate-950">{item.position}</h3>
           <dl className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-xs text-slate-500">
             <div className="inline-flex items-center gap-1"><Glyph name="pin" className="h-3.5 w-3.5" /><dt className="sr-only">{t("Lugar de trabajo")}</dt><dd>{item.location}</dd></div>
-            <div className="inline-flex items-center gap-1"><Glyph name="calendar" className="h-3.5 w-3.5" /><dt>{t("Aplicado:")}</dt><dd className="font-medium text-slate-700">{item.applicationDate ?? "—"}</dd></div>
+            <div className="inline-flex items-center gap-1"><Glyph name="calendar" className="h-3.5 w-3.5" /><dt>{t("Enviada:")}</dt><dd className="font-medium text-slate-700">{item.applicationDate ?? "—"}</dd></div>
             <div className="inline-flex items-center gap-1"><Glyph name="clock" className="h-3.5 w-3.5" /><dt>{t("Seguimiento:")}</dt><dd className="font-medium text-slate-700">{item.followUpDate ?? "—"}</dd></div>
           </dl>
         </div>

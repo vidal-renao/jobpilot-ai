@@ -5428,5 +5428,10 @@
     "es": "Puedes confirmar o corregir la candidatura y el tipo de respuesta después de leer el mensaje. El estado se revisa por separado en Candidaturas.",
     "en": "After reading the message, you can confirm or correct its application and reply type. Review the application status separately.",
     "de": "Nach dem Lesen kannst du die Bewerbung und Art der Antwort bestätigen oder korrigieren. Prüfe den Bewerbungsstatus separat."
+  },
+  "Enviada:": {
+    "es": "Enviada:",
+    "en": "Sent:",
+    "de": "Gesendet:"
   }
 }
