@@ -35,7 +35,7 @@ export default async function DashboardPage() {
     { data: sources, error: sourcesError },
     { data: runs, error: runsError },
     applicationsResult,
-    candidates, settings, personal,
+    candidates, settings, personal, hiddenResult,
   ] = await Promise.all([
     fetchAllRows((from, to) => supabase.from("jobs").select("id,position,location,company_id,source_name,date_posted,first_seen_at,key_skills,verified_url").eq("status", "active").or(radarJobsFilter()).order("id").range(from, to)),
     supabase.from("companies").select("id,name"),
@@ -43,6 +43,7 @@ export default async function DashboardPage() {
     supabase.from("search_runs").select("started_at,completed_at,jobs_discovered,jobs_validated,jobs_active").order("started_at", { ascending: false }).limit(1),
     user ? supabase.from("applications").select("id,job_id,status,follow_up_date").eq("user_id", user.id) : Promise.resolve({ data: [], error: null }),
     getMatchCandidates(), getSettings(), getPersonalInfo(),
+    user ? supabase.from("hidden_jobs").select("job_id").eq("user_id",user.id) : Promise.resolve({data:[],error:null}),
   ]);
 
   const applications = applicationsResult.data ?? [];
@@ -53,7 +54,8 @@ export default async function DashboardPage() {
   const missingJobIds = [...new Set(applications.map(a => a.job_id))].filter(id => !(jobs ?? []).some(job => job.id === id));
   const extra = missingJobIds.length ? await supabase.from("jobs").select("id,position,location,company_id,source_name,date_posted,first_seen_at,verified_url").in("id", missingJobIds) : {data:[],error:null};
   if(extra.error) throw new Error("No se pudieron cargar tus seguimientos.");
-  const visibleJobs = uniqueVacancies(jobs ?? []);
+  const hiddenIds=new Set((hiddenResult.error ? [] : hiddenResult.data ?? []).map(row=>row.job_id));
+  const visibleJobs = uniqueVacancies((jobs ?? []).filter(job=>!hiddenIds.has(job.id)),new Set(applications.map(a=>a.job_id)));
   const reminders = followUpReminders(applications, calendarDate(new Date(), settings.timezone));
   const due = reminders.filter(item => item.timing !== "upcoming");
   const matches = visibleJobs.flatMap((job) => {

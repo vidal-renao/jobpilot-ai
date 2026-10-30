@@ -5348,5 +5348,20 @@
     "es": "Volver al acceso con Google, GitHub o contraseña",
     "en": "Back to Google, GitHub or password sign-in",
     "de": "Zurück zur Anmeldung mit Google, GitHub oder Passwort"
+  },
+  "No hay respuestas con estos filtros": {
+    "es": "No hay respuestas con estos filtros",
+    "en": "No replies match these filters",
+    "de": "Keine Antworten für diese Filter"
+  },
+  "Confirma el puesto: parece un encabezado del anuncio.": {
+    "es": "Confirma el puesto: parece un encabezado del anuncio.",
+    "en": "Confirm the role: it looks like a section heading.",
+    "de": "Bestätige die Stelle: Sie scheint eine Abschnittsüberschrift zu sein."
+  },
+  "Confirma el nombre de la empresa antes de preparar o enviar.": {
+    "es": "Confirma el nombre de la empresa antes de preparar o enviar.",
+    "en": "Confirm the employer before preparing or sending.",
+    "de": "Bestätige vor der Vorbereitung oder dem Versand den Arbeitgeber."
   }
 }

@@ -12,7 +12,7 @@ describe("MobileNavDrawer", () => {
   it("offers every destination, the inbox and the profile sections (open on a profile route)", () => {
     render(<MobileNavDrawer open onClose={vi.fn()} {...props} />);
     const dialog = screen.getByRole("dialog");
-    for (const label of ["Mi espacio", "Buscar ofertas", "Candidaturas", "Bandeja de candidaturas", "Avisos", "Documentos", "Mi perfil", "Experiencia", "Ayuda", "Ajustes"]) {
+    for (const label of ["Mi espacio", "Buscar ofertas", "Candidaturas", "Preparar candidatura", "Respuestas", "Avisos", "Documentos", "Mi perfil", "Experiencia", "Ayuda", "Ajustes"]) {
       expect(within(dialog).getByRole("link", { name: label })).toBeInTheDocument();
     }
     expect(within(dialog).getByRole("link", { name: "Experiencia" })).toHaveAttribute("aria-current", "page");

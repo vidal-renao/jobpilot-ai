@@ -57,7 +57,7 @@ do $$ begin begin perform 1 from jobpilot.application_mail_events; raise excepti
 reset role;
 set local role authenticated;
 select set_config('request.jwt.claims','{"sub":"a0000000-0000-4000-8000-000000000081"}',true);
-do $
+do $$
 declare draft_job uuid;
 begin
  select jobpilot.import_user_job('{"title":"Synthetic uncorrected role","company":"Synthetic Draft Employer"}') into draft_job;
@@ -66,7 +66,7 @@ begin
  perform set_config('request.jwt.claims','{"sub":"b0000000-0000-4000-8000-000000000082"}',true);
  begin perform jobpilot.correct_user_job_identity(draft_job,'Cross owner','Other company'); raise exception 'Cross-owner correction accepted';
  exception when raise_exception then if sqlerrm='Cross-owner correction accepted' then raise; end if; end;
-end $;
+end $$;
 reset role;
 select 'PASS candidate responses: opt-in, idempotence, legacy enrichment, ordering, owner isolation, RPC denial';
 rollback;

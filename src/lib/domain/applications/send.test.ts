@@ -27,7 +27,7 @@ import { sendApplicationEmail } from "./send";
 
 const PKG = "00000000-0000-4000-8000-000000000001";
 const ACC = "00000000-0000-4000-8000-0000000000aa";
-const pkg = (over: Record<string, unknown> = {}) => ({ id: PKG, jobId: "job-1", status: "draft", locale: "de", application: { status: "preparing", date: null }, letter: {}, contact: null,
+const pkg = (over: Record<string, unknown> = {}) => ({ id: PKG, jobId: "job-1", status: "draft", locale: "de", application: { status: "preparing", date: null }, letter: {}, contact: null, gaps: [],
   job: { company: "Egli", location: "Gossau", position: "System Engineer", summary: null, url: null }, cv: { person: { name: "Vidal Renao", photoUrl: null, contact: [] } }, ...over });
 const input = { accountId: ACC, to: "bewerbung@egli.ch", subject: "Bewerbung als System Engineer", body: "Sehr geehrte Damen und Herren, anbei meine Bewerbung." };
 
@@ -40,6 +40,14 @@ beforeEach(() => {
 });
 
 describe("sendApplicationEmail", () => {
+  it("blocks malformed vacancy identity and documents awaiting regeneration before sending", async () => {
+    m.getPackage.mockResolvedValueOnce(pkg({job:{position:"Übersicht",company:"Benefits"}}));
+    await expect(sendApplicationEmail(PKG,input)).rejects.toThrow("Confirma el puesto");
+    m.getPackage.mockResolvedValueOnce(pkg({gaps:["Regenera los documentos tras corregir la oferta."]}));
+    await expect(sendApplicationEmail(PKG,input)).rejects.toThrow("Regenera los documentos");
+    expect(m.sendMail).not.toHaveBeenCalled();
+    expect(m.decidePackage).not.toHaveBeenCalled();
+  });
   it("sends letter + CV from the user's own send-enabled mailbox, rotates the token and records it as sent", async () => {
     const result = await sendApplicationEmail(PKG, input);
     expect(result).toEqual({ to: "bewerbung@egli.ch", from: "vidalrenao.lab@outlook.com" });
