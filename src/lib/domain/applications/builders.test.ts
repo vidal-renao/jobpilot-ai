@@ -94,7 +94,8 @@ describe("buildLetter", () => {
     expect(letter.paragraphs[1]).toMatch(/^Besonders relevant für diese Stelle ist meine Erfahrung als IT-Support Spezialist bei Lutelco\. Einige Beispiele:\n– Betreute 500\+ Benutzer/);
     expect(letter.paragraphs.join(" ")).not.toContain("Zuletzt");
     // Further competencies fit the role family and never repeat the skills already named in the opening.
-    expect(letter.paragraphs).toContain("Dazu bringe ich fundierte Praxis in ITIL mit.");
+    expect(letter.paragraphs).toContain("Weitere Schwerpunkte meines Lebenslaufs: ITIL.");
+    expect(letter.paragraphs.join(" ")).not.toMatch(/fundierte Praxis|bereits in der Praxis/);
     expect(letter.paragraphs.find((p) => p.startsWith("Sprachlich"))).toBe("Sprachlich bin ich breit aufgestellt: Deutsch (B2) und Español (Muttersprache). Italienisch: Passives Verständnis (über Spanisch).");
     expect(letter.closing).toBe("Freundliche Grüsse");
   });
