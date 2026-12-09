@@ -1,6 +1,6 @@
 {
   "capturedAt": "2026-09-26",
-  "projectRef": "upuhppsbolpdpaighzfq",
+  "projectRef": "<supabase-project-ref>",
   "purpose": "Offline forensic replay only. Not pending migrations. Excludes public.pharma_jobs_feed.",
   "migrations": [
     {
