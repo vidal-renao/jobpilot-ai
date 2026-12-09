@@ -39,7 +39,7 @@ The repository has progressed beyond Phase 2C/2D: authentication, career profile
 
 Work on the requested feature or correction without rebuilding existing functionality or implementing future roadmap items speculatively. Any new JobPilot migration must stay scoped to the `jobpilot` schema. This Supabase project is shared with other apps: never touch `public` or another app's schema, and never add a trigger to shared `auth.users`. Preserve existing, explicitly approved JobPilot document-storage policies. Never run a blind `supabase db push`, migration repair, reset or test suite against the shared project. Read `docs/DATABASE_RECONCILIATION.md` before database work.
 
-GitHub `main` is connected to Vercel production (`jobpilot-ai`, team `vidal-renaos-projects`). Publishing and deploying require the user's request. After publication, verify CI, the deployed commit and production health; do not call a queued build a successful deployment. Documentation/agent changes require no database migration. Keep credentials in platform/local stores, not agent files or Git.
+GitHub `main` is connected to Vercel production (`jobpilot-ai`, team `<vercel-team>`). Publishing and deploying require the user's request. After publication, verify CI, the deployed commit and production health; do not call a queued build a successful deployment. Documentation/agent changes require no database migration. Keep credentials in platform/local stores, not agent files or Git.
 
 ## Non-Negotiable Rules (do not implement around these)
 

@@ -27,7 +27,7 @@ explicit approval of the shared project's manual-linking setting.
 - Dedicated Google Cloud project: `iconic-nation-511910-q6`, name JobPilot AI.
 - Configure Google Auth Platform branding, audience and identity-only scopes.
 - Web client origin: `https://jobpilot-ai-lake.vercel.app`.
-- Google redirect URI: `https://upuhppsbolpdpaighzfq.supabase.co/auth/v1/callback`.
+- Google redirect URI: `https://<supabase-project-ref>.supabase.co/auth/v1/callback`.
 - Store Google client secret only in Supabase provider configuration.
 - Retain shared Supabase Site URL and other apps' redirect entries.
 - JobPilot return URL: `https://jobpilot-ai-lake.vercel.app/auth/callback`.
