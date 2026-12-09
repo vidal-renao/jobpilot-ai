@@ -52,8 +52,8 @@ the checked-in quality workflow currently runs Node 24 and PostgreSQL 17.
 | Platform | Verified configuration |
 |---|---|
 | GitHub | Private `vidal-renao/jobpilot-ai`; production branch `main`. |
-| Vercel | Project `jobpilot-ai`, team `vidal-renaos-projects`, GitHub integration tracks `main`, production https://jobpilot-ai-lake.vercel.app. Daily cron `/api/cron/jobs` at 05:00 UTC. |
-| Supabase | Shared project `upuhppsbolpdpaighzfq`, `eu-central-2`; JobPilot objects in `jobpilot`. The read-only metadata inspection found 38 tables, all RLS-enabled, with force-RLS varying by table. |
+| Vercel | Project `jobpilot-ai`, team `<vercel-team>`, GitHub integration tracks `main`, production https://jobpilot-ai-lake.vercel.app. Daily cron `/api/cron/jobs` at 05:00 UTC. |
+| Supabase | Shared project `<supabase-project-ref>`, `eu-central-2`; JobPilot objects in `jobpilot`. The read-only metadata inspection found 38 tables, all RLS-enabled, with force-RLS varying by table. |
 
 Supabase migration **ledger discrepancy**, observed 2026-10-17:
 

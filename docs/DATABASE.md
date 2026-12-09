@@ -2,7 +2,7 @@
 
 # JobPilot AI — Database Design
 
-> Documents the domain model and relationships for the `jobpilot` Postgres schema (Supabase project `upuhppsbolpdpaighzfq`, region `eu-central-2` — see `ARCHITECTURE.md` §8). Implemented and approved tables are identified below. Migrations are the source of truth for what is live (`supabase/migrations/`, per `ARCHITECTURE.md` §2).
+> Documents the domain model and relationships for the `jobpilot` Postgres schema (Supabase project `<supabase-project-ref>`, region `eu-central-2` — see `ARCHITECTURE.md` §8). Implemented and approved tables are identified below. Migrations are the source of truth for what is live (`supabase/migrations/`, per `ARCHITECTURE.md` §2).
 > MVP decisions affecting this model are recorded in `docs/ADR.md` (ADR-001 skills, ADR-002 CV rendering, ADR-003 match staleness, ADR-006 upload trust model) — this document reflects those decisions.
 >
 > ### Verified catalog at 2026-09-26

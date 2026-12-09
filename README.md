@@ -60,11 +60,11 @@ Application documents are built from existing facts with deterministic templates
 - **Least privilege:** the service role is used only where required and is never exposed to the client.
 - **Synthetic test data:** local and CI tests use synthetic identities, not real accounts.
 - **Personal data:** career and document data belongs to the user. Do not commit real profiles, CVs or job-application data.
-- **Compliance:** the project is designed with the Swiss data-protection framework in mind. It has not been formally assessed. `[PENDIENTE DE CONFIRMAR: evaluación formal de cumplimiento; no declarar cumplimiento sin ella]`
+- **Compliance:** the project is designed with the Swiss data-protection framework in mind. It has not been formally assessed.
 
 ## Live application
 
-The application runs as an authenticated multi-user workspace. `[PENDIENTE DE CONFIRMAR: si la URL pública puede mostrarse en el README]`
+The application runs as an authenticated multi-user workspace.
 
 ## Author
 

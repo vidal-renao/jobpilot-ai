@@ -29,7 +29,7 @@
 | File storage | Supabase Storage | private buckets, signed URLs |
 | AI | Provider-independent layer (`lib/ai`), default provider Anthropic Claude | see `AI_ARCHITECTURE.md` |
 | Vector search | PostgreSQL `pgvector` extension via Supabase | embeddings for semantic matching |
-| Deployment | Vercel | **live in production** (Phase 2B): project `jobpilot-ai`, team `vidal-renaos-projects`, https://jobpilot-ai-lake.vercel.app. GitHub repo connected for future auto-deploys; preview deployments per PR not yet exercised |
+| Deployment | Vercel | **live in production** (Phase 2B): project `jobpilot-ai`, team `<vercel-team>`, https://jobpilot-ai-lake.vercel.app. GitHub repo connected for future auto-deploys; preview deployments per PR not yet exercised |
 | i18n | `next-intl` (ES / DE / EN) | UI chrome only, not AI-generated content |
 | Styling | Tailwind CSS v4 | tokens sourced from `DESIGN_NORMALIZATION_PLAN.md` |
 | Animation | Framer Motion 12 | per master standard |
@@ -221,7 +221,7 @@ Some operations (document parsing, job description parsing, embedding generation
 | Field | Value |
 |---|---|
 | Vercel project | `jobpilot-ai` |
-| Vercel team | `vidal-renaos-projects` |
+| Vercel team | `<vercel-team>` |
 | Production URL | https://jobpilot-ai-lake.vercel.app |
 | GitHub integration | Connected (`vidal-renao/jobpilot-ai`, `main`) |
 | Production env vars | `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, `NEXT_PUBLIC_SUPABASE_DB_SCHEMA` only — no service-role key, no AI provider keys |
@@ -233,7 +233,7 @@ Deployed via the Vercel CLI (`vercel link`, `vercel env add`, `vercel --prod`) r
 | Field | Value |
 |---|---|
 | Project | vidal-renao's Project |
-| Project ref | `upuhppsbolpdpaighzfq` |
+| Project ref | `<supabase-project-ref>` |
 | Region | `eu-central-2` |
 | Dedicated schema | `jobpilot` (first table live: `jobpilot.profiles`) |
 

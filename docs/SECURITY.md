@@ -28,7 +28,7 @@ JobPilot AI is single-database, multi-tenant, tenant = `auth.users.id` (via `pro
 
 ### The Supabase project is shared — an additional isolation boundary
 
-The approved Supabase project (`ARCHITECTURE.md` §8, ref `upuhppsbolpdpaighzfq`) hosts multiple unrelated apps, each in its own schema or in `public`. This adds a boundary above per-user tenant isolation: **JobPilot AI must never read, write, or reconfigure anything outside the `jobpilot` schema.** Concretely:
+The approved Supabase project (`ARCHITECTURE.md` §8, ref `<supabase-project-ref>`) hosts multiple unrelated apps, each in its own schema or in `public`. This adds a boundary above per-user tenant isolation: **JobPilot AI must never read, write, or reconfigure anything outside the `jobpilot` schema.** Concretely:
 
 - No JobPilot migration creates objects, triggers, or policies outside `jobpilot.*`.
 - No JobPilot code path adds a trigger to the shared `auth.users` table — confirmed necessary in Phase 1B when RLS testing found `auth.users` already has another app's `handle_new_user()` trigger (see `DATABASE.md` §3).
